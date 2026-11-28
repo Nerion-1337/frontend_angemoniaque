@@ -7,7 +7,7 @@ import { api } from '../lib/api.js';
 import { Plus } from 'lucide-react';
 import Pick from './Pick.jsx';
 import { Empty, confirmDel } from './ui.jsx';
-import { fxSummary } from '../lib/spellFx.js'; import { groupDraft, ELEMENT_KIND, elementDraft } from './building.js';
+import { fxSummary } from '../lib/spellFx.js'; import { groupDraft, ELEMENT_KIND, elementDraft, bonusUnused, slotTierPrices } from './building.js';
 
 /** Bloc contrôlé : `draft.occupant_attack` et `draft.production` (fusionnés au corps par `buildingBody`). */
 export function BuildingExtras({ draft, set, resources }) {
@@ -19,11 +19,19 @@ export function BuildingExtras({ draft, set, resources }) {
       <div className="row"><label className="inlabel">Taille de départ <input type="number" min="1" className="nb" placeholder="10" value={draft.chestStart ?? ''} onChange={e => set('chestStart', e.target.value)} /></label>
         <label className="inlabel">Capacité maximale <input type="number" min="1" className="nb" placeholder="sans limite" value={draft.chestMax ?? ''} onChange={e => set('chestMax', e.target.value)} /></label>
         <label className="inlabel">Or par emplacement <input type="number" min="0" className="nb" placeholder="1000" value={draft.goldPerSlot ?? ''} onChange={e => set('goldPerSlot', e.target.value)} /></label>
-        <label className="inlabel">Coût d'un emplacement <input type="number" min="0" className="nb" placeholder="50" value={draft.slotCost ?? ''} onChange={e => set('slotCost', e.target.value)} /></label></div>
+        <label className="inlabel">Coût d'un emplacement (base) <input type="number" min="0" className="nb" placeholder="500" value={draft.slotCost ?? ''} onChange={e => set('slotCost', e.target.value)} /></label>
+        <label className="inlabel">Emplacements par palier <input type="number" min="1" className="nb" placeholder="5" value={draft.slotStep ?? ''} onChange={e => set('slotStep', e.target.value)} /></label></div>
+      <div className="row">{(draft.slotMultis ?? [1]).map((m, i, a) => <label key={i} className="inlabel">× palier {i + 1}{i === a.length - 1 ? ' et +' : ''}
+          <input type="number" min="0.1" step="0.1" className="nb" value={m} onChange={e => set('slotMultis', a.map((x, j) => (j === i ? e.target.value : x)))} />
+          {a.length > 1 && <button className="tierx" title={`Retirer le palier ${i + 1}`} onClick={() => set('slotMultis', a.filter((_, j) => j !== i))}>×</button>}</label>)}
+        {(draft.slotMultis ?? [1]).length < 20 && <button className="sm" onClick={() => { const a = draft.slotMultis ?? [1]; set('slotMultis', [...a, Number(a[a.length - 1]) + 1 || 1]); }}><Plus size={13} /> Palier</button>}</div>
+      <small className="costprev">1er emplacement acheté de chaque palier : {slotTierPrices(draft.slotCost, draft.slotMultis ?? [1]).map((x, i) => <span key={i}>{i ? ' · ' : ''}<b>{x}</b></span>)} or</small>
       <p className="note">La taille de départ s'applique aux personnages créés ensuite ; l'agrandissement (Hôtel de ville) s'arrête à la capacité maximale.
-        Or stockable = emplacements × or par emplacement (10 × 1000 = 10 000 au départ). Un emplacement de plus coûte « coût » × emplacements actuels (50 × 10 = 500 or).</p>
+        Or stockable = emplacements × or par emplacement (10 × 1000 = 10 000 au départ). Un emplacement acheté coûte la base × le multiplicateur de son palier
+        (un palier = N emplacements achetés ; le dernier palier vaut pour la suite), comme les Améliorations.</p>
       {!draft.is_type && <div className="row"><label className="inlabel">Race rattachée <select value={draft.race ?? ''} onChange={e => set('race', e.target.value)}>
         <option value="">—</option>{[['human', 'Hommes'], ['demon', 'Démons'], ['angel', 'Anges']].map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label></div>}</>}
+    {bonusUnused(draft) && <p className="note err">Bonus réglés sans effet : rendez la case occupable ou donnez un rayon des bonus pour qu'ils s'appliquent aux personnages.</p>}
     {draft.occupiable && <><h5>Occupant de la case — peut être attaqué</h5>
       <div className="row">{[['melee', 'Au corps à corps'], ['ranged', 'À distance'], ['spell', 'Par sort']].map(([k, l]) =>
         <label key={k} className="check"><input type="checkbox" checked={oa[k] !== false} onChange={e => set('occupant_attack', { ...oa, [k]: e.target.checked })} /> {l}</label>)}</div>

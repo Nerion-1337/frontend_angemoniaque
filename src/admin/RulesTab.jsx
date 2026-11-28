@@ -17,6 +17,11 @@ export default function RulesTab() {
         en pacte avec l'un d'eux reçoit ces bonus (0 = aucun). Retirés dès qu'un des deux côtés se ferme.</p>
       <div className="form">{r.stats.map(k => <div key={k} className="cell"><small>{STAT_LABEL[k] ?? k}</small>
         <input type="number" value={r.gate_bonus?.[f]?.[k] ?? 0} onChange={e => setB(f, k, e.target.value)} /></div>)}</div></div>)}
+    <div className="apanel"><h4>Bonus des pactes de demi-dieu — {FACTION_FR.demigod}</h4>
+      <p className="note">Quand TOUTES les portes du monde des Hommes sont détruites, chaque Humain en pacte actif avec un demi-dieu reçoit ces bonus (0 = aucun),
+        tant qu'elles restent détruites ; retirés dès qu'une porte est reconstruite.</p>
+      <div className="form">{r.stats.map(k => <div key={k} className="cell"><small>{STAT_LABEL[k] ?? k}</small>
+        <input type="number" value={r.gate_bonus?.demigod?.[k] ?? 0} onChange={e => setB('demigod', k, e.target.value)} /></div>)}</div></div>
     <div className="actions"><span className="grow" /><button className="primary" onClick={save}><Save size={14} /> Enregistrer</button></div>
   </section>;
 }

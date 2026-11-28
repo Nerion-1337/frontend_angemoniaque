@@ -13,11 +13,12 @@ export const buildingBody = (body, draft) => {
   // Capitale : coffre de départ et capacité max des joueurs de sa race (vide = 10 / sans limite).
   const pos = v => (Number(v) > 0 ? Math.trunc(Number(v)) : null);
   const zero = v => (v === '' || v == null || !(Number(v) >= 0) ? null : Math.trunc(Number(v)));   // 0 permis (or par emplacement, coût)
-  if (draft.kind === 'capital') for (const [k, v] of [['chestStart', pos(draft.chestStart)], ['chestMax', pos(draft.chestMax)], ['goldPerSlot', zero(draft.goldPerSlot)], ['slotCost', zero(draft.slotCost)], ['race', draft.race || null]]) { if (v != null) b.data[k] = v; else delete b.data[k]; }
+  const multis = (draft.slotMultis ?? []).map(Number).filter(m => m > 0);
+  if (draft.kind === 'capital') for (const [k, v] of [['chestStart', pos(draft.chestStart)], ['chestMax', pos(draft.chestMax)], ['goldPerSlot', zero(draft.goldPerSlot)], ['slotCost', zero(draft.slotCost)], ['slotStep', pos(draft.slotStep)], ['slotMultis', multis.length ? multis : null], ['race', draft.race || null]]) { if (v != null) b.data[k] = v; else delete b.data[k]; }
   return b;
 };
 /** Brouillon depuis la fiche API : production isolée de `data`. */
-export const buildingDraft = det => ({ ...det, production: { ...(det?.data?.production ?? {}) }, chestStart: det?.data?.chestStart ?? '', chestMax: det?.data?.chestMax ?? '', goldPerSlot: det?.data?.goldPerSlot ?? '', slotCost: det?.data?.slotCost ?? '', race: det?.data?.race ?? '', activationGroups: (det?.activation?.groups ?? []).map(groupDraft), activations: (det?.activations ?? []).map(elementDraft) });
+export const buildingDraft = det => ({ ...det, production: { ...(det?.data?.production ?? {}) }, chestStart: det?.data?.chestStart ?? '', chestMax: det?.data?.chestMax ?? '', goldPerSlot: det?.data?.goldPerSlot ?? '', slotCost: det?.data?.slotCost ?? '', slotStep: det?.data?.slotStep ?? '', slotMultis: [...(det?.data?.slotMultis ?? [1])], race: det?.data?.race ?? '', activationGroups: (det?.activation?.groups ?? []).map(groupDraft), activations: (det?.activations ?? []).map(elementDraft) });
 // Lot E : conditions d'activation (groupes alternatifs ; dans un groupe, tout ce qui est renseigné est exigé). Miroir de game/activation.ts.
 export const groupDraft = g => ({ items: [...(g?.items ?? [])], divineOn: !!g?.divine, divineFamily: g?.divine?.family ?? '', divineCount: g?.divine?.count ?? 1,
   spellId: g?.spellId ?? '', resources: { ...(g?.resources ?? {}) }, gold: g?.gold ?? 0, minRank: g?.minRank ?? 0, ranks: [...(g?.ranks ?? [])], consume: !!g?.consume });
@@ -67,3 +68,7 @@ export const changedOnly = (payload, det) => Object.fromEntries(Object.entries(p
 /** Apparences (rendu 3D) : NULL = selon le type de construction. */
 export const MODELS = [['', '— selon le type de construction —'], ['capital_human', 'Capitale des Hommes'], ['capital_demon', 'Capitale des Démons'], ['capital_angel', 'Capitale des Anges'],
   ['door', 'Porte'], ['tower', 'Tour'], ['wall', 'Muraille'], ['factory', 'Atelier'], ['totem', 'Totem']];
+/** Bonus d'une structure sans effet (pur) : bonus réglé mais ni case occupable ni rayon. */
+export const bonusUnused = d => ['bonus_armor', 'bonus_magic_armor', 'bonus_see', 'bonus_range'].some(k => Number(d?.[k]) !== 0 && d?.[k] !== '' && d?.[k] != null) && !d?.occupiable && !(Number(d?.bonus_radius) > 0);
+/** Prix des emplacements du coffre (aperçu, miroir de back/routes/market.ts slotPrice) : premier emplacement de chaque palier. */
+export const slotTierPrices = (cost, multis) => (multis.length ? multis : [1]).map(m => Math.round((Number(cost) >= 0 && cost !== '' ? Number(cost) : 500) * (Number(m) || 0)));

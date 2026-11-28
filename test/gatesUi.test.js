@@ -16,8 +16,8 @@ describe('Portes, règles générales, réapparition des structures', () => {
   });
   test('règles générales : % borné, bonus entiers non nuls seulement', () => {
     expect(rulesBody({ death_loss_pct: '130', gate_bonus: { demon: { strength: '3', agility: '0' }, angel: { see: '2.7' } } }))
-      .toEqual({ death_loss_pct: 100, gate_bonus: { demon: { strength: 3 }, angel: { see: 2 } } });
-    expect(rulesBody({ death_loss_pct: '', gate_bonus: {} })).toEqual({ death_loss_pct: 0, gate_bonus: { demon: {}, angel: {} } });
+      .toEqual({ death_loss_pct: 100, gate_bonus: { demon: { strength: 3 }, angel: { see: 2 }, demigod: {} } });
+    expect(rulesBody({ death_loss_pct: '', gate_bonus: { demigod: { see: '1' } } })).toEqual({ death_loss_pct: 0, gate_bonus: { demon: {}, angel: {}, demigod: { see: 1 } } });
   });
   test('réapparition d’une structure : non reconstruite par défaut, délai décimal, conditions sans référence retirées', () => {
     expect(structureRespawnDraft({})).toEqual({ respawn: false, delayH: 0, limits: [] });
