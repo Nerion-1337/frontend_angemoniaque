@@ -815,4 +815,28 @@ input:-webkit-autofill,input:-webkit-autofill:focus,textarea:-webkit-autofill{-w
 .sm.indiv{padding:1px 6px;font-size:.78em;margin-left:4px}
 .fromtype{color:var(--mute);font-size:.8em;margin-left:4px}
 .cap-filters{margin:14px 0 12px}
-.cap-chestgold{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+
+/* Coffre de la capitale (2026-11-29) : trésor (or) mis en avant, emplacements, colonnes coffre / sac */
+.cap-vault{display:flex;flex-direction:column;gap:12px;margin:0 0 12px;padding:16px 18px;border-radius:16px;border:1px solid rgba(240,210,138,.45);
+  background:radial-gradient(140% 120% at 0 0,rgba(240,210,138,.22),transparent 60%),rgba(255,255,255,.03);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 24px -14px rgba(240,210,138,.5)}
+.cap-vault-sum{display:flex;align-items:center;gap:14px}
+.cap-vault-sum>div{display:flex;flex-direction:column}.cap-vault-sum small{color:var(--mute)}
+.cap-vault-ico{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;color:#2a1d06;background:radial-gradient(circle at 35% 30%,#fff1c4,var(--halo) 45%,#a87b3c);box-shadow:0 0 20px rgba(240,210,138,.45)}
+.cap-vault-amt{font-family:var(--serif);font-size:2em;line-height:1.05;color:var(--halo);font-variant-numeric:tabular-nums}
+.cap-vault-hand{margin-left:auto;align-items:flex-end;padding:8px 14px;border-radius:12px;background:rgba(0,0,0,.2)}.cap-vault-hand b{font-size:1.2em;font-variant-numeric:tabular-nums}
+.cap-meter.gold{flex:none;height:10px}
+.cap-vault-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cap-vault-act input{flex:1 1 120px;min-width:0;min-height:42px;font-size:1.1em;text-align:right;font-variant-numeric:tabular-nums}
+.cap-vault-act>button{min-height:42px;padding:0 18px;display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.cap-chips{display:flex;gap:6px}
+button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);color:var(--halo)}button.ghost-gold:hover:not(:disabled){background:rgba(240,210,138,.1)}
+.cap-vault-note{display:flex;align-items:center;gap:6px;color:var(--mute)}.cap-vault .err{font-size:.85em}
+.cap-chesthead>svg{color:var(--halo);flex:none}
+.cap-col{padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.12)}.cap-col h4{margin-top:4px}
+.cap-row[class*="rar-"]{border-left:3px solid var(--rc)}.cap-row .rtag{margin-left:6px}
+.capital .cap-vault{border-color:rgba(var(--capc),.5);background:radial-gradient(140% 120% at 0 0,rgba(var(--capc),.22),transparent 60%),rgba(255,255,255,.03)}
+@media (max-width:520px){.cap-vault-sum{flex-wrap:wrap}.cap-vault-hand{margin-left:0}.cap-vault-act>button{flex:1}.cap-chips{width:100%}.cap-chips button{flex:1}}
+.cap-col{min-width:0}.cap-col h4 small{margin-left:auto;color:var(--mute);font-weight:400}
+@media (max-width:520px){.capital .cap-head{flex-wrap:wrap;gap:10px}.capital .cap-head>div{flex:1 1 calc(100% - 120px);min-width:0}.cap-emblem{width:44px;height:44px}
+  .capital .cap-head .grow{display:none}.capital .cap-head .cap-gold{order:5}.capital .cap-head button.x{position:absolute;top:10px;right:10px}}
+.structhp{display:flex;align-items:center;gap:10px;margin:6px 0}.structhp small{color:var(--mute)}.structhp .cap-meter{flex:1}

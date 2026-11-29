@@ -12,3 +12,8 @@ test('buildingDraft isole la production ; FIELDS couvre armure, case occupable e
   expect(buildingDraft({ id: 1, data: { production: { bois: 2 } } }).production).toEqual({ bois: 2 });
   for (const k of ['armor', 'occupiable', 'bonus_armor', 'bonus_see', 'bonus_range']) expect(FIELDS.building.some(f => f[0] === k)).toBe(true);
 });
+test('buildingBody : ressources de réparation totale en entiers ≥ 1 ; brouillon repris de la fiche', () => {
+  expect(buildingBody({ name: 'Tour' }, { repair: { bois: '12.7', pierre: 0 } }).repair).toEqual({ bois: 12, pierre: 1 });
+  expect(buildingBody({ name: 'Tour' }, {}).repair).toEqual({});
+  expect(buildingDraft({ repair: { bois: 5 } }).repair).toEqual({ bois: 5 });
+});

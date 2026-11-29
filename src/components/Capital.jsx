@@ -4,7 +4,7 @@ import { Rarity, rarClass, RARITY_LABEL } from './Rarity'; import { CATS, NO_FIL
 import { useState } from 'react'; import { useSelector, useDispatch } from 'react-redux';
 import { Store, ShoppingBag, Package, PlusCircle, Sparkles, X, Coins, ArrowRight, ArrowLeft, Check, Tag, Map as MapIco, Landmark, Flame, Feather } from 'lucide-react';
 import { A } from '../store'; import { useData, useDo } from '../lib/hooks'; import Modal from './Modal'; import { api } from '../lib/api'; import { useRefreshMe } from './GameCanvas';
-import { Tabs, useTab } from './Tabs'; import { worldName } from '../lib/worlds.js';
+import { Tabs, useTab } from './Tabs'; import ChestGold from './ChestGold'; import { worldName } from '../lib/worlds.js';
 /** Thème de chaque capitale (nom, devise, emblème) ; couleurs : classes CSS .cap-<race>. Race inconnue → thème humain. */
 const THEME = {
   human: { name: 'Hôtel de Ville', people: 'Humains', motto: 'Par le fer et la foi, la cité tient bon.', Icon: Landmark },
@@ -24,7 +24,7 @@ function Filters({ f, set }) {
 export default function Capital() {
   const { me } = useSelector(s => s.game), d = useDispatch(), run = useDo(), refresh = useRefreshMe();
   const [shop, ls] = useData(`/shop?characterId=${me.id}`), [mk, lm] = useData(`/market/${me.id}`), [ch, lc] = useData(`/chest/${me.id}`), [inv, li] = useData(`/inventory/${me.id}`);
-  const [price, setPrice] = useState(150), [sell, setSell] = useState(''), [sellQty, setSellQty] = useState(1), [gold, setGold] = useState('');
+  const [price, setPrice] = useState(150), [sell, setSell] = useState(''), [sellQty, setSellQty] = useState(1);
   const all = () => { ls(); lm(); lc(); li(); refresh(); }, act = (f, ok, then) => run(f, () => { all(); then?.(); if (ok) d(A.toast(ok)); });
   const bag = inv?.items.filter(i => !i.equipped_slot && !i.in_chest) ?? [];
   const th = capTheme(me.race), Emblem = th.Icon, world = me.actor?.pos?.map_id ?? 1, hasMap = (me.map_worlds ?? []).includes(world);
@@ -78,21 +78,18 @@ export default function Capital() {
     </section>}
 
     {tab === 'chest' && <section className="cap-pane">
-      <div className="cap-chesthead"><div><b>Coffre personnel</b><small>{ch?.used ?? ch?.items.length ?? 0} / {ch?.size ?? '…'} emplacements</small></div>
+      {ch && <ChestGold ch={ch} onHand={me.gold} move={(amount, then) => act(() => api('/chest/gold', { characterId: me.id, amount }), amount > 0 ? 'Or déposé' : 'Or retiré', then)} />}
+      <div className="cap-chesthead"><Package size={18} aria-hidden="true" /><div><b>Emplacements</b><small>{ch?.used ?? ch?.items.length ?? 0} / {ch?.size ?? '…'} occupés{ch?.max ? ` · max ${ch.max}` : ''}</small></div>
         <span className="cap-meter"><i style={{ '--p': ch ? (100 * (ch.used ?? ch.items.length)) / Math.max(1, ch.size) : 0 }} /></span>
-        <button disabled={!ch || me.gold < ch.nextCost} onClick={() => act(() => api('/chest/expand', { characterId: me.id }), 'Coffre agrandi')}><PlusCircle size={14} /> +1 espace — {ch?.nextCost ?? '…'} or</button></div>
-      {ch && <div className="cap-chestgold" role="group" aria-label="Or du coffre"><Coins size={16} /><span>Or au coffre : <b>{ch.gold}</b> / {ch.goldCap}</span>
-        <input type="number" min="1" placeholder="Montant" value={gold} onChange={e => setGold(e.target.value)} aria-label="Montant d'or" style={{ width: '8em' }} />
-        <button className="sm" disabled={!(Number(gold) > 0) || Number(gold) > me.gold || ch.gold + Number(gold) > ch.goldCap} onClick={() => act(() => api('/chest/gold', { characterId: me.id, amount: Math.trunc(Number(gold)) }), 'Or déposé', () => setGold(''))}>Déposer <ArrowRight size={13} /></button>
-        <button className="sm" disabled={!(Number(gold) > 0) || Number(gold) > ch.gold} onClick={() => act(() => api('/chest/gold', { characterId: me.id, amount: -Math.trunc(Number(gold)) }), 'Or retiré', () => setGold(''))}><ArrowLeft size={13} /> Retirer</button></div>}
+        <button disabled={!ch || me.gold < ch.nextCost || (ch.max && ch.size >= ch.max)} title={ch && me.gold < ch.nextCost ? 'Or porté insuffisant' : ''} onClick={() => act(() => api('/chest/expand', { characterId: me.id }), 'Coffre agrandi')}><PlusCircle size={14} /> +1 emplacement · <Coins size={12} /> {ch?.nextCost ?? '…'}</button></div>
       {filters}
       <div className="cap-cols">
-        <div><h4>Coffre</h4>{ch && !ch.items.length && !ch.resources?.length && <Empty>Votre coffre est vide.</Empty>}
+        <div className="cap-col"><h4><Package size={14} /> Dans le coffre<small>{(ch?.items.length ?? 0) + (ch?.resources?.length ?? 0)}</small></h4>{ch && !ch.items.length && !ch.resources?.length && <Empty>Votre coffre est vide.</Empty>}
           {sumRes(ch?.resources).filter(x => ok({ cat: 'ressource' })).map(x => <div key={x.id} className="cap-row res"><span>{x.name} <small>×{x.qty}</small></span><button className="sm" onClick={() => moveRes(x.id, 'bag')}><ArrowLeft size={13} /> Sac</button></div>)}
-          {ch?.items.filter(ok).map((i, k) => <div key={i.id + '-' + k} className="cap-row"><span>{i.name}</span><button className="sm" onClick={() => act(() => api('/chest/move', { characterId: me.id, itemId: i.id, to: 'bag' }))}><ArrowLeft size={13} /> Sac</button></div>)}</div>
-        <div><h4>Sac</h4>{!bag.length && !inv?.resStacks?.length && <Empty>Votre sac est vide.</Empty>}
+          {ch?.items.filter(ok).map((i, k) => <div key={i.id + '-' + k} className={`cap-row ${rarClass(i.rarity)}`}><span>{i.name}<Rarity r={i.rarity} /></span><button className="sm" onClick={() => act(() => api('/chest/move', { characterId: me.id, itemId: i.id, to: 'bag' }))}><ArrowLeft size={13} /> Sac</button></div>)}</div>
+        <div className="cap-col"><h4><ShoppingBag size={14} /> Dans le sac<small>{bag.length + (inv?.resStacks?.length ?? 0)}</small></h4>{!bag.length && !inv?.resStacks?.length && <Empty>Votre sac est vide.</Empty>}
           {sumRes(inv?.resStacks).filter(x => ok({ cat: 'ressource' })).map(x => <div key={x.id} className="cap-row res"><span>{x.name} <small>×{x.qty}</small></span><button className="sm" disabled={full} title={full ? 'Coffre plein' : ''} onClick={() => moveRes(x.id, 'chest')}>Coffre <ArrowRight size={13} /></button></div>)}
-          {bag.filter(ok).map((b, i) => <div key={b.id + '-' + i} className="cap-row"><span>{b.name}</span><button className="sm" disabled={full} title={full ? 'Coffre plein' : ''} onClick={() => act(() => api('/chest/move', { characterId: me.id, itemId: b.id, to: 'chest' }))}>Coffre <ArrowRight size={13} /></button></div>)}</div>
+          {bag.filter(ok).map((b, i) => <div key={b.id + '-' + i} className={`cap-row ${rarClass(b.rarity)}`}><span>{b.name}<Rarity r={b.rarity} /></span><button className="sm" disabled={full} title={full ? 'Coffre plein' : ''} onClick={() => act(() => api('/chest/move', { characterId: me.id, itemId: b.id, to: 'chest' }))}>Coffre <ArrowRight size={13} /></button></div>)}</div>
       </div>
     </section>}
   </Modal>;

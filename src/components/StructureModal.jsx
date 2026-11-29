@@ -1,4 +1,4 @@
-// Fenêtre d'une structure (migrations 48-49) : état d'activation, éléments d'activation (chacun sa durée ; un élément consommé peut
+// Fenêtre d'une structure (migrations 48-49, 53) : points de structure, régénération, réparation au prorata contre des ressources ; état d'activation, éléments d'activation (chacun sa durée ; un élément consommé peut
 // être payé plusieurs fois), conditions supplémentaires ; porte : portes en face, franchissement et choix de la porte d'arrivée.
 import { useEffect, useState } from 'react'; import Modal from './Modal'; import { api } from '../lib/api'; import { doorLines, activeLine } from '../lib/doors';
 export default function StructureModal({ id, me, close, done, toast }) {
@@ -8,11 +8,17 @@ export default function StructureModal({ id, me, close, done, toast }) {
   const cross = async to => { try { const r = await api('/divine/door', { characterId: me.id, buildingId: id, ...(to ? { toBuildingId: to } : {}) }); if (r.choose) setChoose(r.choose); else { toast(`${st.name} franchie`); done(); } } catch (e) { toast(e.message); } };
   const activate = async el => { try { const r = await api(`/buildings/${id}/activate`, { characterId: me.id, ...(el ? { element: el.index, times: Number(times[el.index] ?? 1) } : {}) });
     toast(`${st.name} activée${r.results?.length ? ` : ${r.results.map(y => `${y.spell} → ${y.effect}`).join(' ; ')}` : ''}`); load(); } catch (e) { toast(e.message); } };
+  const repair = async () => { try { await api(`/buildings/${id}/repair`, { characterId: me.id }); toast(`${st.name} réparée`); load(); } catch (e) { toast(e.message); } };
   return <Modal onClose={close} className="inv small" label={st?.name ?? 'Structure'}>
     {!st ? <p>…</p> : <>
       <h3>{st.name}</h3>
       {st.door && doorLines(st).map((l, i) => <p key={i} className="note">{l}</p>)}
-      {!st.door && <p className="note">{activeLine(st)}</p>}
+      {!st.door && (st.elements.length > 0 || st.conditions) && <p className="note">{activeLine(st)}</p>}
+      {!st.invulnerable && st.hp_max > 0 && <div className="structhp"><span>Structure <b>{st.hp}</b> / {st.hp_max}{st.recovery > 0 && <small> · +{st.recovery}/h</small>}</span>
+        <span className="cap-meter"><i style={{ '--p': (100 * st.hp) / st.hp_max }} /></span></div>}
+      {st.repairable && st.hp < st.hp_max && <div className="item row2"><span>Réparer : {st.repair_cost.map(x => `${x.name} ×${x.qty}`).join(', ')}
+        {st.repair_missing && <><br /><small className="err">{st.repair_missing}</small></>}</span>
+        <button className="primary" disabled={!!st.repair_missing} onClick={repair}>Réparer</button></div>}
       {st.race_note && <p className="note err">{st.race_note}</p>}
       {st.conditions && <p className="note">Conditions en plus : {st.conditions}</p>}
       {st.elements.length > 0 && <><h4>Activer avec</h4>

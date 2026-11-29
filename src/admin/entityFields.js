@@ -23,7 +23,7 @@ export const FIELDS = {
   ],
   building: [
     ['name', 'Nom'], ['kind', 'Type (wall/tower/factory/totem/...)'], ['invulnerable', 'Invulnérable', 'check'], ['visible', 'Visible sur la carte des joueurs', 'check'], ['model', 'Apparence', 'opts', MODELS_OPTS],
-    ['structure', 'Points de vie (structure)', 'number'], ['xp_hit', 'XP gagnée par le joueur à chaque coup porté (structure non invulnérable)', 'number'], ['armor', 'Armure de la structure', 'number'], ['size', 'Taille (cases)', 'number'],
+    ['structure', 'Points de vie (structure)', 'number'], ['recovery', 'Régénération (points de structure rendus par heure ; 0 = aucune)', 'number'], ['xp_hit', 'XP gagnée par le joueur à chaque coup porté (structure non invulnérable)', 'number'], ['armor', 'Armure de la structure', 'number'], ['size', 'Taille (cases)', 'number'],
     ['occupiable', 'Case occupable (un personnage peut s\'y tenir)', 'check'],
     ['bonus_armor', 'Bonus armure (occupant / rayon)', 'number'], ['bonus_magic_armor', 'Bonus armure magique (occupant / rayon)', 'number'], ['bonus_see', 'Bonus vue (occupant / rayon)', 'number'], ['bonus_range', 'Bonus portée à distance (occupant / rayon ; armes à distance seulement)', 'number'],
     ['bonus_radius', 'Rayon des bonus (cases autour ; 0 = seulement l\'occupant d\'une structure occupable)', 'number'],

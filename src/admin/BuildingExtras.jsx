@@ -12,8 +12,6 @@ import { fxSummary } from '../lib/spellFx.js'; import { groupDraft, ELEMENT_KIND
 /** Bloc contrôlé : `draft.occupant_attack` et `draft.production` (fusionnés au corps par `buildingBody`). */
 export function BuildingExtras({ draft, set, resources }) {
   const oa = draft.occupant_attack ?? { melee: true, ranged: true, spell: true }, prod = draft.production ?? {};
-  const [res, setRes] = useState({ id: '', qty: 1 });
-  const nameOf = id => (resources ?? []).find(r => String(r.id) === String(id))?.name ?? id;
   return <div className="bldextras">
     {draft.kind === 'capital' && <><h5>Coffre des joueurs de cette capitale</h5>
       <div className="row"><label className="inlabel">Taille de départ <input type="number" min="1" className="nb" placeholder="10" value={draft.chestStart ?? ''} onChange={e => set('chestStart', e.target.value)} /></label>
@@ -37,12 +35,24 @@ export function BuildingExtras({ draft, set, resources }) {
         <label key={k} className="check"><input type="checkbox" checked={oa[k] !== false} onChange={e => set('occupant_attack', { ...oa, [k]: e.target.checked })} /> {l}</label>)}</div>
       <p className="note">L'occupant reçoit les bonus d'armure, de vue et de portée de la structure.</p></>}
     <h5>Extraction / production (par heure, pour le propriétaire)</h5>
-    <div className="row add"><Pick options={resources ?? []} value={res.id} onPick={v => setRes({ ...res, id: v })} labelOf={o => o.name} placeholder="— Ressource —" />
-      <input type="number" min="1" className="nb" value={res.qty} onChange={e => setRes({ ...res, qty: e.target.value })} /><small>/ h</small>
-      <button className="sm" disabled={!res.id} onClick={() => set('production', { ...prod, [res.id]: Math.max(1, Number(res.qty) || 1) })}><Plus size={14} /> Ajouter</button></div>
-    {Object.keys(prod).length ? <div className="chips">{Object.entries(prod).map(([k, q]) => <span key={k} className="chip on">{nameOf(k)} {q}/h
-      <button className="x-in" onClick={() => { const n = { ...prod }; delete n[k]; set('production', n); }}>×</button></span>)}</div> : <Empty>Aucune production.</Empty>}
+    <ResQty list={prod} set={v => set('production', v)} resources={resources} unit="/ h" empty="Aucune production." />
+    <h5>Réparation par les joueurs</h5>
+    <p className="note">Ressources d'une réparation totale (de 1 point de structure au maximum). Le jeu en demande une part proportionnelle
+      aux points manquants (arrondie au supérieur). Aucune ressource = la structure ne se répare pas (la régénération horaire reste possible).</p>
+    <ResQty list={draft.repair ?? {}} set={v => set('repair', v)} resources={resources} empty="Pas de réparation par les joueurs." />
   </div>;
+}
+
+/** Liste « ressource → quantité » (production horaire, réparation). */
+function ResQty({ list, set, resources, unit = '', empty }) {
+  const [res, setRes] = useState({ id: '', qty: 1 }), nameOf = id => (resources ?? []).find(r => String(r.id) === String(id))?.name ?? id;
+  return <>
+    <div className="row add"><Pick options={resources ?? []} value={res.id} onPick={v => setRes({ ...res, id: v })} labelOf={o => o.name} placeholder="— Ressource —" />
+      <input type="number" min="1" className="nb" value={res.qty} onChange={e => setRes({ ...res, qty: e.target.value })} />{unit && <small>{unit}</small>}
+      <button className="sm" disabled={!res.id} onClick={() => set({ ...list, [res.id]: Math.max(1, Number(res.qty) || 1) })}><Plus size={14} /> Ajouter</button></div>
+    {Object.keys(list).length ? <div className="chips">{Object.entries(list).map(([k, q]) => <span key={k} className="chip on">{nameOf(k)} {q}{unit}
+      <button className="x-in" onClick={() => { const n = { ...list }; delete n[k]; set(n); }}>×</button></span>)}</div> : <Empty>{empty}</Empty>}
+  </>;
 }
 
 /** Sorts liés au bâtiment (enregistrés immédiatement). */
