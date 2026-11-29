@@ -6,7 +6,6 @@ import { useDispatch } from 'react-redux';
 import { Ad } from '../store/admin.js';
 import { api } from '../lib/api.js';
 import { Search, matches, Empty, confirmDel } from './ui.jsx';
-import { ShopFields, shopLabel } from './shop.jsx';
 import { SpellEffects } from './SpellFx.jsx'; import { fxDraft, fxBody, fxSummary } from '../lib/spellFx.js';
 import { RARITIES, RARITY_LABEL, USABLE_KINDS, USABLE_LABEL, usableBadge } from './rarity.js';
 
@@ -35,7 +34,7 @@ export default function SpellsTab() {
       const body = { ...f };
       Object.keys(body).forEach(k => { if (body[k] === '') delete body[k]; });
       body.usableBy = f.usableBy;
-      body.shop = !!f.shop; body.shopRaces = f.shop ? f.shop_races : []; delete body.shop_races; body.effects = fxBody(f.fx); delete body.fx;
+      body.shop = false; body.shopRaces = []; delete body.shop_races; body.effects = fxBody(f.fx); delete body.fx;
       if (edit === 'new') await api('/admin/content/spells', body, 'POST');
       else await api(`/admin/content/spells/${edit}`, body, 'PUT');
       d(Ad.ok(edit === 'new' ? 'Sort créé' : 'Sort mis à jour')); setEdit(null); load();
@@ -79,7 +78,7 @@ export default function SpellsTab() {
               <button key={k} className={`chip${f.usableBy.includes(k) ? ' on' : ''}`} onClick={() => setU(k)}>{USABLE_LABEL[k]}</button>)}
             </div>
             <p className="note">Rien de coché = tout le monde peut l'apprendre.</p></div>
-          <ShopFields f={f} set={setF} races={races} what="le sort" />
+          <p className="note">Un sort ne se vend pas : il s'apprend. Pour le vendre en boutique ou au marché, créez son parchemin (section Parchemins) et mettez le parchemin en vente (section Objets).</p>
           <div className="cell span-all"><SpellEffects fx={f.fx} set={fx => setF(x => ({ ...x, fx }))} /></div>
         </div>
         <div className="actions">
@@ -88,7 +87,7 @@ export default function SpellsTab() {
         </div>
       </div>}
       <div className="tablewrap"><table><thead><tr>
-        <th>Nom</th><th>Genre</th><th>Rareté</th><th>Énergie</th><th>Dégâts</th><th>Durée</th><th>Apprenable par</th><th>Appris par</th><th>Boutique</th><th />
+        <th>Nom</th><th>Genre</th><th>Rareté</th><th>Énergie</th><th>Dégâts</th><th>Durée</th><th>Apprenable par</th><th>Appris par</th><th />
       </tr></thead><tbody>
         {view.map(r => <tr key={r.id} className={edit === r.id ? 'sel' : ''}>
           <td><b>{r.name}</b> <button className="sm" onClick={() => edit === r.id ? setEdit(null) : open(r)}>{edit === r.id ? 'Fermer' : 'Éditer'}</button></td>
@@ -99,7 +98,6 @@ export default function SpellsTab() {
           <td>{r.duration_h ? `${r.duration_h} h` : '—'}</td>
           <td className="ux">{usableBadge(r.usable_by)}</td>
           <td>{r.learners ? `${r.learners} joueur(s)` : '—'}</td>
-          <td>{shopLabel(r.shop, r.shop_races, races)}</td>
           <td><button className="sm danger" onClick={() => del(r)}>Suppr.</button></td>
         </tr>)}</tbody></table></div>
       {!view.length && <Empty>{rows.length ? 'Aucun résultat pour cette recherche.' : 'Aucun élément dans cette catégorie.'}</Empty>}

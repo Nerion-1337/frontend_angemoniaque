@@ -20,11 +20,11 @@ describe('Activation des structures, filtres, zones de paix', () => {
       { kind: 'xp', ref: null, qty: 500, hours: 1, consume: false },
     ]);
   });
-  test('filtres : catégorie et rareté (absente = commun) ; boutique triée par prix, sorts compris', () => {
+  test('filtres : catégorie et rareté (absente = commun) ; boutique triée par prix, sans sort (parchemins seulement)', () => {
     const sword = { cat: 'objet', rarity: 'rare' }, res = { cat: 'ressource' };
     expect(passes(sword, NO_FILTER)).toBe(true); expect(passes(sword, { cat: 'sort', rar: 'all' })).toBe(false);
     expect(passes(sword, { cat: 'all', rar: 'rare' })).toBe(true); expect(passes(res, { cat: 'ressource', rar: 'commun' })).toBe(true); expect(passes(res, { cat: 'all', rar: 'rare' })).toBe(false);
-    expect(shopEntries({ items: [{ id: 1, name: 'B', price: 20 }], spells: [{ id: 1, name: 'A', price: 5 }] }).map(e => `${e.type}${e.id}`)).toEqual(['spell1', 'item1']);
+    expect(shopEntries({ items: [{ id: 1, name: 'B', price: 20 }, { id: 2, name: 'Parchemin : A', price: 5 }], spells: [{ id: 1, name: 'A', price: 5 }] }).map(e => `${e.type}${e.id}`)).toEqual(['item2', 'item1']);   // jamais de sort : son parchemin
   });
   test('zones de paix : attaquant ou cible dedans → raison ; la structure elle-même hors de sa zone ; sorts offensifs', () => {
     const z = [{ id: 9, name: 'Tour', x: 10, y: 10, r: 2 }];

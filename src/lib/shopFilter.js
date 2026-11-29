@@ -1,7 +1,8 @@
 // Filtres de l'Hôtel de ville (2026-11-28) : catégorie (fournie par le serveur, `cat`) et rareté, sur la boutique, le marché et le coffre.
-export const CATS = [['all', 'Tout'], ['sort', 'Sorts'], ['objet', 'Objets'], ['structure', 'Structures'], ['invocation', 'Invocations'], ['ressource', 'Ressources']];
+// Un sort s'apprend : « Sorts » et « Invocations » désignent leurs PARCHEMINS (objets), seuls vendables (migration 52).
+export const CATS = [['all', 'Tout'], ['sort', 'Parchemins de sort'], ['objet', 'Objets'], ['structure', 'Parchemins de structure'], ['invocation', 'Parchemins d\'invocation'], ['ressource', 'Ressources']];
 export const NO_FILTER = { cat: 'all', rar: 'all' };
 /** Vrai si l'entrée passe le filtre (rareté absente = commun). */
 export const passes = (x, f = NO_FILTER) => (f.cat === 'all' || x.cat === f.cat) && (f.rar === 'all' || (x.rarity || 'commun') === f.rar);
-/** Boutique : objets et sorts dans une seule liste, triés par prix. */
-export const shopEntries = shop => [...(shop?.items ?? []).map(i => ({ ...i, type: 'item' })), ...(shop?.spells ?? []).map(s => ({ ...s, type: 'spell' }))].sort((a, b) => a.price - b.price || a.name.localeCompare(b.name));
+/** Boutique : objets (parchemins compris), triés par prix. */
+export const shopEntries = shop => (shop?.items ?? []).map(i => ({ ...i, type: 'item' })).sort((a, b) => a.price - b.price || a.name.localeCompare(b.name));
