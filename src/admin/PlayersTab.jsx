@@ -1,7 +1,7 @@
 // Section admin « Joueurs » : onglet Personnages (liste paginée par race : pseudo, rang, position, XP, or) et onglet Comptes
 // (tous les comptes, même sans personnage ; un compte cliqué → ses personnages seulement),
 // et fiche éditable : caractéristiques, XP, or, rang ; objets (équipés / sac / coffre-fort), sorts,
-// bâtiments et objets divins possédés.
+// bâtiments, objets divins et invocations (caractéristiques, sorts individuels, équipement du type) possédés.
 import { useEffect, useState } from 'react'; import { WORLDS } from '../lib/worlds.js';
 import { useDispatch } from 'react-redux';
 import { Ad } from '../store/admin.js';
@@ -9,7 +9,7 @@ import { api } from '../lib/api.js';
 import { Plus, Trash2, Save, ArrowLeft } from 'lucide-react'; import Pager from '../components/Pager.jsx';
 import Pick from './Pick.jsx';
 import { Search, Empty, confirmDel } from './ui.jsx';
-import { RACE_LABEL, PLACE_LABEL, STAT_GROUPS, statDiff, posLabel } from './players.js';
+import { RACE_LABEL, PLACE_LABEL, STAT_GROUPS, statDiff, posLabel, SUMMON_FIELDS, summonDiff } from './players.js';
 
 const PER = 20;
 const ROLE_LABEL = { player: 'Joueur', mod: 'Modérateur', admin: 'Administrateur' };
@@ -74,7 +74,29 @@ function Characters({ account }) {
   </>;
 }
 
-const TABS = [['stats', 'Caractéristiques'], ['items', 'Objets'], ['spells', 'Sorts'], ['buildings', 'Structures'], ['divine', 'Objets divins']];
+/** Une invocation du joueur : caractéristiques (valeurs absolues), sorts individuels (ajout / retrait ; ceux du type en lecture), équipement du type. */
+function SummonEditor({ owner, s, spells, run }) {
+  const [f, setF] = useState(s), [ns, setNs] = useState(''), [mode, setMode] = useState('active'), diff = summonDiff(s, f), base = `/admin/players/${owner}/summons/${s.id}`;
+  useEffect(() => { setF(s); }, [s]);   // corps de bloc
+  return <div className="apanel">
+    <div className="headrow"><h4>{s.name}</h4><small>{s.type_name ?? 'sans type'} · {s.reserve ? 'en réserve' : posLabel(s)}</small></div>
+    <div className="form"><div className="fcell"><small>Nom</small><input value={f.name ?? ''} maxLength={40} onChange={e => setF({ ...f, name: e.target.value })} /></div>
+      {SUMMON_FIELDS.map(([k, l]) => <div key={k} className="fcell"><small>{l}</small><input type="number" min="0" value={f[k] ?? ''} onChange={e => setF({ ...f, [k]: e.target.value })} /></div>)}</div>
+    <div className="actions"><small>{Object.keys(diff).length ? `${Object.keys(diff).length} champ(s) modifié(s)` : 'Aucune modification'}</small><span className="grow" />
+      <button className="primary" disabled={!Object.keys(diff).length} onClick={run(() => api(base, diff, 'PUT'), 'Invocation enregistrée')}><Save size={14} /> Enregistrer</button></div>
+    <h4>Sorts</h4>
+    <div className="row add"><Pick options={spells} value={ns} onPick={setNs} labelOf={o => o.name} placeholder="— Sort individuel —" />
+      <select value={mode} onChange={e => setMode(e.target.value)}><option value="active">Actif (à lancer)</option><option value="passive">Passif (en continu)</option></select>
+      <button className="sm" onClick={run(() => { if (!ns) throw new Error('Choisir un sort'); return api(`${base}/spells`, { spellId: Number(ns), mode }, 'POST'); }, 'Sort ajouté')}><Plus size={14} /> Ajouter</button></div>
+    {s.spells.length ? <div className="chips">{s.spells.map(x => <span key={`${x.own}${x.spell_id}`} className={`chip${x.own ? ' on' : ''}`} title={x.own ? 'Sort individuel' : 'Sort du type (modifiable dans Monstres)'}>
+      {x.name}<small> · {x.mode === 'passive' ? 'passif' : 'actif'}{x.own ? '' : ' · du type'}</small>
+      {x.own && <button className="x-in" title="Retirer" onClick={run(() => api(`${base}/spells/${x.spell_id}`, undefined, 'DELETE'), 'Sort retiré')}>×</button>}</span>)}</div> : <Empty>Aucun sort.</Empty>}
+    <h4>Équipement</h4>
+    {s.equips.length ? <div className="chips">{s.equips.map(e => <span key={e.slot} className="chip">{e.name}<small> · {e.slot}</small></span>)}</div> : <Empty>Aucun équipement.</Empty>}
+    {s.equips.length > 0 && <small className="hint">Équipement du type (modifiable dans Monstres) : commun à toutes ses invocations.</small>}
+  </div>;
+}
+const TABS = [['stats', 'Caractéristiques'], ['items', 'Objets'], ['spells', 'Sorts'], ['buildings', 'Structures'], ['divine', 'Objets divins'], ['summons', 'Invocations']];
 /** Fiche d'un joueur : onglets d'édition. */
 function PlayerSheet({ id, close, onSaved }) {
   const d = useDispatch(), [p, setP] = useState(null), [tab, setTab] = useState('stats'), [form, setForm] = useState({}), [cat, setCat] = useState(null), [free, setFree] = useState([]);
@@ -143,6 +165,8 @@ function PlayerSheet({ id, close, onSaved }) {
       {p.buildings.map(b => <tr key={b.id}><td><b>{b.name}</b> <small>n°{b.id}</small></td><td>{b.kind}</td><td>{b.structure}</td><td>{posLabel(b)}</td>
         <td><button className="sm danger" title="Détruire" onClick={delWith(`la structure « ${b.name} »`, `/admin/players/${id}/buildings/${b.id}`, 'Structure supprimée')}><Trash2 size={13} /></button></td></tr>)}
     </tbody></table></div> : <Empty>Aucune structure.</Empty>)}
+
+    {tab === 'summons' && (p.summons.length ? p.summons.map(s => <SummonEditor key={s.id} owner={id} s={s} spells={cat?.spells ?? []} run={run} />) : <Empty>Aucune invocation.</Empty>)}
 
     {tab === 'divine' && <>
       <div className="row add"><Pick options={free} value={nd} onPick={setNd} labelOf={o => `${o.item_name ?? o.kind} · n°${o.id}${o.guardian ? ` (gardé par ${o.guardian})` : ''}`} placeholder="— Exemplaire libre —" />

@@ -15,7 +15,7 @@ _Généré par `kb overview` — ne pas éditer ici ; notes manuelles dans `.kb/
 - build : `npm run build`
 - kb : backend d'embedding `hash` (offline) dans `.kb/config.json`
 
-## Features (46)
+## Features (47)
 - **account-ui** [done] (.kb/cards/account-ui.md) Compte : onglets Personnages / Compte (écran de choix et paramètres du jeu) ; admin Joueurs : onglet Comptes — Gérer personnages et compte au même endroit, avant et pendant le jeu ; l'admin retrouve les comptes sans personnage. — files: src/components/CharManager.jsx, src/components/AccountSettings.jsx, src/components/CharCard.jsx, src/components/Login.jsx (+2)
 - **admin-dashboard** [done] (.kb/cards/admin-dashboard.md) Admin dashboard (Étape 2 phase 1) : shell + éditeurs d'entités génériques — Back-office d'administration (`src/admin/`, route `#admin`) : application plein écran à sections (Pilotage, Joueurs, Races & Rangs, Monstres (dont les types montables), Objets, Sorts, Parchemins, Case — files: src/admin/index.jsx, src/admin/Dashboard.jsx, src/admin/StructuresTab.jsx, src/admin/EntityRules.jsx (+6)
 - **admin-login-nav** [done] (.kb/cards/admin-login-nav.md) Connexion admin : redirection vers l'interface admin (#admin) — Après une connexion ou une inscription réussie, un compte admin arrive directement sur `#admin` ; un joueur reste sur la sélection de personnage. — files: src/lib/postAuth.js, src/components/Login.jsx, test/postAuth.test.js
@@ -60,8 +60,9 @@ _Généré par `kb overview` — ne pas éditer ici ; notes manuelles dans `.kb/
 - **struct-activation-ui** [done] (.kb/cards/struct-activation-ui.md) Fenêtre de structure (éléments d'activation), onglet Interactions, attaques grisées en zone de paix, Hôtel de ville filtré, admin des éléments — Interface du lot du 2026-11-28 (suite, migration 49). — files: src/components/StructureModal.jsx, src/lib/peace.js, src/lib/usePeaceZones.js, src/lib/shopFilter.js (+9)
 - **struct-repair-ui** [done] (.kb/cards/struct-repair-ui.md) Admin structures : régénération et réparation ; fenêtre de structure : points et bouton Réparer — Régler en admin la régénération et les ressources de réparation ; le joueur voit les points de structure et répare. — files: src/admin/BuildingExtras.jsx, src/admin/building.js, src/admin/entityFields.js, src/components/StructureModal.jsx
 - **struct-types-ui** [done] (.kb/cards/struct-types-ui.md) Admin Structures (Types / Sur les cartes, valeurs individuelles), coffre en or, apparence 3D des structures — Interface du lot du 2026-11-28 (3, migration 50). — files: src/admin/StructuresTab.jsx, src/admin/building.js, src/admin/BuildingExtras.jsx, src/admin/entityFields.js (+6)
+- **summon-reserve-ui** [done] (.kb/cards/summon-reserve-ui.md) Invocations en réserve (jeu), invocations dans la fiche admin, joueurs sur la carte du monde — Rappeler une invocation sans la perdre ; l'éditer depuis l'admin ; voir les autres joueurs sur la carte si sa race en a le droit. — files: src/components/Panels.jsx, src/admin/PlayersTab.jsx, src/admin/players.js, src/admin/RulesTab.jsx (+1)
 - **terrain-map-3d** [done] (.kb/cards/terrain-map-3d.md) 3D map view: procedural terrain/relief mirrors, Three.js scene, tile interactions — Rendu client du monde : miroir exact du modèle du back (carte 1 dessinée, monde 2 par zones, carte 3 générée), règles d'énergie et de l'invocation montée pour les estimations, scène 3D, carte de case, — files: src/lib/terrain.js, src/lib/humanMap.js, src/lib/resources.js, src/lib/energy.js (+12)
 - **world2-angel-demon** [done] (.kb/cards/world2-angel-demon.md) Monde Anges & Démons (UI) : sol par zone, ressources visibles, eau teintée, légende — Rendu du monde 2 (Anges & Démons), copie exacte de la logique du back : ce qui est dessiné sur une case est ce qu'on y récolte. — files: src/lib/world2.js, src/lib/resources2.js, src/lib/angelDemonMap.js, src/lib/relief.js (+3)
 
 ## File map
-- … 176 autres fichiers (utiliser `kb search`)
+- … 177 autres fichiers (utiliser `kb search`)

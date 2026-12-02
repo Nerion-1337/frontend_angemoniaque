@@ -1,4 +1,5 @@
-// Section admin « Règles générales » (migration 48) : perte à la mort, bonus des portes ouvertes par camp.
+// Section admin « Règles générales » (migration 48) : perte à la mort, bonus des portes ouvertes par camp ; races qui voient les autres
+// joueurs sur leur carte du monde (migration 56).
 import { useEffect, useState } from 'react'; import { useDispatch } from 'react-redux'; import { Save } from 'lucide-react';
 import { api } from '../lib/api.js'; import { Ad } from '../store/admin.js'; import { STAT_LABEL } from './faithPact.js'; import { FACTION_FR, rulesBody } from './rules.js';
 export default function RulesTab() {
@@ -12,6 +13,10 @@ export default function RulesTab() {
       <div className="form"><div className="cell"><small>Perte à la mort : % de l'XP non dépensée et de l'or porté</small>
         <input type="number" min="0" max="100" value={r.death_loss_pct} onChange={e => setR({ ...r, death_loss_pct: e.target.value })} /></div></div>
       <p className="note">Le joueur mort arrive au Royaume des Morts, autour de la porte centrale qui le ramène dans son monde.</p></div>
+    <div className="apanel"><h4>Carte du monde</h4>
+      <p className="note">Races dont les joueurs voient la position des autres joueurs (point à la couleur de leur race) sur leur carte du monde.</p>
+      <div className="row wrap">{(r.races ?? []).map(x => { const on = (r.map_players ?? []).includes(x.key);
+        return <label key={x.key} className="check"><input type="checkbox" checked={on} onChange={() => setR({ ...r, map_players: on ? r.map_players.filter(k => k !== x.key) : [...(r.map_players ?? []), x.key] })} /> {x.name}</label>; })}</div></div>
     {['demon', 'angel'].map(f => <div key={f} className="apanel"><h4>Bonus des portes ouvertes — {FACTION_FR[f]}</h4>
       <p className="note">Tant que la porte des {FACTION_FR[f]} ET au moins une porte des Hommes qui mène chez eux sont activées, chaque {f === 'demon' ? 'Démon' : 'Ange'} et chaque Humain
         en pacte avec l'un d'eux reçoit ces bonus (0 = aucun). Retirés dès qu'un des deux côtés se ferme.</p>

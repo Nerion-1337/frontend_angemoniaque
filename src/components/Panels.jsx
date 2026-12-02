@@ -81,7 +81,8 @@ export function FaithPanel() {
 const LOCO_FR = { land: 'terrestre', air: 'volante', water: 'aquatique' };
 /** Délai restant lisible (secondes → « 1 h 05 » / « 12 min »). */
 export { fmtWait };   // lib/time.js
-/** Invocations (créées par un sort) : contrôler, renvoyer, et MONTER dessus si leur type est montable (case voisine du héros) ;
+/** Invocations (créées par un sort) : contrôler, rappeler (en réserve : vie, énergie et sorts gardés, régénérée chaque heure ; migration 56),
+ *  faire revenir, libérer, et MONTER dessus si leur type est montable (case voisine du héros) ;
  *  montée, elle porte le héros : ses déplacements et ses capacités consomment son énergie (migration 43). */
 export function MountsPanel() {
   const { me } = useSelector(s => s.game), run = useDo(), refresh = useRefreshMe(), act = f => run(f, refresh);
@@ -90,19 +91,22 @@ export function MountsPanel() {
   const control = id => act(() => api('/summons/control', { characterId: me.id, summonId: ctlOf(id) ? null : id }));
   return <Panel title="Invocations" wide>
     <div className="crhead"><p className="note">Une créature s'invoque par un sort, à côté de vous. Vous pouvez la contrôler (elle se déplace et lance ses capacités avec sa propre énergie). Si son type est montable, vous pouvez monter dessus (depuis une case voisine, ou dès le lancer du sort) : vos déplacements et ses capacités consomment alors son énergie. Volante : 1 énergie par case, au niveau +6.</p>
-      <span className="pill">Invoquées : {me.summons.length} / {me.maxSummons}</span></div>
+      <span className="pill">Invoquées : {me.summons.length} / {me.maxSummons}{me.summons.some(s => s.reserve) && ` (dont ${me.summons.filter(s => s.reserve).length} en réserve)`}</span></div>
     {!me.summons.length && <p className="empty">Aucune créature invoquée. Les sorts d'invocation se lancent depuis « Actions › Sorts ».</p>}
     {me.summons.map(s => { const ctl = ctlOf(s.id), loco = (s.locomotion ?? []).map(l => LOCO_FR[l] ?? l).join(' · ') || 'terrestre', fly = (s.locomotion ?? []).includes('air');
       return <div key={s.id} className={`item mount${s.ridden ? ' riding' : ' called'}`}>
-      <div className="head"><span className="row"><CreatureIcon c={s} size={34} /><b>{s.name}</b></span><span className="pill">{s.ridden ? 'Montée' : ctl ? 'Invoquée · contrôlée' : 'Invoquée'}</span></div>
+      <div className="head"><span className="row"><CreatureIcon c={s} size={34} /><b>{s.name}</b></span><span className="pill">{s.reserve ? 'En réserve' : s.ridden ? 'Montée' : ctl ? 'Invoquée · contrôlée' : 'Invoquée'}</span></div>
       <small>{loco} · {s.mountable ? 'peut être montée' : 'ne se monte pas'}{s.x != null && ` · (${s.x}, ${s.y})`}</small>
       <KV items={[['Vie', `${s.hp_current}/${s.hp_max}`], ['Énergie', `${s.energy_current}/${s.energy_max}`], ['Régén.', `+${s.recovery}/h`], ...(s.mountable ? [['Taille', `${s.size ?? 1} (+${fly ? 6 : s.size ?? 1} vue / portée montée)`]] : []), ['Force', s.strength], ['Agilité', s.agility], ['Dégâts', s.damage], ['Armure', `${s.armor}/${s.magic_armor ?? 0}`]]} />
       <div className="row">
-        {s.ridden ? <button className="danger" onClick={() => act(() => api('/summons/dismount', { characterId: me.id }))}>Descendre</button>
+        {s.reserve ? <><button className="primary" onClick={() => act(() => api(`/summons/${s.id}/return`, { characterId: me.id }))}>Faire revenir</button>
+            <button className="danger" onClick={() => act(() => api(`/summons/${s.id}/dismiss`, { characterId: me.id }))}>Libérer</button></>
+          : s.ridden ? <button className="danger" onClick={() => act(() => api('/summons/dismount', { characterId: me.id }))}>Descendre</button>
           : <>{s.mountable && hero && !riding && <button className="primary" disabled={!near(s)} title={near(s) ? '' : 'Approchez-vous (case voisine)'} onClick={() => act(() => api('/summons/ride', { characterId: me.id, summonId: s.id }))}>Monter dessus</button>}
             <button className={s.mountable ? '' : 'primary'} onClick={() => control(s.id)}>{ctl ? `Revenir sur ${me.pseudo}` : 'Contrôler'}</button>
-            <button className="danger" onClick={() => act(() => api(`/summons/${s.id}/dismiss`, { characterId: me.id }, 'POST'))}>Renvoyer</button></>}
-      </div>{s.mountable && !s.ridden && hero && !riding && !near(s) && <small className="note">Pour monter dessus, rejoignez une case voisine de la créature.</small>}</div>; })}
+            <button onClick={() => act(() => api(`/summons/${s.id}/recall`, { characterId: me.id }))} title="Elle quitte la carte et garde sa vie, son énergie et ses sorts ; elle se régénère en attendant">Rappeler</button>
+            <button className="danger" onClick={() => act(() => api(`/summons/${s.id}/dismiss`, { characterId: me.id }))}>Libérer</button></>}
+      </div>{s.reserve && <small className="note">En réserve : elle reviendra à côté de vous avec sa vie et son énergie, plus sa régénération par heure écoulée.</small>}{s.mountable && !s.reserve && !s.ridden && hero && !riding && !near(s) && <small className="note">Pour monter dessus, rejoignez une case voisine de la créature.</small>}</div>; })}
   </Panel>;
 }
 
@@ -175,10 +179,15 @@ export function ActionsPanel() {
 
 /** Ressources présentes sur la carte : { id: nombre de cases } (carte des ressources, amélioration de l'Hôtel de ville). */
 export const mapResources = (mapId, w, h) => { const n = {}; for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { const id = terrain(i, j, mapId).resourceId; if (id) n[id] = (n[id] ?? 0) + 1; } return n; };
+/** Couleur des autres joueurs sur la carte du monde : celle de leur race (comme les pseudos de la messagerie). */
+const RACE_DOT = { human: '#d9b47a', demon: '#ec623c', angel: '#bfe4ff', nephilim: '#b28cff' }, RACE_FR = { human: 'Humains', demon: 'Démons', angel: 'Anges', nephilim: 'Néphilims' };
 const RES_INFO = Object.fromEntries([...RESOURCES, ...RESOURCES2, ...RESOURCES3].map(r => [r.id, r]));
 export function WorldPanel() {
   const { me } = useSelector(s => s.game), d = useDispatch(), P = me.actor.pos, zones = usePeaceZones(P.map_id), [lm] = useData(`/map/${P.map_id}/landmarks`), cv = useRef(), base = useRef(), hl = useRef(), [view, setView] = useState({ z: 1, x: 0, y: 0 }), drag = useRef(null), S = 720;
-  const [focus, setFocus] = useState(null), up = (me.map_worlds ?? []).includes(P.map_id);   // carte des ressources de CE monde (migration 38)
+  const [focus, setFocus] = useState(null), up = (me.map_worlds ?? []).includes(P.map_id), [others, setOthers] = useState([]);
+  useEffect(() => {   // autres joueurs (règle « map_players » de la race, migration 56) : relus toutes les 30 s
+    if (!me.map_players) { setOthers([]); return; }
+    const f = () => api(`/map/${P.map_id}/players?characterId=${me.id}`).then(setOthers).catch(() => setOthers([])); f(); const t = setInterval(f, 30000); return () => clearInterval(t); }, [me.map_players, P.map_id]);   // carte des ressources de CE monde (migration 38)
   const found = useMemo(() => (up ? Object.entries(mapResources(P.map_id, P.width, P.height)).sort((a, b) => b[1] - a[1]) : []), [up, P.map_id]);
   useEffect(() => { setFocus(null); }, [P.map_id]);
   useEffect(() => {   // calque de mise en valeur : tout est assombri sauf les cases de la ressource choisie
@@ -195,7 +204,8 @@ export function WorldPanel() {
     for (const z of zones) { g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1.5; g.setLineDash([5, 4]); g.strokeRect(X(z.x - z.r - 0.5), Y(z.y - z.r - 0.5), (2 * z.r + 1) * k, (2 * z.r + 1) * k); g.setLineDash([]); }
     g.font = '700 16px Cinzel, Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 4; g.strokeStyle = 'rgba(8,8,16,.92)';
     for (const [t, tx, ty, c] of [['N', S / 2, 16, '#f0d28a'], ['S', S / 2, S - 16, '#ffffff'], ['O', 16, S / 2, '#ffffff'], ['E', S - 16, S / 2, '#ffffff']]) { g.strokeText(t, tx, ty); g.fillStyle = c; g.fillText(t, tx, ty); }   // points cardinaux (carte fixe : Nord en haut)
-    g.fillStyle = '#ff4d4d'; g.beginPath(); g.arc(X(P.x), Y(P.y), 5, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); }, [view, lm, zones, P.x, P.y]);
+    for (const o of others) { g.fillStyle = RACE_DOT[o.race] ?? '#cccccc'; g.beginPath(); g.arc(X(o.x), Y(o.y), 3.5, 0, 7); g.fill(); g.strokeStyle = '#000'; g.lineWidth = 1; g.stroke(); }
+    g.fillStyle = '#ff4d4d'; g.beginPath(); g.arc(X(P.x), Y(P.y), 5, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); }, [view, lm, zones, P.x, P.y, others]);
   const zoomAt = (f, px = S / 2, py = S / 2) => setView(v => { const z = Math.min(14, Math.max(0.5, v.z * f)), r = z / v.z; return { z, x: px - (px - v.x) * r, y: py - (py - v.y) * r }; });
   const pt = e => { const b = cv.current.getBoundingClientRect(); return [(e.clientX - b.left) * S / b.width, (e.clientY - b.top) * S / b.height]; };
   const onWheel = e => { e.preventDefault(); const [px, py] = pt(e); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, px, py); };
@@ -205,7 +215,7 @@ export function WorldPanel() {
     <span className="row"><button onClick={() => zoomAt(0.8)} title="Dézoomer" aria-label="Dézoomer"><ZoomOut size={16} /></button><button onClick={() => zoomAt(1.25)} title="Zoomer" aria-label="Zoomer"><ZoomIn size={16} /></button><button onClick={() => setView({ z: 1, x: 0, y: 0 })}><Maximize size={14} /> Tout voir</button><button onClick={center}><Crosshair size={14} /> Me centrer</button><button className="x2" onClick={() => d(A.setPanel(null))} aria-label="Fermer"><X size={14} /></button></span></div>
     <div className="wmbody"><canvas ref={cv} width={S} height={S} className="wmcanvas" onPointerDown={e => { drag.current = { p: pt(e), v: view }; e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={e => { if (drag.current) { const [px, py] = pt(e); setView({ ...drag.current.v, x: drag.current.v.x + px - drag.current.p[0], y: drag.current.v.y + py - drag.current.p[1] }); } }} onPointerUp={() => { drag.current = null; }} />
       <MapLegend mapId={P.map_id} pick={up ? { has: Object.fromEntries(found), focus, toggle: id => setFocus(f => (f === id ? null : id)) } : null} /></div>
-    <div className="legend">{(P.map_id === 2 ? [] : [['#4a7a46', 'Plaines'], ['#c9a86a', 'Terres arides'], ['#e6eef7', 'Glaces'], ['#3a3548', 'Pics d’éther'], ['#d9481f', 'Volcan'], ['#77777f', 'Massifs'], ['#2d5a30', 'Forêts'], ['#4aa0b0', 'Eau peu profonde'], ['#1b3f7a', 'Eau profonde']]).map(([c, t]) => <Dot key={t} c={c} t={t} />)}<Dot c="#ffd166" t="Capitale" /><Dot c="#b070ff" t="Portes" /><Dot c="#ff4d4d" t="Vous" />{P.map_id === 1 && <Dot c="#ffffff" t="Zone sacrée (JcJ interdit)" />}</div>
+    <div className="legend">{(P.map_id === 2 ? [] : [['#4a7a46', 'Plaines'], ['#c9a86a', 'Terres arides'], ['#e6eef7', 'Glaces'], ['#3a3548', 'Pics d’éther'], ['#d9481f', 'Volcan'], ['#77777f', 'Massifs'], ['#2d5a30', 'Forêts'], ['#4aa0b0', 'Eau peu profonde'], ['#1b3f7a', 'Eau profonde']]).map(([c, t]) => <Dot key={t} c={c} t={t} />)}<Dot c="#ffd166" t="Capitale" /><Dot c="#b070ff" t="Portes" /><Dot c="#ff4d4d" t="Vous" />{me.map_players && Object.entries(RACE_DOT).map(([k, c]) => <Dot key={k} c={c} t={RACE_FR[k]} />)}{P.map_id === 1 && <Dot c="#ffffff" t="Zone sacrée (JcJ interdit)" />}</div>
     <small>Molette : zoom · glisser : déplacer · cadre bleu : votre vision ({me.actor.see} cases) autour de ({P.x}, {P.y}).{!up && ' La carte des ressources de ce monde s\'achète à l\'Hôtel de ville de ce monde ou s\'ouvre avec son parchemin.'}</small></Modal>;
 }
 

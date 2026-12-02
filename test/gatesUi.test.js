@@ -16,8 +16,11 @@ describe('Portes, règles générales, réapparition des structures', () => {
   });
   test('règles générales : % borné, bonus entiers non nuls seulement', () => {
     expect(rulesBody({ death_loss_pct: '130', gate_bonus: { demon: { strength: '3', agility: '0' }, angel: { see: '2.7' } } }))
-      .toEqual({ death_loss_pct: 100, gate_bonus: { demon: { strength: 3 }, angel: { see: 2 }, demigod: {} } });
-    expect(rulesBody({ death_loss_pct: '', gate_bonus: { demigod: { see: '1' } } })).toEqual({ death_loss_pct: 0, gate_bonus: { demon: {}, angel: {}, demigod: { see: 1 } } });
+      .toEqual({ death_loss_pct: 100, map_players: [], gate_bonus: { demon: { strength: 3 }, angel: { see: 2 }, demigod: {} } });
+    expect(rulesBody({ death_loss_pct: '', gate_bonus: { demigod: { see: '1' } } })).toEqual({ death_loss_pct: 0, map_players: [], gate_bonus: { demon: {}, angel: {}, demigod: { see: 1 } } });
+  });
+  test('règle map_players : races sans doublon ni vide', () => {
+    expect(rulesBody({ death_loss_pct: 10, map_players: ['human', '', 'demon', 'human'] }).map_players).toEqual(['human', 'demon']);
   });
   test('réapparition d’une structure : non reconstruite par défaut, délai décimal, conditions sans référence retirées', () => {
     expect(structureRespawnDraft({})).toEqual({ respawn: false, delayH: 0, limits: [] });
