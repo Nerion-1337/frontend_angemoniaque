@@ -49,7 +49,7 @@ button{cursor:pointer}button:hover:not(:disabled){background:rgba(240,210,138,.1
 .mainico:hover:not(:disabled){background:none;transform:translateY(-3px) scale(1.1);color:var(--halo)}.mainico.on{color:var(--halo);filter:drop-shadow(0 0 12px rgba(240,210,138,.7)) drop-shadow(0 3px 8px rgba(0,0,0,.85))}
 .wheel{position:relative;width:156px;height:156px;flex:none}
 .wheel .core{position:absolute;left:50%;top:50%;width:78px;height:78px;margin:-39px;padding:0;display:grid;place-items:center;background:none;border:0;box-shadow:none;color:var(--halo);filter:drop-shadow(0 3px 10px rgba(0,0,0,.85)) drop-shadow(0 0 14px rgba(240,210,138,.45))}
-.wheel .core:hover:not(:disabled){background:none;transform:rotate(18deg) scale(1.06)}
+.wheel .core{transition:transform .5s ease}.wheel .core:hover:not(:disabled){background:none;transform:scale(1.15)}
 .arrow{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px;padding:0;display:grid;place-items:center;background:none;border:0;box-shadow:none;color:var(--ink);transform:rotate(var(--a)) translateY(-50px);filter:drop-shadow(0 2px 6px rgba(0,0,0,.9));transition:color .12s,filter .12s}
 .arrow:hover:not(:disabled){background:none;color:var(--halo);filter:drop-shadow(0 0 10px rgba(240,210,138,.8)) drop-shadow(0 2px 6px rgba(0,0,0,.9))}.arrow:active{color:#fff}
 .actions{position:absolute;top:calc(100% - 6px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:5px;padding:9px;min-width:240px;z-index:9;background:var(--glass2);animation:pop .16s ease-out}
@@ -75,7 +75,7 @@ button.sel{width:100%;text-align:left;margin:3px 0}button.sel.on{border-color:va
 /* ---- correctifs : fenêtres (flex, plus d'écrasement), listes lisibles, éléments vides ---- */
 :root{color-scheme:dark}
 .modal{display:flex;align-items:flex-start;justify-content:center;padding-top:var(--modal-top)}
-.inv{width:min(780px,calc(100vw - 32px))}.inv.small{width:min(440px,calc(100vw - 32px))}.scroll{width:min(440px,calc(100vw - 32px))}.guild{width:min(1380px,calc(100vw - 32px))}.capital{width:min(1060px,calc(100vw - 32px))}.inv.worldmap{width:min(780px,calc(100vw - 32px))}
+.inv{width:min(780px,calc(100vw - 32px))}.inv.small{width:min(440px,calc(100vw - 32px))}.scroll{width:min(440px,calc(100vw - 32px))}.guild{width:min(1380px,calc(100vw - 32px))}.capital{width:min(1060px,calc(100vw - 32px))}.inv.worldmap{width:min(1180px,calc(100vw - 32px))}
 .inv,.scroll,.admin{max-height:90vh;overflow:auto}
 select,option,optgroup{background-color:#1c1930;color:var(--ink)}select{padding-right:6px}option:checked,option:hover{background:#3a3560;color:#fff}
 input,textarea{background-color:rgba(255,255,255,.07)}input::placeholder,textarea::placeholder{color:#8e89a6}
@@ -912,11 +912,11 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .acc-links .acc-card{margin:0}
 
 /* Barre du bas : icônes seules ; le libellé sort de l'icône vers la droite au survol et reste déplié tant que la fenêtre est ouverte (2026-12-02) */
-.dock .dockbtn{gap:0;padding:0 12px;transition:padding .22s ease,gap .22s ease,background .15s}
-.dock .dockbtn span{display:inline-block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transform:translateX(-10px);transition:max-width .25s ease,opacity .2s ease,transform .25s ease}
+.dock .dockbtn{gap:0;padding:0 12px;transition:padding .5s ease,gap .5s ease,background .5s ease,border-color .5s ease}
+.dock .dockbtn span{display:inline-block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transform:translateX(-10px);transition:max-width .5s ease,opacity .5s ease,transform .5s ease}
 .dock .dockbtn:is(:hover,:focus-visible,.on){gap:6px;padding:0 16px}
 .dock .dockbtn:is(:hover,:focus-visible,.on) span{max-width:120px;opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.dock .dockbtn,.dock .dockbtn span{transition:none}}
+@media (prefers-reduced-motion:reduce){.dock .dockbtn,.dock .dockbtn span,.wheel .core{transition:none}}
 /* Roue d'action et flèches aux couleurs de la race (mêmes teintes que la capitale) */
 .wheel{--capc:240,210,138}.wheel.cap-human{--capc:217,180,122}.wheel.cap-demon{--capc:236,98,60}.wheel.cap-angel{--capc:191,228,255}.wheel.cap-nephilim{--capc:178,140,255}
 .wheel .core{color:rgb(var(--capc));filter:drop-shadow(0 3px 10px rgba(0,0,0,.85)) drop-shadow(0 0 14px rgba(var(--capc),.5))}
@@ -932,3 +932,15 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .sumgrid .sumc .corner{top:auto;bottom:4px;right:4px}   /* icône d'aide sur la ligne de la valeur (courte) : le libellé garde toute la largeur */
 .bag2 .bagcell[draggable=true]{cursor:grab}.bag2 .bagcell[draggable=true]:active{cursor:grabbing}
 .sumgrid .sumc{justify-content:space-between;gap:2px}.sumgrid .sumc small{white-space:normal;text-align:center;line-height:1.15;overflow:visible}
+
+/* Carte du monde : légende des ressources à droite de la carte ; nom cliquable avec la carte des ressources (2026-12-02) */
+.wmbody{display:grid;grid-template-columns:minmax(0,720px) minmax(260px,1fr);gap:14px;align-items:start}
+.wmbody .reslegend{margin-top:0;columns:auto;max-height:min(720px,calc(100vh - 220px));overflow:auto}
+@media (max-width:900px){.wmbody{grid-template-columns:1fr}.wmbody .reslegend{max-height:none}}
+.reslegend .resname{align-self:flex-start;justify-content:flex-start;box-shadow:none;border-radius:0;display:inline-flex;align-items:center;gap:6px;padding:0;min-height:0;border:0;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer;text-align:left}
+.reslegend .resname:hover:not(:disabled){background:none;border:0;color:var(--halo);text-decoration:underline}.resrow .pill{align-self:flex-start}
+.reslegend .resname.on{color:var(--halo);text-shadow:0 0 8px rgba(240,210,138,.55)}
+.reson{width:8px;height:8px;border-radius:50%;background:#7fe0a0;box-shadow:0 0 6px #7fe0a0;flex:none}
+/* Fiche : « Changer l'image » et « (2 Mo max) » centrés sur deux lignes ; titre Personnages (n/3) centré (2026-12-02) */
+.chg{display:flex;flex-direction:column;align-items:center;text-align:center}.chg small{font-size:inherit;text-decoration:none}
+.chars-mini>small{align-self:center;text-align:center}
