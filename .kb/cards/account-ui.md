@@ -26,5 +26,9 @@ Gérer personnages et compte au même endroit, avant et pendant le jeu ; l'admin
 - `AccountSettings` : e-mail, mode de connexion ; mot de passe (actuel, nouveau avec jauge, confirmation) seulement si le compte en a un ; sinon note Google.
 - Admin Joueurs : onglets « Personnages » (inchangé) et « Comptes » (tous, même sans personnage) ; un compte cliqué → ses personnages seulement (fiche éditable), retour aux comptes.
 
+## Gotchas
+- Champ pseudo : classe `pseudofield` (la classe `.pseudo` existe déjà : nom affiché en serif) ; borne PSEUDO_MAX = 20 comme le serveur, compteur affiché.
+- Onglets `.gtabs` aussi stylés dans `.auth` (écran de choix), non collants.
+
 ## Tests
 `test/raceRules.test.js` (création pilotée par le serveur), `test/adminEffects.test.js` ; E2E (écrans).

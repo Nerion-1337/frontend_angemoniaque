@@ -160,18 +160,13 @@ test('présentation : colonne centrée, emblème en tête ; rang par défaut au-
 });
 
 // ---- Pagination commune + restructuration des messages (catégories/sujets/messages + listes) ----
-test('pagination commune (PageNav « ‹ [page] /total › ») appliquée aux 5 listes', () => {
+test('pagination commune (composant Pager « ‹ [page] / total › ») appliquée aux 5 listes', () => {
   const src = readFileSync(new URL('../src/components/Guild.jsx', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
   const fmtSrc = readFileSync(new URL('../src/components/fmtbar.jsx', import.meta.url), 'utf8');
-  expect(src).toContain('function PageNav');
-  // Flèches icones seules (ChevronLeft/Right) + input modifiable + /total
-  expect(src).toContain('<ChevronLeft size={16} />'); expect(src).toContain('<ChevronRight size={16} />');
-  expect(src).toContain('className="ppage"'); expect(src).toContain('/ ${pages}');
-  // .ptotal : texte doublé (1.6rem) et espace entre « / » et le total
-  expect(css).toContain('.ptotal{color:var(--mute);font-size:1.6rem');
+  expect(src).not.toContain('function PageNav'); expect(src).toContain("import Pager, { pagesOf } from './Pager'");
   // Appliquée aux 5 listes : catégories, sujets, messages, postulants, membres
-  expect(src.split('<PageNav').length - 1).toBeGreaterThanOrEqual(5);
+  expect(src.split('<Pager ').length - 1).toBeGreaterThanOrEqual(5);
   expect(src).toContain('fRowsP'); expect(src).toContain('tRowsP'); expect(src).toContain('postsP');
   expect(src).toContain('applicantsP'); expect(src).toContain('membersP');
   // La carte d'ajout .radd est présente à CHAQUE page (dernière ligne, non draggée dnd={null}) ;
@@ -181,18 +176,16 @@ test('pagination commune (PageNav « ‹ [page] /total › ») appliquée aux 5 
   expect(src).toContain('moveRankRow(fIds, fIds.length, startF + a, d)');
   expect(src).toContain('dnd={null}'); expect(src).toContain('...(dnd ? dnd.rowProps(i) : {})'); expect(src).toContain('dnd?.justDrag.current');
   expect(src).not.toContain('setFAdd'); expect(src).not.toContain('setTAdd');
-  // Une seule page → pas de pagination affichée
-  expect(src).toContain('if (pages <= 1) return null;');
   // .pmsg occupe l'espace restant de .post (corps à 100 %)
   expect(css).toContain('.post .postbody{width:100%;'); expect(css).toContain('.pmsg{flex:1;min-width:0');
   // 8 éléments/page (catégories + sujets), 20 messages/page, listes à 10
   expect(src).toContain('const PFOLDER = 8'); expect(src).toContain('const PMSG = 20'); expect(src).toContain('const PAGE = 10');
-  expect(src).toContain('onPage={setPgF} size={PFOLDER}'); expect(src).toContain('onPage={setPgP} size={PMSG}');
+  expect(src).toContain('pages={pagesOf(fIds.length, PFOLDER)} onPage={setPgF}'); expect(src).toContain('pages={pagesOf(posts.length, PMSG)} onPage={setPgP}');
   // Totaux = items RÉELS (carte d'ajout non comptée) ; aucun identifiant mort (fRows/tRows supprimés)
-  expect(src).toContain('total={fIds.length}'); expect(src).toContain('total={tIds.length}');
+  expect(src).toContain('pagesOf(fIds.length'); expect(src).toContain('pagesOf(tIds.length');
   expect(src).not.toMatch(/\bfRows\b/); expect(src).not.toMatch(/\btRows\b/);
   expect(src).toContain('useEffect(() => setPgT(1), [fid])'); expect(src).toContain('useEffect(() => setPgP(1), [tid])');
-  expect(css).toContain('.pagenav{display:flex');
+  expect(css).toContain('.pager{display:flex');
   // .post pleine largeur (comme les .item.fcard) ; textarea de réponse 80 % centré + bouton dessous
   expect(css).not.toContain('.post{display:flex;flex-direction:row;align-items:stretch;gap:10px;text-align:left;max-width');
   // .post à pleine largeur comme .item.fcard : width:100% (jamais de « margin:0 auto » — en flex-column ça rétrécit à la largeur de contenu)

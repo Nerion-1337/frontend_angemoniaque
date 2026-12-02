@@ -74,7 +74,7 @@ test('guardes : le panneau n\'a plus de « règles transverses » ; l\'onglet Li
 test('guardes : Pick paginé (20 éléments / page) + recherche + fermeture au clic extérieur', () => {
   const s = fs.readFileSync('src/admin/Pick.jsx', 'utf8');
   expect(s.includes('perPage = 20')).toBe(true);
-  expect(s.includes('pickpg')).toBe(true);                            // pieds de page ‹ ›
+  expect(s.includes('<Pager small')).toBe(true);                       // pagination commune ‹ [page] / total ›
   expect(s.includes("document.addEventListener('mousedown'")).toBe(true);
 });
 test('guardes : le dropdown Pick est visible (pas de display:none sur .picklist)', () => {

@@ -20,9 +20,3 @@ export const statDiff = (orig, form) => {
 };
 /** Position lisible : « Monde 1 · 102, 98 » ou « — ». */
 export const posLabel = r => (r.map_id == null ? '—' : `Monde ${r.map_id} · ${r.x}, ${r.y}`);
-/** Numéros de pages à afficher (fenêtre autour de la page courante). */
-export const pageWindow = (page, pages, w = 2) => {
-  const a = Math.max(1, page - w), b = Math.min(pages, page + w), out = [];
-  for (let i = a; i <= b; i++) out.push(i);
-  return out;
-};

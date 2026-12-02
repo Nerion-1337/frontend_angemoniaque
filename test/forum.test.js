@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { forumRoute, isForumHash, accessBadges, ago, pager, googleReturn } from '../src/lib/forum.js';
+import { forumRoute, isForumHash, accessBadges, ago, googleReturn } from '../src/lib/forum.js';
 // Forum public : routes par hash, badges d'accès, dates relatives, pagination, retour de la connexion Google.
 test('routes du forum et des pages légales', () => {
   expect(forumRoute('#forum')).toEqual({ view: 'home' }); expect(forumRoute('#forum/c/3')).toEqual({ view: 'category', id: 3, page: 1 });
@@ -16,7 +16,6 @@ test('dates relatives, pagination, retour Google', () => {
   const now = Date.parse('2026-11-26T12:00:00Z');
   expect(ago('2026-11-26T11:59:30Z', now)).toBe('à l\'instant'); expect(ago('2026-11-26T11:55:00Z', now)).toBe('il y a 5 min'); expect(ago('2026-11-26T09:00:00Z', now)).toBe('il y a 3 h');
   expect(ago('2026-11-20T09:00:00Z', now)).toMatch(/^20\/11\/2026 /);
-  expect(pager(1, 3)).toEqual([1, 2, 3]); expect(pager(6, 12)).toEqual([1, '…', 5, 6, 7, '…', 12]); expect(pager(1, 12)).toEqual([1, 2, '…', 12]);
   expect(googleReturn('#google-token=abc.def')).toEqual({ token: 'abc.def' }); expect(googleReturn('#google-error=Session%20expir%C3%A9e')).toEqual({ error: 'Session expirée' });
   expect(googleReturn('#forum')).toBeNull();
 });

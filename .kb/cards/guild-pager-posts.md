@@ -6,7 +6,7 @@ files:
   - src/components/Guild.jsx
   - src/styles.css
 symbols:
-  - src/components/Guild.jsx:PageNav
+  - src/components/Pager.jsx:pagesOf
   - src/components/Guild.jsx:Post
   - src/components/Guild.jsx:Forum
   - src/components/Guild.jsx:Members
@@ -32,4 +32,4 @@ Pagination commune des listes de guilde (catégories, sujets, messages, postulan
 - Pour de gros volumes, il faudra une pagination côté API.
 
 ## Tests
-`test/guild.test.js` (gardes : `PageNav`, 5 usages, masquage à une page, carte d'ajout par page, structure des messages).
+`test/guild.test.js` (gardes : composant commun `Pager` (fiche pager-ui), 5 usages, carte d'ajout par page, structure des messages).

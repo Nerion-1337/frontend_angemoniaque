@@ -2,7 +2,7 @@
 // Écrire exige un compte et les CGU en vigueur acceptées ; l'équipe (mod / admin) modère sur place (ForumMod.jsx pour les réglages).
 import { useEffect, useState } from 'react';
 import { Megaphone, MessagesSquare, Pin, Lock, EyeOff, Eye, ArrowLeft, Flag, Pencil, Trash2, Send, Shield, ScrollText, VolumeX, Home, LogIn, BookOpen, Trophy } from 'lucide-react';
-import { api, hasToken } from '../lib/api'; import { forumRoute, accessBadges, ago, ROLE_LABEL, pager } from '../lib/forum.js';
+import { api, hasToken } from '../lib/api'; import { forumRoute, accessBadges, ago, ROLE_LABEL } from '../lib/forum.js'; import Pager from './Pager';
 import Backdrop from './Backdrop'; import ForumMod from './ForumMod'; import Story from './Story'; import { RankingTable, RankingTitle } from './Ranking';
 const go = h => { location.hash = h; };
 function useLoad(path, deps) {
@@ -11,7 +11,7 @@ function useLoad(path, deps) {
 }
 const Badges = ({ k }) => <span className="fo-badges">{accessBadges(k).map(([t, tone]) => <i key={t} className={`fo-badge ${tone}`}>{t}</i>)}</span>;
 const Author = ({ p }) => <span className="fo-author">{p.author ?? 'Compte supprimé'}{ROLE_LABEL[p.author_role] && <i className="fo-role"><Shield size={11} /> {ROLE_LABEL[p.author_role]}</i>}</span>;
-const Pages = ({ page, pages, to }) => pages > 1 && <nav className="fo-pages" aria-label="Pages">{pager(page, pages).map((p, i) => p === '…' ? <span key={i}>…</span> : <button key={i} className={p === page ? 'on' : ''} onClick={() => go(to(p))}>{p}</button>)}</nav>;
+const Pages = ({ page, pages, to }) => <Pager page={page} pages={pages} onPage={p => go(to(p))} />;
 
 /** Bandeau d'acceptation des CGU (version en vigueur). */
 function TosBar({ me, after }) {

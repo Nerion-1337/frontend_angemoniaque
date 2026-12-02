@@ -11,7 +11,6 @@ files:
   - src/admin/divine.js
 symbols:
   - src/admin/players.js:statDiff
-  - src/admin/players.js:pageWindow
   - src/admin/divine.js:itemBody
   - src/admin/divine.js:familyLabel
 tests:

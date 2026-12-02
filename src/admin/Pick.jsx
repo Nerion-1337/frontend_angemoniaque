@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react'; import Pager from '../components/Pager.jsx';
 /**
  * Menu déroulant avec recherche (catalogues du bestiaire — sorts / objets / ressources) :
  * libellé visible de la sélection, champ de recherche filtrant la liste, et **pagination de
@@ -33,11 +33,7 @@ export default function Pick({ options, value, onPick, labelOf, placeholder = '�
         <button key={String(o.id ?? o.value ?? o)} className={String(value) === String(o.id ?? o.value ?? o) ? 'on' : ''}
           onClick={() => { onPick(o.id ?? o.value ?? o); setOpen(false); }}>{labelOf(o)}</button>)}
         {list.length === 0 && <small className="note">Aucun résultat.</small>}</div>
-      {list.length > perPage && <div className="pickpg">
-        <button className="sm" disabled={cur === 0} onClick={() => setPage(cur - 1)}>‹</button>
-        <small>page {cur + 1}/{pages} · {list.length} éléments</small>
-        <button className="sm" disabled={cur >= pages - 1} onClick={() => setPage(cur + 1)}>›</button>
-      </div>}
+      {list.length > perPage && <div className="pickfoot"><Pager small page={cur + 1} pages={pages} onPage={n => setPage(n - 1)} /><small>{list.length} éléments</small></div>}
     </div>}
   </div>;
 }

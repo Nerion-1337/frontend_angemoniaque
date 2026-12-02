@@ -34,13 +34,6 @@ export function ago(iso, now = Date.now()) {
   return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 export const ROLE_LABEL = { admin: 'Administration', mod: 'Modération' };
-/** Pages numérotées autour de la page courante : [1, '…', 4, 5, 6, '…', 12]. */
-export function pager(page, pages) {
-  if (pages <= 7) return Array.from({ length: pages }, (_, i) => i + 1);
-  const set = new Set([1, pages, page - 1, page, page + 1].filter(p => p >= 1 && p <= pages)), out = [];
-  [...set].sort((a, b) => a - b).forEach((p, i, arr) => { if (i && p - arr[i - 1] > 1) out.push('…'); out.push(p); });
-  return out;
-}
 /** Jeton ou erreur renvoyés par le retour de connexion Google (#google-token=… / #google-error=…). */
 export function googleReturn(hash) {
   const m = /^#google-(token|error)=(.*)$/.exec(String(hash ?? '')); if (!m) return null;

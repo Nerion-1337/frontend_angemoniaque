@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'; import { useSelector, useDispatch } from 'react-redux'; import { Ad } from '../store/admin.js';
 import { LayoutDashboard, Users, ScrollText, Gem, Grid3x3, Crown, Skull, Sword, Sparkles, Castle, ArrowLeft, Menu, TrendingUp, Flame, Handshake, Scale } from 'lucide-react';
 import Dashboard from './Dashboard.jsx'; import Races from './Races.jsx'; import StructuresTab from './StructuresTab.jsx'; import FaithTab from './FaithTab.jsx'; import PactTab from './PactTab.jsx'; import RulesTab from './RulesTab.jsx'; import MonsterDetails from './MonsterDetails.jsx'; import ItemsTab from './ItemsTab.jsx'; import SpellsTab from './SpellsTab.jsx'; import TilesTab from './TilesTab.jsx'; import PlayersTab from './PlayersTab.jsx'; import ScrollsTab from './ScrollsTab.jsx'; import ResourcesTab from './ResourcesTab.jsx'; import StatCostsTab from './StatCostsTab.jsx';
-import { Toast } from './ui.jsx';
+import { Toast } from './ui.jsx'; import { useNavOrder } from './navOrder.js';
 const SECTIONS = [['dashboard', 'Pilotage'], ['players', 'Joueurs'], ['races', 'Races & Rangs'], ['monster', 'Monstres'], ['item', 'Objets'], ['spell', 'Sorts'], ['scrolls', 'Parchemins'], ['tiles', 'Cases'], ['resources', 'Ressources'], ['building', 'Structures'], ['upgrades', 'Améliorations'], ['faith', 'Foi'], ['pact', 'Pacte'], ['rules', 'Règles générales']];
 const ICONS = { dashboard: LayoutDashboard, players: Users, races: Crown, monster: Skull, item: Sword, spell: Sparkles, scrolls: ScrollText, tiles: Grid3x3, resources: Gem, building: Castle, upgrades: TrendingUp, faith: Flame, pact: Handshake, rules: Scale };
 const SUBS = { dashboard: 'Vue d’ensemble du monde et journal d’administration', players: 'Personnages par race (fiche, inventaire, coffre-fort, sorts, structures) et comptes, même sans personnage', races: 'Stats de base et paliers d’évolution', monster: 'Types (dont les montables), capacités, équipement, réapparition et placement sur les cartes',
@@ -9,7 +9,7 @@ const SUBS = { dashboard: 'Vue d’ensemble du monde et journal d’administrati
 const KEY = 'admin.section';   // dernière section ouverte (confort local ; absent = Pilotage)
 export default function Admin() {
   const section = useSelector(s => s.admin.section), msg = useSelector(s => s.admin.msg), tone = useSelector(s => s.admin.tone), d = useDispatch();
-  const [navOpen, setNavOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(false), nav = useNavOrder(SECTIONS.map(x => x[0]));
   useEffect(() => { try { const k = localStorage.getItem(KEY); if (k && SECTIONS.some(x => x[0] === k)) d(Ad.setSection(k)); } catch { /* stockage indisponible */ } }, []);
   const t = SECTIONS.find(x => x[0] === section)?.[0] ?? 'dashboard';
   const go = k => { d(Ad.setSection(k)); setNavOpen(false); try { localStorage.setItem(KEY, k); } catch { /* idem */ } };
@@ -17,7 +17,9 @@ export default function Admin() {
   return <div className={`admin shell${navOpen ? ' navopen' : ''}`}>
     <aside>
       <div className="brand"><span className="logo">Angemoniaque</span><small>Administration</small></div>
-      <nav>{SECTIONS.map(([k, l]) => { const I = ICONS[k]; return <button key={k} className={section === k ? 'on' : ''} aria-current={section === k ? 'page' : undefined} onClick={() => go(k)}><I size={17} />{l}</button>; })}</nav>
+      <nav className={nav.held ? 'reordering' : ''} title="Maintenez une entrée puis glissez-la pour réorganiser le menu">{nav.order.map(k => { const I = ICONS[k], l = SECTIONS.find(x => x[0] === k)[1];
+        return <button key={k} {...nav.props(k)} className={`${section === k ? 'on' : ''}${nav.held === k ? ' held' : ''}`} aria-current={section === k ? 'page' : undefined} onClick={() => go(k)}><I size={17} />{l}</button>; })}</nav>
+      {nav.custom && <button className="navreset" onClick={nav.reset}>Ordre par défaut</button>}
       <a href="#" className="back"><ArrowLeft size={16} /> Retour au jeu</a>
     </aside>
     <main>

@@ -2,6 +2,7 @@
 // supprimer, évoluer. Races proposées à la création : celles du serveur (une race réservée à l'évolution n'y figure pas ; son
 // design n'apparaît que sur un personnage qui l'a atteinte).
 import { useEffect, useState } from 'react'; import { Flame, Feather, User } from 'lucide-react'; import { api } from '../lib/api'; import CharCard from './CharCard';
+const PSEUDO_MAX = 20;   // même borne que le serveur (POST /characters)
 const RACES = [['human', 'Humain', User, 'Forgerons et fidèles. Un seul pacte, des Artefacts à conquérir.'], ['demon', 'Démon', Flame, 'Puissance brute, pactes multiples. Gardien des Arcanes.'], ['angel', 'Ange', Feather, 'Porteur des Reliques, il guide les mortels par ses pactes.']];
 export default function CharManager({ play, activeId, onChanged }) {
   const [list, setList] = useState(null), [info, setInfo] = useState(null), [f, set] = useState({ pseudo: '', race: '' }), [err, setErr] = useState('');
@@ -19,7 +20,8 @@ export default function CharManager({ play, activeId, onChanged }) {
     {allowed.length > 0 && <form onSubmit={create}><h3>Nouveau personnage</h3>
       <div className="races">{races.map(r => { const [, l, I, desc] = meta(r.key); return <button type="button" key={r.key} disabled={!r.allowed} title={r.reason ?? ''} className={`race race-${r.key}${race === r.key ? ' on' : ''}`} onClick={() => set({ ...f, race: r.key })}><I size={26} /><b>{r.name ?? l}</b><small>{r.reason ?? desc}</small></button>; })}</div>
       {info?.locked && <small className="note">Tous vos personnages partagent la même race.</small>}
-      <label>Pseudo <small>(définitif)</small><input value={f.pseudo} onChange={e => set({ ...f, pseudo: e.target.value })} maxLength={20} /></label>
+      <label className="pseudofield">Pseudo<input value={f.pseudo} onChange={e => set({ ...f, pseudo: e.target.value })} minLength={3} maxLength={PSEUDO_MAX} placeholder="Nom de votre personnage" aria-describedby="pseudo-help" />
+        <small id="pseudo-help" className={f.pseudo.length >= PSEUDO_MAX ? 'full' : ''}>3 à {PSEUDO_MAX} caractères (lettres, chiffres, _ et -) · définitif · {f.pseudo.length}/{PSEUDO_MAX}</small></label>
       <div className="createrow"><button className="primary" disabled={!race || !f.pseudo.trim()}>Créer le personnage</button></div></form>}
     {info && !allowed.length && <p className="note">Aucune nouvelle création possible pour ce compte.</p>}
     {err && <p className="err" role="alert">{err}</p>}

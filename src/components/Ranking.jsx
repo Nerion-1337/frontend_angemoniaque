@@ -1,7 +1,7 @@
 // Classement des joueurs (rang puis XP) : public (#classement, avec ou sans compte) et en jeu (barre d'accès). Fiche joueur
 // réutilisée par les demandes de pacte et de foi : pseudo, rang, race, guilde.
 import { useEffect, useState } from 'react'; import { Trophy } from 'lucide-react';
-import { api } from '../lib/api'; import { pager } from '../lib/forum.js';
+import { api } from '../lib/api'; import Pager from './Pager';
 export const RACE_NAME = { human: 'Humain', angel: 'Ange', demon: 'Démon', nephilim: 'Néphilim' };
 /** Pseudo · rang · race · guilde (même informations que le classement). */
 export const raceOf = p => p.race_name ?? RACE_NAME[p.race] ?? p.race;
@@ -29,8 +29,7 @@ export function RankingTable({ me }) {
     {zoom && <div className="rk-zoom" role="dialog" aria-label={`Avatar de ${zoom.pseudo}`} onClick={() => setZoom(null)}>
       <figure className={`race-${zoom.race}`} onClick={e => e.stopPropagation()}><img alt={`Avatar de ${zoom.pseudo}`} src={portraitUrl(zoom.pseudo)} />
         <figcaption><b>{zoom.pseudo}</b> · {zoom.rank_name} · {raceOf(zoom)}</figcaption><button className="x" aria-label="Fermer" onClick={() => setZoom(null)}>×</button></figure></div>}
-    {data.pages > 1 && <nav className="fo-pages" aria-label="Pages du classement">{pager(data.page, data.pages).map((p, i) => p === '…' ? <span key={i}>…</span>
-      : <button key={i} className={p === data.page ? 'on' : ''} aria-current={p === data.page ? 'page' : undefined} onClick={() => setPage(p)}>{p}</button>)}</nav>}
+    <Pager page={data.page} pages={data.pages} onPage={setPage} label="Pages du classement" />
   </div>;
 }
 export const RankingTitle = () => <h2 className="fo-h"><Trophy size={18} /> Classement</h2>;

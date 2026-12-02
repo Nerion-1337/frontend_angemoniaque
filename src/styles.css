@@ -186,11 +186,6 @@ input:-webkit-autofill,input:-webkit-autofill:focus,textarea:-webkit-autofill{-w
 /* le corps OCCUPE l'espace restant de .pmsg (plus de contrainte 92 % — la div pmsg flex:1 tient la largeur restante de .post) */
 .post .postbody{width:100%;text-align:left;padding:4px 0}
 .ptime{position:absolute;right:10px;bottom:5px;font-size:.65rem;opacity:.6}
-/* Pagination commune des listes : « ‹ [page] /total › » (flèches icones seules, en bas de page) */
-.pagenav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 2px}
-.pagenav button{min-width:28px;height:28px;padding:0 5px;display:grid;place-items:center}
-.ppage{width:44px;text-align:center;padding:4px 6px}
-.ptotal{color:var(--mute);font-size:1.6rem;line-height:1}
 /* Liste du forum v2 : conteneur positionné (ligne d'insertion du drag & drop) + prise tactile */
 .fview{position:relative}
 .dlist{position:relative; margin-top: 25px;}
@@ -386,7 +381,6 @@ input:-webkit-autofill,input:-webkit-autofill:focus,textarea:-webkit-autofill{-w
 .admin .picklist input{width:100%;margin-bottom:4px}
 .admin .pickscroll{max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
 .admin .pickscroll button{text-align:left;font-size:12px}
-.admin .pickpg{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:4px;color:var(--mute)}
 /* Mini-carte admin (détail de monstre) : cadre + contrôles de zoom + info case */
 .admin .minimapwrap{position:relative;max-width:422px}
 .admin .minimapctl{position:absolute;top:6px;right:6px;z-index:5;display:flex;gap:4px}
@@ -430,8 +424,6 @@ input:-webkit-autofill,input:-webkit-autofill:focus,textarea:-webkit-autofill{-w
 .admin .fam{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.18)}
 .admin .fam.new{border-style:dashed}
 .admin .divine h4{margin:0}
-.admin .pager{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 0}
-.admin .pager button.on{background:rgba(240,210,138,.18);color:var(--gold);border-color:rgba(240,210,138,.4)}
 .admin .badge-blocked{margin-left:8px;font-size:11px;color:var(--danger);border:1px solid var(--danger);border-radius:999px;padding:0 7px}
 .admin .sheet h4{margin:16px 0 8px;color:var(--mute);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
 .admin .row.add{padding:10px;border:1px dashed var(--line);border-radius:12px;margin:0 0 12px}
@@ -583,9 +575,9 @@ input:-webkit-autofill,input:-webkit-autofill:focus,textarea:-webkit-autofill{-w
 /* Onglets des fenêtres de jeu (Hôtel de ville, Actions, Pactes, Invocations) */
 .gtabs{display:flex;gap:4px;padding:4px;margin:0 0 14px;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;overflow-x:auto;scrollbar-width:none;position:sticky;top:-18px;z-index:2;backdrop-filter:blur(6px)}
 .gtabs::-webkit-scrollbar{display:none}
-:is(.panel,.inv) .gtabs button{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:6px 10px;border:0;border-radius:10px;background:none;color:var(--mute);white-space:nowrap;font-weight:500}
-:is(.panel,.inv) .gtabs button:hover{color:var(--ink);background:rgba(255,255,255,.05)}
-:is(.panel,.inv) .gtabs button.on{color:var(--halo);background:linear-gradient(180deg,rgba(240,210,138,.2),rgba(240,210,138,.08));box-shadow:inset 0 0 0 1px rgba(240,210,138,.35)}
+:is(.panel,.inv,.auth) .gtabs button{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:6px 10px;border:0;border-radius:10px;background:none;color:var(--mute);white-space:nowrap;font-weight:500}
+:is(.panel,.inv,.auth) .gtabs button:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+:is(.panel,.inv,.auth) .gtabs button.on{color:var(--halo);background:linear-gradient(180deg,rgba(240,210,138,.2),rgba(240,210,138,.08));box-shadow:inset 0 0 0 1px rgba(240,210,138,.35)}
 .gtabs em{font-style:normal;font-size:.75em;min-width:18px;padding:1px 6px;border-radius:99px;background:rgba(240,210,138,.22);color:var(--halo)}
 /* Hôtel de ville */
 .capital{width:min(940px,calc(100vw - 32px))}
@@ -731,7 +723,6 @@ input:-webkit-autofill,input:-webkit-autofill:focus,textarea:-webkit-autofill{-w
 .fo-modbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;border-radius:12px;border:1px solid rgba(191,228,255,.35);background:rgba(191,228,255,.06);color:var(--angel)}
 .fo-tos{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--halo);background:rgba(240,210,138,.08)}.fo-tos a{color:var(--halo)}.fo-tos span{flex:1;min-width:200px}
 .fo-compose{display:flex;flex-direction:column;gap:8px}.fo-compose textarea{resize:vertical;min-height:110px}.fo-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fo-row .grow,.fo-nav .grow{flex:1}
-.fo-pages{display:flex;gap:4px;justify-content:center;align-items:center}.fo-pages button{min-width:34px;padding:4px 8px}.fo-pages .on{border-color:var(--halo);color:var(--halo)}
 .fo-legal{display:grid;grid-template-columns:220px 1fr;gap:18px}.fo-legal nav{display:flex;flex-direction:column;gap:4px}.fo-legal nav button{text-align:left}.fo-legal nav .on{border-color:var(--halo);color:var(--halo);background:rgba(240,210,138,.1)}.fo-legal article h3{margin:0 0 4px;font-family:var(--serif);font-weight:500}.fo-legal article .fo-body{margin-top:12px}
 .fo-catedit{padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;display:flex;flex-direction:column;gap:8px}.fo-catedit.new{border-style:dashed}.fo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.fo-grid label{display:flex;flex-direction:column;gap:3px;font-size:.88em;color:var(--mute)}.fo-grid .span2{grid-column:span 2}
 @media (max-width:700px){.fo-scroll,.fo-top,.fo-foot{padding-left:14px;padding-right:14px}.fo-cat{grid-template-columns:auto 1fr}.fo-catstats{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:12px;align-items:center}.fo-last{display:none}
@@ -857,7 +848,7 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .admin tr.clickable{cursor:pointer}.admin tr.clickable:hover td{background:rgba(240,210,138,.06)}
 
 /* Compte (2026-12-02) : onglets Personnages / Compte, carte du compte, mot de passe */
-.auth .gtabs{margin:4px 0 14px}.charmgr h2{margin-top:0}
+.auth .gtabs{margin:4px 0 16px;position:static;justify-content:center}.charmgr h2{margin-top:0}
 .charcard.on .char{border-color:var(--halo);background:rgba(240,210,138,.1)}
 .accset{display:flex;flex-direction:column;gap:12px}.accset h2,.accset h3{margin:0;display:flex;align-items:center;gap:8px}
 .accset .acc-card{display:flex;align-items:center;gap:12px}.accset .acc-card small{display:block;color:var(--mute)}
@@ -865,3 +856,26 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .okmsg{display:flex;align-items:center;gap:6px;color:#9fe8cf;margin:0}
 .panel .charmgr .chars{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .charmgr>.note{display:block;margin-top:10px}
+
+/* Pagination commune (composant Pager, 2026-12-02) : « ‹ [page] / total › », champ de page modifiable */
+.pager{display:flex;align-items:center;justify-content:center;gap:4px;width:max-content;max-width:100%;margin:14px auto 4px;padding:4px;border:1px solid var(--line);border-radius:99px;background:rgba(0,0,0,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.pager .pg-arrow{display:grid;place-items:center;width:34px;height:34px;min-height:0;padding:0;border:0;border-radius:50%;background:rgba(240,210,138,.12);color:var(--halo);transition:background .15s,transform .15s}
+.pager .pg-arrow:hover:not(:disabled){background:rgba(240,210,138,.26);transform:scale(1.06)}
+.pager .pg-arrow:disabled{opacity:.3;background:none;cursor:default}
+.pager .pg-input{width:3.2em;min-height:0;height:30px;padding:0 4px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid transparent;border-radius:10px}
+.pager .pg-input:focus{border-color:var(--halo);background:rgba(240,210,138,.08);outline:none}
+.pager .pg-total{padding:0 6px 0 2px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pager.small{margin:6px auto 2px;padding:2px}.pager.small .pg-arrow{width:26px;height:26px}.pager.small .pg-input{width:2.6em;height:24px;font-size:.88em}.pager.small .pg-total{font-size:.85em}
+.admin .pickfoot{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mute)}
+
+/* Champ pseudo (création) : libellé, champ sur toute la largeur restante, limite affichée ; séparé des races */
+.charmgr label.pseudofield{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:16px;font-weight:500}
+.charmgr label.pseudofield input{flex:1 1 220px;min-width:0}
+.charmgr label.pseudofield small{flex-basis:100%;color:var(--mute);font-weight:400}
+.charmgr label.pseudofield small.full{color:var(--halo)}
+
+/* Menu admin réorganisable : appui long puis glisser (2026-12-02) */
+.admin.shell nav button{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.admin.shell nav.reordering button{transition:transform .12s}
+.admin.shell nav button.held{background:rgba(240,210,138,.22);color:var(--gold);border-color:var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.45);transform:scale(1.03);cursor:grabbing;touch-action:none}
+.admin.shell .navreset{margin-top:6px;align-self:flex-start;padding:3px 10px;font-size:.75em;background:none;border:1px dashed var(--line);color:var(--mute);border-radius:8px}
