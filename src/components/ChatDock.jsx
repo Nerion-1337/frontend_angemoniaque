@@ -1,6 +1,6 @@
 // Barre d'accès (bas à droite) : Messagerie, Classement et Paramètres ; fenêtre de messagerie (vision, guilde, courrier).
 import { useEffect, useRef, useState } from 'react'; import { useSelector, useDispatch } from 'react-redux';
-import { MessageCircle, Settings, X, Send, PenLine, Reply, Inbox, Trophy } from 'lucide-react';
+import { MessageCircle, Settings, X, Send, PenLine, Reply, Inbox, Trophy, AlertTriangle } from 'lucide-react';
 import { api } from '../lib/api'; import { A } from '../store'; import { CHANNELS, ago, reSubject, groupChat } from '../lib/chat';
 
 function Chat({ msgs, me }) {
@@ -19,6 +19,9 @@ function Mail({ msgs, reply }) {
 
 export default function ChatDock() {
   const { me, panel } = useSelector(s => s.game), d = useDispatch();
+  // Réponses de l'équipe non lues sur ses signalements de bug : relues toutes les 2 min et à la fermeture de la fenêtre.
+  const [bugUnread, setBugUnread] = useState(0);
+  useEffect(() => { const f = () => api('/reports').then(r => setBugUnread(r.unread)).catch(() => {}); f(); const t = setInterval(f, 120000); return () => clearInterval(t); }, [panel === 'bugs']);
   const [open, setOpen] = useState(false), [tab, setTab] = useState('vision'), [msgs, setMsgs] = useState([]), [un, setUn] = useState({ vision: 0, guild: 0, mail: 0 });
   const [txt, setTxt] = useState(''), [to, setTo] = useState(''), [subj, setSubj] = useState(''), [compose, setCompose] = useState(false), [busy, setBusy] = useState(false);
   const poll = async () => {
@@ -60,6 +63,8 @@ export default function ChatDock() {
       <button className={`dockbtn${open ? ' on' : ''}`} aria-label={`Messagerie${total ? ` (${total} non lu${total > 1 ? 's' : ''})` : ''}`} onClick={() => setOpen(!open)}>
         <MessageCircle size={20} /><span>Messages</span>{total > 0 && <em className="count">{total > 99 ? '99+' : total}</em>}</button>
       <button className={`dockbtn${panel === 'ranking' ? ' on' : ''}`} aria-label="Classement des joueurs" onClick={() => d(A.setPanel(panel === 'ranking' ? null : 'ranking'))}><Trophy size={20} /><span>Classement</span></button>
+      <button className={`dockbtn${panel === 'bugs' ? ' on' : ''}`} aria-label={`Signaler un problème${bugUnread ? ` (${bugUnread} réponse${bugUnread > 1 ? 's' : ''} de l'équipe)` : ''}`} onClick={() => d(A.setPanel(panel === 'bugs' ? null : 'bugs'))}>
+        <AlertTriangle size={20} /><span>Signaler</span>{bugUnread > 0 && <em className="count">{bugUnread}</em>}</button>
       <button className={`dockbtn${panel === 'account' ? ' on' : ''}`} aria-label="Compte et paramètres" onClick={() => d(A.setPanel(panel === 'account' ? null : 'account'))}><Settings size={20} /><span>Paramètres</span></button>
     </div>
   </div>;

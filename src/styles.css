@@ -883,3 +883,29 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 /* Fenêtres (2026-12-02) : centrées horizontalement, ancrées en HAUT (si leur contenu grandit, seul le bas bouge) ; hauteur bornée à l'écran */
 :root{--modal-top:max(16px,5vh)}
 .modal>.inv,.modal>.scroll,.modal>.panel,.modal>.admin{max-height:calc(100vh - var(--modal-top) - 16px);flex:none}
+
+/* Fenêtres : seul le contenu défile, sous l'en-tête (les onglets ne passent plus au-dessus du titre ni du bouton fermer) */
+.modal>.panel{overflow:hidden}.panel .pbody{flex:1 1 auto;min-height:0;overflow:auto}.panel .pbody>.gtabs{top:-10px;background:#120f1f;backdrop-filter:none;box-shadow:0 8px 12px -8px rgba(0,0,0,.6)}
+.acc-links{display:flex;flex-direction:column;gap:8px}.acc-links .acc-card{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;text-align:left}
+.acc-links .acc-card small{display:block;color:var(--mute)}.acc-links .acc-card>svg:first-child{color:var(--halo);flex:none}
+/* Signalements de bug (2026-12-02) */
+.bugform{display:flex;flex-direction:column;gap:10px}.bugform textarea,.bugreply textarea{width:100%;resize:vertical}
+.bugthumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.bugthumbs figure{position:relative;margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(0,0,0,.25)}
+.bugthumbs img{display:block;width:100%;height:90px;object-fit:cover}.bugthumbs figcaption{font-size:.75em;color:var(--mute);padding:3px 8px}
+.bugthumbs .x{position:absolute;top:4px;right:4px;width:22px;height:22px;padding:0;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.7)}
+.bugadd{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:112px;padding:8px;text-align:center;border:1px dashed rgba(240,210,138,.45);border-radius:12px;color:var(--halo);cursor:pointer}
+.bugadd span{display:flex;flex-direction:column;font-size:.85em}.bugadd small{color:var(--mute)}.bugadd input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.buglist{display:flex;flex-direction:column;gap:6px}
+.bugrow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;text-align:left;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03)}
+.bugrow .grow{display:flex;flex-direction:column;min-width:0}.bugrow b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bugrow small{color:var(--mute)}
+.bugrow.unread{border-color:rgba(240,210,138,.5);background:rgba(240,210,138,.07)}.bugrow .count{position:static}
+.bugst{display:inline-flex;align-items:center;gap:5px;flex:none;padding:2px 9px;border-radius:99px;font-size:.78em;white-space:nowrap}
+.bugst.new{background:rgba(255,255,255,.07);color:var(--mute)}.bugst.seen{background:rgba(127,224,192,.12);color:#9fe8cf}.bugst.closed{background:rgba(168,162,188,.12);color:var(--mute)}
+.bugthread{display:flex;flex-direction:column;gap:10px;margin-top:10px}.bughead{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.bughead small{color:var(--mute)}
+.bugbody{white-space:pre-wrap;margin:0;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.22)}
+.bugctx{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 12px;margin:0;font-size:.82em}.bugctx dt{color:var(--mute)}.bugctx dd{margin:0;word-break:break-word}
+.bugimgs{display:flex;flex-wrap:wrap;gap:8px}.bugimg img{display:block;max-width:200px;max-height:150px;border-radius:10px;border:1px solid var(--line)}.bugimg.empty{color:var(--mute);font-size:.85em}
+.bugmsgs{display:flex;flex-direction:column;gap:6px}.bugmsg{max-width:85%;padding:8px 12px;border-radius:12px}.bugmsg p{margin:2px 0 0;white-space:pre-wrap}.bugmsg small{color:var(--mute)}
+.bugmsg.staff{align-self:flex-start;background:rgba(240,210,138,.1);border:1px solid rgba(240,210,138,.3)}.bugmsg.player{align-self:flex-end;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.bugreply{display:flex;flex-direction:column;gap:8px;align-items:flex-end}

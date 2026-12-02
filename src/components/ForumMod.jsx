@@ -1,6 +1,7 @@
-// Espace de modération du forum (#forum/mod) : signalements (mod / admin) ; catégories et leurs accès, pages légales (admin).
+// Espace de modération (#forum/mod) : signalements du forum et bugs signalés par les joueurs (mod / admin) ; catégories et leurs
+// accès, pages légales (admin).
 import { useEffect, useState } from 'react';
-import { Flag, EyeOff, Check, Plus, Save, Trash2, ScrollText, FolderTree } from 'lucide-react';
+import { Flag, EyeOff, Check, Plus, Save, Trash2, ScrollText, FolderTree, Bug, ArrowLeft, RotateCcw, CheckCircle2 } from 'lucide-react'; import BugThread, { BugStatus, fmtDate } from './BugThread';
 import { api } from '../lib/api'; import { ago } from '../lib/forum.js';
 const RACES = [['human', 'Hommes'], ['demon', 'Démons'], ['angel', 'Anges'], ['nephilim', 'Néphilims']];
 const BLANK = { name: '', description: '', kind: 'forum', position: 0, read_access: 'public', post_access: 'members', races: [], min_rank: 1, locked: false, hidden: false, races_hidden: false };
@@ -60,10 +61,30 @@ function LegalEdit() {
       <div className="fo-row">{key === 'cgu' && <label className="chk"><input type="checkbox" checked={bump} onChange={e => setBump(e.target.checked)} /> Nouvelle version (version {f.version + 1}) : chaque membre devra la réaccepter pour écrire</label>}
         <span className="grow" />{msg && <small className="fo-msg">{msg}</small>}<button className="primary" onClick={save}><Save size={14} /> Enregistrer</button></div></div>}</section>;
 }
-const TABS = [['reports', 'Signalements', Flag, Reports], ['cats', 'Catégories', FolderTree, Categories], ['legal', 'Pages légales', ScrollText, LegalEdit]];
+/** Bugs signalés par les joueurs : ouverts (nouveaux d'abord) ou clos ; ouvrir = « vu » ; réponse, clôture, réouverture. */
+function Bugs() {
+  const [filter, setFilter] = useState('open'), [list, setList] = useState(null), [open, setOpen] = useState(null), [r, setR] = useState(null), [err, setErr] = useState('');
+  const load = () => api(`/mod/bugs${filter === 'closed' ? '?status=closed' : ''}`).then(setList).catch(e => setErr(e.message));
+  const loadOne = id => api(`/mod/bugs/${id}`).then(setR).catch(e => setErr(e.message));
+  useEffect(() => { load(); }, [filter]);   // corps de bloc
+  useEffect(() => { if (open) loadOne(open); else { setR(null); load(); } }, [open]);
+  const status = async st => { try { await api(`/mod/bugs/${open}`, { status: st }, 'PUT'); await loadOne(open); } catch (e) { setErr(e.message); } };
+  if (open) return <section><div className="fo-row"><button className="sm" onClick={() => setOpen(null)}><ArrowLeft size={13} /> Bugs</button><span className="grow" />
+      {r && (r.status === 'closed' ? <button className="sm" onClick={() => status('seen')}><RotateCcw size={13} /> Rouvrir</button> : <button className="sm" onClick={() => status('closed')}><CheckCircle2 size={13} /> Clore</button>)}</div>
+    {err && <p className="err">{err}</p>}
+    {r ? <BugThread r={r} staff onSend={async b => { await api(`/mod/bugs/${open}/messages`, { body: b }); await loadOne(open); }} /> : <p>…</p>}</section>;
+  return <section><h3 className="fo-h"><Bug size={16} /> Bugs signalés {list && <small>({list.reports.length}{list.fresh ? ` · ${list.fresh} à lire` : ''})</small>}</h3>
+    <div className="fo-subtabs">{[['open', 'Ouverts'], ['closed', 'Clos']].map(([k, l]) => <button key={k} className={filter === k ? 'on' : ''} onClick={() => setFilter(k)}>{l}</button>)}</div>
+    {err && <p className="err">{err}</p>}
+    {list && !list.reports.length && <p className="fo-muted">{filter === 'closed' ? 'Aucun bug clos.' : 'Aucun bug ouvert.'}</p>}
+    <div className="buglist">{list?.reports.map(x => <button key={x.id} className={`bugrow${x.status === 'new' || x.unread ? ' unread' : ''}`} onClick={() => setOpen(x.id)}>
+      <span className="grow"><b>{x.excerpt}</b><small>{x.pseudo ? `${x.pseudo} · ` : ''}{x.email} · {fmtDate(x.created_at)} · {x.images} image(s)</small></span>
+      <BugStatus r={x} />{x.unread > 0 && <em className="count" title="Nouveaux messages du joueur">{x.unread}</em>}</button>)}</div></section>;
+}
+const TABS = [['reports', 'Signalements', Flag, Reports], ['bugs', 'Bugs', Bug, Bugs], ['cats', 'Catégories', FolderTree, Categories], ['legal', 'Pages légales', ScrollText, LegalEdit]];
 /** Onglets : un seul élément affiché à la fois ; catégories et pages légales réservées à l'admin. */
 export default function ForumMod({ me }) {
-  const tabs = me.admin ? TABS : TABS.slice(0, 1), [tab, setTab] = useState('reports'), View = (tabs.find(t => t[0] === tab) ?? tabs[0])[3];
+  const tabs = me.admin ? TABS : TABS.slice(0, 2), [tab, setTab] = useState('reports'), View = (tabs.find(t => t[0] === tab) ?? tabs[0])[3];
   return <>{tabs.length > 1 && <nav className="fo-tabs" role="tablist">{tabs.map(([k, l, I]) =>
     <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}><I size={15} /> {l}</button>)}</nav>}
     <View /></>;
