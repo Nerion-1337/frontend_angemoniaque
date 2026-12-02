@@ -840,3 +840,15 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 @media (max-width:520px){.capital .cap-head{flex-wrap:wrap;gap:10px}.capital .cap-head>div{flex:1 1 calc(100% - 120px);min-width:0}.cap-emblem{width:44px;height:44px}
   .capital .cap-head .grow{display:none}.capital .cap-head .cap-gold{order:5}.capital .cap-head button.x{position:absolute;top:10px;right:10px}}
 .structhp{display:flex;align-items:center;gap:10px;margin:6px 0}.structhp small{color:var(--mute)}.structhp .cap-meter{flex:1}
+
+/* Écran des personnages (2026-12-02) : carte par personnage (jouer, évoluer, supprimer), création centrée, déconnexion */
+.charcard{display:flex;flex-direction:column;gap:6px;position:relative}.charcard .char{width:100%;padding-right:84px}
+.characts{position:absolute;top:8px;right:8px;display:flex;gap:4px}.characts .sm{padding:3px 7px;font-size:.78em;display:inline-flex;align-items:center;gap:4px}
+.charpanel{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.25)}
+.charpanel.danger{border-color:rgba(255,122,122,.45)}.charpanel small{color:var(--mute)}.charpanel small.ok{color:#9fe8cf}
+.charpanel .evo{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.charpanel .evo+.evo{padding-top:8px;border-top:1px solid var(--line)}
+.createrow{display:flex;justify-content:center;margin-top:16px}.createrow .primary{min-width:220px}
+.auth .logout{align-self:center;display:inline-flex;align-items:center;gap:6px;margin-top:6px}
+.charpanel button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}.auth form>.note{display:block;margin-top:8px}
+/* Races : accès par évolution et « choisissable » sur toute la largeur du formulaire */
+.form>.bldextras,.form>.racerules,.form>label.check{grid-column:1/-1}

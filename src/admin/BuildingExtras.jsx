@@ -37,9 +37,14 @@ export function BuildingExtras({ draft, set, resources }) {
     <h5>Extraction / production (par heure, pour le propriétaire)</h5>
     <ResQty list={prod} set={v => set('production', v)} resources={resources} unit="/ h" empty="Aucune production." />
     <h5>Réparation par les joueurs</h5>
-    <p className="note">Ressources d'une réparation totale (de 1 point de structure au maximum). Le jeu en demande une part proportionnelle
-      aux points manquants (arrondie au supérieur). Aucune ressource = la structure ne se répare pas (la régénération horaire reste possible).</p>
-    <ResQty list={draft.repair ?? {}} set={v => set('repair', v)} resources={resources} empty="Pas de réparation par les joueurs." />
+    <p className="note">Combinaisons au choix : le joueur en remplit UNE. Chacune donne les ressources d'une réparation totale (de 1 point de structure
+      au maximum) ; le jeu en demande une part proportionnelle aux points manquants (arrondie au supérieur). Aucune combinaison = la structure ne se
+      répare pas (la régénération horaire reste possible).</p>
+    {(draft.repair ?? []).map((o, i, all) => <div key={i} className="actgroup apanel">
+      <div className="headrow"><b>Combinaison {i + 1}</b><span className="grow" /><button className="sm danger" onClick={() => set('repair', all.filter((_, j) => j !== i))}>Retirer</button></div>
+      <ResQty list={o} set={v => set('repair', all.map((x, j) => (j === i ? v : x)))} resources={resources} empty="Ajoutez au moins une ressource." /></div>)}
+    {!(draft.repair ?? []).length && <Empty>Pas de réparation par les joueurs.</Empty>}
+    <button className="sm" onClick={() => set('repair', [...(draft.repair ?? []), {}])}><Plus size={14} /> Ajouter une combinaison</button>
   </div>;
 }
 
@@ -78,7 +83,7 @@ export function BuildingSpells({ id }) {
 const ACT_NOTE = <>Portail : conditions pour le franchir (remplacent l'objet divin historique). Autre structure : conditions pour déclencher ses sorts « à activer »
   au profit de l'activateur. Il suffit de remplir UNE option ; dans une option, tout ce qui est renseigné est exigé. Aucune option : comportement historique.</>;
 /** Groupes de conditions alternatifs (bâtiments ; aussi conditions de récolte des ressources, avec `title` / `note` / `itemHint`). */
-export function ActivationEditor({ groups, set, cat, title = 'Activation de la capacité', note = ACT_NOTE, itemHint = '— Objet (sac) —', consumeLabel = "Consommés à l'activation (objets, ressources, or ; objets divins rendus)" }) {
+export function ActivationEditor({ groups, set, cat, title = 'Activation de la capacité', note = ACT_NOTE, itemHint = '— Objet (sac) —', consumeLabel = "Consommés à l'activation (objets, ressources, or ; objets divins rendus)", raceFields = false }) {
   const [pick, setPick] = useState({});   // sélections en cours par option : { [i]: { item, qty, res, rq } }
   const g = groups ?? [], up = (i, v) => set(g.map((x, j) => (j === i ? { ...x, ...v } : x)));
   const P = i => pick[i] ?? { item: '', qty: 1, res: '', rq: 1 }, setP = (i, v) => setPick({ ...pick, [i]: { ...P(i), ...v } });
@@ -104,6 +109,10 @@ export function ActivationEditor({ groups, set, cat, title = 'Activation de la c
             <input type="number" min="1" className="nb" value={x.divineCount} onChange={e => up(i, { divineCount: e.target.value })} /></div>}</div>
         <div className="cell span2"><small>Sort connu</small><Pick options={cat.spells ?? []} value={x.spellId} onPick={v => up(i, { spellId: v })} labelOf={o => o.name} placeholder="— Aucun —" />
           {x.spellId !== '' && x.spellId != null && <button className="sm ghost" onClick={() => up(i, { spellId: '' })}>Retirer le sort</button>}</div>
+        {raceFields && <div className="cell span2"><small>Être de l'une de ces races (aucune = peu importe)</small>
+          <div className="row">{(cat.races ?? []).map(r => <label key={r.key} className="check"><input type="checkbox" checked={(x.races ?? []).includes(r.key)}
+            onChange={e => up(i, { races: e.target.checked ? [...(x.races ?? []), r.key] : (x.races ?? []).filter(k => k !== r.key) })} /> {r.name}</label>)}</div></div>}
+        {raceFields && <div className="cell"><small>XP totale minimale (0 = aucune)</small><input type="number" min="0" value={x.minXp ?? 0} onChange={e => up(i, { minXp: e.target.value })} /></div>}
         <div className="cell"><small>Or</small><input type="number" min="0" value={x.gold} onChange={e => up(i, { gold: e.target.value })} /></div>
         <div className="cell"><small>Rang minimum (palier, 0 = aucun)</small><input type="number" min="0" value={x.minRank} onChange={e => up(i, { minRank: e.target.value })} /></div>
         <div className="cell span2"><small>Ou l'un de ces rangs</small><Pick options={(cat.ranks ?? []).filter(r => !x.ranks.includes(r.id))} value="" onPick={v => up(i, { ranks: [...x.ranks, Number(v)] })} labelOf={rankLabel} placeholder="— Ajouter un rang —" />

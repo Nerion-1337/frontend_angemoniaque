@@ -10,8 +10,9 @@ export const buildingBody = (body, draft) => {
   const prod = Object.fromEntries(Object.entries(draft.production ?? {}).map(([k, q]) => [k, Math.max(1, Math.trunc(Number(q) || 1))]));
   b.data = { ...(b.data ?? {}) };
   if (Object.keys(prod).length) b.data.production = prod; else delete b.data.production;
-  // Migration 53 : ressources d'une réparation totale (de 1 point au maximum) ; le jeu en demande une part au prorata.
-  b.repair = Object.fromEntries(Object.entries(draft.repair ?? {}).map(([k, q]) => [k, Math.max(1, Math.trunc(Number(q) || 1))]));
+  // Migrations 53-54 : combinaisons de réparation au choix, chacune = ressources d'une réparation totale (de 1 point au maximum) ;
+  // le jeu en demande une part au prorata. Combinaison vide ignorée.
+  b.repair = (draft.repair ?? []).map(o => Object.fromEntries(Object.entries(o).map(([k, q]) => [k, Math.max(1, Math.trunc(Number(q) || 1))]))).filter(o => Object.keys(o).length);
   // Capitale : coffre de départ et capacité max des joueurs de sa race (vide = 10 / sans limite).
   const pos = v => (Number(v) > 0 ? Math.trunc(Number(v)) : null);
   const zero = v => (v === '' || v == null || !(Number(v) >= 0) ? null : Math.trunc(Number(v)));   // 0 permis (or par emplacement, coût)
@@ -20,17 +21,18 @@ export const buildingBody = (body, draft) => {
   return b;
 };
 /** Brouillon depuis la fiche API : production isolée de `data`. */
-export const buildingDraft = det => ({ ...det, production: { ...(det?.data?.production ?? {}) }, repair: { ...(det?.repair ?? {}) }, chestStart: det?.data?.chestStart ?? '', chestMax: det?.data?.chestMax ?? '', goldPerSlot: det?.data?.goldPerSlot ?? '', slotCost: det?.data?.slotCost ?? '', slotStep: det?.data?.slotStep ?? '', slotMultis: [...(det?.data?.slotMultis ?? [1])], race: det?.data?.race ?? '', activationGroups: (det?.activation?.groups ?? []).map(groupDraft), activations: (det?.activations ?? []).map(elementDraft) });
+export const buildingDraft = det => ({ ...det, production: { ...(det?.data?.production ?? {}) }, repair: (Array.isArray(det?.repair) ? det.repair : det?.repair && Object.keys(det.repair).length ? [det.repair] : []).map(o => ({ ...o })), chestStart: det?.data?.chestStart ?? '', chestMax: det?.data?.chestMax ?? '', goldPerSlot: det?.data?.goldPerSlot ?? '', slotCost: det?.data?.slotCost ?? '', slotStep: det?.data?.slotStep ?? '', slotMultis: [...(det?.data?.slotMultis ?? [1])], race: det?.data?.race ?? '', activationGroups: (det?.activation?.groups ?? []).map(groupDraft), activations: (det?.activations ?? []).map(elementDraft) });
 // Lot E : conditions d'activation (groupes alternatifs ; dans un groupe, tout ce qui est renseigné est exigé). Miroir de game/activation.ts.
 export const groupDraft = g => ({ items: [...(g?.items ?? [])], divineOn: !!g?.divine, divineFamily: g?.divine?.family ?? '', divineCount: g?.divine?.count ?? 1,
-  spellId: g?.spellId ?? '', resources: { ...(g?.resources ?? {}) }, gold: g?.gold ?? 0, minRank: g?.minRank ?? 0, ranks: [...(g?.ranks ?? [])], consume: !!g?.consume });
+  spellId: g?.spellId ?? '', resources: { ...(g?.resources ?? {}) }, gold: g?.gold ?? 0, minRank: g?.minRank ?? 0, ranks: [...(g?.ranks ?? [])], races: [...(g?.races ?? [])], minXp: g?.minXp ?? 0, consume: !!g?.consume });
 const int = (v, min, max) => Math.min(max, Math.max(min, Math.trunc(Number(v) || 0)));
 export const activationBody = groups => ({ groups: groups.map(g => ({
   items: g.items.map(i => ({ itemId: int(i.itemId, 0, 1e9), qty: int(i.qty, 1, 999) })).filter(i => i.itemId),
   divine: g.divineOn ? { family: g.divineFamily || null, count: int(g.divineCount, 1, 50) } : null,
   spellId: g.spellId === '' || g.spellId == null ? null : int(g.spellId, 0, 1e9),
   resources: Object.fromEntries(Object.entries(g.resources).map(([k, q]) => [k, int(q, 1, 1e6)])),
-  gold: int(g.gold, 0, 1e9), minRank: int(g.minRank, 0, 50), ranks: g.ranks.map(r => int(r, 0, 1e9)), consume: !!g.consume })) });
+  gold: int(g.gold, 0, 1e9), minRank: int(g.minRank, 0, 50), ranks: g.ranks.map(r => int(r, 0, 1e9)),
+  races: [...(g.races ?? [])], minXp: int(g.minXp, 0, 1e12), consume: !!g.consume })) });
 /** « 2 objet(s), 3 objet(s) divin(s), sort, 10 or, rang ≥ 2 (consommés) » ; groupe vide = « sans condition ». */
 export const groupSummary = g => {
   const p = [];
@@ -41,6 +43,8 @@ export const groupSummary = g => {
   if (g.gold) p.push(`${g.gold} or`);
   if (g.minRank) p.push(`rang ≥ ${g.minRank}`);
   if (g.ranks?.length) p.push(`${g.ranks.length} rang(s) précis`);
+  if (g.races?.length) p.push(`race : ${g.races.join(' ou ')}`);
+  if (Number(g.minXp)) p.push(`${g.minXp} XP au total`);
   return p.length ? `${p.join(', ')}${g.consume ? ' (consommés)' : ''}` : 'sans condition';
 };
 export const activationSummary = a => (a?.groups ?? []).map((g, i) => `${(a.groups.length > 1) ? `option ${i + 1} : ` : ''}${groupSummary(g)}`).join(' — ou — ');

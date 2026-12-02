@@ -1,188 +1,193 @@
-# Graph Report - front  (2026-11-29)
+# Graph Report - front  (2026-12-02)
 
 ## Corpus Check
-- 161 files · ~105,367 words
+- 162 files · ~106,309 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: (none) 4, .css 3, .conf 1)
 
 ## Summary
-- 851 nodes · 2838 edges · 29 communities (28 shown, 1 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 22 edges (avg confidence: 0.85)
+- 853 nodes · 2863 edges · 30 communities (29 shown, 1 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 24 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d07746b1`
+- Built from commit: `75445429`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- react
+- Panels.jsx
 - vitest
-- entities.js
+- App.jsx
 - Guild.jsx
-- Races.jsx
-- Forum.jsx
+- entities.js
+- Empty
 - MonsterDetails.jsx
 - creatures.js
-- terrain.js
-- with
-- Login.jsx
-- App.jsx
-- SidePanel.jsx
-- relief.js
-- package.json
-- ChatDock.jsx
 - TileCard.jsx
+- Login.jsx
+- terrain.js
+- api.js
+- with
+- react
+- index.js
+- relief.js
+- ResourcesTab.jsx
+- package.json
 - world2.js
-- Panels.jsx
-- TilesTab.jsx
-- terrain
 - createScene
-- Capital.jsx
 - MapLegend.jsx
 - api
+- ui.jsx
+- terrain
+- PlayersTab.jsx
 - StatCostsTab.jsx
-- Modal
+- rankReq.js
+- XpRank.jsx
 - AGENTS.md — ia_agent / front
 
 ## God Nodes (most connected - your core abstractions)
-1. `api()` - 115 edges
-2. `react` - 55 edges
+1. `api()` - 117 edges
+2. `react` - 56 edges
 3. `vitest` - 45 edges
-4. `react-redux` - 40 edges
-5. `lucide-react` - 40 edges
-6. `Empty()` - 40 edges
+4. `lucide-react` - 41 edges
+5. `Empty()` - 41 edges
+6. `react-redux` - 40 edges
 7. `terrain()` - 34 edges
 8. `confirmDel()` - 29 edges
 9. `Ad` - 27 edges
 10. `App()` - 26 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `find()` --calls--> `terrain()`  [EXTRACTED]
-  test/lib.test.js → src/lib/terrain.js
 - `stepInto()` --calls--> `pathEnergy()`  [EXTRACTED]
   test/lib.test.js → src/lib/energy.js
-- `LegalEdit()` --calls--> `api()`  [EXTRACTED]
-  src/components/ForumMod.jsx → src/lib/api.js
-- `scan()` --calls--> `levelAt()`  [EXTRACTED]
-  test/levels.test.js → src/lib/levels.js
-- `scan()` --calls--> `terrain()`  [EXTRACTED]
-  test/levels.test.js → src/lib/terrain.js
+- `find()` --calls--> `terrain()`  [EXTRACTED]
+  test/lib.test.js → src/lib/terrain.js
+- `Races()` --indirect_call--> `groupDraft()`  [INFERRED]
+  src/admin/Races.jsx → src/admin/building.js
+- `Races()` --indirect_call--> `groupSummary()`  [INFERRED]
+  src/admin/Races.jsx → src/admin/building.js
+- `ResourcesTab()` --indirect_call--> `groupDraft()`  [INFERRED]
+  src/admin/ResourcesTab.jsx → src/admin/building.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (29 total, 1 thin omitted)
+## Communities (30 total, 1 thin omitted)
 
-### Community 0 - "react"
+### Community 0 - "Panels.jsx"
 Cohesion: 0.05
-Nodes (99): lucide-react, react, react-redux, ActivationEditor(), ActivationElements(), BuildingExtras(), BuildingSpells(), ResQty() (+91 more)
+Nodes (70): react-dom@^18, react-dom, Account(), RACE, raceName(), Capital(), capTheme(), Empty() (+62 more)
 
 ### Community 1 - "vitest"
-Cohesion: 0.09
-Nodes (37): vitest, activationBody(), activationsBody(), activationSummary(), bonusUnused(), buildingBody(), buildingDraft(), changedOnly() (+29 more)
+Cohesion: 0.06
+Nodes (35): vitest, activationBody(), activationsBody(), activationSummary(), bonusUnused(), buildingBody(), buildingDraft(), changedOnly() (+27 more)
 
-### Community 2 - "entities.js"
-Cohesion: 0.10
-Nodes (38): three, Appearance(), Preview(), CreatureIcon(), Glyph(), L, CREATURE, CREATURES (+30 more)
+### Community 2 - "App.jsx"
+Cohesion: 0.09
+Nodes (46): Admin, App(), Compass(), Author(), Badges(), Category(), Compose(), Forum() (+38 more)
 
 ### Community 3 - "Guild.jsx"
 Cohesion: 0.11
-Nodes (38): Confirm(), FmtBar(), FmtField(), PrevToggle(), rgbOf(), useFmt(), AddCard(), Arrows() (+30 more)
+Nodes (41): Confirm(), FmtBar(), FmtField(), PrevToggle(), rgbOf(), useFmt(), AddCard(), Arrows() (+33 more)
 
-### Community 4 - "Races.jsx"
+### Community 4 - "entities.js"
 Cohesion: 0.10
-Nodes (30): COMBAT_FIELDS, COMBAT_KEYS, combatBody(), CombatXp(), rankCombatValue(), jsonText(), RaceRules(), RULE_KEYS (+22 more)
+Nodes (38): three, Appearance(), Preview(), CreatureIcon(), Glyph(), L, CREATURE, CREATURES (+30 more)
 
-### Community 5 - "Forum.jsx"
-Cohesion: 0.11
-Nodes (39): Author(), Badges(), Category(), Compose(), Forum(), go(), Home_(), Legal() (+31 more)
+### Community 5 - "Empty"
+Cohesion: 0.14
+Nodes (30): Divine(), Families(), familyLabel(), validFamilyKey(), blank, ItemsTab(), RARITIES, RARITY_LABEL (+22 more)
 
 ### Community 6 - "MonsterDetails.jsx"
-Cohesion: 0.13
-Nodes (33): MODELS, structureRespawnBody(), structureRespawnDraft(), FIELDS, jsonOr(), URL_KIND, capLabel(), capsToMaxCaps() (+25 more)
+Cohesion: 0.14
+Nodes (31): structureRespawnBody(), structureRespawnDraft(), COLORS, MiniMap(), capLabel(), capsToMaxCaps(), EMPTY(), equipLabel() (+23 more)
 
 ### Community 7 - "creatures.js"
 Cohesion: 0.28
 Nodes (35): anim(), batWing(), beastHead(), biped(), bird(), blob(), bug(), cephalo() (+27 more)
 
-### Community 8 - "terrain.js"
+### Community 8 - "TileCard.jsx"
+Cohesion: 0.13
+Nodes (26): hpPerHour(), spellSummary(), tileBody(), WORLD_LABEL, hex(), TilesTab(), cache, cellCost() (+18 more)
+
+### Community 9 - "Login.jsx"
+Cohesion: 0.16
+Nodes (23): Backdrop(), CharCard(), CharSelect(), GIcon(), GoogleLogin(), HomeLinks(), LatestNews(), Login() (+15 more)
+
+### Community 10 - "terrain.js"
 Cohesion: 0.09
 Nodes (24): CODES, FEATURES, H, ROWS, W, RARE3, RES3_BY_ID, RESOURCES3 (+16 more)
 
-### Community 9 - "with"
+### Community 11 - "api.js"
+Cohesion: 0.15
+Nodes (19): lucide-react, blessingCost(), faithBody(), STAT_LABEL, tierBody(), tierExample(), FaithTab(), Admin() (+11 more)
+
+### Community 12 - "with"
 Cohesion: 0.08
 Nodes (27): jobs, publish, test, name, on, pull_request, push, contents (+19 more)
 
-### Community 10 - "Login.jsx"
-Cohesion: 0.17
-Nodes (21): Backdrop(), CharSelect(), GIcon(), GoogleLogin(), HomeLinks(), LatestNews(), Login(), Logo() (+13 more)
+### Community 13 - "react"
+Cohesion: 0.21
+Nodes (19): react, react-redux, ActivationEditor(), ActivationElements(), BuildingExtras(), ResQty(), CombatXp(), Pick() (+11 more)
 
-### Community 11 - "App.jsx"
-Cohesion: 0.17
-Nodes (16): Admin, App(), Account(), RACE, raceName(), Compass(), Location(), RankingPanel() (+8 more)
+### Community 14 - "index.js"
+Cohesion: 0.16
+Nodes (17): Chat(), ChatDock(), Mail(), Chip(), DIRS, Gauge(), TopBar(), Wheel() (+9 more)
 
-### Community 12 - "SidePanel.jsx"
-Cohesion: 0.14
-Nodes (23): react-dom, Info(), BONUS_LABEL, condText(), DLABEL, FILTERS, fmtLock(), History() (+15 more)
-
-### Community 13 - "relief.js"
+### Community 15 - "relief.js"
 Cohesion: 0.12
 Nodes (23): base(), cellTint(), DEEP, FOREST, g2, GRASS, GRASS2, groundColor() (+15 more)
 
-### Community 14 - "package.json"
+### Community 16 - "ResourcesTab.jsx"
+Cohesion: 0.25
+Nodes (19): area(), cellResource(), cellRoll(), KIND_NAME, KINDS, naturalScan(), newShare(), overLimit() (+11 more)
+
+### Community 17 - "package.json"
 Cohesion: 0.11
-Nodes (20): dependencies, lucide-react@^0.460.0, react@^18, react-dom@^18, react-redux@^9, @reduxjs/toolkit@^2, three@^0.170.0, devDependencies (+12 more)
+Nodes (19): dependencies, lucide-react@^0.460.0, react@^18, react-redux@^9, @reduxjs/toolkit@^2, three@^0.170.0, devDependencies, vite@^5 (+11 more)
 
-### Community 15 - "ChatDock.jsx"
-Cohesion: 0.16
-Nodes (10): ITEM_SLOTS, Chat(), ChatDock(), Mail(), ago(), CHANNELS, groupChat(), reSubject() (+2 more)
-
-### Community 16 - "TileCard.jsx"
-Cohesion: 0.18
-Nodes (17): cache, cellCost(), divCost(), Entity(), HEALTH, InfoModal(), KIND, TileCard() (+9 more)
-
-### Community 17 - "world2.js"
+### Community 18 - "world2.js"
 Cohesion: 0.13
 Nodes (18): FEATURES2, H2, ROWS2, W2, CELLS, COST, FRONTIER_X, ihash() (+10 more)
 
-### Community 18 - "Panels.jsx"
-Cohesion: 0.18
-Nodes (18): MapLegend(), ActionsPanel(), Bless(), blessCost(), BUILD, FaithPanel(), KV(), LOCO_FR (+10 more)
+### Community 19 - "createScene"
+Cohesion: 0.15
+Nodes (17): GameCanvas(), useRefreshMe(), ss(), setWorld(), lerpHex(), waterTint(), cloudTex(), createScene() (+9 more)
 
-### Community 19 - "TilesTab.jsx"
-Cohesion: 0.22
-Nodes (13): hpPerHour(), spellSummary(), tileBody(), WORLD_LABEL, hex(), TilesTab(), COLORS, pathEnergy() (+5 more)
+### Community 20 - "MapLegend.jsx"
+Cohesion: 0.21
+Nodes (12): hex(), LegendAngDem(), MapLegend(), RES2_BY_ID, RESOURCES2, SIDES, ZONES2, GROUPS (+4 more)
 
-### Community 20 - "terrain"
-Cohesion: 0.28
-Nodes (14): FLY, FLY_Y, LEVEL_H, levelAt(), levelLabel(), memo, ring(), ROCK (+6 more)
-
-### Community 21 - "createScene"
-Cohesion: 0.16
-Nodes (15): ss(), setWorld(), lerpHex(), waterTint(), cloudTex(), createScene(), animMotes(), applyTime() (+7 more)
-
-### Community 22 - "Capital.jsx"
-Cohesion: 0.26
-Nodes (13): Capital(), capTheme(), Empty(), Filters(), itemStat(), THEME, rarClass(), Rarity() (+5 more)
-
-### Community 23 - "MapLegend.jsx"
+### Community 21 - "api"
 Cohesion: 0.27
-Nodes (9): hex(), LegendAngDem(), RES2_BY_ID, RESOURCES2, SIDES, ZONES2, GROUPS, RES_BY_ID (+1 more)
+Nodes (14): BuildingSpells(), FIELDS, jsonOr(), jsonText(), URL_KIND, RuleForms(), RulesList(), blank() (+6 more)
 
-### Community 24 - "api"
-Cohesion: 0.27
-Nodes (12): GameCanvas(), useRefreshMe(), GuildModal(), NoGuild(), Craft(), Chip(), DIRS, Gauge() (+4 more)
+### Community 22 - "ui.jsx"
+Cohesion: 0.25
+Nodes (11): ago(), Dashboard(), KPI, recipeBody(), recipeDraft(), resLabel(), TARGET_LABEL, ScrollsTab() (+3 more)
+
+### Community 23 - "terrain"
+Cohesion: 0.30
+Nodes (13): FLY, FLY_Y, LEVEL_H, levelAt(), memo, ring(), ROCK, SKY (+5 more)
+
+### Community 24 - "PlayersTab.jsx"
+Cohesion: 0.35
+Nodes (10): pageWindow(), PLACE_LABEL, posLabel(), RACE_LABEL, STAT_GROUPS, STAT_KEYS, statDiff(), PlayerSheet() (+2 more)
 
 ### Community 25 - "StatCostsTab.jsx"
 Cohesion: 0.44
 Nodes (9): MAX_TIERS, multisOf(), newRule(), num(), preview(), ruleBody(), STAT_LABEL, upgradeCost() (+1 more)
 
-### Community 26 - "Modal"
-Cohesion: 0.40
-Nodes (6): Modal(), StructureModal(), activeLine(), doorLines(), REALM_FR, fmtWait()
+### Community 26 - "rankReq.js"
+Cohesion: 0.33
+Nodes (7): condBody(), condDraft(), condSummary(), MODES, reqBody(), reqDraft(), reqSummary()
 
-### Community 27 - "AGENTS.md — ia_agent / front"
+### Community 27 - "XpRank.jsx"
+Cohesion: 0.61
+Nodes (5): diffLabel(), rankPercent(), rowsOf(), tableOf(), XpRank()
+
+### Community 28 - "AGENTS.md — ia_agent / front"
 Cohesion: 0.33
 Nodes (5): AGENTS.md — ia_agent / front, Conventions de code et architecture des composants, Rôle de ce dépôt, Stack et commandes, Travail dans ce dépôt
 
@@ -192,17 +197,17 @@ Nodes (5): AGENTS.md — ia_agent / front, Conventions de code et architecture d
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `api()` connect `api` to `react`, `vitest`, `Guild.jsx`, `Races.jsx`, `Forum.jsx`, `MonsterDetails.jsx`, `Login.jsx`, `App.jsx`, `SidePanel.jsx`, `ChatDock.jsx`, `TileCard.jsx`, `Panels.jsx`, `TilesTab.jsx`, `Capital.jsx`, `StatCostsTab.jsx`, `Modal`?**
-  _High betweenness centrality (0.166) - this node is a cross-community bridge._
-- **Should `react` be split into smaller, more focused modules?**
-  _Cohesion score 0.05150662079032426 - nodes in this community are weakly interconnected._
-- **Why does `vitest` connect `vitest` to `react`, `entities.js`, `Guild.jsx`, `Races.jsx`, `Forum.jsx`, `MonsterDetails.jsx`, `Login.jsx`, `App.jsx`, `package.json`, `ChatDock.jsx`, `TileCard.jsx`, `TilesTab.jsx`, `terrain`, `MapLegend.jsx`, `StatCostsTab.jsx`, `Modal`?**
-  _High betweenness centrality (0.138) - this node is a cross-community bridge._
+- **Why does `api()` connect `api` to `Panels.jsx`, `App.jsx`, `Guild.jsx`, `Empty`, `MonsterDetails.jsx`, `TileCard.jsx`, `Login.jsx`, `api.js`, `react`, `index.js`, `ResourcesTab.jsx`, `createScene`, `ui.jsx`, `PlayersTab.jsx`, `StatCostsTab.jsx`, `XpRank.jsx`?**
+  _High betweenness centrality (0.168) - this node is a cross-community bridge._
+- **Should `Panels.jsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.052184769038701624 - nodes in this community are weakly interconnected._
+- **Why does `vitest` connect `vitest` to `Panels.jsx`, `App.jsx`, `Guild.jsx`, `entities.js`, `Empty`, `MonsterDetails.jsx`, `TileCard.jsx`, `Login.jsx`, `api.js`, `react`, `index.js`, `ResourcesTab.jsx`, `package.json`, `MapLegend.jsx`, `api`, `ui.jsx`, `terrain`, `PlayersTab.jsx`, `StatCostsTab.jsx`, `rankReq.js`, `XpRank.jsx`?**
+  _High betweenness centrality (0.137) - this node is a cross-community bridge._
 - **Should `vitest` be split into smaller, more focused modules?**
-  _Cohesion score 0.09014675052410902 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `react` to `vitest`, `entities.js`, `Guild.jsx`, `Races.jsx`, `Forum.jsx`, `MonsterDetails.jsx`, `Login.jsx`, `App.jsx`, `SidePanel.jsx`, `package.json`, `ChatDock.jsx`, `TileCard.jsx`, `Panels.jsx`, `TilesTab.jsx`, `Capital.jsx`, `api`, `StatCostsTab.jsx`, `Modal`?**
+  _Cohesion score 0.05902980713033314 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `react` to `Panels.jsx`, `App.jsx`, `Guild.jsx`, `entities.js`, `Empty`, `MonsterDetails.jsx`, `TileCard.jsx`, `Login.jsx`, `api.js`, `index.js`, `ResourcesTab.jsx`, `package.json`, `createScene`, `api`, `ui.jsx`, `PlayersTab.jsx`, `StatCostsTab.jsx`, `XpRank.jsx`?**
   _High betweenness centrality (0.112) - this node is a cross-community bridge._
-- **Should `entities.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.10289115646258504 - nodes in this community are weakly interconnected._
+- **Should `App.jsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.09090909090909091 - nodes in this community are weakly interconnected._
 - **Should `Guild.jsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.11285846438482887 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.10745098039215686 - nodes in this community are weakly interconnected._

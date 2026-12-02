@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Flag, EyeOff, Check, Plus, Save, Trash2, ScrollText, FolderTree } from 'lucide-react';
 import { api } from '../lib/api'; import { ago } from '../lib/forum.js';
 const RACES = [['human', 'Hommes'], ['demon', 'Démons'], ['angel', 'Anges'], ['nephilim', 'Néphilims']];
-const BLANK = { name: '', description: '', kind: 'forum', position: 0, read_access: 'public', post_access: 'members', races: [], min_rank: 1, locked: false, hidden: false };
+const BLANK = { name: '', description: '', kind: 'forum', position: 0, read_access: 'public', post_access: 'members', races: [], min_rank: 1, locked: false, hidden: false, races_hidden: false };
 function Reports() {
   const [list, setList] = useState(null), [err, setErr] = useState(''), load = () => api('/forum/mod/reports').then(setList).catch(e => setErr(e.message));
   useEffect(() => { load(); }, []);
@@ -29,6 +29,7 @@ function CatRow({ k, onSaved }) {
       <label>Écriture<select value={f.post_access} onChange={e => v('post_access', e.target.value)}><option value="members">Membres</option><option value="staff">Équipe seulement</option></select></label>
       <label>Rang minimal<input type="number" min="1" max="10" value={f.min_rank} onChange={e => v('min_rank', e.target.value)} /></label></div>
     <div className="fo-row"><small>Races :</small>{RACES.map(([r, l]) => <label key={r} className="chk"><input type="checkbox" checked={f.races.includes(r)} onChange={() => race(r)} /> {l}</label>)}<small>(aucune = toutes)</small>
+      {f.races.length > 0 && <label className="chk" title="Les autres races ne voient pas du tout cette catégorie (sinon elle apparaît verrouillée)"><input type="checkbox" checked={!!f.races_hidden} onChange={e => v('races_hidden', e.target.checked)} /> Invisible pour les autres races</label>}
       <span className="grow" /><label className="chk"><input type="checkbox" checked={f.locked} onChange={e => v('locked', e.target.checked)} /> Verrouillée</label>
       <label className="chk"><input type="checkbox" checked={f.hidden} onChange={e => v('hidden', e.target.checked)} /> Masquée</label>
       {msg && <small className="fo-msg">{msg}</small>}

@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from 'react'; import { api } from '../l
 import XpRank from './XpRank.jsx'; import CombatXp from './CombatXp.jsx'; import { COMBAT_KEYS, rankCombatValue } from './combatXp.js';
 import { useDispatch } from 'react-redux'; import { Ad } from '../store/admin.js';
 import { FIELDS, jsonOr, jsonText } from './entityFields.js';
-import { confirmDel } from './ui.jsx'; import { RaceRules, rulesDraft, rulesBody, rulesLabel } from './raceRules.jsx'; import StartKit from './StartKit.jsx'; import RankReq from './RankReq.jsx'; import { reqSummary } from './rankReq.js'; import { kitSummary, kitDraft } from './startKit.js';
+import { confirmDel } from './ui.jsx'; import { ActivationEditor } from './BuildingExtras.jsx'; import { groupDraft, activationBody, groupSummary } from './building.js'; import { RaceRules, rulesDraft, rulesBody, rulesLabel } from './raceRules.jsx'; import StartKit from './StartKit.jsx'; import RankReq from './RankReq.jsx'; import { reqSummary } from './rankReq.js'; import { kitSummary, kitDraft } from './startKit.js';
 /** Races (stats de base) + arbre des rangs : paliers d'évolution, prérequis, multiplicateurs de caractéristiques. */
 export default function Races() {
   const d = useDispatch(), [cat, setCat] = useState(null), [kitFor, setKitFor] = useState(null), [reqFor, setReqFor] = useState(null), maps = cat?.maps ?? [], [races, setRaces] = useState(null), [sel, setSel] = useState(null), [raceDraft, setRaceDraft] = useState(null), [rank, setRank] = useState(null);
@@ -11,12 +11,13 @@ export default function Races() {
   const load = () => api('/admin/content/races').then(setRaces).catch(e => d(Ad.msg(e.message)));
   useEffect(() => { load(); }, []);
   useEffect(() => { api('/admin/catalog').then(setCat).catch(() => {}); }, []);   // corps de bloc : l'effet ne retourne jamais la Promise du loader (crash unmount « destroy is not a function »)
-  const openRace = r => { setSel(r.key); setRaceDraft({ id: r.id, key: r.key, name: r.name, color: r.color ?? '', active: r.active, base_stats: jsonText(r.base_stats ?? null), ...rulesDraft(r) }); };
-  const newRace = () => { setSel(null); setRaceDraft({ id: null, key: '', name: '', color: '', active: true, base_stats: '', ...rulesDraft(null) }); };
+  const openRace = r => { setSel(r.key); setRaceDraft({ id: r.id, key: r.key, name: r.name, color: r.color ?? '', active: r.active, base_stats: jsonText(r.base_stats ?? null), ...rulesDraft(r), selectable: r.selectable !== false, accessGroups: (r.access?.groups ?? []).map(groupDraft) }); };
+  const newRace = () => { setSel(null); setRaceDraft({ id: null, key: '', name: '', color: '', active: true, base_stats: '', ...rulesDraft(null), selectable: true, accessGroups: [] }); };
   const delRace = async r => { if (!confirmDel(`la race « ${r.name} » et ses paliers`)) return; try { await api(`/admin/content/races/${r.id}`, undefined, 'DELETE'); d(Ad.ok('Race supprimée')); load(); } catch (e) { d(Ad.msg(e.message)); } };
   const saveRace = async () => {
     const body = { key: raceDraft.key, name: raceDraft.name, color: raceDraft.color || undefined, active: raceDraft.active,
-      base_stats: raceDraft.base_stats ? jsonOr(raceDraft.base_stats, undefined) : null, ...rulesBody(raceDraft) };
+      base_stats: raceDraft.base_stats ? jsonOr(raceDraft.base_stats, undefined) : null, ...rulesBody(raceDraft),
+      selectable: raceDraft.selectable !== false, access: activationBody(raceDraft.accessGroups ?? []) };
     if (body.base_stats === undefined && raceDraft.base_stats) { d(Ad.msg('JSON invalide : base_stats')); return; }
     try { await api(raceDraft.id ? `/admin/content/races/${raceDraft.id}` : '/admin/content/races', body, raceDraft.id ? 'PUT' : 'POST');
       d(Ad.ok('Enregistré')); setRaceDraft(null); load(); } catch (e) { d(Ad.msg(e.message)); }
@@ -39,7 +40,7 @@ export default function Races() {
     <CombatXp onSaved={setGen} />
     <div className="headrow"><span className="grow" /><button className="sm" onClick={newRace}>+ Race</button></div>
     {races?.map(r => <div key={r.id} className="race apanel">
-      <div className="headrow"><b>{r.name}</b><small>({r.key}){r.active ? '' : ' · inactive'} · {rulesLabel(r)}</small>
+      <div className="headrow"><b>{r.name}</b><small>({r.key}){r.active ? '' : ' · inactive'}{r.selectable === false ? ' · par évolution seulement' : ''}{r.access?.groups?.length ? ` · évolution : ${r.access.groups.map(groupSummary).join(' ou ')}` : ''} · {rulesLabel(r)}</small>
         <button className={`sm${kitFor === r.id ? ' on' : ''}`} title={kitSummary(kitDraft(r.start_kit))} onClick={() => setKitFor(kitFor === r.id ? null : r.id)}>Départ</button>
         <button className="sm" onClick={() => openRace(r)}>✎</button>
         <button className="sm danger" onClick={() => delRace(r)}>×</button></div>
@@ -51,6 +52,10 @@ export default function Races() {
             ? <div key={k} className="cell span-all"><small>{label}</small><textarea rows="4" className="mono" value={raceDraft[k] ?? ''} onChange={e => setRaceDraft({ ...raceDraft, [k]: e.target.value })} /></div>
             : <div key={k} className="cell"><small>{label}</small><input value={raceDraft[k] ?? ''} onChange={e => setRaceDraft({ ...raceDraft, [k]: e.target.value })} /></div>)}
         <RaceRules draft={raceDraft} set={setRaceDraft} maps={maps} />
+        <label className="sm check"><input type="checkbox" checked={raceDraft.selectable !== false} onChange={e => setRaceDraft({ ...raceDraft, selectable: e.target.checked })} /> Choisissable à la création d'un personnage</label>
+        <ActivationEditor groups={raceDraft.accessGroups ?? []} set={v => setRaceDraft({ ...raceDraft, accessGroups: v })} cat={{ ...(cat ?? {}), races: (races ?? []).filter(x => x.key !== raceDraft.key) }} raceFields
+          title="Accès par évolution" consumeLabel="Consommés à l'évolution (objets, ressources, or ; objets divins rendus)"
+          note="Conditions pour qu'un personnage d'une autre race DEVIENNE de cette race. Il suffit de remplir UNE option ; dans une option, tout ce qui est renseigné est exigé (race actuelle, sort connu, ressources, XP totale, rang, objets…). Aucune option = pas d'évolution vers cette race (par défaut)." />
         <div className="row"><button onClick={saveRace}>Enregistrer</button>
           <button className="sm" onClick={() => setRaceDraft(null)}>Annuler</button></div>
       </div>}
@@ -72,6 +77,10 @@ export default function Races() {
           ? <div key={k} className="cell span-all"><small>{label}</small><textarea rows="4" className="mono" value={raceDraft[k] ?? ''} onChange={e => setRaceDraft({ ...raceDraft, [k]: e.target.value })} /></div>
           : <div key={k} className="cell"><small>{label}</small><input value={raceDraft[k] ?? ''} onChange={e => setRaceDraft({ ...raceDraft, [k]: e.target.value })} /></div>)}
         <RaceRules draft={raceDraft} set={setRaceDraft} maps={maps} />
+        <label className="sm check"><input type="checkbox" checked={raceDraft.selectable !== false} onChange={e => setRaceDraft({ ...raceDraft, selectable: e.target.checked })} /> Choisissable à la création d'un personnage</label>
+        <ActivationEditor groups={raceDraft.accessGroups ?? []} set={v => setRaceDraft({ ...raceDraft, accessGroups: v })} cat={{ ...(cat ?? {}), races: (races ?? []).filter(x => x.key !== raceDraft.key) }} raceFields
+          title="Accès par évolution" consumeLabel="Consommés à l'évolution (objets, ressources, or ; objets divins rendus)"
+          note="Conditions pour qu'un personnage d'une autre race DEVIENNE de cette race. Il suffit de remplir UNE option ; dans une option, tout ce qui est renseigné est exigé (race actuelle, sort connu, ressources, XP totale, rang, objets…). Aucune option = pas d'évolution vers cette race (par défaut)." />
         <div className="row"><button onClick={saveRace}>Créer</button>
           <button className="sm" onClick={() => setRaceDraft(null)}>Annuler</button></div>
       </div>
