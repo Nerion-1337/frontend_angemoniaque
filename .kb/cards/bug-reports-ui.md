@@ -23,11 +23,11 @@ tests:
 Le joueur signale un bug depuis le jeu et suit sa prise en charge ; l'équipe traite les bugs dans l'espace de modération.
 
 ## Business rules
-- Barre du bas : bouton « Signaler » (triangle d'alerte) à côté de Paramètres ; pastille = réponses de l'équipe non lues (relue toutes les 2 min et à la fermeture de la fenêtre).
+- Barre du bas : bouton icône seule (triangle d'alerte, info-bulle « Signaler un problème ») à droite de Paramètres ; pastille = réponses de l'équipe non lues (relue toutes les 2 min et à la fermeture de la fenêtre).
 - Fenêtre : onglet « Signaler » (description 10..4000, jusqu'à 3 images, contexte joint automatiquement) et « Mes signalements » (statut Envoyé / Vu par l'équipe le… / Clos, réponses non lues, fil et réponse).
 - Images : gardées telles quelles si JPEG / PNG / WebP ≤ 2 Mo ; sinon redessinées en JPEG (grand côté 1920 → 800, qualité 0,85 → 0,55) jusqu'à ≤ 2 Mo ; refusées sinon. Affichées via `apiBlobUrl` (une balise img ne peut pas porter le jeton).
 - Modération (#forum/mod) : onglet « Bugs » pour mods et admins (ouverts / clos ; ouvrir = vu ; répondre ; clore / rouvrir) ; contexte du signalement visible par l'équipe.
-- Paramètres : liens L'histoire du jeu, Annonces & forum, Mentions légales ; Modération pour l'équipe.
+- Paramètres, 3e onglet « Le jeu » : liens L'histoire du jeu, Annonces & forum, Mentions légales ; Modération pour l'équipe.
 - Fenêtres : seul `.pbody` défile (l'en-tête reste au-dessus, les onglets collent en haut du contenu, jamais par-dessus le titre ou le bouton fermer).
 
 ## Gotchas

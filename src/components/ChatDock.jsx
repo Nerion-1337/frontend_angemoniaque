@@ -63,9 +63,9 @@ export default function ChatDock() {
       <button className={`dockbtn${open ? ' on' : ''}`} aria-label={`Messagerie${total ? ` (${total} non lu${total > 1 ? 's' : ''})` : ''}`} onClick={() => setOpen(!open)}>
         <MessageCircle size={20} /><span>Messages</span>{total > 0 && <em className="count">{total > 99 ? '99+' : total}</em>}</button>
       <button className={`dockbtn${panel === 'ranking' ? ' on' : ''}`} aria-label="Classement des joueurs" onClick={() => d(A.setPanel(panel === 'ranking' ? null : 'ranking'))}><Trophy size={20} /><span>Classement</span></button>
-      <button className={`dockbtn${panel === 'bugs' ? ' on' : ''}`} aria-label={`Signaler un problème${bugUnread ? ` (${bugUnread} réponse${bugUnread > 1 ? 's' : ''} de l'équipe)` : ''}`} onClick={() => d(A.setPanel(panel === 'bugs' ? null : 'bugs'))}>
-        <AlertTriangle size={20} /><span>Signaler</span>{bugUnread > 0 && <em className="count">{bugUnread}</em>}</button>
       <button className={`dockbtn${panel === 'account' ? ' on' : ''}`} aria-label="Compte et paramètres" onClick={() => d(A.setPanel(panel === 'account' ? null : 'account'))}><Settings size={20} /><span>Paramètres</span></button>
+      <button className={`dockbtn iconly${panel === 'bugs' ? ' on' : ''}`} title="Signaler un problème" aria-label={`Signaler un problème${bugUnread ? ` (${bugUnread} réponse${bugUnread > 1 ? 's' : ''} de l'équipe)` : ''}`} onClick={() => d(A.setPanel(panel === 'bugs' ? null : 'bugs'))}>
+        <AlertTriangle size={20} />{bugUnread > 0 && <em className="count">{bugUnread}</em>}</button>
     </div>
   </div>;
 }

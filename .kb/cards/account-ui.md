@@ -22,7 +22,7 @@ Gérer personnages et compte au même endroit, avant et pendant le jeu ; l'admin
 ## Business rules
 - `CharManager` (partagé) : liste (CharCard : jouer, évoluer, supprimer), création (races fournies par le serveur), erreurs.
 - Écran après connexion : onglets « Personnages » / « Mon compte » (onglet retenu), lien admin, déconnexion.
-- Paramètres du jeu : onglets « Personnages » (personnage actif en tête, CharManager ; l'actif marqué « En jeu », non supprimable ; son évolution recharge la fiche) / « Compte » ; puis administration et session.
+- Paramètres du jeu : onglets « Personnages » (personnage actif en tête, CharManager ; l'actif marqué « En jeu », non supprimable ; son évolution recharge la fiche) / « Compte » / « Le jeu » (histoire, forum, mentions légales, modération pour l’équipe) ; puis administration et session.
 - `AccountSettings` : e-mail, mode de connexion ; mot de passe (actuel, nouveau avec jauge, confirmation) seulement si le compte en a un ; sinon note Google.
 - Admin Joueurs : onglets « Personnages » (inchangé) et « Comptes » (tous, même sans personnage) ; un compte cliqué → ses personnages seulement (fiche éditable), retour aux comptes.
 
