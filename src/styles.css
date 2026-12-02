@@ -944,3 +944,19 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 /* Fiche : « Changer l'image » et « (2 Mo max) » centrés sur deux lignes ; titre Personnages (n/3) centré (2026-12-02) */
 .chg{display:flex;flex-direction:column;align-items:center;text-align:center}.chg small{font-size:inherit;text-decoration:none}
 .chars-mini>small{align-self:center;text-align:center}
+/* Nom de guilde cliquable → présentation publique ; filtres du classement (2026-12-02) */
+.guildlink{display:inline;padding:0;min-height:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--halo);font:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.guildlink:hover:not(:disabled){background:none;border:0;text-decoration:underline}
+.inv.gview{width:min(640px,calc(100vw - 32px))}.gview .emblem{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.gview .emblem img{width:96px;height:96px;object-fit:cover;border-radius:16px}
+.gview .emblem h3{margin:0}.gview .mantra{margin:0;color:var(--mute);font-style:italic}.gview .gdesc{white-space:pre-wrap;margin:12px 0;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.22)}
+.gview .gapply{display:flex;justify-content:center;margin:10px 0}.gview .crown{color:var(--halo);vertical-align:-1px}
+.gview .rc-human{color:rgb(217,180,122)}.gview .rc-demon{color:rgb(236,98,60)}.gview .rc-angel{color:rgb(191,228,255)}.gview .rc-nephilim{color:rgb(178,140,255)}
+.rk-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:8px 0 12px}.rk-filters label{display:flex;flex-direction:column;gap:4px;font-size:.85em;color:var(--mute)}.rk-filters select{min-width:150px}
+/* Carte du monde : légende en groupes (vous, repères, joueurs par race, types de case) ; « Vous » mis en valeur (2026-12-02) */
+.wmlegend{display:flex;flex-direction:column;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.04)}.wmlegend section{min-width:0}.wmlegend h5{margin:0 0 2px;font-size:.78em;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.wmlegend .legend{margin:0}.wmlegend .you{padding:6px 12px;border:1px solid rgba(111,208,255,.45);border-radius:12px;background:rgba(111,208,255,.07)}.wmlegend .you h5{color:#6fd0ff}
+.leg.me{font-weight:600;color:var(--ink)}.leg .lg-me{width:12px;height:12px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 2px #fff}
+.leg .lg-frame{width:14px;height:14px;border:2px solid rgba(111,208,255,.95);border-radius:2px;background:none}.leg .round{border-radius:50%!important}
+.gview table{width:100%}
+.wmbody .wmside{display:flex;flex-direction:column;gap:10px;max-height:min(720px,calc(100vh - 220px));overflow:auto}.wmbody .wmside .reslegend{max-height:none;overflow:visible}
+@media (max-width:900px){.wmbody .wmside{max-height:none}}
