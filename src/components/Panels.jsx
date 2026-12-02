@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'; import { useSelector, useDispatch } from 'react-redux'; import { X, Hammer, Sparkles, Castle, Swords, Pickaxe, Dices, ZoomIn, ZoomOut, Maximize, Handshake, Inbox, Flame, Crown, PawPrint, Ghost, Crosshair, DoorOpen } from 'lucide-react'; import CreatureIcon from './CreatureIcon'; import { RankingTable, PlayerCard, RACE_NAME } from './Ranking';
+import { useEffect, useMemo, useRef, useState } from 'react'; import { useSelector, useDispatch } from 'react-redux'; import { Dumbbell, X, Hammer, Sparkles, Castle, Swords, Pickaxe, Dices, ZoomIn, ZoomOut, Maximize, Handshake, Inbox, Flame, Crown, PawPrint, Ghost, Crosshair, DoorOpen } from 'lucide-react'; import CreatureIcon from './CreatureIcon'; import { RankingTable, PlayerCard, RACE_NAME } from './Ranking';
 import { Tabs, useTab } from './Tabs'; import { fmtWait } from '../lib/time';
 import { fxSummary } from '../lib/spellFx.js';
 import Modal from './Modal'; import StructureModal from './StructureModal'; import { peaceBlock, harmfulFx } from '../lib/peace'; import usePeaceZones from '../lib/usePeaceZones'; import { Rarity } from './Rarity'; import Confirm from './Confirm'; import { api } from '../lib/api'; import { A } from '../store'; import { useData, useDo } from '../lib/hooks'; import { useRefreshMe } from './GameCanvas'; import { terrain } from '../lib/terrain'; import { COLORS } from '../lib/energy'; import MapLegend from './MapLegend'; import { RESOURCES } from '../lib/resources'; import { RESOURCES2 } from '../lib/resources2'; import { RESOURCES3 } from '../lib/resources3';
@@ -164,7 +164,13 @@ export function ActionsPanel() {
     {tab === 'combat' && <>
     <h4><Swords size={14} /> Cibles à portée d'attaque ({targets.length})</h4>{!targets.length && <small>Aucun adversaire à portée immédiate.</small>}
     {targets.map(e => <div key={e.x + ',' + e.y} className="item row2"><span>{e.name} <small className="hit"><Dices size={12} /> {hits[`${e.x},${e.y}`] ?? '…'}%</small></span><span className="row">{(() => { const no = peaceBlock(zones, P, e); return <button className="danger" disabled={!!no} title={no ?? undefined} onClick={() => attack(e)}>Attaquer ⚡5</button>; })()}</span></div>)}
-    {targets.some(e => peaceBlock(zones, P, e)) && <p className="note peacenote">🕊 {peaceBlock(zones, P, targets.find(e => peaceBlock(zones, P, e)))}</p>}</>}</Panel>;
+    {targets.some(e => peaceBlock(zones, P, e)) && <p className="note peacenote">🕊 {peaceBlock(zones, P, targets.find(e => peaceBlock(zones, P, e)))}</p>}
+    <h4><Dumbbell size={14} /> Entraînement</h4>
+    {me.rank?.train_xp > 0 && <div className="item row2 train"><div><small>Dépensez {me.rank.train_energy} énergie pour gagner {me.rank.train_xp} XP (selon votre rang).</small></div>
+      <button className="primary" disabled={me.energy_current < me.rank.train_energy || me.actor.kind !== 'hero'} title={me.actor.kind !== 'hero' ? 'Revenez à votre personnage' : me.energy_current < me.rank.train_energy ? 'Énergie insuffisante' : ''}
+        onClick={() => run(() => api(`/characters/${me.id}/train`, undefined, 'POST'), after)}>S'entraîner (−{me.rank.train_energy} ⚡)</button></div>}
+    {!(me.rank?.train_xp > 0) && <small>Aucun entraînement pour votre rang.</small>}
+    </>}</Panel>;
 }
 
 /** Ressources présentes sur la carte : { id: nombre de cases } (carte des ressources, amélioration de l'Hôtel de ville). */

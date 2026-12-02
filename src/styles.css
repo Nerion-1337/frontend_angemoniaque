@@ -927,3 +927,8 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 /* Pastilles de la messagerie : une par canal non lu, aux couleurs du point de l'onglet (Vision bleu, Guilde vert, Courrier or) */
 .dock .dockbtn .counts{position:absolute;top:-5px;right:-4px;display:flex;gap:2px;max-width:none;opacity:1;transform:none;overflow:visible}
 .dock .dockbtn .counts .count{position:static;background:var(--c);color:#10131a}
+/* Caractéristiques de l'inventaire : centrées, elles occupent toute la largeur ; libellé jamais sous l'icône d'aide (coin) */
+.sumgrid{display:flex;flex-wrap:wrap;justify-content:center;overflow:visible}.sumgrid .sumc{flex:1 1 104px;max-width:220px}
+.sumgrid .sumc .corner{top:auto;bottom:4px;right:4px}   /* icône d'aide sur la ligne de la valeur (courte) : le libellé garde toute la largeur */
+.bag2 .bagcell[draggable=true]{cursor:grab}.bag2 .bagcell[draggable=true]:active{cursor:grabbing}
+.sumgrid .sumc{justify-content:space-between;gap:2px}.sumgrid .sumc small{white-space:normal;text-align:center;line-height:1.15;overflow:visible}
