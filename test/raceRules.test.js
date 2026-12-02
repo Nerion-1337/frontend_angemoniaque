@@ -17,7 +17,7 @@ test('rulesLabel : résumé lisible', () => {
   expect(rulesLabel({ max_per_account: null })).toBe('Apparition : capitale · illimité / compte');
 });
 test('écran de création : places et refus fournis par le serveur (plus de « 3 » codé en dur)', () => {
-  const s = fs.readFileSync('src/components/Login.jsx', 'utf8');
+  const s = fs.readFileSync('src/components/CharManager.jsx', 'utf8');
   expect(s.includes("api('/characters/races')")).toBe(true);
   expect(s.includes('< 3')).toBe(false);
 });

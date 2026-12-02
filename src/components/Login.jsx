@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'; import CharCard from './CharCard'; import { LogOut } from 'lucide-react'; import { setToken } from '../lib/api'; import { useDispatch } from 'react-redux'; import { Flame, Feather, User, Lock, Megaphone, MessagesSquare, Eye, EyeOff, Check, X as XIcon, ShieldCheck, Loader, BookOpen } from 'lucide-react'; import { checklist, strength, passwordOk } from '../lib/password.js'; import { solve } from '../lib/pow.js'; import { api } from '../lib/api'; import { postAuth } from '../lib/postAuth'; import { A } from '../store'; import Backdrop from './Backdrop';
+import { useEffect, useRef, useState } from 'react'; import CharManager from './CharManager'; import AccountSettings from './AccountSettings'; import { Tabs, useTab } from './Tabs'; import { LogOut, Users, UserCog } from 'lucide-react'; import { setToken } from '../lib/api'; import { useDispatch } from 'react-redux'; import { Flame, Feather, User, Lock, Megaphone, MessagesSquare, Eye, EyeOff, Check, X as XIcon, ShieldCheck, Loader, BookOpen } from 'lucide-react'; import { checklist, strength, passwordOk } from '../lib/password.js'; import { solve } from '../lib/pow.js'; import { api } from '../lib/api'; import { postAuth } from '../lib/postAuth'; import { A } from '../store'; import Backdrop from './Backdrop';
 /** Jauge de solidité du mot de passe : barre animée (largeur et couleur), niveau, critères cochés au fil de la saisie. */
 export function PasswordMeter({ pw, email }) {
   const s = strength(pw, email), list = checklist(pw, email);
@@ -69,28 +69,14 @@ export function Login() {
     <button className="primary" disabled={busy || (reg && (!passwordOk(f.password, f.email) || !pow))}>{busy ? 'Un instant…' : reg ? 'Créer mon compte' : 'Se connecter'}</button>
     {err && <p className="err" role="alert">{err}</p>}<GoogleLogin done={done} /><HomeLinks /></form><LatestNews /></main></>;
 }
-const RACES = [['human', 'Humain', User, 'Forgerons et fidèles. Un seul pacte, des Artefacts à conquérir.'], ['demon', 'Démon', Flame, 'Puissance brute, pactes multiples. Gardien des Arcanes.'], ['angel', 'Ange', Feather, 'Porteur des Reliques, il guide les mortels par ses pactes.']];
-/** Écran des personnages : races jouables, places et refus viennent du serveur (GET /characters/races :
- *  une seule race par compte, max par compte, population max) ; le compte admin n'a aucune limite. */
+/** Écran après connexion : onglets Personnages (choisir, créer, supprimer, évoluer) et Mon compte (e-mail, mot de passe), déconnexion. */
 export function CharSelect({ admin }) {
-  const d = useDispatch(), [list, setList] = useState(null), [info, setInfo] = useState(null), [f, set] = useState({ pseudo: '', race: '' }), [err, setErr] = useState('');
-  const load = () => { api('/characters').then(setList); api('/characters/races').then(setInfo).catch(() => setInfo({ races: [] })); };
-  if (!list) load();
-  const races = info?.races ?? [], allowed = races.filter(r => r.allowed);
-  const race = allowed.some(r => r.key === f.race) ? f.race : info?.locked ?? allowed[0]?.key ?? '';
-  const cur = races.find(r => r.key === (info?.locked ?? race)), max = info?.admin ? null : cur?.max ?? null;
-  const create = async e => { e.preventDefault(); try { setErr(''); await api('/characters', { pseudo: f.pseudo, race }); set({ ...f, pseudo: '' }); load(); } catch (er) { setErr(er.message); } };
-  const meta = k => RACES.find(r => r[0] === k) ?? [k, races.find(r => r.key === k)?.name ?? k, User, ''];
+  const d = useDispatch(), [tab, setTab] = useTab('charselect', ['chars', 'account']);
   return <><Backdrop /><main className="stage"><div className="glass auth wide"><Logo />
-    <h2>Vos personnages <small>{list?.length ?? 0}{max != null ? ` sur ${max}` : info?.admin ? ' · administrateur, sans limite' : ''}</small></h2>
-    <div className="chars">{list?.map(c => { const [, label, I] = meta(c.race); return <CharCard key={c.id} c={c} label={label} Icon={I} play={() => d(A.setChar(c.id))} changed={load} setErr={setErr} />; })}</div>
-    {allowed.length > 0 && <form onSubmit={create}><h3>Nouveau personnage</h3>
-      <div className="races">{races.map(r => { const [, l, I, desc] = meta(r.key); return <button type="button" key={r.key} disabled={!r.allowed} title={r.reason ?? ''} className={`race race-${r.key}${race === r.key ? ' on' : ''}`} onClick={() => set({ ...f, race: r.key })}><I size={26} /><b>{r.name ?? l}</b><small>{r.reason ?? desc}</small></button>; })}</div>
-      {info?.locked && <small className="note">Tous vos personnages partagent la même race.</small>}
-      <label>Pseudo <small>(définitif)</small><input value={f.pseudo} onChange={e => set({ ...f, pseudo: e.target.value })} maxLength={20} /></label>
-      <div className="createrow"><button className="primary" disabled={!race}>Créer le personnage</button></div></form>}
-    {info && !allowed.length && <p className="note">Aucune nouvelle création possible pour ce compte.</p>}
-    {err && <p className="err" role="alert">{err}</p>}{admin && <a className="link" href="#admin">Espace administrateur</a>}
+    <Tabs tabs={[['chars', 'Personnages', Users], ['account', 'Mon compte', UserCog]]} value={tab} onChange={setTab} label="Compte" />
+    {tab === 'chars' ? <CharManager play={c => d(A.setChar(c.id))} /> : <AccountSettings />}
+    {admin && <a className="link" href="#admin">Espace administrateur</a>}
     <button className="ghost logout" onClick={async () => { await api('/auth/logout', undefined, 'POST').catch(() => {}); setToken(null); location.reload(); }}><LogOut size={14} /> Se déconnecter</button>
     <HomeLinks /></div></main></>;
 }
+

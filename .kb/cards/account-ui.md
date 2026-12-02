@@ -1,0 +1,30 @@
+---
+title: Compte : onglets Personnages / Compte (écran de choix et paramètres du jeu) ; admin Joueurs : onglet Comptes
+slug: account-ui
+status: done
+updated: 2026-12-02
+files:
+  - src/components/CharManager.jsx
+  - src/components/AccountSettings.jsx
+  - src/components/CharCard.jsx
+  - src/components/Login.jsx
+  - src/components/Account.jsx
+  - src/admin/PlayersTab.jsx
+symbols:
+  -
+tests:
+  - test/raceRules.test.js
+  - test/adminEffects.test.js
+---
+## Purpose
+Gérer personnages et compte au même endroit, avant et pendant le jeu ; l'admin retrouve les comptes sans personnage.
+
+## Business rules
+- `CharManager` (partagé) : liste (CharCard : jouer, évoluer, supprimer), création (races fournies par le serveur), erreurs.
+- Écran après connexion : onglets « Personnages » / « Mon compte » (onglet retenu), lien admin, déconnexion.
+- Paramètres du jeu : onglets « Personnages » (personnage actif en tête, CharManager ; l'actif marqué « En jeu », non supprimable ; son évolution recharge la fiche) / « Compte » ; puis administration et session.
+- `AccountSettings` : e-mail, mode de connexion ; mot de passe (actuel, nouveau avec jauge, confirmation) seulement si le compte en a un ; sinon note Google.
+- Admin Joueurs : onglets « Personnages » (inchangé) et « Comptes » (tous, même sans personnage) ; un compte cliqué → ses personnages seulement (fiche éditable), retour aux comptes.
+
+## Tests
+`test/raceRules.test.js` (création pilotée par le serveur), `test/adminEffects.test.js` ; E2E (écrans).

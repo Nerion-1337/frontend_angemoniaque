@@ -1,33 +1,72 @@
-// Section admin « Joueurs » : liste paginée de tous les personnages par race (pseudo, rang, position, XP, or),
+// Section admin « Joueurs » : onglet Personnages (liste paginée par race : pseudo, rang, position, XP, or) et onglet Comptes
+// (tous les comptes, même sans personnage ; un compte cliqué → ses personnages seulement),
 // et fiche éditable : caractéristiques, XP, or, rang ; objets (équipés / sac / coffre-fort), sorts,
 // bâtiments et objets divins possédés.
 import { useEffect, useState } from 'react'; import { WORLDS } from '../lib/worlds.js';
 import { useDispatch } from 'react-redux';
 import { Ad } from '../store/admin.js';
 import { api } from '../lib/api.js';
-import { Plus, Trash2, Save, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Plus, Trash2, Save, ChevronLeft, ChevronRight, ArrowLeft } from 'lucide-react';
 import Pick from './Pick.jsx';
 import { Search, Empty, confirmDel } from './ui.jsx';
 import { RACE_LABEL, PLACE_LABEL, STAT_GROUPS, statDiff, posLabel, pageWindow } from './players.js';
 
 const PER = 20;
+/** Pagination commune (personnages, comptes). */
+const Pager = ({ page, pages, set }) => pages > 1 && <div className="pager">
+  <button className="sm" disabled={page <= 1} onClick={() => set(page - 1)}><ChevronLeft size={14} /></button>
+  {pageWindow(page, pages).map(n => <button key={n} className={`sm${n === page ? ' on' : ''}`} onClick={() => set(n)}>{n}</button>)}
+  <button className="sm" disabled={page >= pages} onClick={() => set(page + 1)}><ChevronRight size={14} /></button>
+  <small>page {page} / {pages}</small></div>;
+const ROLE_LABEL = { player: 'Joueur', mod: 'Modérateur', admin: 'Administrateur' };
 export default function PlayersTab() {
+  const [mode, setMode] = useState('chars'), [account, setAccount] = useState(null);
+  return <section>
+    <div className="tabs big"><button className={mode === 'chars' ? 'on' : ''} onClick={() => { setMode('chars'); setAccount(null); }}>Personnages</button>
+      <button className={mode === 'accounts' ? 'on' : ''} onClick={() => setMode('accounts')}>Comptes</button></div>
+    {mode === 'chars' && <Characters />}
+    {mode === 'accounts' && (account
+      ? <><div className="headrow"><button className="sm" onClick={() => setAccount(null)}><ArrowLeft size={14} /> Comptes</button>
+          <b>{account.email}</b><small>{ROLE_LABEL[account.role] ?? account.role} · {account.chars} personnage(s)</small></div>
+        <Characters account={account} /></>
+      : <Accounts open={setAccount} />)}
+  </section>;
+}
+/** Tous les comptes, même sans personnage : email, rôle, connexion, personnages. */
+function Accounts({ open }) {
+  const d = useDispatch(), [q, setQ] = useState(''), [page, setPage] = useState(1), [res, setRes] = useState(null);
+  useEffect(() => { const p = new URLSearchParams({ page: String(page), per: String(PER) }); if (q.trim()) p.set('q', q.trim());
+    api(`/admin/accounts?${p}`).then(setRes).catch(e => d(Ad.msg(e.message))); }, [page, q]);
+  return <>
+    <div className="filterrow"><Search value={q} onChange={v => { setQ(v); setPage(1); }} placeholder="E-mail ou pseudo…" /><small>{res ? `${res.total} compte(s)` : 'Chargement…'}</small></div>
+    <div className="tablewrap"><table><thead><tr><th>E-mail</th><th>Rôle</th><th>Connexion</th><th>Personnages</th><th /></tr></thead><tbody>
+      {res?.rows.map(a => <tr key={a.id} className="clickable" onClick={() => open(a)}>
+        <td><b>{a.email}</b></td><td>{ROLE_LABEL[a.role] ?? a.role}</td>
+        <td>{[a.has_password && 'mot de passe', a.google && 'Google'].filter(Boolean).join(' + ') || '—'}</td>
+        <td>{a.chars ? `${a.chars} · ${a.races.map(r => RACE_LABEL[r] ?? r).join(', ')}` : <small>aucun</small>}</td>
+        <td><button className="sm">Personnages</button></td></tr>)}</tbody></table></div>
+    {res && !res.rows.length && <Empty>Aucun compte.</Empty>}
+    {res && <Pager page={page} pages={res.pages} set={setPage} />}
+  </>;
+}
+/** Personnages (tous, ou ceux d'un compte), par race, avec leur fiche éditable. */
+function Characters({ account }) {
   const d = useDispatch();
   const [race, setRace] = useState(''), [q, setQ] = useState(''), [page, setPage] = useState(1), [res, setRes] = useState(null), [sel, setSel] = useState(null);
   const load = () => {
     const p = new URLSearchParams({ page: String(page), per: String(PER) });
-    if (race) p.set('race', race); if (q.trim()) p.set('q', q.trim());
+    if (race) p.set('race', race); if (q.trim()) p.set('q', q.trim()); if (account) p.set('account', String(account.id));
     api(`/admin/players?${p}`).then(setRes).catch(e => d(Ad.msg(e.message)));
   };
-  useEffect(() => { load(); }, [race, page, q]);   // corps de bloc : l'effet ne retourne jamais la Promise du loader
+  useEffect(() => { load(); }, [race, page, q, account?.id]);   // corps de bloc : l'effet ne retourne jamais la Promise du loader
   const total = res?.races.reduce((a, r) => a + r.n, 0) ?? 0;
-  return <section>
-    <div className="tabs">
+  return <>
+    {!account && <div className="tabs">
       <button className={race === '' ? 'on' : ''} onClick={() => { setRace(''); setPage(1); }}>Toutes races ({total})</button>
       {res?.races.map(r => <button key={r.race} className={race === r.race ? 'on' : ''} onClick={() => { setRace(r.race); setPage(1); }}>{RACE_LABEL[r.race] ?? r.race} ({r.n})</button>)}
-    </div>
+    </div>}
     {sel && <PlayerSheet id={sel} close={() => setSel(null)} onSaved={load} />}
-    <div className="filterrow"><Search value={q} onChange={v => { setQ(v); setPage(1); }} placeholder="Pseudo ou e-mail…" /><small>{res ? `${res.total} joueur(s)` : 'Chargement…'}</small></div>
+    {!account && <div className="filterrow"><Search value={q} onChange={v => { setQ(v); setPage(1); }} placeholder="Pseudo ou e-mail…" /><small>{res ? `${res.total} joueur(s)` : 'Chargement…'}</small></div>}
     <div className="tablewrap"><table><thead><tr><th>Pseudo</th><th>Race</th><th>Rang</th><th>Position</th><th>XP</th><th>Or</th><th /></tr></thead><tbody>
       {res?.rows.map(r => <tr key={r.id} className={sel === r.id ? 'sel' : ''}>
         <td><b>{r.pseudo}</b>{r.blocked && <span className="badge-blocked">bloqué</span>}<br /><small>{r.email}</small></td>
@@ -36,14 +75,9 @@ export default function PlayersTab() {
         <td>{posLabel(r)}</td><td>{r.xp}</td><td>{r.gold}</td>
         <td><button className="sm" onClick={() => setSel(sel === r.id ? null : r.id)}>{sel === r.id ? 'Fermer' : 'Éditer'}</button></td>
       </tr>)}</tbody></table></div>
-    {res && !res.rows.length && <Empty>Aucun joueur.</Empty>}
-    {res && res.pages > 1 && <div className="pager">
-      <button className="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}><ChevronLeft size={14} /></button>
-      {pageWindow(page, res.pages).map(n => <button key={n} className={`sm${n === page ? ' on' : ''}`} onClick={() => setPage(n)}>{n}</button>)}
-      <button className="sm" disabled={page >= res.pages} onClick={() => setPage(page + 1)}><ChevronRight size={14} /></button>
-      <small>page {page} / {res.pages}</small>
-    </div>}
-  </section>;
+    {res && !res.rows.length && <Empty>{account ? 'Ce compte n’a aucun personnage.' : 'Aucun joueur.'}</Empty>}
+    {res && <Pager page={page} pages={res.pages} set={setPage} />}
+  </>;
 }
 
 const TABS = [['stats', 'Caractéristiques'], ['items', 'Objets'], ['spells', 'Sorts'], ['buildings', 'Structures'], ['divine', 'Objets divins']];

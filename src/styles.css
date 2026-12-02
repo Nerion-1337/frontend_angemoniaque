@@ -852,3 +852,16 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .charpanel button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}.auth form>.note{display:block;margin-top:8px}
 /* Races : accès par évolution et « choisissable » sur toute la largeur du formulaire */
 .form>.bldextras,.form>.racerules,.form>label.check{grid-column:1/-1}
+
+/* Admin Joueurs : onglets Personnages / Comptes (2026-12-02) */
+.admin tr.clickable{cursor:pointer}.admin tr.clickable:hover td{background:rgba(240,210,138,.06)}
+
+/* Compte (2026-12-02) : onglets Personnages / Compte, carte du compte, mot de passe */
+.auth .gtabs{margin:4px 0 14px}.charmgr h2{margin-top:0}
+.charcard.on .char{border-color:var(--halo);background:rgba(240,210,138,.1)}
+.accset{display:flex;flex-direction:column;gap:12px}.accset h2,.accset h3{margin:0;display:flex;align-items:center;gap:8px}
+.accset .acc-card{display:flex;align-items:center;gap:12px}.accset .acc-card small{display:block;color:var(--mute)}
+.pwform{display:flex;flex-direction:column;gap:10px}.pwform label{display:flex;flex-direction:column;gap:5px}
+.okmsg{display:flex;align-items:center;gap:6px;color:#9fe8cf;margin:0}
+.panel .charmgr .chars{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.charmgr>.note{display:block;margin-top:10px}

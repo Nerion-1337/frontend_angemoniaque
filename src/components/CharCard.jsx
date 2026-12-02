@@ -1,15 +1,15 @@
 // Carte d'un personnage (écran des personnages) : jouer, évoluer vers une autre race (migration 54 : combinaisons de conditions,
 // ce qui manque), supprimer avec confirmation (pseudo à retaper).
 import { useEffect, useState } from 'react'; import { Trash2, Sparkles, Play } from 'lucide-react'; import { api } from '../lib/api';
-export default function CharCard({ c, label, Icon, play, changed, setErr }) {
+export default function CharCard({ c, label, Icon, play, changed, setErr, active = false }) {
   const [evo, setEvo] = useState(null), [open, setOpen] = useState(false), [del, setDel] = useState(false), [typed, setTyped] = useState('');
   useEffect(() => { api(`/characters/${c.id}/evolutions`).then(setEvo).catch(() => setEvo([])); }, [c.id, c.race]);
   const run = async f => { try { setErr(''); await f(); changed(); } catch (e) { setErr(e.message); } };
-  return <div className={`charcard race-${c.race}`}>
-    <button className="char" onClick={play}><Icon size={22} />{c.pseudo}<small>{label} · <Play size={11} /> Jouer</small></button>
+  return <div className={`charcard race-${c.race}${active ? ' on' : ''}`}>
+    <button className="char" onClick={play}><Icon size={22} />{c.pseudo}<small>{label} · {active ? 'En jeu' : <><Play size={11} /> Jouer</>}</small></button>
     <div className="characts">
       {evo?.length > 0 && <button className={`sm${open ? ' on' : ''}`} onClick={() => setOpen(!open)} title="Devenir d'une autre race"><Sparkles size={13} /> Évoluer</button>}
-      <button className="sm ghost" aria-label={`Supprimer ${c.pseudo}`} title="Supprimer ce personnage" onClick={() => { setDel(!del); setTyped(''); }}><Trash2 size={13} /></button>
+      {!active && <button className="sm ghost" aria-label={`Supprimer ${c.pseudo}`} title="Supprimer ce personnage" onClick={() => { setDel(!del); setTyped(''); }}><Trash2 size={13} /></button>}
     </div>
     {open && <div className="charpanel">{evo.map(r => <div key={r.key} className="evo">
       <b>{r.name}</b>
