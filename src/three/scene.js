@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Sky } from 'three/examples/jsm/objects/Sky.js'; import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'; import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'; import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'; import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
-import { noiseAt, terrain, setWorld, FEATURES } from '../lib/terrain'; import { groundColor, hash } from '../lib/relief'; import { levelAt, LEVEL_H, WATER_Y, FLY_Y, standY } from '../lib/levels'; import { makeEntity } from './entities'; import { RESOURCES2 } from '../lib/resources2'; import { RESOURCES3 } from '../lib/resources3'; import { waterTint } from '../lib/world2';
+import { noiseAt, terrain, setWorld, FEATURES } from '../lib/terrain'; import { groundColor, hash } from '../lib/relief'; import { levelAt, LEVEL_H, WATER_Y, FLY_Y, standY } from '../lib/levels'; import { makeEntity } from './entities'; import { RESOURCES2 } from '../lib/resources2'; import { RESOURCES3 } from '../lib/resources3'; import { waterTint } from '../lib/world2'; import { nextDraw } from '../lib/perf';
 /** Bruit doux et tuilable (nuages) : somme d'octaves d'un bruit de valeurs lissé. */
 const cloudTex = () => { const n = 128, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), im = g.createImageData(n, n), rnd = (x, y, p) => { const h = Math.sin(((x % p) + p) % p * 127.1 + (((y % p) + p) % p) * 311.7) * 43758.5453; return h - Math.floor(h); };
   const vn = (x, y, p) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), a = rnd(xi, yi, p), b = rnd(xi + 1, yi, p), cc = rnd(xi, yi + 1, p), d = rnd(xi + 1, yi + 1, p); return a + (b - a) * u + (cc - a) * v + (a - b - cc + d) * u * v; };
@@ -196,20 +196,24 @@ export function createScene(el, { onClick = () => {}, onHover = () => {}, orbit 
         if (!o.tether) { o.tether = new THREE.Group(); const m = new THREE.MeshBasicMaterial({ color: 0xbfe3ff, transparent: true, opacity: 0.35, depthWrite: false });
           o.tether.add(new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1, 6).translate(0, -0.5, 0), m), new THREE.Mesh(new THREE.RingGeometry(0.3, 0.38, 28).rotateX(-Math.PI / 2), m)); o.g.add(o.tether); }
         const drop = y - SY(e.x, e.y) - 0.02; o.tether.children[0].scale.y = drop; o.tether.children[1].position.y = -drop; } }
-    for (const [k, o] of ents) if (!keep.has(k)) { root.remove(o.g); ents.delete(k); }
+    for (const [k, o] of ents) if (!keep.has(k)) { root.remove(o.g); ents.delete(k); freeTree(o.g); }   // libère la mémoire GPU (géométries, matériaux, étiquettes)
   }
+  const freeTree = g => g.traverse(o => { o.geometry?.dispose(); for (const m of [].concat(o.material ?? [])) { m.map?.dispose(); m.dispose(); } });
   // ---- caméra, interactions, boucle
-  let yaw = 0.35, zoom = 1, dragging = false, raf = 0, t0 = performance.now(); const ray = new THREE.Raycaster(), v2 = new THREE.Vector2(), resetYaw = () => { yaw = 0; }; let lastYaw = NaN; addEventListener('ange:yaw-reset', resetYaw);
+  let yaw = 0.35, zoom = 1, dragging = false, raf = 0, lastDraw = 0, t0 = performance.now(); const ray = new THREE.Raycaster(), v2 = new THREE.Vector2(), resetYaw = () => { yaw = 0; }; let lastYaw = NaN; addEventListener('ange:yaw-reset', resetYaw);
   const pick = e => { const b = r.domElement.getBoundingClientRect(); v2.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(v2, cam);
     const hit = ray.intersectObjects(terr ? [...root.children, terr] : root.children, true)[0]; /* terrain pas encore construit : entités seules */ if (!hit) return null; let o = hit.object; while (o && !o.userData.cell) o = o.parent; const n = hit.face?.normal, inside = n && n.y < 0.5 ? hit.point.clone().addScaledVector(n, -0.01) : hit.point, c = o?.userData.cell ?? { x: Math.round(inside.x), y: Math.round(inside.z) };   // face latérale : case de la colonne
     return Math.max(Math.abs(c.x - cur.x), Math.abs(c.y - cur.y)) <= see ? c : null; };
   const d = r.domElement; d.oncontextmenu = e => e.preventDefault(); d.onwheel = e => { zoom = THREE.MathUtils.clamp(zoom * (e.deltaY > 0 ? 1.08 : 0.92), 0.55, 1.7); };
-  d.onpointerdown = e => { if (e.button === 2) dragging = true; }; addEventListener('pointerup', () => { dragging = false; });
+  d.onpointerdown = e => { if (e.button === 2) dragging = true; }; const stopDrag = () => { dragging = false; }; addEventListener('pointerup', stopDrag);
   if (!orbit) { d.onpointermove = e => { if (dragging) { yaw -= e.movementX * 0.005; return; } const c = pick(e); put2(hov, c); onHover(c, e.clientX, e.clientY); }; d.onpointerleave = () => { put2(hov, null); onHover(null); };
     d.onclick = e => { const c = pick(e); put2(selc, c); if (c) onClick(c, e.clientX, e.clientY); }; }
   const resize = () => { r.setSize(W(), H()); comp.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); }; addEventListener('resize', resize);
   function frame(now) {
-    raf = requestAnimationFrame(frame); const dt = Math.min(0.05, (now - t0) / 1000); t0 = now; const tt = now / 1000; if (orbit) yaw += dt * 0.06; else if (yaw !== lastYaw) { lastYaw = yaw; dispatchEvent(new CustomEvent('ange:yaw', { detail: yaw })); }   // la boussole suit la rotation
+    raf = requestAnimationFrame(frame);
+    // 60 images/s au plus (pas 144 sur un écran rapide) ; 20 quand la fenêtre n'a pas le focus (vidéo sur un autre écran) : le GPU reste disponible.
+    const nd = nextDraw(now, lastDraw, document.hasFocus() ? 60 : 20); if (nd === null) return; lastDraw = nd;
+    const dt = Math.min(0.1, (now - t0) / 1000); t0 = now; const tt = now / 1000; if (orbit) yaw += dt * 0.06; else if (yaw !== lastYaw) { lastYaw = yaw; dispatchEvent(new CustomEvent('ange:yaw', { detail: yaw })); }   // la boussole suit la rotation
     for (const o of ents.values()) { const dx = o.t.x - o.g.position.x, dz = o.t.z - o.g.position.z; if (dx * dx + dz * dz > 1e-4) o.g.rotation.y = THREE.MathUtils.lerp(o.g.rotation.y, Math.atan2(dx, dz), 0.2); o.g.position.lerp(o.t, 1 - Math.exp(-dt * 8)); o.g.userData.tick?.(tt); }
     focus.lerp(new THREE.Vector3(cur.x, curFly ? FLY_Y : SY(cur.x, cur.y), cur.y), 1 - Math.exp(-dt * 6)); const dist = (see * 0.85 + 6) * zoom, pit = 0.92;
     cam.position.set(focus.x + Math.sin(yaw) * Math.cos(pit) * dist, focus.y + Math.sin(pit) * dist, focus.z + Math.cos(yaw) * Math.cos(pit) * dist); cam.lookAt(focus);
@@ -224,6 +228,6 @@ export function createScene(el, { onClick = () => {}, onHover = () => {}, orbit 
       if (moved) { cur.x = me.pos.x; cur.y = me.pos.y; if (!last) focus.set(cur.x, SY(cur.x, cur.y), cur.y); last = { s }; buildTerrain(); buildGrid(); placeCardinals(); }
       syncEntities(me, entities); buildVegetation(new Set(entities.map(e => e.x + ',' + e.y))); },
     setSelected: c => put2(selc, c),
-    dispose() { cancelAnimationFrame(raf); clearInterval(clock); removeEventListener('resize', resize); removeEventListener('ange:yaw-reset', resetYaw); comp.dispose(); r.dispose(); env?.dispose(); d.remove(); },
+    dispose() { cancelAnimationFrame(raf); clearInterval(clock); removeEventListener('resize', resize); removeEventListener('pointerup', stopDrag); removeEventListener('ange:yaw-reset', resetYaw); comp.dispose(); r.dispose(); env?.dispose(); d.remove(); },
   };
 }

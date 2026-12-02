@@ -2,7 +2,7 @@
 title: 3D map view: procedural terrain/relief mirrors, Three.js scene, tile interactions
 slug: terrain-map-3d
 status: done
-updated: 2026-11-28
+updated: 2026-12-02
 files:
   - src/lib/terrain.js
   - src/lib/humanMap.js
@@ -10,6 +10,7 @@ files:
   - src/lib/energy.js
   - src/lib/relief.js
   - src/three/scene.js
+  - src/lib/perf.js
   - src/three/entities.js
   - src/components/GameCanvas.jsx
   - src/components/Location.jsx
@@ -34,6 +35,7 @@ symbols:
   - src/components/TileCard.jsx:TileCard
   - src/lib/levels.js:levelAt
 tests:
+  - test/perf.test.js
   - test/lib.test.js
   - test/world.test.js
   - test/levels.test.js
@@ -68,6 +70,8 @@ et de l'invocation montée pour les estimations, scène 3D, carte de case, lége
 - Étalonnage final réglé par le joueur (2026-11-26) : luminosité ×1, contraste ×1 (neutre), saturation neutre, bloom 0,15 (+0,07 la nuit). Ne pas changer sans demande.
 - Blancs détaillés : exposition 1,05–1,1 (au lieu de 1,25–1,3, qui brûlait murs blancs et fleurs) compensée par `gam` 0,88 (tons moyens relevés dans l'étalonnage).
 - Plantes de ressource (`FLORA_FX`) : clarté PERÇUE (sRGB, `getHSL(…, SRGBColorSpace)`) plafonnée à 0,45 et émission 0,08 ; en espace linéaire, le pissenlit jaune passait sous le seuil et restait blanc au soleil.
+- Performance : la scène se dessine à 60 images/s au plus, 20 quand la fenêtre n'a pas le focus (`nextDraw`) : une vidéo sur un autre écran ne saccade plus. Une entité qui sort de la vue libère sa mémoire GPU (géométries, matériaux, étiquettes). Les rechargements (toutes les 8 s et à chaque événement WebSocket) passent par `coalesce` : un seul à la fois, une rafale n'en ajoute qu'un.
+
 ## Gotchas
 - Toute modification du terrain ou de l'énergie se fait des DEUX côtés (back et front) ; les fichiers générés se régénèrent par `tools/gen_*`.
 - `setWorld` est un état global : les tests doivent le fixer avant tout calcul.
