@@ -909,5 +909,18 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .bugmsgs{display:flex;flex-direction:column;gap:6px}.bugmsg{max-width:85%;padding:8px 12px;border-radius:12px}.bugmsg p{margin:2px 0 0;white-space:pre-wrap}.bugmsg small{color:var(--mute)}
 .bugmsg.staff{align-self:flex-start;background:rgba(240,210,138,.1);border:1px solid rgba(240,210,138,.3)}.bugmsg.player{align-self:flex-end;background:rgba(255,255,255,.05);border:1px solid var(--line)}
 .bugreply{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
-.dock .dockbtn.iconly{padding:0;width:44px;justify-content:center}
 .acc-links .acc-card{margin:0}
+
+/* Barre du bas : icônes seules ; le libellé sort de l'icône vers la droite au survol et reste déplié tant que la fenêtre est ouverte (2026-12-02) */
+.dock .dockbtn{gap:0;padding:0 12px;transition:padding .22s ease,gap .22s ease,background .15s}
+.dock .dockbtn span{display:inline-block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transform:translateX(-10px);transition:max-width .25s ease,opacity .2s ease,transform .25s ease}
+.dock .dockbtn:is(:hover,:focus-visible,.on){gap:6px;padding:0 16px}
+.dock .dockbtn:is(:hover,:focus-visible,.on) span{max-width:120px;opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.dock .dockbtn,.dock .dockbtn span{transition:none}}
+/* Roue d'action et flèches aux couleurs de la race (mêmes teintes que la capitale) */
+.wheel{--capc:240,210,138}.wheel.cap-human{--capc:217,180,122}.wheel.cap-demon{--capc:236,98,60}.wheel.cap-angel{--capc:191,228,255}
+.wheel .core{color:rgb(var(--capc));filter:drop-shadow(0 3px 10px rgba(0,0,0,.85)) drop-shadow(0 0 14px rgba(var(--capc),.5))}
+.wheel .arrow{color:rgba(var(--capc),.85)}
+.wheel .arrow:hover:not(:disabled){color:rgb(var(--capc));filter:drop-shadow(0 0 10px rgba(var(--capc),.85)) drop-shadow(0 2px 6px rgba(0,0,0,.9))}
+/* Pseudos de la messagerie aux couleurs de la race (mêmes teintes que la capitale et la roue) ; race sans couleur → couleur du texte */
+:is(.bubble .who b,.mailhead span).rc-human{color:rgb(217,180,122)}:is(.bubble .who b,.mailhead span).rc-demon{color:rgb(236,98,60)}:is(.bubble .who b,.mailhead span).rc-angel{color:rgb(191,228,255)}

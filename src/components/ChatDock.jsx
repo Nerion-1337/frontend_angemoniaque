@@ -7,13 +7,13 @@ function Chat({ msgs, me }) {
   const end = useRef(null);
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [msgs.length]);
   return <div className="msgs">{groupChat(msgs, me).map((m, i) => <div key={m.id ?? i} className={`bubble${m.mine ? ' mine' : ''}${m.cont ? ' cont' : ''}`}>
-    {!m.cont && <div className="who"><b>{m.mine ? 'Vous' : m.pseudo}</b><small>{ago(m.created_at)}</small></div>}<p>{m.body}</p></div>)}<i ref={end} /></div>;
+    {!m.cont && <div className="who"><b className={`rc-${m.race}`}>{m.mine ? 'Vous' : m.pseudo}</b><small>{ago(m.created_at)}</small></div>}<p>{m.body}</p></div>)}<i ref={end} /></div>;
 }
 function Mail({ msgs, reply }) {
   const [open, setOpen] = useState(null);
   const list = msgs.filter((m, i) => msgs.findIndex(x => x.id === m.id) === i);   // un courrier envoyé à soi-même apparaît deux fois côté serveur
   return <div className="msgs mails">{list.map(m => <div key={m.id} className={`mail${m.read === false ? ' unread' : ''}${open === m.id ? ' open' : ''}`}>
-    <button className="mailhead" onClick={() => setOpen(open === m.id ? null : m.id)}><b>{m.subject || '(sans objet)'}</b><small>{m.pseudo} · {ago(m.created_at)}</small></button>
+    <button className="mailhead" onClick={() => setOpen(open === m.id ? null : m.id)}><b>{m.subject || '(sans objet)'}</b><small><span className={`rc-${m.race}`}>{m.pseudo}</span> · {ago(m.created_at)}</small></button>
     {open === m.id && <><p>{m.body}</p><button className="sm" onClick={() => reply(m)}><Reply size={14} /> Répondre</button></>}</div>)}</div>;
 }
 
@@ -66,8 +66,8 @@ export default function ChatDock() {
         <MessageCircle size={20} /><span>Messages</span>{total > 0 && <em className="count">{total > 99 ? '99+' : total}</em>}</button>
       <button className={`dockbtn${panel === 'ranking' ? ' on' : ''}`} aria-label="Classement des joueurs" onClick={() => d(A.setPanel(panel === 'ranking' ? null : 'ranking'))}><Trophy size={20} /><span>Classement</span></button>
       <button className={`dockbtn${panel === 'account' ? ' on' : ''}`} aria-label="Compte et paramètres" onClick={() => d(A.setPanel(panel === 'account' ? null : 'account'))}><Settings size={20} /><span>Paramètres</span></button>
-      <button className={`dockbtn iconly${panel === 'bugs' ? ' on' : ''}`} title="Signaler un problème" aria-label={`Signaler un problème${bugUnread ? ` (${bugUnread} réponse${bugUnread > 1 ? 's' : ''} de l'équipe)` : ''}`} onClick={() => d(A.setPanel(panel === 'bugs' ? null : 'bugs'))}>
-        <AlertTriangle size={20} />{bugUnread > 0 && <em className="count">{bugUnread}</em>}</button>
+      <button className={`dockbtn${panel === 'bugs' ? ' on' : ''}`} aria-label={`Signaler un problème${bugUnread ? ` (${bugUnread} réponse${bugUnread > 1 ? 's' : ''} de l'équipe)` : ''}`} onClick={() => d(A.setPanel(panel === 'bugs' ? null : 'bugs'))}>
+        <AlertTriangle size={20} /><span>Signaler</span>{bugUnread > 0 && <em className="count">{bugUnread}</em>}</button>
     </div>
   </div>;
 }
