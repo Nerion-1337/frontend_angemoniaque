@@ -12,6 +12,7 @@ files:
   - src/components/Panels.jsx
 symbols:
   - src/lib/rankingQuery.js:rankingQuery
+  - src/lib/rankingQuery.js:guildSuggest
 tests:
   - test/rankingQuery.test.js
 ---
@@ -19,8 +20,8 @@ tests:
 Découvrir une guilde depuis son nom et filtrer le classement ; légende de la carte lisible.
 
 ## Business rules
-- `GuildName` : un nom de guilde (classement, fiche joueur `PlayerCard`, carte de case, invitations reçues) ouvre la présentation publique (logo, tag, devise, description, membres et rang de guilde) ; « Postuler » seulement en jeu, sans guilde ; puis « Candidature envoyée ».
-- Classement : listes Race, Rang (palier), Guilde (+ « Sans guilde »), combinables ; « Tout afficher » ; un changement de filtre rouvre la page du joueur dans la liste filtrée ; « Aucun joueur pour ces critères ».
+- `GuildName` : un nom de guilde (classement, fiche joueur `PlayerCard`, carte de case, invitations reçues) ouvre la présentation publique : en-tête (blason, nom, tag, devise), chiffres (membres, chef, races en pastilles), présentation, encart « Postuler » (en jeu, sans guilde ; puis « Candidature envoyée »), membres en cartes (initiale sur la couleur de la race, rang de guilde, chef en premier).
+- Classement, filtres combinables : races = initiale dans un cercle de la couleur de la race ; rangs = numéro du palier dans un cercle ; re-clic = retire le filtre, les autres pastilles s'estompent. Guilde = champ libre + 5 suggestions (`guildSuggest` : début du nom d'abord, sans accents ni casse) + « Sans guilde » ; Entrée = 1re suggestion ; champ vidé = filtre retiré. « Tout afficher » ; un changement rouvre la page du joueur dans la liste filtrée.
 - Carte du monde, colonne de droite (défile) : bloc « Vous » mis en valeur (votre position = point rouge, cadre bleu = champ de vision et sa taille), Repères, Autres joueurs (par race, si la règle le permet), Types de case ; puis les ressources.
 
 ## Gotchas

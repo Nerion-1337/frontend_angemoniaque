@@ -5,3 +5,10 @@ export const rankingQuery = (page, me, f = {}) => {
   for (const k of ['race', 'rank', 'guild']) if (f[k] !== '' && f[k] != null) q.set(k, f[k]);
   return q.toString();
 };
+const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+/** Suggestions du champ Guilde : 5 au plus, celles qui COMMENCENT par le texte d'abord, puis celles qui le contiennent (sans accents ni casse). */
+export const guildSuggest = (guilds, text, n = 5) => {
+  const t = norm(text.trim()); if (!t) return guilds.slice(0, n);
+  const all = guilds.filter(g => norm(g).includes(t));
+  return [...all.filter(g => norm(g).startsWith(t)), ...all.filter(g => !norm(g).startsWith(t))].slice(0, n);
+};
