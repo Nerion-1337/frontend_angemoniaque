@@ -28,7 +28,9 @@ export default function ChatDock() {
     if (!me) return;
     try { setUn(await api(`/messages/${me.id}/unread/count`)); if (open) { setMsgs(await api(`/messages/${me.id}/${tab}`)); api(`/messages/${me.id}/read`, { channel: tab }).catch(() => {}); } } catch { /* réseau : on réessaie au prochain passage */ }
   };
-  useEffect(() => { poll(); const i = setInterval(poll, 6000); return () => clearInterval(i); }, [open, tab, me?.id]);   // corps de bloc
+  // Instantané : relu dès qu'un signal « chat » arrive par le WebSocket de la carte ; le relevé toutes les 6 s reste en secours (connexion coupée).
+  useEffect(() => { poll(); const i = setInterval(poll, 6000), f = e => e.detail?.type === 'chat' && poll(); addEventListener('ange:ws', f);
+    return () => { clearInterval(i); removeEventListener('ange:ws', f); }; }, [open, tab, me?.id]);   // corps de bloc
   useEffect(() => { setMsgs([]); setCompose(false); }, [tab]);
   if (!me) return null;
   const send = async e => {

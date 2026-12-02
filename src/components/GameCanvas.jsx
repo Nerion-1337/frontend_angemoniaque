@@ -11,7 +11,9 @@ export default function GameCanvas() {
   // `sync` : un seul rechargement à la fois (une rafale d'événements de la carte n'en donne qu'un de plus)
   useEffect(() => { sync(); const i = setInterval(sync, 8000); return () => clearInterval(i); }, [charId]);   // changement de personnage → rechargé tout de suite
   useEffect(() => { if (!mapId) return; const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/ws?map=${mapId}`);
-    ws.onmessage = () => sync(); return () => ws.close(); }, [mapId]);           // événements temps réel de la carte commune
+    ws.onmessage = m => { let e = {}; try { e = JSON.parse(m.data); } catch { /* message illisible : traité comme un changement de la carte */ }
+      dispatchEvent(new CustomEvent('ange:ws', { detail: e })); if (e.type !== 'chat') sync(); };   // un message de discussion ne recharge pas la carte : la messagerie l'écoute
+    return () => ws.close(); }, [mapId]);           // événements temps réel de la carte commune
   const sel = useSelector(s => s.game.selected); useEffect(() => { if (!sel) api3.current?.setSelected(null); }, [sel]);
   useEffect(() => { if (me) api3.current.update(me, entities); }, [me, entities]);
   return <div ref={el} className="canvas" />;
