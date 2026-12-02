@@ -50,13 +50,13 @@ button{cursor:pointer}button:hover:not(:disabled){background:rgba(240,210,138,.1
 .wheel{position:relative;width:156px;height:156px;flex:none}
 .wheel .core{position:absolute;left:50%;top:50%;width:78px;height:78px;margin:-39px;padding:0;display:grid;place-items:center;background:none;border:0;box-shadow:none;color:var(--halo);filter:drop-shadow(0 3px 10px rgba(0,0,0,.85)) drop-shadow(0 0 14px rgba(240,210,138,.45))}
 .wheel .core:hover:not(:disabled){background:none;transform:rotate(18deg) scale(1.06)}
-.arrow{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px;padding:0;display:grid;place-items:center;background:none;border:0;box-shadow:none;color:var(--ink);transform:rotate(var(--a)) translateY(-60px);filter:drop-shadow(0 2px 6px rgba(0,0,0,.9));transition:color .12s,filter .12s}
+.arrow{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px;padding:0;display:grid;place-items:center;background:none;border:0;box-shadow:none;color:var(--ink);transform:rotate(var(--a)) translateY(-50px);filter:drop-shadow(0 2px 6px rgba(0,0,0,.9));transition:color .12s,filter .12s}
 .arrow:hover:not(:disabled){background:none;color:var(--halo);filter:drop-shadow(0 0 10px rgba(240,210,138,.8)) drop-shadow(0 2px 6px rgba(0,0,0,.9))}.arrow:active{color:#fff}
 .actions{position:absolute;top:calc(100% - 6px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:5px;padding:9px;min-width:240px;z-index:9;background:var(--glass2);animation:pop .16s ease-out}
 .gauges{justify-content:center;gap:26px;border-radius:18px;padding:8px 22px;flex-wrap:wrap}
 .place,.portrait{top:240px}
 @media (max-width:1100px){.logo{font-size:20px;left:14px;top:14px}.mainnav{width:96%}}
-@media (max-width:900px){.wheel{width:130px;height:130px}.arrow{transform:rotate(var(--a)) translateY(-48px)}.mainico svg{width:34px;height:34px}.place{display:none}.portrait{top:auto}}
+@media (max-width:900px){.wheel{width:130px;height:130px}.arrow{transform:rotate(var(--a)) translateY(-41px)}.mainico svg{width:34px;height:34px}.place{display:none}.portrait{top:auto}}
 /* ---- fonctionnalités portées du dépôt ---- */
 .panel.wide{width:min(560px,calc(100vw - 28px))}.panel .x,.card .x{display:grid;place-items:center}.item{padding:10px 12px;margin:6px 0;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-radius:12px}.item.row2,.row2{display:flex;justify-content:space-between;align-items:center;gap:10px}.item .head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
 .pill{display:inline-block;padding:1px 9px;border-radius:99px;background:rgba(240,210,138,.14);color:var(--halo);font-size:.85em;border:1px solid transparent}button.pill.on{border-color:var(--halo);background:rgba(240,210,138,.28)}.pill.gold{font-size:1em;padding:4px 12px}
@@ -74,7 +74,7 @@ button.sel{width:100%;text-align:left;margin:3px 0}button.sel.on{border-color:va
 @media (max-width:760px){.cols{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.mgrid{grid-template-columns:1fr}.guild{width:100%;height:94vh}}
 /* ---- correctifs : fenêtres (flex, plus d'écrasement), listes lisibles, éléments vides ---- */
 :root{color-scheme:dark}
-.modal{display:flex;align-items:center;justify-content:center}
+.modal{display:flex;align-items:flex-start;justify-content:center;padding-top:var(--modal-top)}
 .inv{width:min(780px,calc(100vw - 32px))}.inv.small{width:min(440px,calc(100vw - 32px))}.scroll{width:min(440px,calc(100vw - 32px))}.guild{width:min(1380px,calc(100vw - 32px))}.capital{width:min(1060px,calc(100vw - 32px))}.inv.worldmap{width:min(780px,calc(100vw - 32px))}
 .inv,.scroll,.admin{max-height:90vh;overflow:auto}
 select,option,optgroup{background-color:#1c1930;color:var(--ink)}select{padding-right:6px}option:checked,option:hover{background:#3a3560;color:#fff}
@@ -879,3 +879,7 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .admin.shell nav.reordering button{transition:transform .12s}
 .admin.shell nav button.held{background:rgba(240,210,138,.22);color:var(--gold);border-color:var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.45);transform:scale(1.03);cursor:grabbing;touch-action:none}
 .admin.shell .navreset{margin-top:6px;align-self:flex-start;padding:3px 10px;font-size:.75em;background:none;border:1px dashed var(--line);color:var(--mute);border-radius:8px}
+
+/* Fenêtres (2026-12-02) : centrées horizontalement, ancrées en HAUT (si leur contenu grandit, seul le bas bouge) ; hauteur bornée à l'écran */
+:root{--modal-top:max(16px,5vh)}
+.modal>.inv,.modal>.scroll,.modal>.panel,.modal>.admin{max-height:calc(100vh - var(--modal-top) - 16px);flex:none}
