@@ -986,3 +986,7 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .rk-sugg{position:absolute;top:100%;left:0;z-index:5;width:220px;margin:4px 0 0;padding:4px;list-style:none;border:1px solid var(--line);border-radius:12px;background:#1a1a26;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .rk-sugg button{width:100%;padding:6px 10px;min-height:0;border:0;border-radius:8px;background:none;text-align:left}.rk-sugg button.none{color:var(--mute);font-style:italic}
 .ranking .rk-sugg button,.rk-sugg button{display:block;justify-content:flex-start;text-align:left}
+/* Classement : filtres dans l'en-tête du tableau, alignés sur leur colonne (2026-12-03) */
+.ranking .rk-filterrow td{padding-top:4px;padding-bottom:10px;vertical-align:middle;border-bottom:1px solid var(--line)}.ranking .rk-filterrow .rk-chips{gap:4px}
+.ranking .rk-filterrow .rk-chip .gbadge{width:26px;height:26px;font-size:12px}.ranking .rk-guild input{width:100%;min-width:150px;max-width:220px}
+@media (min-width:700px){.ranking .tablewrap{overflow:visible}}
