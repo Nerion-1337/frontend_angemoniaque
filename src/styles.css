@@ -918,9 +918,12 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .dock .dockbtn:is(:hover,:focus-visible,.on) span{max-width:120px;opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.dock .dockbtn,.dock .dockbtn span{transition:none}}
 /* Roue d'action et flèches aux couleurs de la race (mêmes teintes que la capitale) */
-.wheel{--capc:240,210,138}.wheel.cap-human{--capc:217,180,122}.wheel.cap-demon{--capc:236,98,60}.wheel.cap-angel{--capc:191,228,255}
+.wheel{--capc:240,210,138}.wheel.cap-human{--capc:217,180,122}.wheel.cap-demon{--capc:236,98,60}.wheel.cap-angel{--capc:191,228,255}.wheel.cap-nephilim{--capc:178,140,255}
 .wheel .core{color:rgb(var(--capc));filter:drop-shadow(0 3px 10px rgba(0,0,0,.85)) drop-shadow(0 0 14px rgba(var(--capc),.5))}
 .wheel .arrow{color:rgba(var(--capc),.85)}
 .wheel .arrow:hover:not(:disabled){color:rgb(var(--capc));filter:drop-shadow(0 0 10px rgba(var(--capc),.85)) drop-shadow(0 2px 6px rgba(0,0,0,.9))}
 /* Pseudos de la messagerie aux couleurs de la race (mêmes teintes que la capitale et la roue) ; race sans couleur → couleur du texte */
-:is(.bubble .who b,.mailhead span).rc-human{color:rgb(217,180,122)}:is(.bubble .who b,.mailhead span).rc-demon{color:rgb(236,98,60)}:is(.bubble .who b,.mailhead span).rc-angel{color:rgb(191,228,255)}
+:is(.bubble .who b,.mailhead span).rc-human{color:rgb(217,180,122)}:is(.bubble .who b,.mailhead span).rc-demon{color:rgb(236,98,60)}:is(.bubble .who b,.mailhead span).rc-angel{color:rgb(191,228,255)}:is(.bubble .who b,.mailhead span).rc-nephilim{color:rgb(178,140,255)}
+/* Pastilles de la messagerie : une par canal non lu, aux couleurs du point de l'onglet (Vision bleu, Guilde vert, Courrier or) */
+.dock .dockbtn .counts{position:absolute;top:-5px;right:-4px;display:flex;gap:2px;max-width:none;opacity:1;transform:none;overflow:visible}
+.dock .dockbtn .counts .count{position:static;background:var(--c);color:#10131a}

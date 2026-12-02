@@ -63,7 +63,8 @@ export default function ChatDock() {
     </section>}
     <div className="dockbar">
       <button className={`dockbtn${open ? ' on' : ''}`} aria-label={`Messagerie${total ? ` (${total} non lu${total > 1 ? 's' : ''})` : ''}`} onClick={() => setOpen(!open)}>
-        <MessageCircle size={20} /><span>Messages</span>{total > 0 && <em className="count">{total > 99 ? '99+' : total}</em>}</button>
+        <MessageCircle size={20} /><span>Messages</span>{total > 0 && <span className="counts">{CHANNELS.filter(([k]) => un[k] > 0).map(([k, l, c]) =>   /* une pastille par canal, à sa couleur */
+          <em key={k} className="count" style={{ '--c': c }} title={`${l} : ${un[k]} non lu${un[k] > 1 ? 's' : ''}`}>{un[k] > 99 ? '99+' : un[k]}</em>)}</span>}</button>
       <button className={`dockbtn${panel === 'ranking' ? ' on' : ''}`} aria-label="Classement des joueurs" onClick={() => d(A.setPanel(panel === 'ranking' ? null : 'ranking'))}><Trophy size={20} /><span>Classement</span></button>
       <button className={`dockbtn${panel === 'account' ? ' on' : ''}`} aria-label="Compte et paramètres" onClick={() => d(A.setPanel(panel === 'account' ? null : 'account'))}><Settings size={20} /><span>Paramètres</span></button>
       <button className={`dockbtn${panel === 'bugs' ? ' on' : ''}`} aria-label={`Signaler un problème${bugUnread ? ` (${bugUnread} réponse${bugUnread > 1 ? 's' : ''} de l'équipe)` : ''}`} onClick={() => d(A.setPanel(panel === 'bugs' ? null : 'bugs'))}>

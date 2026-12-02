@@ -1,13 +1,13 @@
 import { useSelector, useDispatch } from 'react-redux';
 import { Handshake, PawPrint, Compass, Shield, Map as MapIcon, Heart, Zap, Sparkles, Eye, Swords, Wind, ShieldHalf, Coins, Star, RefreshCw, Crosshair, Flame } from 'lucide-react';
-import { A } from '../store'; import { api } from '../lib/api'; import { pct } from '../lib/hooks'; import { useRefreshMe } from './GameCanvas'; import CreatureIcon from './CreatureIcon'; import { capTheme } from './Capital';
+import { A } from '../store'; import { api } from '../lib/api'; import { pct } from '../lib/hooks'; import { useRefreshMe } from './GameCanvas'; import CreatureIcon from './CreatureIcon';
 /** Flèche de déplacement : triangle isocèle, pointe vers le haut (tournée selon la direction), base arrondie creusée vers la pointe. */
 const DirArrow = () => <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" fillOpacity=".18" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"><path d="M12 3.5 L21 19.5 Q12 13.5 3 19.5 Z" /></svg>;
 const DIRS = [[0, -1, 0, 'Nord'], [1, -1, 45, 'Nord-Est'], [1, 0, 90, 'Est'], [1, 1, 135, 'Sud-Est'], [0, 1, 180, 'Sud'], [-1, 1, 225, 'Sud-Ouest'], [-1, 0, 270, 'Ouest'], [-1, -1, 315, 'Nord-Ouest']];
 function Wheel() {
   const { me } = useSelector(s => s.game), d = useDispatch(), refresh = useRefreshMe(), P = me.actor.pos;
   const go = (dx, dy) => async () => { try { await api('/actions/move', { characterId: me.id, x: P.x + dx, y: P.y + dy }); await refresh(); } catch (e) { d(A.toast(e.message)); } };
-  return <div className={`wheel cap-${capTheme(me.race).key}`}>{DIRS.map(([dx, dy, a, n]) => <button key={a} className="arrow" style={{ '--a': a + 'deg' }} aria-label={`Aller ${n}`} onClick={go(dx, dy)}><DirArrow /></button>)}
+  return <div className={`wheel cap-${me.race}`}>{DIRS.map(([dx, dy, a, n]) => <button key={a} className="arrow" style={{ '--a': a + 'deg' }} aria-label={`Aller ${n}`} onClick={go(dx, dy)}><DirArrow /></button>)}
     <button className="core" title="Actions autour du personnage" aria-label="Actions autour du personnage" onClick={() => d(A.setPanel('actions'))}><Compass size={62} strokeWidth={1.4} /></button></div>;
 }
 const Gauge = ({ I, v, m, c, label }) => <div className="gauge" style={{ '--c': c, '--p': pct(v, m) }} title={`${label} ${v}/${m}`}><I size={16} /><div className="track"><i /></div><b>{v}<small>/{m}</small></b></div>;
