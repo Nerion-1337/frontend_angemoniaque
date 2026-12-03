@@ -1,28 +1,10 @@
-import { useEffect, useRef, useState, Fragment } from 'react'; import { useSelector, useDispatch } from 'react-redux'; import { ShieldCheck, Users, MessageSquare, Settings, Upload, UserPlus, Eye, Shield, Plus, Pencil, ArrowLeft, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Trash2, MoveRight, X } from 'lucide-react';
-import Modal from './Modal'; import { api } from '../lib/api'; import { A } from '../store'; import { useDo } from '../lib/hooks'; import { useRefreshMe } from './GameCanvas'; import { lastChef, displayRanks, moveRankRow, dropRankRow, insertRankTarget, effWrite, canEditTopic } from '../lib/guild'; import { useDrag } from '../lib/drag'; import { fmt } from '../lib/fmt'; import { FmtBar, FmtField, PrevToggle, useFmt } from './fmtbar'; import Confirm from './Confirm';
+import GuildName from './GuildName'; import { useEffect, useRef, useState, Fragment } from 'react'; import { useSelector, useDispatch } from 'react-redux'; import { ShieldCheck, Users, MessageSquare, Settings, Upload, UserPlus, Eye, Shield, Plus, Pencil, ArrowLeft, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Trash2, MoveRight, X } from 'lucide-react';
+import Modal from './Modal'; import Pager, { pagesOf } from './Pager'; import { api } from '../lib/api'; import { A } from '../store'; import { useDo } from '../lib/hooks'; import { useRefreshMe } from './GameCanvas'; import { lastChef, displayRanks, moveRankRow, dropRankRow, insertRankTarget, effWrite, canEditTopic } from '../lib/guild'; import { useDrag } from '../lib/drag'; import { fmt } from '../lib/fmt'; import { FmtBar, FmtField, PrevToggle, useFmt } from './fmtbar'; import Confirm from './Confirm';
 const PERMS = [['accept_applicants', 'Accepter des postulants'], ['send_invites', 'Envoyer des invitations'], ['create_topics', 'Créer catégories et sujets'], ['assign_ranks', 'Attribuer des rangs']], words = t => (t.trim() ? t.trim().split(/\s+/).length : 0);
 const RankPick = ({ ranks, value, onChange }) => <div className="gear">{ranks.map(r => <button type="button" key={r.id} className={'pill' + (value.includes(r.name) ? ' on' : '')} onClick={() => onChange(value.includes(r.name) ? value.filter(x => x !== r.name) : [...value, r.name])}>{r.name}</button>)}</div>;
 const PAGE = 10; // éléments par page — listes (postulants/membres)
 const PFOLDER = 8; // éléments par page — catégories ET sujets (forum)
 const PMSG = 20; // messages par page
-/** Pagination commune des listes : « ‹ [page] /total › » — flèches icones seules (pas de texte),
- *  input modifiable : à la validation (Entrée / perte de focus) on atterrit sur la page demandée
- *  (borne 1..total). Affichée en bas de page. */
-function PageNav({ page, total, onPage, size = PAGE }) {
-  const pages = Math.max(1, Math.ceil(total / size)), p = Math.min(page, pages);
-  const [v, setV] = useState(String(p));
-  useEffect(() => setV(String(p)), [p]); // resynchronise l'input quand la page change (flèches, donnes)
-  if (pages <= 1) return null; // une seule page → pas de pagination affichée
-  const go = n => { const q = Math.min(pages, Math.max(1, Math.round(n))); if (!Number.isNaN(q)) onPage(q); };
-  const commit = () => { const n = +v; if (v.trim() === '' || Number.isNaN(n)) setV(String(p)); else go(n); };
-  return <div className="pagenav">
-    <button title="Page précédente" disabled={p <= 1} onClick={() => go(p - 1)}><ChevronLeft size={16} /></button>
-    <input className="ppage" value={v} onChange={e => setV(e.target.value.replace(/[^0-9]/g, ''))} onBlur={commit}
-      onKeyDown={e => { if (e.key === 'Enter') { commit(); e.currentTarget.blur(); } }} />
-    <small className="ptotal">{`/ ${pages}`}</small>
-    <button title="Page suivante" disabled={p >= pages} onClick={() => go(p + 1)}><ChevronRight size={16} /></button>
-  </div>;
-}
 function Pres({ g, me, run, load, leave }) {
   const lead = g.me.leader, [mantra, setMantra] = useState(g.guild.mantra || ''), [desc, setDesc] = useState(g.guild.description || ''), d = useDispatch();
   const upload = e => { const f = e.target.files[0]; if (!f) return; if (f.size > 2 * 1024 * 1024) return d(A.toast('Image trop lourde (2 Mo maximum)')); const r = new FileReader(); r.onload = () => run(() => api('/guilds/presentation', { characterId: me.id, logo: r.result }), load); r.readAsDataURL(f); };
@@ -41,10 +23,10 @@ function Members({ g, me, run, load }) {
     {P.send_invites ? <div className="row"><input placeholder="Pseudo du joueur…" value={pseudo} onChange={e => setPseudo(e.target.value)} /><button onClick={() => run(() => api('/guilds/invite', { characterId: me.id, pseudo }), () => setPseudo(''))}>Inviter</button></div> : <small>Votre rang ne permet pas d'envoyer des invitations.</small>}
     <h4>Postulants en attente ({g.applicants.length})</h4>{!P.accept_applicants && <small>Droit requis pour voir et accepter les postulants.</small>}
     {g.applicants.length ? <><div className="achips">{applicantsP.map(a => <div key={a.id} className="achip"><span>{a.pseudo} <small>{a.race}</small></span><span className="row"><button className="primary" onClick={() => run(() => api(`/guilds/applicants/${a.id}/answer`, { characterId: me.id, accept: true }), load)}>Accepter</button><button onClick={() => run(() => api(`/guilds/applicants/${a.id}/answer`, { characterId: me.id, accept: false }), load)}>Refuser</button></span></div>)}</div>
-      <PageNav page={aP} total={g.applicants.length} onPage={setPgA} /></> : null}
+      <Pager page={aP} pages={pagesOf(g.applicants.length, PAGE)} onPage={setPgA} label="Pages des postulants" /></> : null}
     <h4>Membres ({g.members.length}) <small>{P.assign_ranks ? 'Vous pouvez attribuer des rangs' : 'Lecture seule'}</small></h4>
     <div className="mgrid">{membersP.map(m => <div key={m.id} className="item row2 member"><span className="minfo"><b>{m.pseudo}</b><small>{m.race}</small><small className="mgrank" title="Rang de jeu">{m.game_rank ?? '—'}</small>{P.assign_ranks ? <select value={m.rank_id} disabled={m.id === me.id && lastChef(g)} title={m.id === me.id && lastChef(g) ? 'Le dernier Chef ne peut pas changer de rang' : ''} onChange={e => run(() => api('/guilds/members/rank', { characterId: me.id, memberId: m.id, rankId: +e.target.value }), load)}>{g.ranks.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select> : <span className="pill">{m.rank}</span>}</span></div>)}</div>
-    {g.members.length > 0 && <PageNav page={mP} total={g.members.length} onPage={setPgM} />}
+    {g.members.length > 0 && <Pager page={mP} pages={pagesOf(g.members.length, PAGE)} onPage={setPgM} label="Pages des membres" />}
   </div>;
 }
 const AV = ['#c8a24a', '#7fa8d9', '#9d7fce', '#7fce9d', '#d98f7f', '#69c9c9'];
@@ -260,7 +242,7 @@ function Forum({ g, me, run, load }) {
           {can && <Arrows i={i} len={fRowsP.length} onMove={(a, d) => persistF(moveRankRow(fIds, fIds.length, startF + a, d))} />}
         </div>;
       }} />
-      <PageNav page={fpg} total={fIds.length} onPage={setPgF} size={PFOLDER} />
+      <Pager page={fpg} pages={pagesOf(fIds.length, PFOLDER)} onPage={setPgF} label="Pages des catégories" />
       {!g.folders.length && <small>Aucune catégorie : créez-en une avec la carte +.</small>}
     </div>}
     {folder && tid === null && <div className="fview">
@@ -295,7 +277,7 @@ function Forum({ g, me, run, load }) {
           {can && <Arrows i={i} len={tRowsP.length} onMove={(a, d) => persistT(moveRankRow(tIds, tIds.length, startT + a, d))} />}
         </div>;
       }} />
-      <PageNav page={tpg} total={tIds.length} onPage={setPgT} size={PFOLDER} />
+      <Pager page={tpg} pages={pagesOf(tIds.length, PFOLDER)} onPage={setPgT} label="Pages des sujets" />
       {!(folder.topics?.length) && <small>Aucun sujet dans cette catégorie.</small>}
     </div>}
     {topic && <div className="fview">
@@ -310,7 +292,7 @@ function Forum({ g, me, run, load }) {
       <div className="fsep">-----</div>
       {ed?.id === topic.id && TopicEditBlock()}
       <div className="posts">{postsP.map((p, i) => <Post key={p.id ?? i} p={p} />)}{!posts.length && <small>Aucun message pour l'instant.</small>}</div>
-      {posts.length > 0 && <PageNav page={ppg} total={posts.length} onPage={setPgP} size={PMSG} />}
+      {posts.length > 0 && <Pager page={ppg} pages={pagesOf(posts.length, PMSG)} onPage={setPgP} label="Pages des messages" />}
       {lead || effWrite(topic, folder).includes(g.me.rank)
         ? <div className="replywrap"><FmtBar onFmt={fmRep.fmt} onColor={fmRep.color} disabled={pv} />
             <div className="fmtf-body rbox"><PrevToggle
@@ -385,7 +367,7 @@ function NoGuild({ me, run, reload }) {
   const [name, setName] = useState(''), [tag, setTag] = useState(''), [inv, setInv] = useState([]); useEffect(() => { api(`/guilds/invitations/${me.id}`).then(setInv).catch(() => {}); }, []);
   return <div className="cols"><div className="form"><h3>Fonder une guilde</h3><input placeholder="Nom de la guilde" value={name} onChange={e => setName(e.target.value)} /><input placeholder="Tag (2-6 lettres)" maxLength={6} value={tag} onChange={e => setTag(e.target.value)} /><button className="primary" onClick={() => run(() => api('/guilds', { characterId: me.id, name, tag: tag || undefined }), reload)}>Créer</button>
     <h3>Postuler</h3><div className="row"><input placeholder="Nom de la guilde" value={name} onChange={e => setName(e.target.value)} /><button onClick={() => run(() => api('/guilds/apply', { characterId: me.id, name }), () => alert('Candidature envoyée'))}>Postuler</button></div></div>
-    <div className="form"><h3>Invitations reçues</h3>{!inv.length && <small>Aucune invitation.</small>}{inv.map(i => <div key={i.id} className="item row2"><span>{i.guild} [{i.tag}]</span><span className="row"><button className="primary" onClick={() => run(() => api(`/guilds/invitations/${i.id}/accept`, { characterId: me.id, accept: true }), reload)}>Rejoindre</button><button onClick={() => run(() => api(`/guilds/invitations/${i.id}/accept`, { characterId: me.id, accept: false }), reload)}>Refuser</button></span></div>)}</div></div>;
+    <div className="form"><h3>Invitations reçues</h3>{!inv.length && <small>Aucune invitation.</small>}{inv.map(i => <div key={i.id} className="item row2"><span><GuildName name={i.guild} /> [{i.tag}]</span><span className="row"><button className="primary" onClick={() => run(() => api(`/guilds/invitations/${i.id}/accept`, { characterId: me.id, accept: true }), reload)}>Rejoindre</button><button onClick={() => run(() => api(`/guilds/invitations/${i.id}/accept`, { characterId: me.id, accept: false }), reload)}>Refuser</button></span></div>)}</div></div>;
 }
 export default function GuildModal() {
   const { me } = useSelector(s => s.game), d = useDispatch(), run = useDo(), refresh = useRefreshMe(), [g, setG] = useState(undefined), [tab, setTab] = useState('pres');

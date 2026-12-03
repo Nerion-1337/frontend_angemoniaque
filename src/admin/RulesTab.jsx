@@ -1,0 +1,33 @@
+// Section admin « Règles générales » (migration 48) : perte à la mort, bonus des portes ouvertes par camp ; races qui voient les autres
+// joueurs sur leur carte du monde (migration 56) ; niveaux de rareté et leur couleur (migration 59, Rarities.jsx).
+import { useEffect, useState } from 'react'; import { useDispatch } from 'react-redux'; import { Save } from 'lucide-react';
+import Rarities from './Rarities.jsx'; import { api } from '../lib/api.js'; import { Ad } from '../store/admin.js'; import { STAT_LABEL } from './faithPact.js'; import { FACTION_FR, rulesBody } from './rules.js';
+export default function RulesTab() {
+  const d = useDispatch(), [r, setR] = useState(null);
+  useEffect(() => { api('/admin/content/rules').then(setR).catch(e => d(Ad.msg(e.message))); }, []);   // corps de bloc
+  if (!r) return <p className="note">Chargement…</p>;
+  const save = async () => { try { await api('/admin/content/rules', rulesBody(r), 'PUT'); d(Ad.ok('Règles enregistrées')); } catch (e) { d(Ad.msg(e.message)); } };
+  const setB = (f, k, v) => setR({ ...r, gate_bonus: { ...r.gate_bonus, [f]: { ...(r.gate_bonus[f] ?? {}), [k]: v } } });
+  return <section>
+    <Rarities />
+    <div className="apanel"><h4>Mort</h4>
+      <div className="form"><div className="cell"><small>Perte à la mort : % de l'XP non dépensée et de l'or porté</small>
+        <input type="number" min="0" max="100" value={r.death_loss_pct} onChange={e => setR({ ...r, death_loss_pct: e.target.value })} /></div></div>
+      <p className="note">Le joueur mort arrive au Royaume des Morts, autour de la porte centrale qui le ramène dans son monde.</p></div>
+    <div className="apanel"><h4>Carte du monde</h4>
+      <p className="note">Races dont les joueurs voient la position des autres joueurs (point à la couleur de leur race) sur leur carte du monde.</p>
+      <div className="row wrap">{(r.races ?? []).map(x => { const on = (r.map_players ?? []).includes(x.key);
+        return <label key={x.key} className="check"><input type="checkbox" checked={on} onChange={() => setR({ ...r, map_players: on ? r.map_players.filter(k => k !== x.key) : [...(r.map_players ?? []), x.key] })} /> {x.name}</label>; })}</div></div>
+    {['demon', 'angel'].map(f => <div key={f} className="apanel"><h4>Bonus des portes ouvertes — {FACTION_FR[f]}</h4>
+      <p className="note">Tant que la porte des {FACTION_FR[f]} ET au moins une porte des Hommes qui mène chez eux sont activées, chaque {f === 'demon' ? 'Démon' : 'Ange'} et chaque Humain
+        en pacte avec l'un d'eux reçoit ces bonus (0 = aucun). Retirés dès qu'un des deux côtés se ferme.</p>
+      <div className="form">{r.stats.map(k => <div key={k} className="cell"><small>{STAT_LABEL[k] ?? k}</small>
+        <input type="number" value={r.gate_bonus?.[f]?.[k] ?? 0} onChange={e => setB(f, k, e.target.value)} /></div>)}</div></div>)}
+    <div className="apanel"><h4>Bonus des pactes de demi-dieu — {FACTION_FR.demigod}</h4>
+      <p className="note">Quand TOUTES les portes du monde des Hommes sont détruites, chaque Humain en pacte actif avec un demi-dieu reçoit ces bonus (0 = aucun),
+        tant qu'elles restent détruites ; retirés dès qu'une porte est reconstruite.</p>
+      <div className="form">{r.stats.map(k => <div key={k} className="cell"><small>{STAT_LABEL[k] ?? k}</small>
+        <input type="number" value={r.gate_bonus?.demigod?.[k] ?? 0} onChange={e => setB('demigod', k, e.target.value)} /></div>)}</div></div>
+    <div className="actions"><span className="grow" /><button className="primary" onClick={save}><Save size={14} /> Enregistrer</button></div>
+  </section>;
+}
