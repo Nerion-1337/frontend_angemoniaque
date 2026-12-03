@@ -1,6 +1,6 @@
 // Hôtel de ville / capitale de faction : un onglet à la fois — Boutique (objets et sorts), Marché (acheter / vendre), Coffre ;
 // chaque onglet se filtre par catégorie (sort / objet / structure / invocation / ressource) et par rareté.
-import { Rarity, rarClass, RARITY_LABEL } from './Rarity'; import { CATS, NO_FILTER, passes, shopEntries } from '../lib/shopFilter';
+import { Rarity, rarClass } from './Rarity'; import { CATS, NO_FILTER, passes, shopEntries } from '../lib/shopFilter'; import Filters from './ItemFilters';
 import { useState } from 'react'; import { useSelector, useDispatch } from 'react-redux';
 import { Store, ShoppingBag, Package, PlusCircle, Sparkles, X, Coins, ArrowRight, ArrowLeft, Check, Tag, Map as MapIco, Landmark, Flame, Feather } from 'lucide-react';
 import { A } from '../store'; import { useData, useDo } from '../lib/hooks'; import Modal from './Modal'; import { api } from '../lib/api'; import { useRefreshMe } from './GameCanvas';
@@ -14,13 +14,6 @@ const THEME = {
 export const capTheme = race => THEME[race] ? { key: race, ...THEME[race] } : { key: 'human', ...THEME.human };
 export const itemStat = i => i.weapon_damage ? `Arme ×${i.weapon_damage}` : i.armor ? `Armure +${i.armor}` : 'Outil / parchemin';
 const Empty = ({ children }) => <p className="cap-empty">{children}</p>;
-/** Filtres d'un onglet : catégorie + rareté. */
-function Filters({ f, set }) {
-  return <div className="cap-filters" role="group" aria-label="Filtres">
-    <select aria-label="Catégorie" value={f.cat} onChange={e => set({ ...f, cat: e.target.value })}>{CATS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-    <select aria-label="Rareté" value={f.rar} onChange={e => set({ ...f, rar: e.target.value })}><option value="all">Toutes raretés</option>{Object.entries(RARITY_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-  </div>;
-}
 export default function Capital() {
   const { me } = useSelector(s => s.game), d = useDispatch(), run = useDo(), refresh = useRefreshMe();
   const [shop, ls] = useData(`/shop?characterId=${me.id}`), [mk, lm] = useData(`/market/${me.id}`), [ch, lc] = useData(`/chest/${me.id}`), [inv, li] = useData(`/inventory/${me.id}`);
