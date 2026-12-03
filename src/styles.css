@@ -732,6 +732,9 @@ input:-webkit-autofill,input:-webkit-autofill:focus,textarea:-webkit-autofill{-w
 /* ---- Médaillon de créature (icône + initiales) ; barres invocation / monture sur une ligne ---- */
 .cicon{--s:30px;position:relative;flex:none;display:inline-grid;place-items:center;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--h1),var(--h2));border:1.5px solid var(--hl);box-shadow:0 0 0 2px rgba(0,0,0,.35),0 4px 12px -4px var(--hl)}
 .cicon .cicon-g{position:absolute;inset:0;display:grid;place-items:center;color:var(--hl);opacity:.38}.cicon b{position:relative;font:800 calc(var(--s)*.38)/1 var(--sans);letter-spacing:.02em;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+/* Structures : teinte de la race (lib/raceColors, --race), neutre sans race */
+.cicon.sicon{--h1:color-mix(in srgb,var(--race,#9a8a6a) 55%,#2a2420);--h2:#14101a;--hl:var(--race,#e8c89a);vertical-align:middle}
+.sthead{display:flex;align-items:center;gap:10px}
 .cicon.hab-air{--h1:#4a6a9a;--h2:#1a2440;--hl:#9fd0ff}.cicon.hab-land{--h1:#7a5a3a;--h2:#2a1c10;--hl:#f0c48a}.cicon.hab-water{--h1:#2a7a8a;--h2:#0a2430;--hl:#7fe8ff}
 .gauges.summoned,.gauges.mountbar{flex-wrap:nowrap;gap:14px}.gauges.summoned .grp,.gauges.mountbar .grp{flex-wrap:nowrap;white-space:nowrap}
 /* ---- Admin : apparence d'un monstre (design 3D + icône) ---- */

@@ -1,6 +1,6 @@
 // Fenêtre d'une structure (migrations 48-49, 53) : points de structure, régénération, réparation au prorata contre des ressources ; état d'activation, éléments d'activation (chacun sa durée ; un élément consommé peut
 // être payé plusieurs fois), conditions supplémentaires ; porte : portes en face, franchissement et choix de la porte d'arrivée.
-import { useEffect, useState } from 'react'; import Modal from './Modal'; import { api } from '../lib/api'; import { doorLines, activeLine } from '../lib/doors';
+import { useEffect, useState } from 'react'; import Modal from './Modal'; import { api } from '../lib/api'; import { doorLines, activeLine } from '../lib/doors'; import StructureIcon from './StructureIcon.jsx';
 export default function StructureModal({ id, me, close, done, toast }) {
   const [st, setSt] = useState(null), [times, setTimes] = useState({}), [choose, setChoose] = useState(null);
   const load = () => api(`/buildings/${id}/state/${me.id}`).then(setSt).catch(e => { toast(e.message); close(); });
@@ -11,7 +11,7 @@ export default function StructureModal({ id, me, close, done, toast }) {
   const repair = async option => { try { await api(`/buildings/${id}/repair`, { characterId: me.id, option }); toast(`${st.name} réparée`); load(); } catch (e) { toast(e.message); } };
   return <Modal onClose={close} className="inv small" label={st?.name ?? 'Structure'}>
     {!st ? <p>…</p> : <>
-      <h3>{st.name}</h3>
+      <h3 className="sthead"><StructureIcon b={st} size={40} /> {st.name}</h3>
       {st.door && doorLines(st).map((l, i) => <p key={i} className="note">{l}</p>)}
       {!st.door && (st.elements.length > 0 || st.conditions) && <p className="note">{activeLine(st)}</p>}
       {!st.invulnerable && st.hp_max > 0 && <div className="structhp"><span>Structure <b>{st.hp}</b> / {st.hp_max}{st.recovery > 0 && <small> · +{st.recovery}/h</small>}</span>

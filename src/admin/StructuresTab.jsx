@@ -9,6 +9,7 @@ import { RuleForms, RulesList } from './EntityRules.jsx';
 import { BuildingExtras, BuildingSpells, ActivationEditor, ActivationElements } from './BuildingExtras.jsx';
 import { buildingBody, buildingDraft, isTypeRow, changedOnly } from './building.js';
 import { Search, matches, Empty, confirmDel } from './ui.jsx'; import { RespawnPanel } from './MonsterParts.jsx'; import MiniMap from './MiniMap.jsx';
+import StructureLook from './StructureLook.jsx'; import StructureIcon from '../components/StructureIcon.jsx';
 const F = FIELDS.building;
 const TABS = [['data', 'Caractéristiques'], ['rules', 'Règles transverses'], ['list', 'Sur les cartes']];
 const RACES = [['human', 'Hommes'], ['demon', 'Démons'], ['angel', 'Anges']];
@@ -24,7 +25,7 @@ function StructForm({ det, cat, onSaved, onDeleted }) {
     const body = {};
     for (const [k, , t] of F) {
       if (t === 'check') { body[k] = !!draft[k]; continue; }
-      if (t === 'opts') { body[k] = draft[k] || null; continue; }
+      if (t === 'opts' || t === 'look') { body[k] = draft[k] || null; continue; }   // design / icône : vide = automatique
       if (draft[k] === undefined || draft[k] === '') continue;
       if (t === 'json') { const v = jsonOr(draft[k], undefined); if (v === undefined) { d(Ad.msg(`JSON invalide : ${k}`)); return; } body[k] = v; }
       else if (t === 'number') body[k] = Number(draft[k]); else body[k] = String(draft[k]);
@@ -43,11 +44,12 @@ function StructForm({ det, cat, onSaved, onDeleted }) {
     {inst && <p className="note">Structure du type « {det.type?.name} » : chaque valeur suit le type, sauf celles marquées « individuel » (toute valeur modifiée ici le devient).
       {Object.keys(det.own_data ?? {}).length > 0 && <> Données propres : {Object.keys(det.own_data).join(', ')} <button className="sm indiv" title="Revenir aux données du type" onClick={() => inherit('data')}>↺</button></>}</p>}
     {dirty && <span className="dirty">non enregistré</span>}
-    <div className="form">{F.map(([k, label, t, opts]) =>
+    <div className="form">{F.filter(([, , t]) => t !== 'look').map(([k, label, t, opts]) =>
       t === 'check' ? <label key={k} className="sm check"><input type="checkbox" checked={!!draft[k]} onChange={e => set(k, e.target.checked)} /> {label} {hint(k)}</label>
         : t === 'opts' ? <div key={k} className="cell"><small>{label} {hint(k)}</small><select value={draft[k] ?? ''} onChange={e => set(k, e.target.value)}>{opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
           : t === 'json' ? <div key={k} className="cell span-all"><small>{label} {hint(k)}</small><textarea className="mono" rows="4" value={typeof draft[k] === 'string' ? draft[k] : jsonText(draft[k] ?? null)} onChange={e => set(k, e.target.value)} /></div>
             : <div key={k} className="cell"><small>{label} {k !== 'name' && hint(k)}</small><input type={t === 'number' ? 'number' : 'text'} value={draft[k] ?? ''} onChange={e => set(k, e.target.value)} /></div>)}</div>
+    <StructureLook draft={draft} set={set} hint={hint} />
     <BuildingExtras draft={draft} set={set} resources={cat.resources ?? []} />
     <ActivationElements list={draft.activations} set={v => set('activations', v)} cat={cat} />
     <ActivationEditor groups={draft.activationGroups} set={v => set('activationGroups', v)} cat={cat} title="Conditions supplémentaires (facultatif)"
@@ -114,7 +116,7 @@ export default function StructuresTab() {
     <div className="listpane apanel">
       <div className="headrow"><Search value={q} onChange={setQ} /><button className="sm" onClick={() => open('new')}><Plus size={14} /> Nouveau type</button></div>
       <small className="count">{rows ? `${view.length} type(s)` : 'Chargement…'}</small>
-      <div className="list">{view.map(r => <button key={r.id} className={`item row2${sel === r.id ? ' on' : ''}`} onClick={() => open(r.id)}><b>{r.name}</b><small>{r.kind ?? ''} · {r.is_type ? `${count(r.id)} sur les cartes` : 'modèle (parchemin)'} · n°{r.id}</small></button>)}
+      <div className="list">{view.map(r => <button key={r.id} className={`item row2${sel === r.id ? ' on' : ''}`} onClick={() => open(r.id)}><b><StructureIcon b={{ ...r, race: r.data?.race }} size={22} /> {r.name}</b><small>{r.kind ?? ''} · {r.is_type ? `${count(r.id)} sur les cartes` : 'modèle (parchemin)'} · n°{r.id}</small></button>)}
         {free.length > 0 && <button className={`item row2${sel === 'free' ? ' on' : ''}`} onClick={() => open('free')}><b>Constructions des joueurs</b><small>sans type · {free.length}</small></button>}
         {rows && !view.length && <Empty>Aucun type.</Empty>}</div>
     </div>

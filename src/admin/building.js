@@ -71,9 +71,6 @@ export const isTypeRow = r => !!r.is_type || (r.map_id == null && !r.home && !r.
 const same = (a, b) => (a == null || a === '' ? null : typeof a === 'object' ? JSON.stringify(a) : String(a)) === (b == null || b === '' ? null : typeof b === 'object' ? JSON.stringify(b) : String(b));
 /** Structure posée : seulement ce qui change par rapport à la fiche chargée (le reste continue de suivre le type). */
 export const changedOnly = (payload, det) => Object.fromEntries(Object.entries(payload).filter(([k, v]) => !same(v, det?.[k])));
-/** Apparences (rendu 3D) : NULL = selon le type de construction. */
-export const MODELS = [['', '— selon le type de construction —'], ['capital_human', 'Capitale des Hommes'], ['capital_demon', 'Capitale des Démons'], ['capital_angel', 'Capitale des Anges'],
-  ['door', 'Porte'], ['tower', 'Tour'], ['wall', 'Muraille'], ['factory', 'Atelier'], ['totem', 'Totem']];
 /** Bonus d'une structure sans effet (pur) : bonus réglé mais ni case occupable ni rayon. */
 export const bonusUnused = d => ['bonus_armor', 'bonus_magic_armor', 'bonus_see', 'bonus_range'].some(k => Number(d?.[k]) !== 0 && d?.[k] !== '' && d?.[k] != null) && !d?.occupiable && !(Number(d?.bonus_radius) > 0);
 /** Prix des emplacements du coffre (aperçu, miroir de back/routes/market.ts slotPrice) : premier emplacement de chaque palier. */

@@ -1,4 +1,4 @@
-import * as THREE from 'three'; import { buildCreature } from './creatures.js'; import { designFor } from '../lib/creatureCatalog.js'; import { hash } from '../lib/relief';
+import * as THREE from 'three'; import { buildCreature } from './creatures.js'; import { designFor } from '../lib/creatureCatalog.js'; import { hash } from '../lib/relief'; import { STRUCT } from '../lib/structureCatalog.js'; import { buildStructure } from './structures.js';
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0, ...o });
 const stone = () => M(0x8a867f, { roughness: 0.95 }), mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
 function label(text, color = '#fff') { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.font = '600 30px "Alegreya Sans", system-ui, sans-serif'; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = 'rgba(8,8,16,.85)'; g.strokeText(text, 128, 40); g.fillStyle = color; g.fillText(text, 128, 40);
@@ -87,7 +87,7 @@ function person(race, me, rankIn) {
     orbs.forEach((o, j) => { const a = t * 1.2 + (j * Math.PI * 2) / 3; o.position.set(Math.cos(a) * 0.45, 0.9 + Math.sin(t * 2 + j) * 0.08, Math.sin(a) * 0.45); }); };
   return g;
 }
-export { person, capital };
+export { person, capital, building };
 /** Hôtel de ville selon la race de la capitale (data.race) :
  *  humain = hôtel de ville de pierre, toits d'ardoise, beffroi à horloge, bannières ; démon = bastion d'obsidienne à pointes,
  *  coulées de lave, braseros ; ange = sanctuaire de marbre blanc à colonnes, dôme d'or, anneaux de lumière en lévitation. */
@@ -135,6 +135,7 @@ function capital(race) {
   g.userData.race = race ?? 'human'; g.userData.tick = tick; return g;
 }
 function building(e) {
+  const D = STRUCT[e.building_model]; if (D && !D.legacy) return buildStructure(D);   // design du catalogue (three/structures.js)
   const g = new THREE.Group(), m = e.building_model, k = m ? m.split('_')[0] : e.building_kind;   // apparence choisie en admin (migration 50), sinon le type de construction
   if (k === 'capital') { const c = capital(m?.split('_')[1] ?? e.building_race); g.add(c); g.userData.tick = c.userData.tick; g.scale.setScalar(1.1); }
   else if (k === 'door') { for (const s of [-1, 1]) g.add(mesh(new THREE.BoxGeometry(0.28, 2.2, 0.4), stone(), s * 0.5, 1.1, 0)); g.add(mesh(new THREE.BoxGeometry(1.3, 0.3, 0.45), stone(), 0, 2.25, 0));
