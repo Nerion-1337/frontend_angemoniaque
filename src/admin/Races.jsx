@@ -1,12 +1,16 @@
-import { Fragment, useEffect, useState } from 'react'; import { api } from '../lib/api';
+import { Fragment, useEffect, useState } from 'react'; import { api } from '../lib/api'; import { loadRaceColors, RACE_COLOR } from '../lib/raceColors';
 import XpRank from './XpRank.jsx'; import CombatXp from './CombatXp.jsx'; import { COMBAT_KEYS, rankCombatValue } from './combatXp.js';
 import { useDispatch } from 'react-redux'; import { Ad } from '../store/admin.js';
 import { FIELDS, jsonOr, jsonText } from './entityFields.js';
 import { confirmDel } from './ui.jsx'; import { ActivationEditor } from './BuildingExtras.jsx'; import { groupDraft, activationBody, groupSummary } from './building.js'; import { RaceRules, rulesDraft, rulesBody, rulesLabel } from './raceRules.jsx'; import StartKit from './StartKit.jsx'; import RankReq from './RankReq.jsx'; import { reqSummary } from './rankReq.js'; import { kitSummary, kitDraft } from './startKit.js';
+/** Couleur de la race (appliquée partout en jeu) : sélecteur + code #rrggbb. */
+const ColorCell = ({ label, value, set }) => <div className="cell racecolor"><small>{label} (appliquée en jeu)</small>
+  <span className="row"><input type="color" value={/^#[0-9a-f]{6}$/i.test(value ?? '') ? value : '#888888'} onChange={e => set(e.target.value)} aria-label="Choisir la couleur" />
+    <input value={value ?? ''} placeholder="#rrggbb" maxLength={7} onChange={e => set(e.target.value)} /></span></div>;
 /** Races (stats de base) + arbre des rangs : paliers d'évolution, prérequis, multiplicateurs de caractéristiques. */
 export default function Races() {
   const d = useDispatch(), [cat, setCat] = useState(null), [kitFor, setKitFor] = useState(null), [reqFor, setReqFor] = useState(null), maps = cat?.maps ?? [], [races, setRaces] = useState(null), [sel, setSel] = useState(null), [raceDraft, setRaceDraft] = useState(null), [rank, setRank] = useState(null);
-  const [gen, setGen] = useState(null);   // valeurs générales (XP de combat / entraînement) : indication sur les rangs
+  const [gen, setGen] = useState(null), [tab, setTab] = useState(null);   // onglet = clé de la race affichée   // valeurs générales (XP de combat / entraînement) : indication sur les rangs
   useEffect(() => { api("/admin/content/combat-xp").then(setGen).catch(() => {}); }, []);
   const load = () => api('/admin/content/races').then(setRaces).catch(e => d(Ad.msg(e.message)));
   useEffect(() => { load(); }, []);
@@ -20,7 +24,7 @@ export default function Races() {
       selectable: raceDraft.selectable !== false, access: activationBody(raceDraft.accessGroups ?? []) };
     if (body.base_stats === undefined && raceDraft.base_stats) { d(Ad.msg('JSON invalide : base_stats')); return; }
     try { await api(raceDraft.id ? `/admin/content/races/${raceDraft.id}` : '/admin/content/races', body, raceDraft.id ? 'PUT' : 'POST');
-      d(Ad.ok('Enregistré')); setRaceDraft(null); load(); } catch (e) { d(Ad.msg(e.message)); }
+      d(Ad.ok('Enregistré')); setRaceDraft(null); load(); loadRaceColors(); } catch (e) { d(Ad.msg(e.message)); }
   };
   const openRank = (r, s) => setRank({ id: s?.id ?? null, values: { race: s?.race ?? r.key, name: s?.name ?? '', current_rank: s?.current_rank ?? 1, max_population_percent: s?.max_population_percent ?? 100, gain_xp_hour: s?.gain_xp_hour ?? 1, hp_max: s?.hp_max, recovery: s?.recovery, see: s?.see, strength: s?.strength, agility: s?.agility, energy_max: s?.energy_max, divine_energy_max: s?.divine_energy_max, prereq_xp: s?.prereq_xp, xp_hit_player: s?.xp_hit_player ?? '', xp_dodge: s?.xp_dodge ?? '', train_energy: s?.train_energy ?? '', train_xp: s?.train_xp ?? '', multipliers: jsonText(s?.multipliers ?? null), evolution: s?.evolution ?? '' } });
   const saveRank = async () => {
@@ -35,12 +39,15 @@ export default function Races() {
       d(Ad.ok('Enregistré')); setRank(null); load(); } catch (e) { d(Ad.msg(e.message)); }
   };
   const delRank = async s => { if (!confirmDel(`le palier « ${s.name} »`)) return; try { await api(`/admin/content/ranks/${s.id}`, undefined, 'DELETE'); d(Ad.ok('Palier supprimé')); load(); } catch (e) { d(Ad.msg(e.message)); } };
+  const cur = races?.find(r => r.key === tab) ?? races?.[0];
   return <section>
     <XpRank />
     <CombatXp onSaved={setGen} />
-    <div className="headrow"><span className="grow" /><button className="sm" onClick={newRace}>+ Race</button></div>
-    {races?.map(r => <div key={r.id} className="race apanel">
-      <div className="headrow"><b>{r.name}</b><small>({r.key}){r.active ? '' : ' · inactive'}{r.selectable === false ? ' · par évolution seulement' : ''}{r.access?.groups?.length ? ` · évolution : ${r.access.groups.map(groupSummary).join(' ou ')}` : ''} · {rulesLabel(r)}</small>
+    {races && <div className="racetabs" role="tablist" aria-label="Races">{races.map(r => <button key={r.id} role="tab" aria-selected={cur?.id === r.id} className={cur?.id === r.id ? 'on' : ''}
+      style={{ '--c': (/^#[0-9a-f]{6}$/i.test(r.color ?? '') ? r.color : RACE_COLOR[r.key]) ?? '#8a8aa0' }} onClick={() => { setTab(r.key); setKitFor(null); setReqFor(null); }}><i aria-hidden="true" />{r.name}{r.active ? '' : ' (inactive)'}</button>)}
+      <button className="sm" onClick={newRace}>+ Race</button></div>}
+    {cur && [cur].map(r => <div key={r.id} className="race apanel racepane">
+      <div className="headrow"><b>{r.name}</b><small>({r.key}){r.active ? '' : ' · inactive'}{r.selectable === false ? ' · par transformation seulement' : ''}{r.access?.groups?.length ? ` · transformation : ${r.access.groups.map(groupSummary).join(' ou ')}` : ''} · {rulesLabel(r)}</small>
         <button className={`sm${kitFor === r.id ? ' on' : ''}`} title={kitSummary(kitDraft(r.start_kit))} onClick={() => setKitFor(kitFor === r.id ? null : r.id)}>Départ</button>
         <button className="sm" onClick={() => openRace(r)}>✎</button>
         <button className="sm danger" onClick={() => delRace(r)}>×</button></div>
@@ -50,12 +57,13 @@ export default function Races() {
           ? <label key={k} className="sm check"><input type="checkbox" checked={!!raceDraft[k]} onChange={e => setRaceDraft({ ...raceDraft, [k]: e.target.checked })} /> {label}</label>
           : t === 'json'
             ? <div key={k} className="cell span-all"><small>{label}</small><textarea rows="4" className="mono" value={raceDraft[k] ?? ''} onChange={e => setRaceDraft({ ...raceDraft, [k]: e.target.value })} /></div>
+            : k === 'color' ? <ColorCell key={k} label={label} value={raceDraft.color} set={v => setRaceDraft({ ...raceDraft, color: v })} />
             : <div key={k} className="cell"><small>{label}</small><input value={raceDraft[k] ?? ''} onChange={e => setRaceDraft({ ...raceDraft, [k]: e.target.value })} /></div>)}
         <RaceRules draft={raceDraft} set={setRaceDraft} maps={maps} />
         <label className="sm check"><input type="checkbox" checked={raceDraft.selectable !== false} onChange={e => setRaceDraft({ ...raceDraft, selectable: e.target.checked })} /> Choisissable à la création d'un personnage</label>
         <ActivationEditor groups={raceDraft.accessGroups ?? []} set={v => setRaceDraft({ ...raceDraft, accessGroups: v })} cat={{ ...(cat ?? {}), races: (races ?? []).filter(x => x.key !== raceDraft.key) }} raceFields
-          title="Accès par évolution" consumeLabel="Consommés à l'évolution (objets, ressources, or ; objets divins rendus)"
-          note="Conditions pour qu'un personnage d'une autre race DEVIENNE de cette race. Il suffit de remplir UNE option ; dans une option, tout ce qui est renseigné est exigé (race actuelle, sort connu, ressources, XP totale, rang, objets…). Aucune option = pas d'évolution vers cette race (par défaut)." />
+          title="Accès par transformation" consumeLabel="Consommés à la transformation (objets, ressources, or ; objets divins rendus)"
+          note="Conditions pour qu'un personnage d'une autre race DEVIENNE de cette race. Il suffit de remplir UNE option ; dans une option, tout ce qui est renseigné est exigé (race actuelle, sort connu, ressources, XP totale, rang, objets…). Une option dont la « race actuelle » ne contient pas la race du personnage ne lui est pas proposée. Aucune option = pas de transformation vers cette race (par défaut)." />
         <div className="row"><button onClick={saveRace}>Enregistrer</button>
           <button className="sm" onClick={() => setRaceDraft(null)}>Annuler</button></div>
       </div>}
@@ -75,12 +83,13 @@ export default function Races() {
         ? <label key={k} className="sm check"><input type="checkbox" checked={!!raceDraft[k]} onChange={e => setRaceDraft({ ...raceDraft, [k]: e.target.checked })} /> {label}</label>
         : t === 'json'
           ? <div key={k} className="cell span-all"><small>{label}</small><textarea rows="4" className="mono" value={raceDraft[k] ?? ''} onChange={e => setRaceDraft({ ...raceDraft, [k]: e.target.value })} /></div>
-          : <div key={k} className="cell"><small>{label}</small><input value={raceDraft[k] ?? ''} onChange={e => setRaceDraft({ ...raceDraft, [k]: e.target.value })} /></div>)}
+          : k === 'color' ? <ColorCell key={k} label={label} value={raceDraft.color} set={v => setRaceDraft({ ...raceDraft, color: v })} />
+            : <div key={k} className="cell"><small>{label}</small><input value={raceDraft[k] ?? ''} onChange={e => setRaceDraft({ ...raceDraft, [k]: e.target.value })} /></div>)}
         <RaceRules draft={raceDraft} set={setRaceDraft} maps={maps} />
         <label className="sm check"><input type="checkbox" checked={raceDraft.selectable !== false} onChange={e => setRaceDraft({ ...raceDraft, selectable: e.target.checked })} /> Choisissable à la création d'un personnage</label>
         <ActivationEditor groups={raceDraft.accessGroups ?? []} set={v => setRaceDraft({ ...raceDraft, accessGroups: v })} cat={{ ...(cat ?? {}), races: (races ?? []).filter(x => x.key !== raceDraft.key) }} raceFields
-          title="Accès par évolution" consumeLabel="Consommés à l'évolution (objets, ressources, or ; objets divins rendus)"
-          note="Conditions pour qu'un personnage d'une autre race DEVIENNE de cette race. Il suffit de remplir UNE option ; dans une option, tout ce qui est renseigné est exigé (race actuelle, sort connu, ressources, XP totale, rang, objets…). Aucune option = pas d'évolution vers cette race (par défaut)." />
+          title="Accès par transformation" consumeLabel="Consommés à la transformation (objets, ressources, or ; objets divins rendus)"
+          note="Conditions pour qu'un personnage d'une autre race DEVIENNE de cette race. Il suffit de remplir UNE option ; dans une option, tout ce qui est renseigné est exigé (race actuelle, sort connu, ressources, XP totale, rang, objets…). Une option dont la « race actuelle » ne contient pas la race du personnage ne lui est pas proposée. Aucune option = pas de transformation vers cette race (par défaut)." />
         <div className="row"><button onClick={saveRace}>Créer</button>
           <button className="sm" onClick={() => setRaceDraft(null)}>Annuler</button></div>
       </div>

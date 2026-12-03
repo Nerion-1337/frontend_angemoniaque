@@ -1,5 +1,5 @@
 // Gestion des personnages du compte, partagée par l'écran de choix (après connexion) et les paramètres du jeu : choisir, créer,
-// supprimer, évoluer. Races proposées à la création : celles du serveur (une race réservée à l'évolution n'y figure pas ; son
+// supprimer, se transformer (changer de race). Races proposées à la création : celles du serveur (une race réservée à la transformation n'y figure pas ; son
 // design n'apparaît que sur un personnage qui l'a atteinte).
 import { useEffect, useState } from 'react'; import { Flame, Feather, User } from 'lucide-react'; import { api } from '../lib/api'; import CharCard from './CharCard';
 const PSEUDO_MAX = 20;   // même borne que le serveur (POST /characters)

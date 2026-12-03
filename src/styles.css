@@ -994,3 +994,8 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .cap-filters{align-items:center;gap:8px 18px}.cap-filters .rk-chips{align-items:center;gap:5px}.cap-filters .rk-chips>small{color:var(--mute);font-size:.78em;margin-right:2px}
 .cap-filters .rk-chip .gbadge{width:26px;height:26px;font-size:12px}
 .fl-off{opacity:.22;filter:grayscale(.8)}
+/* Admin Races & rangs : une race par onglet (pastille de sa couleur) ; couleur au sélecteur (2026-12-03) */
+.racetabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.racetabs button[role=tab]{display:inline-flex;align-items:center;gap:7px;border-radius:999px}.racetabs button[role=tab] i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}
+.racetabs button[role=tab].on{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.racecolor .row{display:flex;gap:6px;align-items:center}.racecolor input[type=color]{width:42px;height:32px;padding:2px;border-radius:8px;cursor:pointer}.racecolor input:not([type]){width:8em}

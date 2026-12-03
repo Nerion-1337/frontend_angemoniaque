@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react'; import { useSelector } from 'react-redux'; import { Shield, Crown, Send, Users, X, Check } from 'lucide-react';
 import Modal from './Modal'; import { api } from '../lib/api';
 export const RACE_FR = { human: 'Humain', angel: 'Ange', demon: 'Démon', nephilim: 'Néphilim' };
-export const RACE_COLOR = { human: '#d9b47a', demon: '#ec623c', angel: '#bfe4ff', nephilim: '#b28cff' };
+export { RACE_COLOR } from '../lib/raceColors';
+import { RACE_COLOR } from '../lib/raceColors';
 /** Pastille ronde : initiale (race) ou numéro (palier), sur la couleur `c`. */
 export const Badge = ({ c = '#8a8aa0', children, title }) => <span className="gbadge" style={{ '--c': c }} title={title}>{children}</span>;
 function GuildView({ name, onClose }) {

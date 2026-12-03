@@ -8,7 +8,7 @@ export const raceName = k => RACE[k] ?? k;
 export default function Account() {
   const { me, auth } = useSelector(s => s.game), d = useDispatch(), run = useDo(), [tab, setTab] = useTab('account', ['chars', 'account', 'game']);
   const play = c => { d(A.setMe(null)); d(A.setChar(c.id)); d(A.setPanel(null)); };
-  // Évolution du personnage actif : fiche rechargée (race, rang, position).
+  // Transformation du personnage actif : fiche rechargée (race, rang, position).
   const refresh = useRefreshMe(), changed = id => { if (id === me.id) refresh(); };
   return <Panel title="Compte & paramètres" wide>
     <Tabs tabs={[['chars', 'Personnages', Users], ['account', 'Compte', UserCog], ['game', 'Le jeu', BookOpen]]} value={tab} onChange={setTab} label="Compte et paramètres" />
