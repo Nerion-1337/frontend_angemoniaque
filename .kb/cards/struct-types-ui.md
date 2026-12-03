@@ -25,6 +25,7 @@ tests:
 Interface du lot du 2026-11-28 (3, migration 50).
 
 ## Business rules
+- (2026-12-04) Plus d'onglet « Règles transverses » dans l'admin Structures (Caractéristiques, Sur les cartes).
 - Admin Structures, sur le modèle de Monstres (`StructuresTab`) : à gauche les types (et modèles de parchemin, et « Constructions des joueurs » sans type) ; un type ouvert a ses onglets Caractéristiques, Règles transverses, Sur les cartes. « Sur les cartes » : tableau de ses structures posées (carte, position ou « détruite », points, propriétaire), « Ajouter » (carte, x, y ou clic sur la mini-carte, nom, race d'une capitale), puis édition de la structure sélectionnée : déplacer / reposer, retirer de la carte, et sa fiche individuelle.
 - Structure posée : chaque champ affiche « type : valeur » ou « individuel ↺ » (↺ = revenir au type) ; à l'enregistrement, seules les valeurs modifiées partent (`changedOnly`) et deviennent individuelles ; données propres (`own_data`) rétablissables.
 - Capitale : race rattachée, or par emplacement, coût de base d'un emplacement (0 permis), emplacements par palier et multiplicateurs de palier (ajout / retrait, aperçu du prix) ; avertissement si des bonus sont réglés sans case occupable ni rayon ; « Règles générales » : bonus des Humains en pacte avec un demi-dieu ; apparence et icône : section « Apparence » (`StructureLook`, card `structure-designs`) pour tout type ou structure posée (marques type / individuel) ; le rendu 3D suit `building_model`.

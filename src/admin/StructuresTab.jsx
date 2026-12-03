@@ -1,17 +1,16 @@
 // Section admin « Structures », sur le modèle de « Monstres » (migration 50) : à gauche les TYPES de structure ; un type ouvert a ses
-// onglets — Caractéristiques (réglages globaux), Règles transverses, Sur les cartes (ses structures posées : ajout sur la mini-carte,
+// onglets — Caractéristiques (réglages globaux), Sur les cartes (ses structures posées : ajout sur la mini-carte,
 // déplacement, retrait, et édition individuelle : chaque valeur suit le type sauf celles précisées sur la structure).
 import { useEffect, useState } from 'react'; import { api } from '../lib/api';
 import { useDispatch } from 'react-redux'; import { Ad } from '../store/admin.js';
 import { Plus, Save, Trash2 } from 'lucide-react';
 import { FIELDS, jsonOr, jsonText } from './entityFields.js';
-import { RuleForms, RulesList } from './EntityRules.jsx';
 import { BuildingExtras, BuildingSpells, ActivationEditor, ActivationElements } from './BuildingExtras.jsx';
 import { buildingBody, buildingDraft, isTypeRow, changedOnly } from './building.js';
 import { Search, matches, Empty, confirmDel } from './ui.jsx'; import { RespawnPanel } from './MonsterParts.jsx'; import MiniMap from './MiniMap.jsx';
 import StructureLook from './StructureLook.jsx'; import StructureIcon from '../components/StructureIcon.jsx';
 const F = FIELDS.building;
-const TABS = [['data', 'Caractéristiques'], ['rules', 'Règles transverses'], ['list', 'Sur les cartes']];
+const TABS = [['data', 'Caractéristiques'], ['list', 'Sur les cartes']];
 const RACES = [['human', 'Hommes'], ['demon', 'Démons'], ['angel', 'Anges']];
 const blank = () => { const o = { is_type: true, activationGroups: [], activations: [] }; for (const [k, , t] of F) o[k] = t === 'check' ? k === 'visible' : ''; return o; };
 
@@ -128,7 +127,7 @@ export default function StructuresTab() {
         <div className="headrow"><h3>{det.name}</h3></div>
         <div className="tabs">{TABS.filter(([k]) => det.is_type || k !== 'list').map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
         {tab === 'data' && <StructForm key={det.id} det={det} cat={cat} onSaved={async id => { await list(); open(id, true); }} onDeleted={() => { setSel(null); setDet(null); list(); }} />}
-        {tab === 'rules' && <div><RuleForms kind="building" id={det.id} onSaved={() => open(det.id, true)} /><RulesList kind="building" id={det.id} extra={det} onSaved={() => open(det.id, true)} /></div>}
+
         {tab === 'list' && det.is_type && <Placed type={det} rows={(rows ?? []).filter(r => r.type_id === det.id)} cat={cat} reload={list} />}
       </div>}
     </div>

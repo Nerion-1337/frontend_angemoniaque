@@ -1,4 +1,4 @@
-import GuildName from './GuildName'; import { useEffect, useRef, useState } from 'react'; import { useSelector, useDispatch } from 'react-redux'; import { Dices, Ban, Info, X, Footprints, Swords, Hammer, Pickaxe, DoorOpen, Crosshair, PawPrint, Eye, Zap, MapPin } from 'lucide-react'; import Modal from './Modal'; import StructureModal from './StructureModal'; import StructureIcon from './StructureIcon.jsx'; import { api } from '../lib/api'; import { pathEnergy } from '../lib/energy'; import { setTileCosts, spellLine } from '../lib/tiles'; import { peaceBlock, peaceAt } from '../lib/peace'; import usePeaceZones from '../lib/usePeaceZones'; import { A } from '../store'; import { useRefreshMe } from './GameCanvas'; import { levelAt, levelLabel } from '../lib/levels';
+import GuildName from './GuildName'; import { useEffect, useRef, useState } from 'react'; import { useSelector, useDispatch } from 'react-redux'; import { Dices, Ban, Info, X, Footprints, Swords, Hammer, Pickaxe, DoorOpen, Crosshair, PawPrint, Eye, Zap, MapPin } from 'lucide-react'; import Modal from './Modal'; import StructureModal from './StructureModal'; import StructureIcon from './StructureIcon.jsx'; import { api } from '../lib/api'; import { pathEnergy } from '../lib/energy'; import { setTileCosts, spellLine } from '../lib/tiles'; import { peaceBlock, peaceAt } from '../lib/peace'; import usePeaceZones from '../lib/usePeaceZones'; import { A } from '../store'; import { useRefreshMe } from './GameCanvas'; import { levelAt, levelLabel } from '../lib/levels'; import { cellSpells } from '../lib/cellSpells.js'; import { harmfulFx } from '../lib/peace'; import { Sparkles } from 'lucide-react';
 const cache = new Map(), HEALTH = { 'En pleine forme': '#5fd08a', 'Bon état': '#b6dd6a', 'Blessé': '#f2b84b', 'Souffrant': '#e5545a' }, KIND = { plain: 'Plaine', forest: 'Forêt', mountain: 'Massif rocheux', shallow: 'Eau peu profonde', deep: 'Eau profonde', arid: 'Terre aride', snow: 'Pics glacés', ether: 'Pics d’éther', volcano: 'Volcan (brûlure : 10/h)' };
 function useCell(t, mapId, extra = '') { const [c, set] = useState(null); useEffect(() => { if (!t) return set(null); const k = `${mapId}:${t.x},${t.y}${extra}`; if (cache.has(k) && Date.now() - cache.get(k).at < 3000) return set(cache.get(k).v);
   api(`/map/${mapId}/cell?x=${t.x}&y=${t.y}${extra}`).then(v => { cache.set(k, { v, at: Date.now() }); set(v); }).catch(() => {}); }, [t?.x, t?.y]); return c; }
@@ -26,6 +26,8 @@ export default function TileCard() {
   const { hover, selected, me } = useSelector(s => s.game), d = useDispatch(), refresh = useRefreshMe(), mapId = me?.actor.pos.map_id;
   const hc = useCell(!selected && hover, mapId), sc = useCell(selected, mapId, `&characterId=${me?.id}`); /* + ce qui manque à CE personnage pour récolter */ const buildKind = useRef(null), [layer, setLayer] = useState(0), [building, setBuilding] = useState(false), [kind, setKind] = useState('wall'), [prev, setPrev] = useState(null), [info, setInfo] = useState(null), [door, setDoor] = useState(null);
   const zones = usePeaceZones(mapId);   // zones de paix des structures du monde
+  const [spl, setSpl] = useState(null), [rec, setRec] = useState([]);   // sorts lançables et recettes (parchemins) du personnage, relus à chaque case choisie
+  useEffect(() => { if (!selected || !me) return; api(`/spells/${me.id}`).then(r => setSpl(r.spells)).catch(() => setSpl([])); api(`/craft/${me.id}`).then(r => setRec(r.filter(x => x.target_kind === 'building'))).catch(() => setRec([])); }, [selected?.x, selected?.y, me?.resources, me?.energy_current]);
   useEffect(() => { setBuilding(false); setLayer(0); }, [selected?.x, selected?.y]);
   // jusqu'à deux entités par case (une au sol, une dans les airs, migration 46) : `layer` = celle choisie
   const ents = sc?.entities ?? (sc?.entity ? [sc.entity] : []), cur = ents[Math.min(layer, ents.length - 1)] ?? null;
@@ -39,12 +41,13 @@ export default function TileCard() {
     if (e && dist > 1 && e.char_id !== me.id) acts.push(['approach', `S'approcher à côté de ${e.name}`, pe(t, { stopAt: 1 }), 0]);
     const hitStructure = e?.kind === 'building' && !e.invulnerable && e.building_owner !== me.id;   // structures attaquables (sauf invulnérables)
     const peace = (attackable || hitStructure) ? peaceBlock(zones, P, t, e.kind === 'building' ? e.building_id : 0) : null;   // zone de paix : action affichée mais grisée
-    if (attackable || hitStructure) { acts.push(['attack', `Attaquer ${e.name}`, pe(t, { stopAt: range }), 5]); }
+    if (attackable || hitStructure) { acts.push(['attack', `${range > 1 && dist > 1 && dist <= range ? 'Attaquer à distance' : 'Attaquer'} ${e.name}`, pe(t, { stopAt: range }), 5]); }   // arme à distance : sans se déplacer si la cible est à portée
     const ownMount = e?.kind === 'summon' && hero && !mount && me.summons.find(x => x.id === e.summon_id && x.mountable && !x.ridden);   // son invocation montable : monter dessus depuis la case voisine
     if (ownMount) acts.push(['ride', `Monter sur ${e.name}`, dist > 1 ? pe(t, { stopAt: 1 }) : 0, 0]);
     if (e?.kind === 'building') acts.push(['interact', e.building_kind === 'door' ? `Porte : ${e.name} (activer / franchir)` : `Interagir avec ${e.name}`, 0, 0]);
     const dep = sc?.deposit, miss = sc?.harvestMissing, canTry = hero && !ents.some(x => !x.air) && (res?.resource || dep) && !(res?.kind === 'deep' && !fly && !aq), noTool = canTry && miss?.length > 0;   // pas équipé : pas d'action de récolte
-    if (canTry && !noTool) acts.push(['harvest', dep ? `Récolter ${dep.resource} (gisement ${dep.stock}/${dep.stockMax})` : `Récolter ${res.resource}`, pe(t), 4]); if (!ents.length && kinds.length) acts.push(['build', 'Poser un élément', pe(t, { stopAt: 1 }), 10]);
+    if (canTry && !noTool) acts.push(['harvest', dep ? `Récolter ${dep.resource} (gisement ${dep.stock}/${dep.stockMax})` : `Récolter ${res.resource}`, pe(t), 4]); const self = t.x === P.x && t.y === P.y, bRec = rec.filter(r => !self || r.occupiable);   // sa case : seulement une structure occupable
+    if (hero && (!ents.length || self) && ((!self && kinds.length) || bRec.length)) acts.push(['build', 'Construire ici (parchemin)', self ? 0 : pe(t, { stopAt: 1 }), 0]);
     acts.push(['info', 'Plus d\'informations (état de forme & équipement)', 0, 0]);
     const ids = { characterId: me.id, targetCharacterId: e?.char_id, targetMonsterId: e?.monster_id, targetSummonId: e?.summon_id, targetBuildingId: e?.kind === 'building' ? e.building_id : undefined };
     const run = async act => { try {
@@ -52,16 +55,19 @@ export default function TileCard() {
       let msg = null;
       if (act === 'ride') { if (dist > 1) await api('/actions/approach', { characterId: me.id, ...t }); await api('/summons/ride', { characterId: me.id, summonId: ownMount.id }); }
       if (act === 'go') await api('/actions/move', { characterId: me.id, ...t }); if (act === 'approach') await api('/actions/approach', { characterId: me.id, ...t });
-      if (act === 'build') await api('/buildings/place', { characterId: me.id, kind: buildKind.current ?? kinds[0], ...t }); if (act === 'harvest') await api('/actions/gather', { characterId: me.id, ...t });
+      if (act === 'build') await api('/buildings/place', { characterId: me.id, kind: buildKind.current ?? kinds[0], ...t });
+      if (typeof act === 'object' && act.recipe) { if (dist > 1) await api('/actions/approach', { characterId: me.id, ...t }); const r = await api('/craft', { characterId: me.id, recipeId: act.recipe, ...t }); msg = `Construit : ${r.name}`; }
+      if (typeof act === 'object' && act.spell) { const r = await api('/spells/cast', { characterId: me.id, spellId: act.spell, ...t }); msg = r.results?.length ? r.results.map(y => `${y.target} : ${y.effect}`).join(' ; ') : r.dmg != null ? `-${r.dmg} PV${r.killed ? ' — vaincu !' : ''}` : 'Sort lancé'; } if (act === 'harvest') await api('/actions/gather', { characterId: me.id, ...t });
       if (act === 'attack') { const r = await api('/combat/attack', ids); msg = r.missed ? `Raté ! (${r.hitChance}% de chances de toucher)` : `Touché : -${r.dmg} ${e.kind === 'building' ? 'de structure' : 'PV'}${r.killed ? (e.kind === 'building' ? ' — structure détruite !' : ' — cible vaincue !') : ''}${r.xp ? ` · +${r.xp} XP` : ''}`; }
       if (act === 'interact') { const r = await api(`/buildings/${e.building_id}/interact`, { characterId: me.id }); if (r.kind === 'door' || r.activable) { setDoor(r.id); return; } else if (r.kind === 'capital') d(A.setPanel('capital'));
         else if (r.activation) { const x = await api(`/buildings/${r.id}/activate`, { characterId: me.id }); msg = `${r.name} activé${x.results?.length ? ` : ${x.results.map(y => `${y.spell} → ${y.effect}`).join(' ; ')}` : ''}`; }   // conditions d'activation (lot E)
         else msg = r.name; }
       if (msg) d(A.toast(msg)); await refresh(); d(A.setSelected(null)); } catch (er) { d(A.toast(er.message)); } };
+    const castable = cellSpells(spl, { dist, entity: e && !(e.kind === 'character' && e.char_id === me.id) ? e : null, self: t.x === P.x && t.y === P.y });   // sorts à portée : cible unique sur un occupant, zone / invocation même sur une case vide
     const ICON = { go: Footprints, approach: Footprints, attack: Swords, breath: Crosshair, interact: DoorOpen, ride: PawPrint, harvest: Pickaxe, build: Hammer, info: Eye };
     const resName = sc?.deposit?.resource ?? res?.resource, lvl = levelAt(t.x, t.y, mapId), cost = res ? (cellCost(sc) >= 99 ? '∞' : cellCost(sc)) + divCost(sc) : '…';
     const costOf = ([k, , mv, ac, mc]) => k === 'info' ? null : mv === Infinity ? 'impossible' : mc ? `⚡${mc} monture${mv ? ` + ${E(mv)}` : ''}` : E(mv, ac);
-    const pos = { left: Math.max(8, Math.min(selected.sx + 14, innerWidth - 348)), top: Math.max(8, Math.min(selected.sy + 14, innerHeight - 440)) };   // reste dans l'écran
+    const pos = { left: Math.max(8, Math.min(selected.sx + 14, innerWidth - 348)), ...(selected.sy > innerHeight / 2 ? { bottom: Math.max(8, innerHeight - selected.sy + 14) } : { top: Math.max(8, selected.sy + 14) }), maxHeight: 'calc(100vh - 16px)', overflowY: 'auto' };   // reste dans l'écran : ouverte vers le haut si la case est en bas
     return <><div className="card tcard" style={pos} role="dialog" aria-label={`Case ${t.x}, ${t.y}`}>
       <header className="tc-head"><div className="grow"><b>{res?.zone ?? sc?.tile?.name ?? KIND[res?.kind] ?? '…'}</b>{res?.zone && sc?.tile?.name && <small> · {sc.tile.name}</small>}
         <div className="tc-tags"><span><MapPin size={11} /> {t.x}, {t.y}</span><span>niveau {levelLabel(lvl)}</span><span><Zap size={11} /> {cost}/case</span>{resName && <span className="res">{resName}</span>}</div></div>
@@ -81,8 +87,14 @@ export default function TileCard() {
         return <button key={k} className={`tc-act${k === 'attack' || k === 'breath' ? ' danger' : ''}${k === 'build' && building ? ' on' : ''}`} disabled={mv === Infinity || (k === 'attack' && !!peace)} title={k === 'attack' && peace ? peace : undefined} onClick={() => (k === 'build' ? setBuilding(!building) : run(k))}>
           <I size={15} /><span className="grow">{l}</span>{c && <em>{c}</em>}</button>; })}</div>
       {peace && <div className="note peacenote" role="status">🕊 {peace}</div>}
-      {building && <div className="tc-build">{[['wall', 'Muraille de pierre'], ['tower', 'Tour de garde'], ['factory', 'Usine de production'], ['totem', 'Totem de zone']].filter(([k]) => kinds.includes(k)).map(([k, l]) =>
-        <button key={k} className="sm" onClick={() => { buildKind.current = k; setKind(k); run('build'); }}>{l} <small>×{me.scrolls[k]}</small></button>)}</div>}
+      {building && <div className="tc-build">{!self && [['wall', 'Muraille de pierre'], ['tower', 'Tour de garde'], ['factory', 'Usine de production'], ['totem', 'Totem de zone']].filter(([k]) => kinds.includes(k)).map(([k, l]) =>
+        <button key={k} className="sm" onClick={() => { buildKind.current = k; setKind(k); run('build'); }}>{l} <small>×{me.scrolls[k]} · ⚡10</small></button>)}
+        {bRec.map(r => { const miss = Object.entries(r.missing ?? {}), cost = [...Object.entries(r.resources ?? {}).map(([k, q]) => `${k} ×${q}`), r.energy_cost ? `⚡${r.energy_cost}` : '', r.divine_energy_cost ? `✦${r.divine_energy_cost}` : ''].filter(Boolean).join(' · ') || 'gratuit';
+          return <button key={r.id} className="sm" disabled={miss.length > 0} title={miss.length ? `Manque : ${miss.map(([k, q]) => `${k} ×${q}`).join(', ')}` : r.scroll_name} onClick={() => run({ recipe: r.id })}>{r.target_name} <small>{cost}{r.at_capital ? ' · à la capitale' : ''}</small>{miss.length > 0 && <small className="err"> · manque {miss.map(([k, q]) => `${k} ×${q}`).join(', ')}</small>}</button>; })}
+        {self && !bRec.length && <small className="note">Sur votre case : seulement une structure occupable.</small>}</div>}
+      {castable.length > 0 && <div className="tc-spells"><small className="tc-sub"><Sparkles size={12} /> Sorts sur cette case</small>
+        {castable.map(({ spell: s, why }) => { const calm = harmfulFx(s) ? peaceBlock(zones, P, t) : null, no = why ?? calm;
+          return <button key={s.id} className={`tc-act${harmfulFx(s) ? ' danger' : ''}`} disabled={!!no} title={no ?? undefined} onClick={() => run({ spell: s.id })}><Sparkles size={15} /><span className="grow">{s.name}{no && <small> · {no}</small>}</span><em>⚡{s.energy_cost}{s.divine_energy_cost > 0 && ` ✦${s.divine_energy_cost}`}</em></button>; })}</div>}
     </div>{info && <InfoModal cell={info} close={() => setInfo(null)} />}
       {door && <StructureModal id={door} me={me} toast={m => d(A.toast(m))} close={() => setDoor(null)} done={async () => { setDoor(null); await refresh(); d(A.setSelected(null)); }} />}</>;
   }
