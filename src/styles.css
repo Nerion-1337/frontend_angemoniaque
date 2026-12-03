@@ -656,11 +656,11 @@ input:-webkit-autofill,input:-webkit-autofill:focus,textarea:-webkit-autofill{-w
 .admin .costprev{display:block;color:var(--mute);margin-top:4px}.admin .costprev b{color:var(--gold)}
 .admin .bldextras .inlabel input{width:120px}
 
-/* Hôtel de ville selon la race : --capc = couleur RVB de la faction (Humains bronze, Démons braise, Anges lumière) */
+/* Hôtel de ville selon la race : --capc = couleur RVB de la race (réglée dans l'admin : feuille #race-colors) ; fond et boutons en dérivent */
 .capital{--capc:240,210,138;--cap:rgb(var(--capc))}
-.capital.cap-human{--capc:217,180,122;background:linear-gradient(180deg,rgba(217,180,122,.07),transparent 40%),var(--glass2)}
-.capital.cap-demon{--capc:236,98,60;background:radial-gradient(120% 70% at 50% 0,rgba(140,24,16,.35),transparent 65%),linear-gradient(180deg,#1c0b0a,#120708)}
-.capital.cap-angel{--capc:191,228,255;background:radial-gradient(120% 70% at 50% 0,rgba(191,228,255,.16),transparent 65%),linear-gradient(180deg,#141a26,#0f1420)}
+.capital.cap-human{--capc:217,180,122;background:linear-gradient(180deg,rgba(var(--capc),.07),transparent 40%),var(--glass2)}
+.capital.cap-demon{--capc:236,98,60;background:radial-gradient(120% 70% at 50% 0,rgba(var(--capc),.24),transparent 65%),linear-gradient(180deg,color-mix(in srgb,rgb(var(--capc)) 9%,#0e0709),#120708)}
+.capital.cap-angel{--capc:191,228,255;background:radial-gradient(120% 70% at 50% 0,rgba(var(--capc),.16),transparent 65%),linear-gradient(180deg,color-mix(in srgb,rgb(var(--capc)) 8%,#0f1420),#0f1420)}
 .capital{border-color:rgba(var(--capc),.3)}
 .capital .cap-head{position:relative;overflow:hidden;padding:18px 18px;border-color:rgba(var(--capc),.35);background:radial-gradient(120% 160% at 0 0,rgba(var(--capc),.24),transparent 60%),rgba(255,255,255,.03)}
 .capital .cap-head::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;background:repeating-linear-gradient(135deg,rgba(var(--capc),.05) 0 2px,transparent 2px 14px)}
@@ -683,8 +683,8 @@ input:-webkit-autofill,input:-webkit-autofill:focus,textarea:-webkit-autofill{-w
 .capital .cap-chesthead{border-color:rgba(var(--capc),.3)}
 .acc-new{flex-wrap:wrap}.acc-races{display:flex;flex-wrap:wrap;gap:6px;flex:1 0 100%}.acc-races .chip{min-height:34px;padding:4px 14px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mute)}
 .acc-races .chip.on{color:var(--race,var(--halo));border-color:var(--race,var(--halo));background:rgba(255,255,255,.08);font-weight:600}
-.capital.cap-demon button.primary:not(:disabled){background:linear-gradient(180deg,#f08a5d,#c8432a);color:#fff3ec}
-.capital.cap-angel button.primary:not(:disabled){background:linear-gradient(180deg,#e9f6ff,#9fd2f5);color:#132033}
+.capital.cap-demon button.primary:not(:disabled){background:linear-gradient(180deg,color-mix(in srgb,rgb(var(--capc)) 82%,#fff),color-mix(in srgb,rgb(var(--capc)) 80%,#000));color:#fff3ec}
+.capital.cap-angel button.primary:not(:disabled){background:linear-gradient(180deg,color-mix(in srgb,rgb(var(--capc)) 40%,#fff),color-mix(in srgb,rgb(var(--capc)) 85%,#000));color:#132033}
 .admin .xprank .xprows{display:flex;flex-direction:column;gap:6px;margin:8px 0}
 .admin .xprow{display:grid;grid-template-columns:110px 1fr 130px auto;align-items:center;gap:10px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.03)}
 .admin .xprow label{display:flex;align-items:center;gap:6px}.admin .xprow input{width:70px}.admin .xprow .xplabel{color:var(--mute)}

@@ -31,7 +31,7 @@ Gérer ses personnages depuis l'écran de choix ; régler en admin l'accès aux 
 - « Se déconnecter » sur l'écran ; « Créer le personnage » centré, espacé du champ pseudo.
 - Races verrouillées : « Accessible par transformation seulement » (raison serveur).
 - Admin Races & rangs : une race par onglet (pastille de sa couleur ; `.racetabs` est un div : le style `nav` de l'admin empilerait les onglets) ; couleur = sélecteur + code #rrggbb.
-- Couleur de race : lue au démarrage (`loadRaceColors`, GET /ranking/races) et après un enregistrement admin ; `RACE_COLOR` mis à jour sur place (pastilles, points de la carte, guilde) et feuille `#race-colors` (`.race-<clé>` --race, `.rc-`, `.cap-` --capc, `.r-`) ; clé et couleur validées avant d'entrer dans le CSS.
+- Couleur de race : lue au démarrage (`loadRaceColors`, GET /ranking/races) et après un enregistrement admin ; `RACE_COLOR` mis à jour sur place (pastilles, points de la carte, guilde) et feuille `#race-colors` (`.race-<clé>` --race, `.rc-`, `.cap-` --capc, `.r-`) ; clé et couleur validées avant d'entrer dans le CSS. La capitale (fond en dégradé, boutons principaux, en-tête, onglets) dérive TOUT de `--capc` : pas de couleur de race écrite en dur dans styles.css.
 - Admin Races : case « Choisissable à la création » ; « Accès par transformation » = `ActivationEditor` avec `raceFields` (race actuelle, XP totale) ; résumé dans l'en-tête de la race.
 - `groupDraft` / `activationBody` portent `races` et `minXp` (aussi pour les structures, sans effet si vides).
 - Forum (modération) : « Invisible pour les autres races » quand des races sont cochées.
