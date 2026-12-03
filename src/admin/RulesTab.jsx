@@ -1,7 +1,7 @@
 // Section admin « Règles générales » (migration 48) : perte à la mort, bonus des portes ouvertes par camp ; races qui voient les autres
-// joueurs sur leur carte du monde (migration 56).
+// joueurs sur leur carte du monde (migration 56) ; niveaux de rareté et leur couleur (migration 59, Rarities.jsx).
 import { useEffect, useState } from 'react'; import { useDispatch } from 'react-redux'; import { Save } from 'lucide-react';
-import { api } from '../lib/api.js'; import { Ad } from '../store/admin.js'; import { STAT_LABEL } from './faithPact.js'; import { FACTION_FR, rulesBody } from './rules.js';
+import Rarities from './Rarities.jsx'; import { api } from '../lib/api.js'; import { Ad } from '../store/admin.js'; import { STAT_LABEL } from './faithPact.js'; import { FACTION_FR, rulesBody } from './rules.js';
 export default function RulesTab() {
   const d = useDispatch(), [r, setR] = useState(null);
   useEffect(() => { api('/admin/content/rules').then(setR).catch(e => d(Ad.msg(e.message))); }, []);   // corps de bloc
@@ -9,6 +9,7 @@ export default function RulesTab() {
   const save = async () => { try { await api('/admin/content/rules', rulesBody(r), 'PUT'); d(Ad.ok('Règles enregistrées')); } catch (e) { d(Ad.msg(e.message)); } };
   const setB = (f, k, v) => setR({ ...r, gate_bonus: { ...r.gate_bonus, [f]: { ...(r.gate_bonus[f] ?? {}), [k]: v } } });
   return <section>
+    <Rarities />
     <div className="apanel"><h4>Mort</h4>
       <div className="form"><div className="cell"><small>Perte à la mort : % de l'XP non dépensée et de l'or porté</small>
         <input type="number" min="0" max="100" value={r.death_loss_pct} onChange={e => setR({ ...r, death_loss_pct: e.target.value })} /></div></div>

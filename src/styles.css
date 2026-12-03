@@ -999,3 +999,8 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .racetabs button[role=tab]{display:inline-flex;align-items:center;gap:7px;border-radius:999px}.racetabs button[role=tab] i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}
 .racetabs button[role=tab].on{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
 .racecolor .row{display:flex;gap:6px;align-items:center}.racecolor input[type=color]{width:42px;height:32px;padding:2px;border-radius:8px;cursor:pointer}.racecolor input:not([type]){width:8em}
+/* Admin Règles générales : niveaux de rareté (2026-12-03) */
+.rarities .rar-rows{list-style:none;margin:8px 0 12px;padding:0;display:flex;flex-direction:column;gap:6px}
+.rarities .rar-rows li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rarities .rar-rows .rtag{min-width:84px;text-align:center;margin:0}
+.rarities input[type=color]{width:38px;height:30px;padding:2px;border-radius:8px;cursor:pointer}.rarities .rar-rows input:not([type]){width:12em}
+.rarities code{color:var(--mute);font-size:.82em}.rarities .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}

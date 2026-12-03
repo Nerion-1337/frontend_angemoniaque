@@ -1,9 +1,7 @@
 // Onglets admin Objets & Sorts (phase 4) : raretés et « qui peut s'en équiper / l'apprendre ».
-// Miroir des constantes back (admin/common.ts : RARITIES, USABLE_KINDS) — les deux listes
-// évoluent ensemble.
+// Raretés : réglables (Règles générales), mêmes objets que le jeu (lib/rarities.js). USABLE_KINDS : miroir de back admin/common.ts.
 
-export const RARITIES = ['commun', 'rare', 'epique', 'legendaire', 'divin'];
-export const RARITY_LABEL = { commun: 'Commun', rare: 'Rare', epique: 'Épique', legendaire: 'Légendaire', divin: 'Divin' };
+export { RARITIES, RARITY_LABEL } from '../lib/rarities.js';
 /** Qui peut s'équiper (objet) / apprendre (sort) : sous-ensemble de ces 6 kinds. */
 export const USABLE_KINDS = ['humain', 'ange', 'demon', 'monstre', 'structure'];
 export const USABLE_LABEL = { humain: 'Humain', ange: 'Ange', demon: 'Démon', monstre: 'Monstre', structure: 'Structure' };
