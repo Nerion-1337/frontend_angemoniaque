@@ -1,4 +1,4 @@
-import { Rarity, rarClass, RARITY_LABEL } from './Rarity'; import ItemFilters from './ItemFilters'; import { NO_FILTER, passes } from '../lib/shopFilter';
+import { Rarity, rarClass, RARITY_LABEL } from './Rarity'; import ItemFilters from './ItemFilters'; import { NO_FILTER, passes, rarKey } from '../lib/shopFilter';
 import { useState } from 'react'; import { useSelector, useDispatch } from 'react-redux'; import { Backpack, ScrollText, Lock, TrendingUp, Package } from 'lucide-react'; import Info from './Info'; import { worldName } from '../lib/worlds.js';
 import Modal from './Modal'; import { GROUP } from '../lib/equipment'; import { api } from '../lib/api'; import { A } from '../store'; import { useData, useDo } from '../lib/hooks'; import { useRefreshMe } from './GameCanvas';
 const DEFAULT = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#2b2842"/><circle cx="48" cy="38" r="18" fill="#8a85a8"/><rect x="20" y="62" width="56" height="30" rx="14" fill="#8a85a8"/></svg>');
@@ -93,7 +93,7 @@ function Inventory({ close }) {
           <div className="bag2">{Array.from({ length: Math.max(bagMax, cells.length) }, (_, i) => { const c = cells[i], it = c?.it, rs = c?.rs;
           if (rs) return <div key={i} className={'bagcell full res' + (off({ cat: 'ressource' }) ? ' fl-off' : '')} title={`${rs.name} : ${rs.qty} / ${rs.stack} par emplacement`}><b>{rs.name}</b><small>×{rs.qty}<em> / {rs.stack}</em></small></div>;
           return <button type="button" key={i} className={'bagcell' + (it ? ` full ${rarClass(it.rarity)}` : '') + (it && it.id === sel ? ' sel' : '') + (i >= bagMax ? ' over' : '') + (it && off(it) ? ' fl-off' : '')} onClick={() => it && setSel(it.id === sel ? null : it.id)}
-          draggable={!!it?.slot} onDragStart={e => { e.dataTransfer.setData('text/plain', String(it.id)); e.dataTransfer.effectAllowed = 'move'; setDrag(it.id); }} onDragEnd={() => setDrag(null)} title={it ? `${it.name} (${RARITY_LABEL[it.rarity] ?? 'Commun'}) — ${statLine(it) || TYPE[it.slot]}` : 'Emplacement libre'}>
+          draggable={!!it?.slot} onDragStart={e => { e.dataTransfer.setData('text/plain', String(it.id)); e.dataTransfer.effectAllowed = 'move'; setDrag(it.id); }} onDragEnd={() => setDrag(null)} title={it ? `${it.name} (${RARITY_LABEL[rarKey(it.rarity)]}) — ${statLine(it) || TYPE[it.slot]}` : 'Emplacement libre'}>
           {it ? <><b>{it.name}</b><small>{statLine(it) || TYPE[it.slot] || ''}</small></> : <span className="free">{i + 1}</span>}</button>; })}</div></div></div></>}
     {tab === 'up' && <RankUp me={me} after={() => { loadUp(); refresh(); }} />}
     {tab === 'up' && <div className="upgrades"><small>Le coût en XP suit les paliers réglés par l'administration. Chaque amélioration donne +1.</small>

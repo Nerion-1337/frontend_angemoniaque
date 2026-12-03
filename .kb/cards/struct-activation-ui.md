@@ -35,6 +35,7 @@ Interface du lot du 2026-11-28 (suite, migration 49).
 - Zones de paix (`/map/{id}/zones`) : attaques et sorts qui infligent des dégâts restent affichés mais grisés, avec la raison au survol (`title`) et une note 🕊 ; la carte au survol l'indique aussi ; la carte du monde trace les zones. Plus de zone sacrée codée en dur.
 - Hôtel de ville : plus d'onglet « Sorts » (sorts dans la Boutique) ; Boutique, Marché, Coffre filtrables par catégorie et par rareté.
 - Filtres d'objets (`ItemFilters`, 2026-12-03) : pastilles comme le classement — rareté = initiale dans un cercle de sa couleur (`RARITY_COLOR`, mêmes teintes que `.rar-*`), type = O objet, S parchemin de sort, B parchemin de structure, R ressource, I parchemin d'invocation ; nom complet au survol ; plusieurs à la fois (liste vide = tout) ; « Tout afficher ». Mêmes filtres dans l'inventaire (Équipement & sac) : un objet hors filtre est ESTOMPÉ (`.fl-off`), pas retiré, pour que le sac garde ses emplacements.
+- Rareté : toujours lue via `rarKey` (shopFilter.js) — les anciens objets portaient le LIBELLÉ (« Épique ») au lieu de la clé ; inconnue = commun. Les données sont normalisées par la migration infra 57.
 - Admin Structures : « Visible sur la carte des joueurs » (vrai par défaut), éléments d'activation (type, référence, quantité, durée ou définitif, consommé / possédé), conditions supplémentaires facultatives.
 - Barre du haut : l'XP affichée est l'XP libre ; le survol donne l'XP totale accumulée.
 
