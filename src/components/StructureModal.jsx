@@ -11,6 +11,7 @@ export default function StructureModal({ id, me, close, done, toast }) {
     toast(`${st.name} activée${r.results?.length ? ` : ${r.results.map(y => `${y.spell} → ${y.effect}`).join(' ; ')}` : ''}`); load(); } catch (e) { toast(e.message); } };
   const setScope = async scope => { try { await api(`/buildings/${id}/scope`, { characterId: me.id, scope }, 'PUT'); toast(`Portée : ${SCOPE[scope]}`); load(); } catch (e) { toast(e.message); } };
   const portal = async () => { try { const r = await api(`/buildings/${id}/cross`, { characterId: me.id }); toast(`Vous arrivez près de ${r.to}`); done(); } catch (e) { toast(e.message); } };
+  const collect = async resource => { try { const r = await api(`/buildings/${id}/collect`, { characterId: me.id, ...(resource ? { resource } : {}) }); toast(`Récupéré : ${r.taken.join(', ')}`); load(); } catch (e) { toast(e.message); } };
   const repair = async option => { try { await api(`/buildings/${id}/repair`, { characterId: me.id, option }); toast(`${st.name} réparée`); load(); } catch (e) { toast(e.message); } };
   return <Modal onClose={close} className="inv small" label={st?.name ?? 'Structure'}>
     {!st ? <p>…</p> : <>
@@ -22,6 +23,12 @@ export default function StructureModal({ id, me, close, done, toast }) {
       <div className="kvs stkv">{[['Rareté', RARITY_LABEL[st.rarity] ?? st.rarity], ['Armure', st.armor], ['Armure magique', st.magic_armor], ['Zone', st.zone ? `${st.zone} case(s) autour` : 'sa case'],
         ...(st.peace_radius ? [['Zone de paix', `${st.peace_radius} case(s)`]] : []), ['Propriétaire', st.owner ?? '—'], ['Profite à', st.scope_label ?? '—']].map(([k, v]) => <span key={k}><small>{k}</small><b>{v}</b></span>)}</div>
       {st.repairable && st.hp >= st.hp_max && <p className="note">Reconstruction / réparation : {st.repair_options.map(o => o.cost.length ? o.cost.map(x => x.name).join(' + ') : 'gratuite').join(' ou ')}, au prorata des points manquants.</p>}
+      {st.factory && <><h4>Usine — stockage {st.factory.total} / {st.factory.storage_cap}</h4>
+        <span className="cap-meter"><i style={{ '--p': st.factory.storage_cap ? (100 * st.factory.total) / st.factory.storage_cap : 0 }} /></span>
+        {st.factory.harvest.map(h => <div key={h.resource} className="item row2"><span>{h.name} : {h.per_cell} par case × {h.cells} case(s) de la zone</span><b>+{h.per_hour}/h</b></div>)}
+        {st.factory.harvest.some(h => !h.cells) && <p className="note">Une ressource absente de la zone n'est pas récoltée.</p>}
+        {st.factory.stock_list.length ? <div className="row wrap">{st.factory.stock_list.map(x => <button key={x.resource} onClick={() => collect(x.resource)}>{x.name} ×{x.qty}</button>)}
+          <button className="primary" onClick={() => collect()}>Tout récupérer</button></div> : <p className="note">Stock vide.</p>}</>}
       {st.spells?.length > 0 && <><h4>Effets</h4>{st.spells.map(s => <div key={`${s.id}${s.mode}`} className="item"><b>{s.name}</b> <small>· {s.mode === 'passive' ? 'en continu dans la zone' : 'à chaque activation'} · touche {s.affects_label}</small>
         {fxSummary(s.effects) && <><br /><small>{fxSummary(s.effects)}</small></>}</div>)}</>}
       {st.is_owner && st.scope_choices?.length > 0 && <><h4>Qui en profite (effets et interaction)</h4><div className="row wrap">{st.scope_choices.map(k =>

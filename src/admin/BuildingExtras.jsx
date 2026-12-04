@@ -33,8 +33,10 @@ export function BuildingExtras({ draft, set, resources }) {
       <div className="row">{[['melee', 'Au corps à corps'], ['ranged', 'À distance'], ['spell', 'Par sort']].map(([k, l]) =>
         <label key={k} className="check"><input type="checkbox" checked={oa[k] !== false} onChange={e => set('occupant_attack', { ...oa, [k]: e.target.checked })} /> {l}</label>)}</div>
       <p className="note">L'occupant reçoit les bonus d'armure, de vue et de portée de la structure.</p></>}
-    <h5>Extraction / production (par heure, pour le propriétaire)</h5>
-    <ResQty list={prod} set={v => set('production', v)} resources={resources} unit="/ h" empty="Aucune production." />
+    <h5>Usine : récolte sur la zone (quantité par case et par heure)</h5>
+    <div className="row"><small>Stockage (capacité totale, en unités ; 0 = aucun : rien n'est récolté)</small><input type="number" min="0" className="nb" value={draft.storage_cap ?? 0} onChange={e => set('storage_cap', e.target.value)} /></div>
+    <ResQty list={prod} set={v => set('production', v)} resources={resources} unit="/ case / h" empty="Aucune récolte." />
+    <p className="note">Chaque heure, la structure (avec un propriétaire, posée sur la carte) récolte chaque ressource réglée sur les cases de sa zone où elle se trouve (gisement : son stock baisse ; terrain : illimité) et la garde dans son stockage. Plein : elle s'arrête. Le propriétaire la récupère depuis la fenêtre de la structure.</p>
     <h5>Réparation par les joueurs</h5>
     <p className="note">Combinaisons au choix : le joueur en remplit UNE. Chacune donne les ressources d'une réparation totale (de 1 point de structure
       au maximum) ; le jeu en demande une part proportionnelle aux points manquants (arrondie au supérieur). Aucune combinaison = la structure ne se

@@ -50,6 +50,7 @@ function StructForm({ det, cat, onSaved, onDeleted }) {
     // genre interne : capitale de race (sa race dans data.race), sinon d'après le design ; portée et choix du propriétaire
     body.kind = structKind(draft, STRUCT[draft.model]?.fam);
     if (draft.capital) { const dt = typeof body.data === 'object' && body.data ? body.data : jsonOr(draft.data, {}) ?? {}; body.data = { ...dt, race: draft.capRace || 'human' }; }
+    body.storage_cap = Math.max(0, Math.trunc(Number(draft.storage_cap) || 0));   // usine : stockage (migration 65)
     body.scope = draft.scope || 'race'; body.scope_choices = draft.scope_choices ?? [];
     if (draft.portal_to !== undefined) body.portal_to = draft.portal_to === '' || draft.portal_to == null ? null : Number(draft.portal_to);
     let payload = buildingBody({ ...body, kind: body.kind }, { ...draft, kind: body.kind });
