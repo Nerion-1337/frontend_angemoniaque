@@ -10,7 +10,8 @@ function useLoad(path, deps) {
   useEffect(() => { set({ data: null, err: '' }); reload(); }, deps); return [st.data, st.err, reload];
 }
 const Badges = ({ k }) => <span className="fo-badges">{accessBadges(k).map(([t, tone]) => <i key={t} className={`fo-badge ${tone}`}>{t}</i>)}</span>;
-const Author = ({ p }) => <span className="fo-author">{p.author ?? 'Compte supprimé'}{ROLE_LABEL[p.author_role] && <i className="fo-role"><Shield size={11} /> {ROLE_LABEL[p.author_role]}</i>}</span>;
+/** Auteur : avatar (image du joueur ou avatar de sa race ; compte sans personnage : rien) et nom. */
+const Author = ({ p }) => <span className="fo-author">{p.author && !p.author.startsWith('Voyageur #') && <img className="fo-av" alt="" loading="lazy" src={`/api/ranking/portrait/${encodeURIComponent(p.author)}`} onError={e => { e.currentTarget.style.display = 'none'; }} />}{p.author ?? 'Compte supprimé'}{ROLE_LABEL[p.author_role] && <i className="fo-role"><Shield size={11} /> {ROLE_LABEL[p.author_role]}</i>}</span>;
 const Pages = ({ page, pages, to }) => <Pager page={page} pages={pages} onPage={p => go(to(p))} />;
 
 /** Bandeau d'acceptation des CGU (version en vigueur). */
