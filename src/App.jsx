@@ -13,6 +13,6 @@ export default function App() {
     return () => removeEventListener('hashchange', h); }, []);
   useEffect(() => { if (toast) { const t = setTimeout(() => d(A.toast(null)), 3500); return () => clearTimeout(t); } }, [toast]);
   if (!ready) return null; if (isForumHash(hash)) return <Forum hash={hash} />;   // annonces, forum, pages légales : avec ou sans compte
-  if (!auth) return <Login />; if (hash === '#admin') return auth.admin ? <Suspense fallback={<div className="center box">Chargement de l'administration…</div>}><Admin /></Suspense> : <div className="center box">Accès réservé.<a href="#">Retour</a></div>; if (!charId) return <CharSelect admin={auth.admin} />;
+  if (!auth) return <Login />; if (hash === '#admin') return auth.admin ? <Suspense fallback={<div className="center box">Chargement de l'administration…</div>}><Admin /></Suspense> : <div className="center box">Accès réservé.<a href="#">Retour</a></div>; if (!charId) return <CharSelect admin={auth.admin} mod={auth.role === 'mod'} />;
   return <><GameCanvas /><TopBar /><TileCard /><SidePanel /><Location /><Compass /><ChatDock />{me && { faith: <FaithPanel />, mounts: <MountsPanel />, guild: <GuildModal />, world: <WorldPanel />, actions: <ActionsPanel />, capital: <Capital />, account: <Account />, ranking: <RankingPanel />, bugs: <BugReport /> }[panel]}{toast && <div className="toast" role="status">{toast}</div>}</>;
 }

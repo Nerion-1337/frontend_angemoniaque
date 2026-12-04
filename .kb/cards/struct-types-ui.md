@@ -4,6 +4,7 @@ slug: struct-types-ui
 status: done
 updated: 2026-12-04
 files:
+  - src/admin/MonsterParts.jsx
   - src/admin/StructuresTab.jsx
   - src/admin/building.js
   - src/admin/BuildingExtras.jsx
@@ -25,6 +26,7 @@ tests:
 Interface du lot du 2026-11-28 (3, migration 50).
 
 ## Business rules
+- (2026-12-04) Création d'un type : mêmes sections que l'édition, dont Sorts de la structure (liés après l'enregistrement, `linkPending`) et Réapparition (envoyée avec la création, `RespawnPanel` `onDraft`).
 - (2026-12-04) Champs, portée, capitale de race, portail relié et sorts liés : card struct-zone-ui.
 - (2026-12-04) Plus d'onglet « Règles transverses » dans l'admin Structures (Caractéristiques, Sur les cartes).
 - Admin Structures, sur le modèle de Monstres (`StructuresTab`) : à gauche les types (et modèles de parchemin, et « Constructions des joueurs » sans type) ; un type ouvert a ses onglets Caractéristiques, Règles transverses, Sur les cartes. « Sur les cartes » : tableau de ses structures posées (carte, position ou « détruite », points, propriétaire), « Ajouter » (carte, x, y ou clic sur la mini-carte, nom, race d'une capitale), puis édition de la structure sélectionnée : déplacer / reposer, retirer de la carte, et sa fiche individuelle.

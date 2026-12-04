@@ -16,6 +16,8 @@ tests:
 Sur la case choisie (clic sur la carte ou grille des directions du panneau Actions), proposer ce qui peut s'y faire : sorts à portée, attaque à distance, construction par parchemin avec son coût, récolte.
 
 ## Business rules
+- (2026-12-04) Listes « Construire » et « Sorts (N) » : ouvertes JUSTE SOUS leur ligne d'action, même présentation (boutons `.tc-build`, coût en petit, raison du refus en rouge).
+- (2026-12-04) Sa propre case : sorts sur soi-même (portée 0), de zone, et à cible unique touchant les alliés ou tous ; jamais un sort offensif à cible unique ni une invocation (`cellSpells`, self). Structures occupables : « Construire ».
 - (2026-12-04) `cellSpells` v2 : portée 0 = soi-même (jamais proposé sur une case), plus de sorts historiques ; anciens effets relus par `fxV2`.
 - `cellSpells` (pur, mêmes défauts que le serveur : cible unique, portée 4, rayon 0) : cible unique seulement sur un occupant (pas sa case) ; zone aussi sur une case vide ; invocation (monstre / bâtiment) seulement sur une case vide, portée ≥ 1 ; sur soi et objet invoqué : jamais proposés ; historiques : attaque (occupant, 4), invocation (voisine libre). Hors de portée / en recharge : affiché, grisé, avec la raison.
 - Fiche de case : section « Sorts sur cette case » (sort hostile grisé en zone de paix) → POST /spells/cast avec la case ; attaque libellée « à distance » si l'arme porte jusqu'à la cible sans déplacement.

@@ -640,7 +640,7 @@ input:-webkit-autofill,input:-webkit-autofill:focus,textarea:-webkit-autofill{-w
 .tc-act.on{border-color:rgba(240,210,138,.5);background:rgba(240,210,138,.1)}
 .tc-build{display:flex;flex-wrap:wrap;gap:6px}.tc-build button{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);cursor:pointer}
 .tc-build button{flex-wrap:wrap;text-align:left}.tc-build button:disabled{opacity:.5;cursor:not-allowed}.tc-build .err{color:var(--hp)}
-.tc-spells{display:flex;flex-direction:column;gap:5px;margin-top:6px}.tc-sub{display:flex;align-items:center;gap:5px;color:var(--muted,#b9b0a0);text-transform:uppercase;letter-spacing:.06em;font-size:10.5px}
+.tc-acts .tc-build{margin:0 0 4px 22px}.tc-build button.danger{border-color:rgba(229,84,90,.45)}
 /* la ligne des caractéristiques passe à la ligne au lieu de défiler : le détail au survol n'est plus rogné */
 .sumgrid{grid-template-columns:repeat(auto-fill,minmax(86px,1fr));overflow:visible}
 .sumc:nth-last-child(-n+2) .bd{left:auto;right:0;transform:none}.sumc:nth-child(-n+2) .bd{left:0;transform:none}
@@ -1029,3 +1029,18 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .fo-as{display:inline-flex;align-items:center;gap:6px}.fo-as small{opacity:.75}.fo-as select{font-weight:700;padding:4px 8px}
 .fo-ttitle small{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px}
 .goldline{display:flex;align-items:center;gap:6px;margin:0 0 8px;color:var(--gold)}.goldline small{color:var(--mute)}
+.gauges .chip.hshield{white-space:nowrap;color:#7fd3ff;border-color:rgba(127,211,255,.45)}
+/* Rubriques de l'espace public (histoire, forum, classement…) : même barre que celle du jeu en bas à droite (.dockbar) */
+.fo-tabbar{display:flex;flex-wrap:wrap;gap:8px;padding:6px;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);box-shadow:0 10px 28px rgba(0,0,0,.45)}
+.fo-nav .fo-tabbar button{min-height:44px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.05);border-color:transparent}
+.fo-nav .fo-tabbar button.on{background:rgba(240,210,138,.2);border-color:var(--halo);color:var(--halo)}
+@media (max-width:700px){.fo-tabbar{border-radius:18px}}
+/* Forum de guilde (2026-12-04) : même langage que le forum global (cartes .fo-cat / .fo-topic, messages .fo-post) */
+.forum .fcard{padding:14px 16px;margin-bottom:8px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--line);text-align:left}
+.forum .fcard:hover{border-color:var(--halo);background:rgba(240,210,138,.06)}
+.forum .fcard .selitem b{font-size:1.05em;font-weight:600}
+.forum .fcard .fdesc{color:var(--mute)}.forum .fcard .fsep{display:none}
+.forum .rhead{color:var(--halo);font-family:var(--serif);font-weight:500}
+.forum .posts{align-items:stretch;gap:10px;margin-top:12px}
+.forum .fo-post .postbody{white-space:pre-wrap;line-height:1.5}
+.forum .fo-post header small{margin-left:auto;color:var(--mute)}

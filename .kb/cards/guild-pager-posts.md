@@ -12,7 +12,7 @@ symbols:
   - src/components/Guild.jsx:Members
 tests:
   - test/guild.test.js
-updated: 2026-11-24
+updated: 2026-12-04
 ---
 ## Purpose
 Pagination commune des listes de guilde (catégories, sujets, messages, postulants, membres) et mise en page des cartes de message.
@@ -23,7 +23,7 @@ Pagination commune des listes de guilde (catégories, sujets, messages, postulan
 - La carte d'ajout est la dernière ligne de CHAQUE page et n'est pas déplaçable.
 - Le glisser-déposer est limité à la page courante ; l'indice local est converti en indice global avant d'envoyer l'ordre complet.
 - Pagination d'affichage seulement (les listes sont entièrement chargées par `GET /guilds/{id}`).
-- Message : auteur à gauche (avatar, rang de guilde, pseudo), texte à gauche dans la zone de droite, date en bas à droite ; fonds alternés pair/impair.
+- Message (2026-12-04) : carte du forum global (`fo-post raced`) — en-tête portrait, pseudo coloré, rang de jeu, rang de guilde, date ; texte dessous ; fond teinté de la race (voir guild-forum-v2).
 - La liste des rangs (onglet Gestion) n'est jamais paginée.
 
 ## Gotchas

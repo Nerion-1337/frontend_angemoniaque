@@ -2,7 +2,7 @@
 title: Interface de jeu : barre d accès, messagerie, paramètres, navigation du haut, panneaux, invocations (montées ou non)
 slug: game-ui-chrome
 status: done
-updated: 2026-12-02
+updated: 2026-12-04
 files:
   - src/components/ChatDock.jsx
   - src/components/Account.jsx
@@ -38,7 +38,7 @@ compte, navigation du haut libellée, en-tête des panneaux et boutons harmonis�
 - Messagerie instantanée : relue dès qu'un signal `chat` arrive par le WebSocket de la carte (événement fenêtre `ange:ws` émis par GameCanvas, qui ne recharge pas la carte pour un `chat`) ; relevé toutes les 6 s en secours.
 - Courrier : cartes repliables (non lus marqués), « Répondre » pré-remplit destinataire et « Re : objet » ; « Nouveau courrier » ouvre le formulaire (destinataire, objet, message).
 - Guilde sans guilde : message d'état au lieu de la saisie ; liste vide : message d'état.
-- Paramètres : personnage actif (race en clair, rang, case), personnages du compte (« Jouer » / « En jeu »), création (limite 3 sauf admin), administration, déconnexion.
+- Paramètres : personnage actif (race en clair, rang, case), personnages du compte (« Jouer » / « En jeu »), création (limite 3 sauf admin), administration ; déconnexion dans l'onglet Compte seulement (2026-12-04).
 - Navigation du haut : disques libellés (Pactes, Invocations, Guilde, Carte) ; un second clic referme le panneau ouvert.
 - Panneau Invocations (2026-11-26, plus de montures) : chaque invocation (créée par un sort) avec médaillon, état (Invoquée / contrôlée / Montée), déplacement, « peut être montée », caractéristiques ; boutons « Monter dessus » (type montable, case voisine du héros, sinon grisé + rappel), « Contrôler » / « Revenir », « Renvoyer », « Descendre » si montée.
 - Les styles ajoutés ne visent que `.panel`, `.inv:not(.guild)`, `.scroll`, `.dock`, `.portrait`, `.mainico` : la guilde garde son apparence.

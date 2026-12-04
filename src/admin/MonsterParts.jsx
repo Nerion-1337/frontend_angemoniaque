@@ -33,8 +33,10 @@ export function BodyParts({ slots, toggle }) {
 /** Réapparition d'UN monstre posé : recréé ou non, délai, conditions sur les éléments limités (objets divins compris).
  *  L'objet divin porté vient du type (copié au placement) et n'est plus réglé ici (demande du 2026-11-27 : doublon des conditions). */
 /** Aussi pour une structure (migration 48) : `kind="building"` (délai décimal, détruite au lieu de tuée, PUT /admin/content/buildings). */
-export function RespawnPanel({ monster, cats, onSaved, kind = 'monster' }) {
-  const B = kind === 'building', d = useDispatch(), [r, setR] = useState(() => (B ? structureRespawnDraft(monster) : respawnDraft(monster))), [nl, setNl] = useState({ kind: 'item', ref: '', max: 1 });
+/** `onDraft` (création d'une structure, sans id) : pas de bouton, le corps est remonté au formulaire à chaque changement. */
+export function RespawnPanel({ monster, cats, onSaved, kind = 'monster', onDraft }) {
+  const B = kind === 'building', d = useDispatch(), [r, setR0] = useState(() => (B ? structureRespawnDraft(monster) : respawnDraft(monster))), [nl, setNl] = useState({ kind: 'item', ref: '', max: 1 });
+  const setR = v => { setR0(v); onDraft?.(B ? structureRespawnBody(v) : respawnBody(v)); };
   const lists = { item: cats?.items ?? [], spell: cats?.spells ?? [], resource: cats?.resources ?? [] };
   const nameOf = l => lists[l.kind].find(o => String(o.id) === String(l.ref))?.name ?? `n°${l.ref}`;
   const save = async () => { try { await api(`/admin/content/${B ? 'buildings' : 'monsters'}/${monster.id}`, B ? structureRespawnBody(r) : respawnBody(r), 'PUT'); d(Ad.ok('Réapparition enregistrée')); onSaved(); } catch (e) { d(Ad.msg(e.message)); } };
@@ -54,6 +56,6 @@ export function RespawnPanel({ monster, cats, onSaved, kind = 'monster' }) {
       {r.limits.length ? <div className="chips">{r.limits.map(l => <span key={`${l.kind}:${l.ref}`} className="chip on">{LIMIT_KIND[l.kind]} « {nameOf(l)} » : bloque à {l.max}
         <button className="x-in" onClick={() => setR({ ...r, limits: r.limits.filter(x => x !== l) })}>×</button></span>)}</div> : <Empty>Aucune condition.</Empty>}
     </>}
-    <div className="actions"><span className="grow" /><button className="primary" onClick={save}><Save size={14} /> Enregistrer la réapparition</button></div>
+    {!onDraft && <div className="actions"><span className="grow" /><button className="primary" onClick={save}><Save size={14} /> Enregistrer la réapparition</button></div>}
   </div>;
 }

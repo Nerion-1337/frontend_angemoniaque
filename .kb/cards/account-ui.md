@@ -2,8 +2,9 @@
 title: Compte : onglets Personnages / Compte (écran de choix et paramètres du jeu) ; admin Joueurs : onglet Comptes
 slug: account-ui
 status: done
-updated: 2026-12-02
+updated: 2026-12-04
 files:
+  - src/components/GameLinks.jsx
   - src/components/CharManager.jsx
   - src/components/AccountSettings.jsx
   - src/components/CharCard.jsx
@@ -20,6 +21,7 @@ tests:
 Gérer personnages et compte au même endroit, avant et pendant le jeu ; l'admin retrouve les comptes sans personnage.
 
 ## Business rules
+- (2026-12-04) « Se déconnecter » seulement dans l'onglet Compte (paramètres du jeu et écran de choix). L'écran de choix a aussi l'onglet « Le jeu » (`GameLinks` : histoire, forum, mentions légales, modération, espace admin) ; les liens du bas sont retirés.
 - `CharManager` (partagé) : liste (CharCard : jouer, évoluer, supprimer), création (races fournies par le serveur), erreurs.
 - Écran après connexion : onglets « Personnages » / « Mon compte » (onglet retenu), lien admin, déconnexion.
 - Paramètres du jeu : onglets « Personnages » (personnage actif en tête, CharManager ; l'actif marqué « En jeu », non supprimable ; son évolution recharge la fiche) / « Compte » / « Le jeu » (histoire, forum, mentions légales, modération pour l’équipe ; bloc Administration pour l’admin, dans cet onglet seulement) ; puis session.

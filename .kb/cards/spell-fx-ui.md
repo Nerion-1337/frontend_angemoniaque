@@ -23,6 +23,7 @@ Onglet admin « Sorts » : éditeur des effets du moteur de sorts et gestion des
 provenance et le résumé des effets de chaque sort lançable.
 
 ## Business rules
+- (2026-12-04) Barre du haut : repère bouclier (`shieldChip`, lib/dots.js) = énergie / max, +régénération/h, temps restant (aucun si sans fin) ; au survol, le détail par sort. Absent sans bouclier.
 - Bouclier : case « Le sort pose un bouclier » (énergie max, régénération / h) ; résumé « bouclier 50 (+5/h) ».
 - Barre du haut : UN seul repère (`dotChip`) — total par heure (dégâts / soin) et durée la plus longue ; au survol, le détail de chaque sort.
 - Barre du haut : une puce par effet par heure en cours (`dotChips`, lib/dots.js) — « −6/h · 1 h 40 » (rouge) ou « +5/h · 30 min » (vert), titre : sort, montant, temps restant. Classe `hdot` (`.dot` est déjà prise par la carte).

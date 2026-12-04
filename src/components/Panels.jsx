@@ -164,7 +164,7 @@ export function ActionsPanel() {
     </>}
     {tab === 'interact' && <>
     <h4><DoorOpen size={14} /> Structures adjacentes</h4>{!bldgs.length && <p className="empty">Aucune structure sur une case voisine.</p>}
-    {bldgs.map(b => <div key={b.building_id} className="item row2"><span>{b.name}</span><button onClick={() => run(async () => { const r = await api(`/buildings/${b.building_id}/interact`, { characterId: me.id }); if (r.kind === 'capital') d(A.setPanel('capital')); else setDoor(r.id); }, refresh)}>Interagir ⚡0</button></div>)}
+    {bldgs.map(b => <div key={b.building_id} className="item row2"><span>{b.name}</span><button onClick={() => run(async () => { const r = await api(`/buildings/${b.building_id}/interact`, { characterId: me.id }); if (r.kind === 'capital') { d(A.setCapPlace(r.data?.guildCapital ? 'guild' : 'race')); d(A.setPanel('capital')); } else setDoor(r.id); }, refresh)}>Interagir ⚡0</button></div>)}
     </>}
     {tab === 'gather' && <>
     <h4><Pickaxe size={14} /> Récolte</h4>

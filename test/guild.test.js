@@ -214,14 +214,10 @@ test('pagination commune (composant Pager « ‹ [page] / total › ») appliqu�
   expect(src).toContain('<FmtBar onFmt={fmRep.fmt} onColor={fmRep.color} disabled={pv} />');
   expect(css).toContain('.replywrap .fmtprev{min-height');
 });
-test('messages : div auteur à gauche + div message à droite, date bas-droite, fond alterné', () => {
+test('messages : même carte que le forum global (portrait, couleur de race, rang de jeu et de guilde)', () => {
   const src = readFileSync(new URL('../src/components/Guild.jsx', import.meta.url), 'utf8');
-  const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
-  expect(src).toContain('<div className="pmsg">');
-  expect(css).toContain('.post{display:flex;flex-direction:row');
-  expect(css).toContain('.post:nth-child(odd){background:rgba(255,255,255,.05)');
-  expect(css).toContain('.post:nth-child(even){background:rgba(240,210,138,.07)');
-  expect(css).toContain('.ptime{position:absolute;right:10px;bottom:5px');
+  expect(src).toContain("className={`fo-post${p.race ? ' raced' : ''}`}");
+  expect(src).toContain('<img className="fo-av"'); expect(src).toContain('<RankBadge race={p.race}'); expect(src).toContain('<span className="prank">');
 });
 
 // Régression « la sauvegarde échoue » : le schéma back attend `name` pour une catégorie et

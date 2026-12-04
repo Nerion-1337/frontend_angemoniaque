@@ -23,6 +23,7 @@ tests:
 Écran d'accueil (liens, dernières annonces, connexion Google, case CGU à l'inscription) et espace Annonces / forum / pages légales accessible sans compte ; modération sur place pour l'équipe.
 
 ## Business rules
+- (2026-12-04) Rubriques (histoire, forum, classement, légal, modération) : barre `.fo-tabbar` au style de la barre du jeu en bas à droite (pilule vitrée, boutons arrondis, actif doré).
 - Routes par hash (`lib/forum.js:forumRoute`) : `#forum`, `#classement` (card `faith-pact-ui`), `#forum/c/ID[/page]`, `#forum/t/ID[/page]`, `#forum/mod`, `#legal/<clé>` ; App les affiche AVANT l'écran de connexion (avec ou sans compte).
 - Retour Google : App lit `#google-token=` (jeton enregistré, hash effacé, admin → `#admin`) ou `#google-error=` (message affiché par l'écran de connexion via sessionStorage).
 - Connexion Google : mode lu sur `/auth/google/config` ; `google` → redirection `/api/auth/google/start` ; `mock` → email à saisir (bouton « (simulé) ») ; `off` → bouton masqué.

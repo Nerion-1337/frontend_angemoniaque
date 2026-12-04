@@ -117,12 +117,12 @@ export default function Forum({ hash }) {
   useEffect(() => { api('/forum').then(d => setMe(d.me)).catch(() => {}); }, [hash]);
   useEffect(() => { document.querySelector('.fo-scroll')?.scrollTo(0, 0); }, [hash]);
   return <><Backdrop /><main className="stage fo-stage"><div className="glass fo">
-    <header className="fo-top"><h1 className="wordmark fo-mark">Angemoniaque</h1><nav className="fo-nav">
+    <header className="fo-top"><h1 className="wordmark fo-mark">Angemoniaque</h1><nav className="fo-nav"><div className="fo-tabbar" role="tablist" aria-label="Rubriques">
       <button className={r.view === 'story' ? 'on' : ''} onClick={() => go('#histoire')}><BookOpen size={15} /> L’histoire</button>
       <button className={!['legal', 'mod', 'story', 'ranking'].includes(r.view) ? 'on' : ''} onClick={() => go('#forum')}><MessagesSquare size={15} /> Annonces & forum</button>
       <button className={r.view === 'ranking' ? 'on' : ''} onClick={() => go('#classement')}><Trophy size={15} /> Classement</button>
       <button className={r.view === 'legal' ? 'on' : ''} onClick={() => go('#legal/cgu')}><ScrollText size={15} /> Informations légales</button>
-      {me?.staff && <button className={r.view === 'mod' ? 'on' : ''} onClick={() => go('#forum/mod')}><Shield size={15} /> Modération</button>}
+      {me?.staff && <button className={r.view === 'mod' ? 'on' : ''} onClick={() => go('#forum/mod')}><Shield size={15} /> Modération</button>}</div>
       <span className="grow" /><AsPicker me={me} onChange={() => setMe({ ...me })} /><button onClick={() => go('')}>{hasToken() ? <><Home size={15} /> Retour au jeu</> : <><LogIn size={15} /> Connexion</>}</button></nav></header>
     <div className="fo-scroll">{r.view === 'home' && <Home_ />}{r.view === 'category' && <Category id={r.id} page={r.page} />}{r.view === 'topic' && <Topic id={r.id} page={r.page} />}
       {r.view === 'legal' && <Legal k={r.key} />}{r.view === 'story' && <Story />}{r.view === 'ranking' && <><RankingTitle /><RankingTable /></>}{r.view === 'mod' && (me?.staff ? <ForumMod me={me} /> : <p className="fo-muted">Réservé à l'équipe de modération.</p>)}</div>

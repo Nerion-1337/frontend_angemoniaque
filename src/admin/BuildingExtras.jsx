@@ -62,22 +62,25 @@ function ResQty({ list, set, resources, unit = '', empty }) {
 }
 
 /** Sorts liés au bâtiment (enregistrés immédiatement). */
-export function BuildingSpells({ id, inst = false }) {
+/** Sans `id` (création d'un type) : liens gardés dans `pending` / `setPending`, créés après l'enregistrement du type (linkPending). */
+export function BuildingSpells({ id, inst = false, pending, setPending }) {
   const d = useDispatch(), [rows, setRows] = useState(null), [spells, setSpells] = useState([]), [n, setN] = useState({ spellId: '', mode: 'passive', affects: 'scope' });
-  const load = () => api(`/admin/content/buildings/${id}/spells`).then(setRows).catch(e => d(Ad.msg(e.message)));
+  const local = !id, load = () => (local ? null : api(`/admin/content/buildings/${id}/spells`).then(setRows).catch(e => d(Ad.msg(e.message))));
   useEffect(() => { load(); }, [id]);   // corps de bloc
   useEffect(() => { api('/admin/content/spells').then(setSpells).catch(() => {}); }, []);
-  const add = async () => { try { await api(`/admin/content/spells/${n.spellId}/links`, { kind: 'building', refId: id, mode: n.mode, affects: n.affects }, 'POST'); d(Ad.ok('Sort lié')); setN({ ...n, spellId: '' }); load(); } catch (e) { d(Ad.msg(e.message)); } };
-  const upd = async (r, v) => { try { await api(`/admin/content/buildings/${id}/spells/${r.id}`, v, 'PUT'); d(Ad.ok('Lien modifié')); load(); } catch (e) { d(Ad.msg(e.message)); } };
-  const own = (rows ?? []).filter(r => r.own), fromType = (rows ?? []).filter(r => !r.own);
-  const del = async r => { if (!confirmDel(`le lien avec « ${r.name} »`)) return; try { await api(`/admin/content/spells/${r.spell_id}/links/building/${r.id}`, undefined, 'DELETE'); d(Ad.ok('Lien retiré')); load(); } catch (e) { d(Ad.msg(e.message)); } };
+  const add = async () => { if (local) { const sp = spells.find(o => String(o.id) === String(n.spellId)); setPending([...(pending ?? []).filter(r => String(r.spell_id) !== String(n.spellId)), { id: `p${n.spellId}`, spell_id: Number(n.spellId), name: sp?.name ?? `n°${n.spellId}`, effects: sp?.effects, mode: n.mode, affects: n.affects, own: true }]); setN({ ...n, spellId: '' }); return; }
+    try { await api(`/admin/content/spells/${n.spellId}/links`, { kind: 'building', refId: id, mode: n.mode, affects: n.affects }, 'POST'); d(Ad.ok('Sort lié')); setN({ ...n, spellId: '' }); load(); } catch (e) { d(Ad.msg(e.message)); } };
+  const upd = async (r, v) => { if (local) { setPending(pending.map(x => (x === r ? { ...x, ...v } : x))); return; } try { await api(`/admin/content/buildings/${id}/spells/${r.id}`, v, 'PUT'); d(Ad.ok('Lien modifié')); load(); } catch (e) { d(Ad.msg(e.message)); } };
+  const all = local ? pending ?? [] : rows, own = (all ?? []).filter(r => r.own), fromType = (all ?? []).filter(r => !r.own);
+  const del = async r => { if (local) { setPending(pending.filter(x => x !== r)); return; } if (!confirmDel(`le lien avec « ${r.name} »`)) return; try { await api(`/admin/content/spells/${r.spell_id}/links/building/${r.id}`, undefined, 'DELETE'); d(Ad.ok('Lien retiré')); load(); } catch (e) { d(Ad.msg(e.message)); } };
   return <div className="bldextras">
     <h5>Sorts de la structure {inst ? '(cette structure)' : '(réglage global du type)'}</h5>
     <div className="row add wrap"><Pick options={spells} value={n.spellId} onPick={v => setN({ ...n, spellId: v })} labelOf={o => o.name} placeholder="— Sort —" />
       <select value={n.mode} onChange={e => setN({ ...n, mode: e.target.value })}><option value="passive">En continu</option><option value="active">Après activation</option></select>
       <select value={n.affects} onChange={e => setN({ ...n, affects: e.target.value })} title="Qui le sort touche dans la zone">{AFFECTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
       <button className="sm" disabled={!n.spellId} onClick={add}><Plus size={14} /> Lier</button></div>
-    {rows && !own.length && !fromType.length && <Empty>Aucun sort.</Empty>}
+    {all && !own.length && !fromType.length && <Empty>Aucun sort.</Empty>}
+    {local && own.length > 0 && <p className="note">Liés à l'enregistrement du type.</p>}
     {own.length > 0 && <div className="tablewrap"><table><thead><tr><th>Sort</th><th>Quand</th><th>Touche dans la zone</th><th /></tr></thead><tbody>
       {own.map(r => <tr key={r.id}><td><b>{r.name}</b>{fxSummary(r.effects) && <><br /><small>{fxSummary(r.effects)}</small></>}</td>
         <td><select value={r.mode} onChange={e => upd(r, { mode: e.target.value })}><option value="passive">En continu</option><option value="active">Après activation</option></select></td>
@@ -87,6 +90,9 @@ export function BuildingSpells({ id, inst = false }) {
     <p className="note">Zone = « Zone de la structure » (cases autour ; 0 = sa case). En continu : armure, armure magique, vue, portée, force et agilité valent tant qu'on est dans la zone ; soins, dégâts et réserves chaque heure. Après activation : tous les effets du sort sur la zone, à chaque activation. La portée (qui en profite) se règle dans « Portée » plus haut et peut être laissée au choix du propriétaire. Dans le résumé du sort, cible, portée et camp ne comptent pas ici : la zone et le lien décident.</p>
   </div>;
 }
+
+/** Liens de sorts choisis à la création d'un type : créés une fois le type enregistré. */
+export const linkPending = (id, pending) => Promise.all((pending ?? []).map(r => api(`/admin/content/spells/${r.spell_id}/links`, { kind: 'building', refId: id, mode: r.mode, affects: r.affects }, 'POST')));
 
 /** Conditions d'activation (lot E) : options alternatives ; dans une option, tout ce qui est renseigné est exigé. */
 const ACT_NOTE = <>Portail : conditions pour le franchir (remplacent l'objet divin historique). Autre structure : conditions pour déclencher ses sorts « à activer »

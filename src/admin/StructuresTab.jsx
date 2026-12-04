@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'; import { api } from '../lib/api';
 import { useDispatch } from 'react-redux'; import { Ad } from '../store/admin.js';
 import { Plus, Save, Trash2 } from 'lucide-react';
 import { FIELDS, jsonOr, jsonText } from './entityFields.js';
-import { BuildingExtras, BuildingSpells, ActivationEditor, ActivationElements } from './BuildingExtras.jsx';
+import { BuildingExtras, BuildingSpells, ActivationEditor, ActivationElements, linkPending } from './BuildingExtras.jsx';
 import { buildingBody, buildingDraft, isTypeRow, changedOnly, structKind, SCOPES } from './building.js'; import { STRUCT } from '../lib/structureCatalog.js'; import { RARITIES, RARITY_LABEL } from './rarity.js'; import Pick from './Pick.jsx';
 import { Search, matches, Empty, confirmDel } from './ui.jsx'; import { RespawnPanel } from './MonsterParts.jsx'; import MiniMap from './MiniMap.jsx';
 import StructureLook from './StructureLook.jsx'; import StructureIcon from '../components/StructureIcon.jsx';
@@ -35,6 +35,7 @@ const blank = () => { const o = { is_type: true, activationGroups: [], activatio
  *  deviennent individuelles ; « individuel ↺ » remet la valeur du type). */
 function StructForm({ det, cat, onSaved, onDeleted }) {
   const d = useDispatch(), [draft, setDraft] = useState(() => (det ? { ...buildingDraft(det), capital: det.kind === 'capital' && !det.data?.guildCapital, guildCap: !!det.data?.guildCapital, capRace: det.data?.race ?? 'human' } : blank())), [dirty, setDirty] = useState(false);
+  const [pendingSpells, setPendingSpells] = useState([]), [respawnNew, setRespawnNew] = useState(null);   // création : sorts et réapparition choisis avant le premier enregistrement
   const inst = !!det?.type_id && !det?.is_type, set = (k, v) => { setDraft({ ...draft, [k]: v }); setDirty(true); };
   const err = e => d(Ad.msg(e.message));
   const save = async () => {
@@ -57,8 +58,8 @@ function StructForm({ det, cat, onSaved, onDeleted }) {
     if (draft.portal_to !== undefined) body.portal_to = draft.portal_to === '' || draft.portal_to == null ? null : Number(draft.portal_to);
     let payload = buildingBody({ ...body, kind: body.kind }, { ...draft, kind: body.kind });
     if (inst) { payload = changedOnly(payload, det); if (!Object.keys(payload).length) { d(Ad.msg('Rien n\'a changé')); return; } }
-    if (!det) payload.is_type = true;
-    try { const r = det ? await api(`/admin/content/buildings/${det.id}`, payload, 'PUT') : await api('/admin/content/buildings', payload, 'POST'); d(Ad.ok('Enregistré')); setDirty(false); onSaved(r.id); } catch (e) { err(e); }
+    if (!det) Object.assign(payload, { is_type: true }, respawnNew ?? {});   // création : réapparition dans le même envoi, sorts liés ensuite
+    try { const r = det ? await api(`/admin/content/buildings/${det.id}`, payload, 'PUT') : await api('/admin/content/buildings', payload, 'POST'); if (!det) await linkPending(r.id, pendingSpells); d(Ad.ok('Enregistré')); setDirty(false); onSaved(r.id); } catch (e) { err(e); }
   };
   const inherit = async k => { try { await api(`/admin/content/buildings/${det.id}`, { inherit: [k] }, 'PUT'); d(Ad.ok('Valeur du type rétablie')); onSaved(det.id); } catch (e) { err(e); } };
   const remove = async () => { if (!confirmDel(`le type « ${det.name} » (ses structures posées gardent leurs valeurs, sans type)`)) return;
@@ -88,7 +89,8 @@ function StructForm({ det, cat, onSaved, onDeleted }) {
     <ActivationElements list={draft.activations} set={v => set('activations', v)} cat={cat} />
     <ActivationEditor groups={draft.activationGroups} set={v => set('activationGroups', v)} cat={cat} title="Conditions supplémentaires (facultatif)"
       note="Exigées en plus de l'élément choisi (ex. rang minimum, sort connu). Il suffit d'une option ; dans une option, tout ce qui est renseigné est exigé. Sans élément d'activation, ces conditions activent seules la structure (sans durée) ; porte sans monde : conditions pour la franchir." />
-    {det?.id && <BuildingSpells id={det.id} inst={inst} />}
+    {det?.id ? <BuildingSpells id={det.id} inst={inst} /> : <BuildingSpells pending={pendingSpells} setPending={setPendingSpells} />}
+    {!det && <div className="bldextras"><h5>Réapparition (par défaut pour ce type)</h5><RespawnPanel kind="building" monster={{}} cats={cat} onDraft={setRespawnNew} /></div>}
     {det?.id && <div className="bldextras"><h5>Réapparition {inst ? '(cette structure)' : '(par défaut pour ce type)'}</h5>
       {det.destroyed_at && <p className="note">Détruite le {new Date(det.destroyed_at).toLocaleString('fr-FR')}{det.respawn_blockers?.length ? ` — bloquée : ${det.respawn_blockers.join(', ')}` : ''}.</p>}
       <RespawnPanel key={det.id} kind="building" monster={det} cats={cat} onSaved={() => onSaved(det.id)} /></div>}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'; import CharManager from './CharManager'; import AccountSettings from './AccountSettings'; import { Tabs, useTab } from './Tabs'; import { LogOut, Users, UserCog } from 'lucide-react'; import { setToken } from '../lib/api'; import { useDispatch } from 'react-redux'; import { Flame, Feather, User, Lock, Megaphone, MessagesSquare, Eye, EyeOff, Check, X as XIcon, ShieldCheck, Loader, BookOpen } from 'lucide-react'; import { checklist, strength, passwordOk } from '../lib/password.js'; import { solve } from '../lib/pow.js'; import { api } from '../lib/api'; import { postAuth } from '../lib/postAuth'; import { A } from '../store'; import Backdrop from './Backdrop';
+import { useEffect, useRef, useState } from 'react'; import { GameLinks, AdminLink, Logout } from './GameLinks'; import CharManager from './CharManager'; import AccountSettings from './AccountSettings'; import { Tabs, useTab } from './Tabs'; import { Users, UserCog } from 'lucide-react'; import { useDispatch } from 'react-redux'; import { Flame, Feather, User, Lock, Megaphone, MessagesSquare, Eye, EyeOff, Check, X as XIcon, ShieldCheck, Loader, BookOpen } from 'lucide-react'; import { checklist, strength, passwordOk } from '../lib/password.js'; import { solve } from '../lib/pow.js'; import { api } from '../lib/api'; import { postAuth } from '../lib/postAuth'; import { A } from '../store'; import Backdrop from './Backdrop';
 /** Jauge de solidité du mot de passe : barre animée (largeur et couleur), niveau, critères cochés au fil de la saisie. */
 export function PasswordMeter({ pw, email }) {
   const s = strength(pw, email), list = checklist(pw, email);
@@ -69,14 +69,13 @@ export function Login() {
     <button className="primary" disabled={busy || (reg && (!passwordOk(f.password, f.email) || !pow))}>{busy ? 'Un instant…' : reg ? 'Créer mon compte' : 'Se connecter'}</button>
     {err && <p className="err" role="alert">{err}</p>}<GoogleLogin done={done} /><HomeLinks /></form><LatestNews /></main></>;
 }
-/** Écran après connexion : onglets Personnages (choisir, créer, supprimer, évoluer) et Mon compte (e-mail, mot de passe), déconnexion. */
-export function CharSelect({ admin }) {
-  const d = useDispatch(), [tab, setTab] = useTab('charselect', ['chars', 'account']);
+/** Écran après connexion : onglets Personnages, Mon compte (e-mail, mot de passe, déconnexion) et Le jeu (liens, espace admin). */
+export function CharSelect({ admin, mod }) {
+  const d = useDispatch(), [tab, setTab] = useTab('charselect', ['chars', 'account', 'game']);
   return <><Backdrop /><main className="stage"><div className="glass auth wide"><Logo />
-    <Tabs tabs={[['chars', 'Personnages', Users], ['account', 'Mon compte', UserCog]]} value={tab} onChange={setTab} label="Compte" />
-    {tab === 'chars' ? <CharManager play={c => d(A.setChar(c.id))} /> : <AccountSettings />}
-    {admin && <a className="link" href="#admin">Espace administrateur</a>}
-    <button className="ghost logout" onClick={async () => { await api('/auth/logout', undefined, 'POST').catch(() => {}); setToken(null); location.reload(); }}><LogOut size={14} /> Se déconnecter</button>
-    <HomeLinks /></div></main></>;
+    <Tabs tabs={[['chars', 'Personnages', Users], ['account', 'Mon compte', UserCog], ['game', 'Le jeu', BookOpen]]} value={tab} onChange={setTab} label="Compte" />
+    {tab === 'chars' && <CharManager play={c => d(A.setChar(c.id))} />}
+    {tab === 'account' && <><AccountSettings /><Logout className="ghost logout" /></>}
+    {tab === 'game' && <GameLinks mod={admin || mod}>{admin && <AdminLink />}</GameLinks>}
+  </div></main></>;
 }
-
