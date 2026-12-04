@@ -1,5 +1,5 @@
 import { RACE_COLOR } from '../lib/raceColors';
-import { useEffect, useMemo, useRef, useState } from 'react'; import { useSelector, useDispatch } from 'react-redux'; import { Dumbbell, X, Hammer, Sparkles, Castle, Swords, Pickaxe, Dices, ZoomIn, ZoomOut, Maximize, Handshake, Inbox, Flame, Crown, PawPrint, Ghost, Crosshair, DoorOpen } from 'lucide-react'; import CreatureIcon from './CreatureIcon'; import { RankingTable, PlayerCard, RACE_NAME } from './Ranking';
+import { useEffect, useMemo, useRef, useState } from 'react'; import { useSelector, useDispatch } from 'react-redux'; import { Dumbbell, X, Hammer, Sparkles, Castle, Swords, Pickaxe, Dices, ZoomIn, ZoomOut, Maximize, Handshake, Inbox, Flame, Crown, PawPrint, Ghost, Crosshair, DoorOpen } from 'lucide-react'; import CreatureIcon from './CreatureIcon'; import SummonGear from './SummonGear.jsx'; import { RankingTable, PlayerCard, RACE_NAME } from './Ranking';
 import { Tabs, useTab } from './Tabs'; import { fmtWait } from '../lib/time';
 import { fxSummary } from '../lib/spellFx.js';
 import Modal from './Modal'; import StructureModal from './StructureModal'; import { peaceBlock, harmfulFx } from '../lib/peace'; import usePeaceZones from '../lib/usePeaceZones'; import { Rarity } from './Rarity'; import Confirm from './Confirm'; import { api } from '../lib/api'; import { A } from '../store'; import { useData, useDo } from '../lib/hooks'; import { useRefreshMe } from './GameCanvas'; import { terrain } from '../lib/terrain'; import { COLORS } from '../lib/energy'; import MapLegend from './MapLegend'; import { RESOURCES } from '../lib/resources'; import { RESOURCES2 } from '../lib/resources2'; import { RESOURCES3 } from '../lib/resources3';
@@ -83,14 +83,16 @@ const LOCO_FR = { land: 'terrestre', air: 'volante', water: 'aquatique' };
 /** Délai restant lisible (secondes → « 1 h 05 » / « 12 min »). */
 export { fmtWait };   // lib/time.js
 /** Invocations (créées par un sort) : contrôler, rappeler (en réserve : vie, énergie et sorts gardés, régénérée chaque heure ; migration 56),
- *  faire revenir, libérer, et MONTER dessus si leur type est montable (case voisine du héros) ;
+ *  faire revenir (ou relancer son sort), l'ÉQUIPER (parties équipables de son type, depuis le sac ; SummonGear), et MONTER dessus si leur type est montable (case voisine du héros) ;
  *  montée, elle porte le héros : ses déplacements et ses capacités consomment son énergie (migration 43). */
 export function MountsPanel() {
   const { me } = useSelector(s => s.game), run = useDo(), refresh = useRefreshMe(), act = f => run(f, refresh);
   const hp = me.pos, near = s => s.x != null && Math.max(Math.abs(s.x - hp.x), Math.abs(s.y - hp.y)) <= 1;   // monter dessus : case voisine
   const hero = me.actor.kind === 'hero', ctlOf = id => me.actor.kind === 'summon' && me.actor.id === id, riding = me.summons.some(s => s.ridden);
   const control = id => act(() => api('/summons/control', { characterId: me.id, summonId: ctlOf(id) ? null : id }));
+  const [gear, setGear] = useState(null);
   return <Panel title="Invocations" wide>
+    {gear && <SummonGear id={gear} me={me} close={() => setGear(null)} after={refresh} />}
     <div className="crhead"><p className="note">Une créature s'invoque par un sort, à côté de vous. Vous pouvez la contrôler (elle se déplace et lance ses capacités avec sa propre énergie). Si son type est montable, vous pouvez monter dessus (depuis une case voisine, ou dès le lancer du sort) : vos déplacements et ses capacités consomment alors son énergie. Volante : 1 énergie par case, au niveau +6.</p>
       <span className="pill">Invoquées : {me.summons.length} / {me.maxSummons}{me.summons.some(s => s.reserve) && ` (dont ${me.summons.filter(s => s.reserve).length} en réserve)`}</span></div>
     {!me.summons.length && <p className="empty">Aucune créature invoquée. Les sorts d'invocation se lancent depuis « Actions › Sorts ».</p>}
@@ -106,6 +108,7 @@ export function MountsPanel() {
           : <>{s.mountable && hero && !riding && <button className="primary" disabled={!near(s)} title={near(s) ? '' : 'Approchez-vous (case voisine)'} onClick={() => act(() => api('/summons/ride', { characterId: me.id, summonId: s.id }))}>Monter dessus</button>}
             <button className={s.mountable ? '' : 'primary'} onClick={() => control(s.id)}>{ctl ? `Revenir sur ${me.pseudo}` : 'Contrôler'}</button>
             <button onClick={() => act(() => api(`/summons/${s.id}/recall`, { characterId: me.id }))} title="Elle quitte la carte et garde sa vie, son énergie et ses sorts ; elle se régénère en attendant. Relancer son sort la ramène telle quelle.">Rappeler</button></>}
+        {s.equipable && !s.reserve && <button onClick={() => setGear(s.id)} disabled={!s.ridden && !near(s)} title={s.ridden || near(s) ? 'Équiper depuis votre sac' : 'Approchez-vous (case voisine) pour l\'équiper'}>Équipement</button>}
       </div>{s.reserve && <small className="note">En réserve : elle reviendra (bouton ou en relançant son sort) avec sa vie et son énergie, plus sa régénération par heure écoulée. Sans équipement, elle est oubliée une fois revenue au maximum.</small>}{s.mountable && !s.reserve && !s.ridden && hero && !riding && !near(s) && <small className="note">Pour monter dessus, rejoignez une case voisine de la créature.</small>}</div>; })}
   </Panel>;
 }
@@ -169,7 +172,7 @@ export function ActionsPanel() {
     </>}
     {tab === 'combat' && <>
     <h4><Swords size={14} /> Cibles à portée d'attaque ({targets.length})</h4>{!targets.length && <small>Aucun adversaire à portée immédiate.</small>}
-    {targets.map(e => <div key={e.x + ',' + e.y} className="item row2"><span>{e.name} <small className="hit"><Dices size={12} /> {hits[`${e.x},${e.y}`] ?? '…'}%</small></span><span className="row">{(() => { const no = peaceBlock(zones, P, e); return <button className="danger" disabled={!!no} title={no ?? undefined} onClick={() => attack(e)}>Attaquer ⚡5</button>; })()}</span></div>)}
+    {targets.map(e => <div key={e.x + ',' + e.y} className="item row2"><span>{e.name} <small className="hit"><Dices size={12} /> {hits[`${e.x},${e.y}`] ?? '…'}%</small></span><span className="row">{(() => { const no = peaceBlock(zones, P, e); return <button className="danger" disabled={!!no} title={no ?? undefined} onClick={() => attack(e)}>Attaquer ⚡{me.attack_cost ?? 5}</button>; })()}</span></div>)}
     {targets.some(e => peaceBlock(zones, P, e)) && <p className="note peacenote">🕊 {peaceBlock(zones, P, targets.find(e => peaceBlock(zones, P, e)))}</p>}
     <h4><Dumbbell size={14} /> Entraînement</h4>
     {me.rank?.train_xp > 0 && <div className="item row2 train"><div><small>Dépensez {me.rank.train_energy} énergie pour gagner {me.rank.train_xp} XP (selon votre rang).</small></div>

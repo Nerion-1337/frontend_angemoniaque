@@ -13,9 +13,9 @@ function History({ id, close }) {
 }
 // Silhouette en étoile (bras tendus, jambes écartées) : coordonnées dans un repère 120 × 100. Chaque emplacement est posé sur le segment du corps concerné.
 // Mains : deux blocs superposés (arme/bouclier au-dessus, bague en dessous) avec la main au centre, entre les deux.
-const SLOTS = [['head', 'Tête', 60, 7.7], ['amulet', 'Collier', 60, 41], ['chest', 'Plastron', 60, 56], ['foot', 'Chaussures', 60, 90], ['weapon_main', 'Arme (main G.)', 11, 20.5], ['ring_l', 'Bague G.', 11, 45.5], ['weapon_off', 'Bouclier / 2ᵉ arme', 109, 20.5], ['ring_r', 'Bague D.', 109, 45.5],
+export const SLOTS = [['head', 'Tête', 60, 7.7], ['amulet', 'Collier', 60, 41], ['chest', 'Plastron', 60, 56], ['foot', 'Chaussures', 60, 90], ['weapon_main', 'Arme (main G.)', 11, 20.5], ['ring_l', 'Bague G.', 11, 45.5], ['weapon_off', 'Bouclier / 2ᵉ arme', 109, 20.5], ['ring_r', 'Bague D.', 109, 45.5],
   ['bracelet_l', 'Bracelet G.', 33, 17], ['bracelet_r', 'Bracelet D.', 87, 17]];
-const LEADERS = [[60, 15.3, 60, 17], [33, 24, 24, 33], [87, 24, 96, 33], [60, 83, 36, 95], [60, 83, 84, 95]];
+export const LEADERS = [[60, 15.3, 60, 17], [33, 24, 24, 33], [87, 24, 96, 33], [60, 83, 36, 95], [60, 83, 84, 95]];
 const TYPE = { weapon: 'Arme', shield: 'Bouclier', head: 'Casque', chest: 'Plastron', foot: 'Chaussures', amulet: 'Collier', ring: 'Bague', bracelet: 'Bracelet', special: 'Objet spécial', scroll: 'Parchemin', tool: 'Outil' };
 const BONUS_LABEL = { hp_max: 'PV max', recovery: 'Régén./h', energy_max: 'Énergie max', divine_energy_max: 'Énergie divine max', see: 'Vue', range: 'Portée à distance' };
 const statLine = i => [i.data?.kind === 'bag' ? `Agrandit le sac : +${i.data.add} (max ${i.data.max})` : i.data?.kind === 'resource_map' ? `Carte des ressources : ${worldName(i.data.map_id)}` : null, i.weapon_damage ? `Arme ×${i.weapon_damage}${i.two_handed ? ' (deux mains)' : ''}` : i.two_handed ? 'Deux mains' : null, i.reach > 1 ? `Portée ${i.reach}${i.full_power_at ? ` (${i.power_start ?? 100} % → 100 % à ${i.full_power_at} → ${i.power_end ?? 100} % à ${i.reach})` : ''}` : null, i.armor || i.magic_armor ? `Armure ${i.armor ?? 0}/${i.magic_armor ?? 0}` : null, i.strength_bonus ? `${i.strength_bonus > 0 ? '+' : ''}${i.strength_bonus} Force` : null, i.agility_bonus ? `${i.agility_bonus > 0 ? '+' : ''}${i.agility_bonus} Agilité` : null,

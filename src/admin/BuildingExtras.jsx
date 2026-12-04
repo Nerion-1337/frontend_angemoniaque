@@ -82,7 +82,7 @@ export function BuildingSpells({ id, inst = false }) {
         <td><select value={r.affects ?? 'scope'} onChange={e => upd(r, { affects: e.target.value })}>{AFFECTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></td>
         <td><button className="sm danger" title="Délier" onClick={() => del(r)}>×</button></td></tr>)}</tbody></table></div>}
     {inst && fromType.length > 0 && <p className="note">Sorts du type{own.length ? ' (remplacés par ceux de cette structure)' : ' (valent pour cette structure tant qu\'elle n\'a pas de sort propre)'} : {fromType.map(r => `${r.name} (${r.mode === 'passive' ? 'continu' : 'après activation'})`).join(', ')}.</p>}
-    <p className="note">Zone = « Zone de la structure » (cases autour ; 0 = sa case). En continu : armure, armure magique, vue, portée, force et agilité valent tant qu'on est dans la zone ; soins, dégâts et réserves chaque heure. Après activation : tous les effets du sort sur la zone, à chaque activation. La portée (qui en profite) se règle ci-dessous et peut être laissée au choix du propriétaire.</p>
+    <p className="note">Zone = « Zone de la structure » (cases autour ; 0 = sa case). En continu : armure, armure magique, vue, portée, force et agilité valent tant qu'on est dans la zone ; soins, dégâts et réserves chaque heure. Après activation : tous les effets du sort sur la zone, à chaque activation. La portée (qui en profite) se règle dans « Portée » plus haut et peut être laissée au choix du propriétaire. Dans le résumé du sort, cible, portée et camp ne comptent pas ici : la zone et le lien décident.</p>
   </div>;
 }
 

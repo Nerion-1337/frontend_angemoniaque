@@ -13,7 +13,7 @@ import { RARITIES, RARITY_LABEL, USABLE_KINDS, USABLE_LABEL, usableBadge } from 
 import { itemBody, familyLabel, ITEM_STATS, statsLine } from './divine.js';
 import Divine, { Families } from './Divine.jsx'; import { ShopFields, shopLabel } from './shop.jsx';
 
-const blank = { name: '', slot: '', rarity: 'commun', price: '', armor: '', strength_bonus: '', agility_bonus: '', durability: '', weapon_damage: '', magic_armor: '', quantity_max: '', req_strength: '', usable_by: [], ranged: false, divine_family: '', shop: false, shop_stock: '', shop_races: [], bonuses: {}, two_handed: false, bag_add: '', bag_max: '', was_bag: false, map_world: '', was_map: false, xp_use: '', reach: '', full_power_at: '', power_start: '', power_end: '' };
+const blank = { name: '', slot: '', rarity: 'commun', price: '', armor: '', strength_bonus: '', agility_bonus: '', durability: '', weapon_damage: '', magic_armor: '', quantity_max: '', req_strength: '', usable_by: [], ranged: false, divine_family: '', shop: false, shop_stock: '', shop_races: [], bonuses: {}, two_handed: false, bag_add: '', bag_max: '', was_bag: false, map_world: '', was_map: false, xp_use: '', energy_cost: '', reach: '', full_power_at: '', power_start: '', power_end: '' };
 
 export default function ItemsTab() {
   const d = useDispatch();
@@ -105,6 +105,7 @@ export default function ItemsTab() {
               <label><small>Case {f.reach} (dernière)</small><input type="number" min="0" max="100" value={f.power_end ?? ''} placeholder="100" onChange={e => num('power_end', e.target.value)} /> %</label></div>
             <small className="note">{f.full_power_at ? `Montée de ${f.power_start === '' ? 100 : f.power_start} % (case 1) à 100 % (case ${f.full_power_at}), puis baisse jusqu'à ${f.power_end === '' ? 100 : f.power_end} % (case ${f.reach}). Dégâts arrondis au supérieur.` : 'Sans case de pleine puissance : 100 % à toute distance.'}</small></div>}</>}
         {f.slot === 'weapon' && <div className="cell"><small>Mains</small><label className="check"><input type="checkbox" checked={!!f.two_handed} onChange={e => setF(x => ({ ...x, two_handed: e.target.checked }))} /> Deux mains (arc, grande arme : l'autre main reste vide)</label></div>}
+        <div className="cell"><small>Coût en énergie {f.slot === 'weapon' ? 'd\'une attaque (vide = 5 par défaut)' : 'de l\'utilisation (vide = aucun)'}</small><input type="number" min="0" value={f.energy_cost ?? ''} placeholder={f.slot === 'weapon' ? '5' : '0'} onChange={e => num('energy_cost', e.target.value)} /></div>
         <div className="cell"><small>XP par utilisation {f.slot === 'weapon' ? '(chaque coup porté)' : f.slot === 'scroll' ? '(parchemin utilisé)' : ''}</small><input type="number" min="0" value={f.xp_use} onChange={e => num('xp_use', e.target.value)} /></div>
         <div className="cell"><small>Durabilité</small><input type="number" value={f.durability} onChange={e => num('durability', e.target.value)} /></div>
         <div className="cell"><small>Plafond (quantité)</small><input type="number" value={f.quantity_max} onChange={e => num('quantity_max', e.target.value)} /></div>
