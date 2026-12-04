@@ -19,6 +19,11 @@ describe('Portes, règles générales, réapparition des structures', () => {
       .toEqual({ death_loss_pct: 100, map_players: [], gate_bonus: { demon: { strength: 3 }, angel: { see: 2 }, demigod: {} } });
     expect(rulesBody({ death_loss_pct: '', gate_bonus: { demigod: { see: '1' } } })).toEqual({ death_loss_pct: 0, map_players: [], gate_bonus: { demon: {}, angel: {}, demigod: { see: 1 } } });
   });
+  test('délais de changement d\'équipement : bornés 0–720 h, décimales gardées, absents si non saisis', () => {
+    expect(rulesBody({ death_loss_pct: 5, equip_lock_h: '1.5', summon_equip_lock_h: '-3' })).toMatchObject({ equip_lock_h: 1.5, summon_equip_lock_h: 0 });
+    expect(rulesBody({ death_loss_pct: 5, equip_lock_h: '9999' }).equip_lock_h).toBe(720);
+    expect('equip_lock_h' in rulesBody({ death_loss_pct: 5, equip_lock_h: '' })).toBe(false);
+  });
   test('règle map_players : races sans doublon ni vide', () => {
     expect(rulesBody({ death_loss_pct: 10, map_players: ['human', '', 'demon', 'human'] }).map_players).toEqual(['human', 'demon']);
   });

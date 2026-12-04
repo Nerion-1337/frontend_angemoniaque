@@ -1,5 +1,5 @@
 // Section admin « Règles générales » (migration 48) : perte à la mort, bonus des portes ouvertes par camp ; races qui voient les autres
-// joueurs sur leur carte du monde (migration 56) ; niveaux de rareté et leur couleur (migration 59, Rarities.jsx).
+// joueurs sur leur carte du monde (migration 56) ; délais de changement d'équipement (personnage, monstre ; migration 62) ; niveaux de rareté et leur couleur (migration 59, Rarities.jsx).
 import { useEffect, useState } from 'react'; import { useDispatch } from 'react-redux'; import { Save } from 'lucide-react';
 import Rarities from './Rarities.jsx'; import { api } from '../lib/api.js'; import { Ad } from '../store/admin.js'; import { STAT_LABEL } from './faithPact.js'; import { FACTION_FR, rulesBody } from './rules.js';
 export default function RulesTab() {
@@ -14,6 +14,13 @@ export default function RulesTab() {
       <div className="form"><div className="cell"><small>Perte à la mort : % de l'XP non dépensée et de l'or porté</small>
         <input type="number" min="0" max="100" value={r.death_loss_pct} onChange={e => setR({ ...r, death_loss_pct: e.target.value })} /></div></div>
       <p className="note">Le joueur mort arrive au Royaume des Morts, autour de la porte centrale qui le ramène dans son monde.</p></div>
+    <div className="apanel"><h4>Équipement</h4>
+      <div className="form">
+        <div className="cell"><small>Délai avant de changer un équipement posé — personnage (heures ; 0 = aucun)</small>
+          <input type="number" min="0" max="720" step="0.5" value={r.equip_lock_h ?? 12} onChange={e => setR({ ...r, equip_lock_h: e.target.value })} /></div>
+        <div className="cell"><small>Délai avant de changer un équipement posé — monstre / invocation (heures ; 0 = aucun)</small>
+          <input type="number" min="0" max="720" step="0.5" value={r.summon_equip_lock_h ?? 12} onChange={e => setR({ ...r, summon_equip_lock_h: e.target.value })} /></div></div>
+      <p className="note">Une pièce mise en place ne peut être ni retirée ni remplacée avant ce délai (cadenas dans l'inventaire et dans l'équipement de l'invocation). Poser une pièce sur un emplacement vide reste immédiat.</p></div>
     <div className="apanel"><h4>Carte du monde</h4>
       <p className="note">Races dont les joueurs voient la position des autres joueurs (point à la couleur de leur race) sur leur carte du monde.</p>
       <div className="row wrap">{(r.races ?? []).map(x => { const on = (r.map_players ?? []).includes(x.key);
