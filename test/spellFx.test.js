@@ -9,7 +9,8 @@ test('v1 → v2 : soi-même = portée 0 ; dégâts sur la durée = par heure + d
 });
 test('fxBody : rayon seulement en zone ; portée 0 = soi-même (touche tout le monde) ; instantanés seulement avec une durée', () => {
   const d = { ...fxDraft({}), target: 'area', range: '40', radius: '2', affects: 'enemies', damage: '5', instantDamage: '9', durationH: 0, stats: [{ stat: 'strength', value: '2' }, { stat: 'agility', value: 0 }] };
-  expect(fxBody(d)).toEqual({ target: 'area', range: 30, radius: 2, affects: 'enemies', damage: 5, heal: 0, instantDamage: 0, instantHeal: 0, durationH: 0, stats: [{ stat: 'strength', value: 2 }], summon: null });
+  expect(fxBody(d)).toEqual({ target: 'area', range: 30, radius: 2, affects: 'enemies', damage: 5, heal: 0, instantDamage: 0, instantHeal: 0, durationH: 0, stats: [{ stat: 'strength', value: 2 }], summon: null, shield: null });
+  expect(fxBody({ ...d, shOn: true, shMax: '50', shRegen: '5' }).shield).toEqual({ max: 50, regen: 5 });   // bouclier (migration 66)
   expect(fxBody({ ...d, durationH: '2' })).toMatchObject({ instantDamage: 9, durationH: 2 });
   expect(fxBody({ ...d, target: 'single', range: 0, radius: 3 })).toMatchObject({ range: 0, radius: 0, affects: 'all' });
   expect(fxBody({ ...d, sumOn: true, sumKind: 'monster', sumRef: '7', sumQty: 4 }).summon).toEqual({ kind: 'monster', refId: 7, qty: 1 });

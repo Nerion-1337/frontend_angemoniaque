@@ -41,6 +41,11 @@ export function SpellEffects({ fx, set }) {
       <input type="number" className="nb" value={s.value} onChange={e => setStat(i, 'value', e.target.value)} />
       <button className="sm danger" onClick={() => set({ ...fx, stats: fx.stats.filter((_, j) => j !== i) })}><Trash2 size={13} /></button></div>)}
     <button className="sm" onClick={() => set({ ...fx, stats: [...fx.stats, { stat: 'strength', value: 1 }] })}><Plus size={14} /> Caractéristique</button>
+    <h5>Bouclier</h5>
+    <label className="check"><input type="checkbox" checked={!!fx.shOn} onChange={e => u('shOn', e.target.checked)} /> Le sort pose un bouclier sur sa cible</label>
+    {fx.shOn && <div className="row"><small>Énergie max</small><input type="number" min="1" className="nb" value={fx.shMax} onChange={e => u('shMax', e.target.value)} />
+      <small>Régénération par heure (0 = aucune)</small><input type="number" min="0" className="nb" value={fx.shRegen} onChange={e => u('shRegen', e.target.value)} /></div>}
+    {fx.shOn && <p className="note">Le bouclier encaisse les dégâts physiques et magiques à la place de sa cible ; à 0, c'est elle qui les reprend (ex. bouclier 50, attaque 60 : 50 encaissés, 10 sur les PV). {dur ? `Il disparaît au bout de ${fx.durationH} h, même s'il lui reste de l'énergie.` : 'Sans durée : il reste tant qu\'il a de l\'énergie (ou se régénère).'} Visible des autres (« Plus d'informations », halo sur la carte).</p>}
     <h5>Invocation</h5>
     <label className="check"><input type="checkbox" checked={fx.sumOn} onChange={e => u('sumOn', e.target.checked)} /> Le sort invoque un élément</label>
     {fx.sumOn && <div className="row add">

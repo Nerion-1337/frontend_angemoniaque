@@ -187,11 +187,18 @@ export function createScene(el, { onClick = () => {}, onHover = () => {}, orbit 
     pg.attributes.position.needsUpdate = true; }
   // ---- entités (diff par clé, déplacement interpolé)
   const ents = new Map(), root = new THREE.Group(); scene.add(root);
-  function syncEntities(me, list) {
-    const keep = new Set();
+  function syncEntities(me, list0) {
+    const keep = new Set(), tops = new Map();   // case d'une structure occupable → hauteur de son sommet (l'occupant s'y tient)
+    const list = [...list0].sort((a, b) => (b.kind === 'building') - (a.kind === 'building'));   // structures d'abord
     for (const e of list) { if (Math.max(Math.abs(e.x - me.pos.x), Math.abs(e.y - me.pos.y)) > see) continue; const key = `${e.kind}:${e.char_id ?? e.monster_id ?? e.summon_id ?? e.building_id ?? e.x + ',' + e.y}:${e.mount_name ?? ''}:${e.rank ?? ''}`; keep.add(key);
-      const y = e.flying ? FLY_Y : SY(e.x, e.y); let o = ents.get(key); if (!o) { o = { g: makeEntity(e, e.char_id === me.id), t: new THREE.Vector3(e.x, y, e.y) }; o.g.position.copy(o.t); root.add(o.g); ents.set(key, o); }
+      const top = e.kind !== 'building' && !e.flying ? tops.get(`${e.x},${e.y}`) ?? 0 : 0, y = e.flying ? FLY_Y : SY(e.x, e.y) + top; let o = ents.get(key); if (!o) { o = { g: makeEntity(e, e.char_id === me.id), t: new THREE.Vector3(e.x, y, e.y) }; o.g.position.copy(o.t); root.add(o.g); ents.set(key, o); }
       o.t.set(e.x, y, e.y); o.g.userData.cell = { x: e.x, y: e.y };
+      // bouclier (sort) : halo translucide bleuté autour de l'entité, plus pâle quand il s'use
+      if (e.shield && e.shield !== 'Brisé') { const h = (o.g.userData.height ?? 1.6), op = 0.12 + 0.22 * Math.min(1, (Number(e.shield_pct) || 0) / 100);
+        if (!o.bubble) { o.bubble = new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 16), new THREE.MeshBasicMaterial({ color: 0x7fd3ff, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending })); o.g.add(o.bubble); }
+        o.bubble.scale.set(1, Math.max(1, h / 1.1), 1); o.bubble.position.y = h / 2; o.bubble.material.opacity = op;
+      } else if (o.bubble) { o.g.remove(o.bubble); o.bubble.geometry.dispose(); o.bubble.material.dispose(); o.bubble = null; }
+      if (e.kind === 'building' && e.building_occupiable) tops.set(`${e.x},${e.y}`, Math.max(0.6, (o.g.userData.height ?? 1.6) - 0.15));
       if (e.flying) {   // volant au niveau +6 : fil et anneau vers la case survolée
         if (!o.tether) { o.tether = new THREE.Group(); const m = new THREE.MeshBasicMaterial({ color: 0xbfe3ff, transparent: true, opacity: 0.35, depthWrite: false });
           o.tether.add(new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1, 6).translate(0, -0.5, 0), m), new THREE.Mesh(new THREE.RingGeometry(0.3, 0.38, 28).rotateX(-Math.PI / 2), m)); o.g.add(o.tether); }

@@ -4,6 +4,8 @@ slug: struct-zone-ui
 status: done
 updated: 2026-12-04
 files:
+  - src/admin/Races.jsx
+  - src/components/Guild.jsx
   - src/admin/rules.js
   - src/admin/RulesTab.jsx
   - src/admin/StructuresTab.jsx
@@ -22,6 +24,7 @@ tests:
 Interface de la migration 61 : effets des structures par sorts liés, portée, capitale de race, portails reliés ; le joueur voit et règle sa structure.
 
 ## Business rules
+- (2026-12-04) Admin : « Capitale de guilde » (exclusive de la capitale de race) → kind capital + data.guildCapital. Guilde : bouton « Exclure » (rang qui attribue les rangs, jamais un Chef). Admin Races : avatar par défaut de la race (envoi d'image 128 px, retour à l'avatar dessiné).
 - (migration 65) Admin : « Usine : récolte sur la zone (par case et par heure) » + Stockage (capacité). Fenêtre de structure : stockage x / capacité, récolte par ressource (cases de la zone, par heure), boutons de récupération (une ressource ou tout).
 - (2026-12-04) Sort lié : « Les alliés du propriétaire » ou « Tous les autres » ; portée « Sa race et sa guilde » ; règles générales : alliés de chaque race (races + même guilde).
 - Plus de champ « Type » ni de bonus généraux ; champs : rareté, armure, armure magique, zone de la structure (`bonus_radius`).

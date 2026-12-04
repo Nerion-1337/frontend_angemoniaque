@@ -1020,3 +1020,5 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
   background:color-mix(in srgb,var(--c) calc(6% + var(--t) * 3%),transparent);box-shadow:0 0 calc(var(--t) * 1.4px) color-mix(in srgb,var(--c) calc(var(--t) * 7%),transparent)}
 .rankb i{font-style:normal;font-size:8px;letter-spacing:-1px}.rankb small{font-weight:500;opacity:.75;font-size:10.5px}
 .rankb.t5,.rankb.t6,.rankb.t7,.rankb.t8,.rankb.t9,.rankb.t10{text-shadow:0 0 6px color-mix(in srgb,var(--c) 70%,transparent)}
+
+.ident-av{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #8a8aa0}.info-av{float:right;width:84px;height:84px;border-radius:16px;object-fit:cover;border:2px solid #8a8aa0;margin:0 0 8px 12px}.raceav img{border-radius:12px;object-fit:cover}.btnlike{cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:4px 10px}

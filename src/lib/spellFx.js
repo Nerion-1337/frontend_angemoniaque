@@ -32,7 +32,7 @@ export const fxDraft = raw => {
   const e = fxV2(raw ?? {});
   return { target: e.target ?? 'single', range: e.range ?? (Object.keys(e).length ? 4 : 1), radius: e.radius ?? 1, affects: e.affects ?? 'enemies',
     damage: e.damage ?? 0, heal: e.heal ?? 0, instantDamage: e.instantDamage ?? 0, instantHeal: e.instantHeal ?? 0, durationH: e.durationH ?? 0,
-    stats: [...(e.stats ?? [])], sumOn: !!e.summon, sumKind: e.summon?.kind ?? 'monster', sumRef: e.summon?.refId ?? '', sumQty: e.summon?.qty ?? 1 };
+    stats: [...(e.stats ?? [])], shOn: !!e.shield, shMax: e.shield?.max ?? 50, shRegen: e.shield?.regen ?? 0, sumOn: !!e.summon, sumKind: e.summon?.kind ?? 'monster', sumRef: e.summon?.refId ?? '', sumQty: e.summon?.qty ?? 1 };
 };
 /** Corps `effects` : rayon en zone seulement ; portée 0 = soi-même (touche : tout le monde) ; instantanés seulement avec une durée. */
 export const fxBody = d => {
@@ -40,7 +40,8 @@ export const fxBody = d => {
   return { target: d.target, range, radius: d.target === 'area' ? int(d.radius, 0, 15) : 0, affects: self ? 'all' : d.affects,
     damage: int(d.damage, 0, 1e6), heal: int(d.heal, 0, 1e6), instantDamage: dur ? int(d.instantDamage, 0, 1e6) : 0, instantHeal: dur ? int(d.instantHeal, 0, 1e6) : 0, durationH: dur,
     stats: (d.stats ?? []).filter(s => s.stat && Number(s.value)).map(s => ({ stat: s.stat, value: int(s.value, -1e6, 1e6) })),
-    summon: d.sumOn && d.sumRef !== '' && d.sumRef != null ? { kind: d.sumKind, refId: int(d.sumRef, 0, 1e9), qty: d.sumKind === 'item' ? int(d.sumQty, 1, 99) : 1 } : null };
+    summon: d.sumOn && d.sumRef !== '' && d.sumRef != null ? { kind: d.sumKind, refId: int(d.sumRef, 0, 1e9), qty: d.sumKind === 'item' ? int(d.sumQty, 1, 99) : 1 } : null,
+    shield: d.shOn ? { max: int(d.shMax, 1, 1e6), regen: int(d.shRegen, 0, 1e6) } : null };
 };
 const statTxt = s => `${s.value > 0 ? '+' : ''}${s.value} ${STAT_LABEL[s.stat]?.split(' (')[0] ?? s.stat}`;
 /** Résumé lisible d'un effet (admin et jeu). */
@@ -56,6 +57,7 @@ export const fxSummary = raw => {
   if (e.damage) p.push(dur ? `${e.damage} dégâts/h` : `${e.damage} dégâts`);
   if (e.heal) p.push(dur ? `+${e.heal} PV/h` : `+${e.heal} PV`);
   for (const s of e.stats ?? []) p.push(statTxt(s) + (!POOL_STATS.includes(s.stat) && !dur ? ' (définitif)' : ''));
+  if (e.shield) p.push(`bouclier ${e.shield.max}${e.shield.regen ? ` (+${e.shield.regen}/h)` : ''}`);
   if (e.summon) p.push(`invoque : ${SUMMON_LABEL[e.summon.kind] ?? e.summon.kind} n°${e.summon.refId}${e.summon.qty > 1 ? ` ×${e.summon.qty}` : ''}`);
   if (dur) p.push(`pendant ${dur} h`);
   return p.join(' · ');

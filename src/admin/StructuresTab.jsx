@@ -34,7 +34,7 @@ const blank = () => { const o = { is_type: true, activationGroups: [], activatio
 /** Fiche d'une structure : un type (réglages globaux) ou une structure posée (`det.type_id` : seules les valeurs changées partent et
  *  deviennent individuelles ; « individuel ↺ » remet la valeur du type). */
 function StructForm({ det, cat, onSaved, onDeleted }) {
-  const d = useDispatch(), [draft, setDraft] = useState(() => (det ? { ...buildingDraft(det), capital: det.kind === 'capital', capRace: det.data?.race ?? 'human' } : blank())), [dirty, setDirty] = useState(false);
+  const d = useDispatch(), [draft, setDraft] = useState(() => (det ? { ...buildingDraft(det), capital: det.kind === 'capital' && !det.data?.guildCapital, guildCap: !!det.data?.guildCapital, capRace: det.data?.race ?? 'human' } : blank())), [dirty, setDirty] = useState(false);
   const inst = !!det?.type_id && !det?.is_type, set = (k, v) => { setDraft({ ...draft, [k]: v }); setDirty(true); };
   const err = e => d(Ad.msg(e.message));
   const save = async () => {
@@ -50,6 +50,8 @@ function StructForm({ det, cat, onSaved, onDeleted }) {
     // genre interne : capitale de race (sa race dans data.race), sinon d'après le design ; portée et choix du propriétaire
     body.kind = structKind(draft, STRUCT[draft.model]?.fam);
     if (draft.capital) { const dt = typeof body.data === 'object' && body.data ? body.data : jsonOr(draft.data, {}) ?? {}; body.data = { ...dt, race: draft.capRace || 'human' }; }
+    { const dt = typeof body.data === 'object' && body.data ? body.data : jsonOr(draft.data, {}) ?? {};   // capitale de guilde (kind capital + data.guildCapital)
+      if (draft.guildCap) { body.kind = 'capital'; body.data = { ...dt, guildCapital: true }; } else if (dt.guildCapital) { const { guildCapital: _, guild_id: __, ...rest } = dt; body.data = rest; } }
     body.storage_cap = Math.max(0, Math.trunc(Number(draft.storage_cap) || 0));   // usine : stockage (migration 65)
     body.scope = draft.scope || 'race'; body.scope_choices = draft.scope_choices ?? [];
     if (draft.portal_to !== undefined) body.portal_to = draft.portal_to === '' || draft.portal_to == null ? null : Number(draft.portal_to);
@@ -74,8 +76,10 @@ function StructForm({ det, cat, onSaved, onDeleted }) {
           : t === 'json' ? <div key={k} className="cell span-all"><small>{label} {hint(k)}</small><textarea className="mono" rows="4" value={typeof draft[k] === 'string' ? draft[k] : jsonText(draft[k] ?? null)} onChange={e => set(k, e.target.value)} /></div>
             : <div key={k} className="cell"><small>{label} {k !== 'name' && hint(k)}</small><input type={t === 'number' ? 'number' : 'text'} value={draft[k] ?? ''} onChange={e => set(k, e.target.value)} /></div>)}</div>
     <StructureLook draft={draft} set={set} hint={hint} />
-    <div className="bldextras"><h5>Capitale de race</h5>
-      <div className="row wrap"><label className="sm check"><input type="checkbox" checked={!!draft.capital} onChange={e => set('capital', e.target.checked)} /> C'est la capitale d'une race</label>
+    <div className="bldextras"><h5>Capitale (race ou guilde)</h5>
+      <div className="row wrap"><label className="sm check"><input type="checkbox" checked={!!draft.guildCap} onChange={e => setDraft({ ...draft, guildCap: e.target.checked, capital: e.target.checked ? false : draft.capital })} /> Capitale de guilde</label></div>
+      {draft.guildCap && <p className="note">Même interface que la capitale de race (boutique, marché, coffre), réservée aux membres de la guilde de son propriétaire (celui qui la construit ou à qui elle est attribuée). S'il quitte sa guilde ou en est exclu, elle revient au Chef, avec le contenu de son coffre (ce qui dépasse les capacités du Chef est supprimé).</p>}
+      <div className="row wrap"><label className="sm check"><input type="checkbox" checked={!!draft.capital} onChange={e => setDraft({ ...draft, capital: e.target.checked, guildCap: e.target.checked ? false : draft.guildCap })} /> C'est la capitale d'une race</label>
         {draft.capital && <select value={draft.capRace ?? 'human'} onChange={e => set('capRace', e.target.value)}>{RACES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>}</div>
       <p className="note">Le genre de la structure suit son design (Apparence) ; seule la capitale de race se précise ici (boutique, coffre, apparition de sa race).</p></div>
     <ScopeEditor draft={draft} set={set} hint={hint} />

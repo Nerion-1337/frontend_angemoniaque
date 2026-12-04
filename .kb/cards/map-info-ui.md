@@ -17,6 +17,8 @@ tests:
 Informer le joueur sur ce qu'il voit : état, équipement, à qui appartient une entité, sa race, son rang et sa guilde ; zones d'action des structures.
 
 ## Business rules
+- (2026-12-04) Plus de points de vie des structures dans la carte de case. Fiche : avatar du joueur (image, défaut de la race, dessiné), bouclier (« Bouclier : Intact… », couleur) à côté de l'état. Identité : petit avatar. Carte 3D : halo bleu translucide autour d'une entité à bouclier (opacité selon son énergie) ; occupant d'une structure occupable affiché à son sommet.
+- Interaction : capitale de guilde proposée aux membres de sa guilde (`building_guild`).
 - Fiche : joueur (identité, état, équipement visible) ; monstre (rang, état, PV / armure, équipement, personnage lié ou « sauvage ») ; invocation (état, maître, équipement) ; structure (rareté, état sauf invulnérable, armures, zones, propriétaire ou « sans propriétaire ») ; case libre (ressource et quantité : gisement stock / max, régénération, par récolte ; ressource du terrain : illimitée, 1 par récolte).
 - `Identity` : pseudo et race à la couleur de la race, `RankBadge` (chevrons = palier jusqu'à 5, éclat croissant avec le palier), guilde cliquable (GuildName).
 - Interagir avec une structure : proposé seulement à son propriétaire (ou si elle n'en a pas).
