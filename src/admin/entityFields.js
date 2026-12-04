@@ -6,6 +6,7 @@ export const FIELDS = {
     ['armor', 'Armure', 'number'], ['magic_armor', 'Armure magique', 'number'], ['range', 'Portée d\'attaque (cases)', 'number'], ['see', 'Portée de vue', 'number'],
     ['rank', 'Rang (écart de rang avec le joueur : bonus / malus d\'XP)', 'number'], ['xp_reward', 'XP donnée au tueur (une fois)', 'number'], ['xp_hit', 'XP gagnée par le joueur à chaque coup porté (touché)', 'number'], ['gold_current', 'Or', 'number'],
     ['rarity', 'Rareté', 'rarity'], ['locomotion', 'Déplacement', 'loco'],
+    ['attack_modes', 'Attaques (dans les deux sens) : ce type, ses invocations et le cavalier de cette monture peuvent attaquer et être attaqués', 'modes'],
     ['mountable', 'Montable : invoqué, son propriétaire peut monter dessus', 'check'],
     ['size', 'Taille (1 à 3 : +1 vue / portée par niveau pour son cavalier, s\'il est terrestre ou aquatique ; volant : +6)', 'number'],
     ['resummon_delay_h', 'Délai avant de relancer son sort d\'invocation après sa mort (heures, décimales permises ; 0 = aucun)', 'number'],

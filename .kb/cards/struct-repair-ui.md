@@ -2,7 +2,7 @@
 title: Admin structures : régénération et réparation ; fenêtre de structure : points et bouton Réparer
 slug: struct-repair-ui
 status: done
-updated: 2026-12-02
+updated: 2026-12-04
 files:
   - src/admin/BuildingExtras.jsx
   - src/admin/building.js
@@ -27,3 +27,4 @@ Régler en admin la régénération et les ressources de réparation ; le joueur
 
 ## Tests
 `test/building.test.js`.
+- (2026-12-04) Réparation partielle : note « +N / manquants points pour … » quand les ressources ne suffisent pas pour tout ; toast selon `partial`.

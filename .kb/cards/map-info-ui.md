@@ -4,6 +4,9 @@ slug: map-info-ui
 status: done
 updated: 2026-12-04
 files:
+  - src/components/SidePanel.jsx
+  - src/components/TopBar.jsx
+  - src/lib/hourly.js
   - src/components/Ranking.jsx
   - src/components/Forum.jsx
   - src/components/TileCard.jsx
@@ -13,6 +16,7 @@ files:
 symbols:
   - src/lib/zoneOutline.js:zoneEdges
 tests:
+  - test/hourly.test.js
   - test/zoneOutline.test.js
 ---
 ## Purpose
@@ -30,3 +34,4 @@ Informer le joueur sur ce qu'il voit : état, équipement, à qui appartient une
 
 ## Tests
 `test/zoneOutline.test.js` ; serveur : `back/test/integration/mapDetails.test.ts`.
+- (2026-12-04) RankBadge : nom du rang puis étoiles (★ × palier, 5 max), plus de « palier N » ; guilde : lien seul (sans « Guilde : »), même taille que le pseudo, absent sans guilde. Barre du haut : infobulles XP / or avec le gain par heure (lib/hourly.js) ; inventaire : or + gain/h (sac), XP/h à côté du rang (Amélioration). Classement : cellules centrées verticalement.

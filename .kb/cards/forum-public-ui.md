@@ -2,8 +2,9 @@
 title: Annonces, forum, pages légales, modération et connexion Google (écran d accueil)
 slug: forum-public-ui
 status: done
-updated: 2026-11-26
+updated: 2026-12-04
 files:
+  - src/components/Identity.jsx
   - src/components/Forum.jsx
   - src/components/ForumMod.jsx
   - src/lib/forum.js
@@ -36,3 +37,4 @@ tests:
 
 ## Tests
 `test/forum.test.js` (routes, badges d'accès, dates relatives, pagination, retour Google).
+- (2026-12-04) Auteur : avatar +50 %, pseudo à la couleur de la race, rang (RankBadge, étoiles), sans « par » ; message sur fond teinté de la race (`.fo-post.raced`, --race). Sélecteur « Écrire en tant que » (AsPicker, en-tête) : choix retenu en localStorage `forum:as`, défaut = dernier personnage joué ; envoyé en `characterId`.

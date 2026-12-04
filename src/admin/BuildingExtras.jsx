@@ -29,10 +29,10 @@ export function BuildingExtras({ draft, set, resources }) {
         (un palier = N emplacements achetés ; le dernier palier vaut pour la suite), comme les Améliorations.</p>
       {!draft.is_type && <div className="row"><label className="inlabel">Race rattachée <select value={draft.race ?? ''} onChange={e => set('race', e.target.value)}>
         <option value="">—</option>{[['human', 'Hommes'], ['demon', 'Démons'], ['angel', 'Anges']].map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label></div>}</>}
-    {draft.occupiable && <><h5>Occupant de la case — peut être attaqué</h5>
+    {draft.occupiable && <><h5>Occupant de la case — peut attaquer et être attaqué</h5>
       <div className="row">{[['melee', 'Au corps à corps'], ['ranged', 'À distance'], ['spell', 'Par sort']].map(([k, l]) =>
         <label key={k} className="check"><input type="checkbox" checked={oa[k] !== false} onChange={e => set('occupant_attack', { ...oa, [k]: e.target.checked })} /> {l}</label>)}</div>
-      <p className="note">L'occupant reçoit les bonus d'armure, de vue et de portée de la structure.</p></>}
+      <p className="note">Dans les deux sens : décoché, l'occupant ne peut ni attaquer ni être attaqué de cette façon (ex. tour : corps à corps décoché). L'occupant reçoit les bonus des sorts liés de la structure.</p></>}
     <h5>Usine : récolte sur la zone (quantité par case et par heure)</h5>
     <div className="row"><small>Stockage (capacité totale, en unités ; 0 = aucun : rien n'est récolté)</small><input type="number" min="0" className="nb" value={draft.storage_cap ?? 0} onChange={e => set('storage_cap', e.target.value)} /></div>
     <ResQty list={prod} set={v => set('production', v)} resources={resources} unit="/ case / h" empty="Aucune récolte." />

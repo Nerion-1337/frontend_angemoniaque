@@ -28,3 +28,4 @@ Sur la case choisie (clic sur la carte ou grille des directions du panneau Actio
 
 ## Tests
 `test/cellSpells.test.js` ; serveur : `back/test/integration/buildFromScroll.test.ts`.
+- (2026-12-04) Structure trop loin (> 1 case) : pas d'action « Interagir ». Sorts : une ligne « Sorts (N) » qui ouvre la liste (comme « Construire »). Bouton Attaquer grisé selon `prev.blocked` (modes d'attaque, deux sens).

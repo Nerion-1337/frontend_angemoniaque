@@ -1,5 +1,5 @@
-import { Rarity, rarClass, RARITY_LABEL } from './Rarity'; import ItemFilters from './ItemFilters'; import { NO_FILTER, passes, rarKey } from '../lib/shopFilter';
-import { useState } from 'react'; import { useSelector, useDispatch } from 'react-redux'; import { Backpack, ScrollText, Lock, TrendingUp, Package } from 'lucide-react'; import Info from './Info'; import { worldName } from '../lib/worlds.js';
+import { Rarity, rarClass, RARITY_LABEL } from './Rarity'; import ItemFilters from './ItemFilters'; import { NO_FILTER, passes, rarKey } from '../lib/shopFilter'; import { hourlyText } from '../lib/hourly.js';
+import { useState } from 'react'; import { useSelector, useDispatch } from 'react-redux'; import { Backpack, ScrollText, Lock, TrendingUp, Package, Coins } from 'lucide-react'; import Info from './Info'; import { worldName } from '../lib/worlds.js';
 import Modal from './Modal'; import { GROUP } from '../lib/equipment'; import { api } from '../lib/api'; import { A } from '../store'; import { useData, useDo } from '../lib/hooks'; import { useRefreshMe } from './GameCanvas';
 const DEFAULT = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#2b2842"/><circle cx="48" cy="38" r="18" fill="#8a85a8"/><rect x="20" y="62" width="56" height="30" rx="14" fill="#8a85a8"/></svg>');
 const LABEL = { hp_max: 'Vie max', energy_max: 'Énergie max', divine_energy_max: 'Énergie divine max', recovery: 'Régénération (Vie, Énergie & Énergie divine /h)', see: 'Vision (cases)', range: 'Portée à distance (armes à distance)', agility: 'Agilité (toucher / esquive)', strength: 'Force', armor: 'Armure physique', magic_armor: 'Armure magique' };
@@ -27,7 +27,7 @@ function RankUp({ me, after }) {
   const run = useDo(), [r, load] = useData(`/characters/${me.id}/rank-up`, [me.xp, me.energy_current]);
   if (!r) return null;
   const req = r.requirements, paths = req ? [['permanent', 'définitif'], ['temporary', 'temporaire']].filter(([m]) => req[m]) : [];
-  return <div className="item rankup"><div><b>Rang : {me.rank?.rank_name ?? '—'}</b>
+  return <div className="item rankup"><div><b>Rang : {me.rank?.rank_name ?? '—'}</b> <span className="pill" title={hourlyText(me.hourly, 'xp')}>+{me.hourly?.xp ?? 0} XP / h</span>
     {r.temp && <><br /><small>Rang temporaire jusqu'au {new Date(r.temp.until).toLocaleString()}</small></>}
     {!r.next ? <><br /><small>Rang maximal.</small></> : !paths.length ? <><br /><small>Prochain : {r.next.name} — passage non disponible par conditions.</small></>
       : paths.map(([m, l]) => { const c = req[m], miss = r.missing?.[m] ?? [];
@@ -85,6 +85,7 @@ function Inventory({ close }) {
         <div className="specials2" style={{ '--n': inv?.specialSlots ?? 4 }}>{Array.from({ length: inv?.specialSlots ?? 4 }, (_, i) => slot({ k: `special_${i + 1}`, label: `Spécial ${i + 1}`, flow: true }))}</div>
         <small className="hint">Cliquez un objet du sac (les emplacements compatibles s'illuminent) puis l'emplacement, ou faites-le glisser sur l'emplacement ; cliquez un emplacement pour déséquiper (si le verrou est écoulé).</small></div>
         <div><h4>Sac à dos <small>{inv?.bagUsed ?? bag.length}/{bagMax} emplacements</small></h4>
+          <p className="goldline" title={hourlyText(me.hourly, 'gold')}><Coins size={14} /> <b>{me.gold}</b> or <small>(+{me.hourly?.gold ?? 0} / h)</small></p>
           {selItem?.data?.kind === 'bag' && <div className="baguse"><span>{selItem.name} : +{selItem.data.add} emplacements (jusqu'à {selItem.data.max})</span>
             <button className="primary sm" disabled={bagMax >= selItem.data.max} title={bagMax >= selItem.data.max ? `Sac déjà à ${bagMax} emplacements` : ''} onClick={() => act(async () => { await api('/inventory/use', { characterId: me.id, itemId: selItem.id }); setSel(null); })}>Utiliser</button></div>}
           {selItem?.data?.kind === 'resource_map' && <div className="baguse"><span>{selItem.name} : ouvre la carte des ressources — {worldName(selItem.data.map_id)}</span>

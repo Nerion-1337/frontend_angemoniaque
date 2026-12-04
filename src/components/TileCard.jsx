@@ -11,7 +11,7 @@ function TileInfo({ tile }) {
 }
 function Entity({ e }) {   // joueur : pseudo, race, guilde (jamais PV ni armure) ; monstre : PV et armure ; invocation : son maître
   if (!e) return <span>Case libre</span>;
-  if (e.kind === 'character') return <div className="ent"><b>{e.name}</b> <small>{e.race} · {e.rank_name}</small><br /><small>Guilde : <GuildName name={e.guild} fallback="Aucune guilde" /></small></div>;
+  if (e.kind === 'character') return <div className="ent"><b>{e.name}</b> <small>{e.race} · {e.rank_name}</small>{e.guild && <><br /><span className="ident-g"><GuildName name={e.guild} /></span></>}</div>;
   if (e.kind === 'summon') return <div className="ent"><b>🔮 {e.name}</b> <small>Invocation</small><br /><small>Invoquée par : {e.owner}</small></div>;
   if (e.kind === 'monster') return <div className="ent"><b>{e.name}</b> <small>Monstre</small><br /><small>PV : {e.mhp}/{e.mhpmax} · Armure : {e.marmor}/{e.mmarmor ?? 0}</small></div>;
   return <div className="ent"><b>{e.name}</b> <small>Structure{e.invulnerable ? ' · invulnérable' : ''}</small></div>;
@@ -41,11 +41,11 @@ function InfoModal({ cell, close }) {
 }
 export default function TileCard() {
   const { hover, selected, me } = useSelector(s => s.game), d = useDispatch(), refresh = useRefreshMe(), mapId = me?.actor.pos.map_id;
-  const hc = useCell(!selected && hover, mapId), sc = useCell(selected, mapId, `&characterId=${me?.id}`); /* + ce qui manque à CE personnage pour récolter */ const buildKind = useRef(null), [layer, setLayer] = useState(0), [building, setBuilding] = useState(false), [kind, setKind] = useState('wall'), [prev, setPrev] = useState(null), [info, setInfo] = useState(null), [door, setDoor] = useState(null);
+  const hc = useCell(!selected && hover, mapId), sc = useCell(selected, mapId, `&characterId=${me?.id}`); /* + ce qui manque à CE personnage pour récolter */ const buildKind = useRef(null), [layer, setLayer] = useState(0), [building, setBuilding] = useState(false), [kind, setKind] = useState('wall'), [prev, setPrev] = useState(null), [info, setInfo] = useState(null), [door, setDoor] = useState(null), [spOpen, setSpOpen] = useState(false);
   const zones = usePeaceZones(mapId);   // zones de paix des structures du monde
   const [spl, setSpl] = useState(null), [rec, setRec] = useState([]);   // sorts lançables et recettes (parchemins) du personnage, relus à chaque case choisie
   useEffect(() => { if (!selected || !me) return; api(`/spells/${me.id}`).then(r => setSpl(r.spells)).catch(() => setSpl([])); api(`/craft/${me.id}`).then(r => setRec(r.filter(x => x.target_kind === 'building'))).catch(() => setRec([])); }, [selected?.x, selected?.y, me?.resources, me?.energy_current]);
-  useEffect(() => { setBuilding(false); setLayer(0); }, [selected?.x, selected?.y]);
+  useEffect(() => { setBuilding(false); setSpOpen(false); setLayer(0); }, [selected?.x, selected?.y]);
   // jusqu'à deux entités par case (une au sol, une dans les airs, migration 46) : `layer` = celle choisie
   const ents = sc?.entities ?? (sc?.entity ? [sc.entity] : []), cur = ents[Math.min(layer, ents.length - 1)] ?? null;
   useEffect(() => { if (mapId) api(`/map/${mapId}/tile-types`).then(setTileCosts).catch(() => setTileCosts([])); }, [mapId]);   // coûts admin « Cases » du monde
@@ -61,11 +61,13 @@ export default function TileCard() {
     if (attackable || hitStructure) { acts.push(['attack', `${range > 1 && dist > 1 && dist <= range ? 'Attaquer à distance' : 'Attaquer'} ${e.name}`, pe(t, { stopAt: range }), me.attack_cost ?? 5]); }   // coût : celui de l'arme portée   // arme à distance : sans se déplacer si la cible est à portée
     const ownMount = e?.kind === 'summon' && hero && !mount && me.summons.find(x => x.id === e.summon_id && x.mountable && !x.ridden);   // son invocation montable : monter dessus depuis la case voisine
     if (ownMount) acts.push(['ride', `Monter sur ${e.name}`, dist > 1 ? pe(t, { stopAt: 1 }) : 0, 0]);
-    if (e?.kind === 'building' && (e.building_guild ? e.building_guild === me.guild_id : !e.building_owner || e.building_owner === me.id)) acts.push(['interact', e.building_kind === 'door' ? `Porte : ${e.name} (activer / franchir)` : `Interagir avec ${e.name}`, 0, 0]);
+    if (e?.kind === 'building' && dist <= 1 && (e.building_guild ? e.building_guild === me.guild_id : !e.building_owner || e.building_owner === me.id)) acts.push(['interact', e.building_kind === 'door' ? `Porte : ${e.name} (activer / franchir)` : `Interagir avec ${e.name}`, 0, 0]);
     const dep = sc?.deposit, miss = sc?.harvestMissing, canTry = hero && !ents.some(x => !x.air) && (res?.resource || dep) && !(res?.kind === 'deep' && !fly && !aq), noTool = canTry && miss?.length > 0;   // pas équipé : pas d'action de récolte
     if (canTry && !noTool) acts.push(['harvest', dep ? `Récolter ${dep.resource} (gisement ${dep.stock}/${dep.stockMax})` : `Récolter ${res.resource}`, pe(t), 4]); const self = t.x === P.x && t.y === P.y, bRec = rec.filter(r => !self || r.occupiable);   // sa case : seulement une structure occupable
     if (hero && (!ents.length || self) && ((!self && kinds.length) || bRec.length)) acts.push(['build', 'Construire ici (parchemin)', self ? 0 : pe(t, { stopAt: 1 }), 0]);
     for (const gi of sc?.ground ?? []) if (hero) acts.push([`pick:${gi.item_id}`, `Ramasser ${gi.name}${gi.n > 1 ? ` (×${gi.n})` : ''}`, dist > 1 ? pe(t, { stopAt: 1 }) : 0, 0]);   // objets au sol (équipement d'une invocation morte)
+    const castable = cellSpells(spl, { dist, entity: e && !(e.kind === 'character' && e.char_id === me.id) ? e : null, self: t.x === P.x && t.y === P.y });   // sorts à portée : cible unique sur un occupant, zone / invocation même sur une case vide
+    if (castable.length) acts.push(['spells', `Sorts (${castable.length})`, 0, 0]);   // comme « Construire » : la liste s'ouvre au clic
     acts.push(['info', 'Plus d\'informations (état de forme & équipement)', 0, 0]);
     const ids = { characterId: me.id, targetCharacterId: e?.char_id, targetMonsterId: e?.monster_id, targetSummonId: e?.summon_id, targetBuildingId: e?.kind === 'building' ? e.building_id : undefined };
     const run = async act => { try {
@@ -80,10 +82,9 @@ export default function TileCard() {
       if (act === 'attack') { const r = await api('/combat/attack', ids); msg = r.missed ? `Raté ! (${r.hitChance}% de chances de toucher)` : `Touché : -${r.dmg} ${e.kind === 'building' ? 'de structure' : 'PV'}${r.killed ? (e.kind === 'building' ? ' — structure détruite !' : ' — cible vaincue !') : ''}${r.xp ? ` · +${r.xp} XP` : ''}`; }
       if (act === 'interact') { const r = await api(`/buildings/${e.building_id}/interact`, { characterId: me.id }); if (r.kind === 'capital') d(A.setPanel('capital')); else { setDoor(r.id); return; } }   // toute autre structure : sa fenêtre (caractéristiques, effets, activation, portée, portail)
       if (msg) d(A.toast(msg)); await refresh(); d(A.setSelected(null)); } catch (er) { d(A.toast(er.message)); } };
-    const castable = cellSpells(spl, { dist, entity: e && !(e.kind === 'character' && e.char_id === me.id) ? e : null, self: t.x === P.x && t.y === P.y });   // sorts à portée : cible unique sur un occupant, zone / invocation même sur une case vide
-    const ICON = { pick: Package, go: Footprints, approach: Footprints, attack: Swords, breath: Crosshair, interact: DoorOpen, ride: PawPrint, harvest: Pickaxe, build: Hammer, info: Eye };
+    const ICON = { pick: Package, go: Footprints, approach: Footprints, attack: Swords, breath: Crosshair, interact: DoorOpen, spells: Sparkles, ride: PawPrint, harvest: Pickaxe, build: Hammer, info: Eye };
     const resName = sc?.deposit?.resource ?? res?.resource, lvl = levelAt(t.x, t.y, mapId), cost = res ? (cellCost(sc) >= 99 ? '∞' : cellCost(sc)) + divCost(sc) : '…';
-    const costOf = ([k, , mv, ac, mc]) => k === 'info' ? null : mv === Infinity ? 'impossible' : mc ? `⚡${mc} monture${mv ? ` + ${E(mv)}` : ''}` : E(mv, ac);
+    const costOf = ([k, , mv, ac, mc]) => k === 'info' || k === 'spells' ? null : mv === Infinity ? 'impossible' : mc ? `⚡${mc} monture${mv ? ` + ${E(mv)}` : ''}` : E(mv, ac);
     const pos = { left: Math.max(8, Math.min(selected.sx + 14, innerWidth - 348)), ...(selected.sy > innerHeight / 2 ? { bottom: Math.max(8, innerHeight - selected.sy + 14) } : { top: Math.max(8, selected.sy + 14) }), maxHeight: 'calc(100vh - 16px)', overflowY: 'auto' };   // reste dans l'écran : ouverte vers le haut si la case est en bas
     return <><div className="card tcard" style={pos} role="dialog" aria-label={`Case ${t.x}, ${t.y}`}>
       <header className="tc-head"><div className="grow"><b>{res?.zone ?? sc?.tile?.name ?? KIND[res?.kind] ?? '…'}</b>{res?.zone && sc?.tile?.name && <small> · {sc.tile.name}</small>}
@@ -101,16 +102,16 @@ export default function TileCard() {
       {prev?.range != null && <div className={`tc-reach${prev.reachable ? '' : ' no'}`}><Crosshair size={14} />{!prev.reachable ? <span>Hors d'atteinte : {prev.height} niveau(x) d'écart de hauteur, votre portée ({prev.range}) ne suffit pas</span>
         : <span>Distance <b>{prev.distance}</b>{prev.height ? ` (dont ${prev.height} de hauteur)` : ''} · portée {prev.range}{prev.inRange ? '' : ' · il faut s\'approcher'}{prev.power < 100 ? ` · puissance ${prev.power} %` : ''}</span>}</div>}
       <div className="tc-acts">{acts.map(a => { const [k, l, mv] = a, I = ICON[k] ?? Zap, c = costOf(a);
-        const I2 = k.startsWith('pick:') ? Package : I; return <button key={k} className={`tc-act${k === 'attack' || k === 'breath' ? ' danger' : ''}${k === 'build' && building ? ' on' : ''}`} disabled={mv === Infinity || (k === 'attack' && (!!peace || !!prev?.melee_blocked))} title={k === 'attack' ? (peace ?? prev?.melee_blocked ?? undefined) : undefined} onClick={() => (k === 'build' ? setBuilding(!building) : run(k))}>
+        const I2 = k.startsWith('pick:') ? Package : I; return <button key={k} className={`tc-act${k === 'attack' || k === 'breath' ? ' danger' : ''}${(k === 'build' && building) || (k === 'spells' && spOpen) ? ' on' : ''}`} disabled={mv === Infinity || (k === 'attack' && (!!peace || !!prev?.blocked))} title={k === 'attack' ? (peace ?? prev?.blocked ?? undefined) : undefined} onClick={() => (k === 'build' ? setBuilding(!building) : k === 'spells' ? setSpOpen(!spOpen) : run(k))}>
           <I2 size={15} /><span className="grow">{l}</span>{c && <em>{c}</em>}</button>; })}</div>
       {peace && <div className="note peacenote" role="status">🕊 {peace}</div>}
-      {!peace && prev?.melee_blocked && <div className="note" role="status"><Ban size={14} /> {prev.melee_blocked}</div>}
+      {!peace && prev?.blocked && <div className="note" role="status"><Ban size={14} /> {prev.blocked}</div>}
       {building && <div className="tc-build">{!self && [['wall', 'Muraille de pierre'], ['tower', 'Tour de garde'], ['factory', 'Usine de production'], ['totem', 'Totem de zone']].filter(([k]) => kinds.includes(k)).map(([k, l]) =>
         <button key={k} className="sm" onClick={() => { buildKind.current = k; setKind(k); run('build'); }}>{l} <small>×{me.scrolls[k]} · ⚡10</small></button>)}
         {bRec.map(r => { const miss = Object.entries(r.missing ?? {}), cost = [...Object.entries(r.resources ?? {}).map(([k, q]) => `${k} ×${q}`), r.energy_cost ? `⚡${r.energy_cost}` : '', r.divine_energy_cost ? `✦${r.divine_energy_cost}` : ''].filter(Boolean).join(' · ') || 'gratuit';
           return <button key={r.id} className="sm" disabled={miss.length > 0} title={miss.length ? `Manque : ${miss.map(([k, q]) => `${k} ×${q}`).join(', ')}` : r.scroll_name} onClick={() => run({ recipe: r.id })}>{r.target_name} <small>{cost}{r.at_capital ? ' · à la capitale' : ''}</small>{miss.length > 0 && <small className="err"> · manque {miss.map(([k, q]) => `${k} ×${q}`).join(', ')}</small>}</button>; })}
         {self && !bRec.length && <small className="note">Sur votre case : seulement une structure occupable.</small>}</div>}
-      {castable.length > 0 && <div className="tc-spells"><small className="tc-sub"><Sparkles size={12} /> Sorts sur cette case</small>
+      {spOpen && castable.length > 0 && <div className="tc-spells"><small className="tc-sub"><Sparkles size={12} /> Sorts sur cette case</small>
         {castable.map(({ spell: s, why }) => { const calm = harmfulFx(s) ? peaceBlock(zones, P, t) : null, no = why ?? calm;
           return <button key={s.id} className={`tc-act${harmfulFx(s) ? ' danger' : ''}`} disabled={!!no} title={no ?? undefined} onClick={() => run({ spell: s.id })}><Sparkles size={15} /><span className="grow">{s.name}{no && <small> · {no}</small>}</span><em>⚡{s.energy_cost}{s.divine_energy_cost > 0 && ` ✦${s.divine_energy_cost}`}</em></button>; })}</div>}
     </div>{info && <InfoModal cell={info} close={() => setInfo(null)} />}

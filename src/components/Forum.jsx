@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Megaphone, MessagesSquare, Pin, Lock, EyeOff, Eye, ArrowLeft, Flag, Pencil, Trash2, Send, Shield, ScrollText, VolumeX, Home, LogIn, BookOpen, Trophy } from 'lucide-react';
 import { api, hasToken } from '../lib/api'; import { forumRoute, accessBadges, ago, ROLE_LABEL } from '../lib/forum.js'; import Pager from './Pager';
+import { RankBadge } from './Identity.jsx'; import { RACE_COLOR } from '../lib/raceColors';
 import Backdrop from './Backdrop'; import ForumMod from './ForumMod'; import Story from './Story'; import { RankingTable, RankingTitle } from './Ranking';
 const go = h => { location.hash = h; };
 function useLoad(path, deps) {
@@ -10,8 +11,19 @@ function useLoad(path, deps) {
   useEffect(() => { set({ data: null, err: '' }); reload(); }, deps); return [st.data, st.err, reload];
 }
 const Badges = ({ k }) => <span className="fo-badges">{accessBadges(k).map(([t, tone]) => <i key={t} className={`fo-badge ${tone}`}>{t}</i>)}</span>;
-/** Auteur : avatar (image du joueur ou avatar de sa race ; compte sans personnage : rien) et nom. */
-const Author = ({ p }) => <span className="fo-author">{p.author && !p.author.startsWith('Voyageur #') && <img className="fo-av" alt="" loading="lazy" src={`/api/ranking/portrait/${encodeURIComponent(p.author)}`} onError={e => { e.currentTarget.style.display = 'none'; }} />}{p.author ?? 'Compte supprimé'}{ROLE_LABEL[p.author_role] && <i className="fo-role"><Shield size={11} /> {ROLE_LABEL[p.author_role]}</i>}</span>;
+/** Auteur : avatar (image du joueur ou avatar de sa race ; compte sans personnage : rien), pseudo à la couleur de sa race et rang. */
+const Author = ({ p }) => <span className="fo-author">{p.author && !p.author.startsWith('Voyageur #') && <img className="fo-av" alt="" loading="lazy" style={{ borderColor: RACE_COLOR[p.author_race] }} src={`/api/ranking/portrait/${encodeURIComponent(p.author)}`} onError={e => { e.currentTarget.style.display = 'none'; }} />}
+  <b style={{ color: RACE_COLOR[p.author_race] }}>{p.author ?? 'Compte supprimé'}</b>{p.author_rank_name && <RankBadge race={p.author_race} rank={p.author_rank} name={p.author_rank_name} />}{ROLE_LABEL[p.author_role] && <i className="fo-role"><Shield size={11} /> {ROLE_LABEL[p.author_role]}</i>}</span>;
+/** Personnage pour écrire : choix retenu par navigateur (best effort), sinon le dernier joué ; le serveur vérifie qu'il est au compte. */
+const AS_KEY = 'forum:as';
+const readAs = () => { try { return Number(localStorage.getItem(AS_KEY)) || null; } catch { return null; } };
+const asChar = me => { const l = me?.characters ?? [], c = readAs(); return l.some(x => x.id === c) ? c : me?.lastCharacterId ?? l[0]?.id ?? null; };
+function AsPicker({ me, onChange }) {
+  const l = me?.characters ?? []; if (!me?.logged || !l.length) return null;
+  const cur = asChar(me), set = v => { try { localStorage.setItem(AS_KEY, String(v)); } catch { /* stockage indisponible */ } onChange?.(v); };
+  return <label className="fo-as"><small>Écrire en tant que</small><select value={cur ?? ''} onChange={e => set(Number(e.target.value))} style={{ color: RACE_COLOR[l.find(x => x.id === cur)?.race] }}>
+    {l.map(x => <option key={x.id} value={x.id}>{x.pseudo}{x.id === me.lastCharacterId ? ' (dernier joué)' : ''}</option>)}</select></label>;
+}
 const Pages = ({ page, pages, to }) => <Pager page={page} pages={pages} onPage={p => go(to(p))} />;
 
 /** Bandeau d'acceptation des CGU (version en vigueur). */
@@ -50,17 +62,17 @@ function Category({ id, page }) {
     <div className="fo-topics" role="table">{!d.topics.length && <p className="fo-muted">Aucun sujet pour l'instant.</p>}
       {d.topics.map(t => <button key={t.id} role="row" className={`fo-topic${t.hidden ? ' hid' : ''}`} onClick={() => go(`#forum/t/${t.id}`)}>
         <span className="fo-tflags">{t.pinned && <Pin size={14} aria-label="Épinglé" />}{t.locked && <Lock size={14} aria-label="Verrouillé" />}{t.hidden && <EyeOff size={14} aria-label="Masqué" />}</span>
-        <span className="fo-ttitle"><b>{t.title}</b><small>par <Author p={t} /> · {ago(t.created_at)}</small></span>
+        <span className="fo-ttitle"><b>{t.title}</b><small><Author p={t} /> · {ago(t.created_at)}</small></span>
         <span className="fo-tstat"><b>{t.replies}</b> réponse{t.replies > 1 ? 's' : ''}<small>{ago(t.last_post_at)}</small></span></button>)}</div>
     <Pages page={d.page} pages={d.pages} to={p => `#forum/c/${id}/${p}`} />
-    {d.canPost ? <><h4 className="fo-h">Nouveau sujet</h4><Compose title onSend={async f => { const r = await api(`/forum/categories/${id}/topics`, f); go(`#forum/t/${r.id}`); }} /></>
+    {d.canPost ? <><h4 className="fo-h">Nouveau sujet</h4><Compose title onSend={async f => { const r = await api(`/forum/categories/${id}/topics`, { ...f, characterId: asChar(d.me) }); go(`#forum/t/${r.id}`); }} /></>
       : <p className="fo-note">{d.me.logged ? d.postReason : <><a href="#">Connectez-vous</a> pour écrire.</>}</p>}</>;
 }
 function Post({ p, me, reload, onTopicGone, topic }) {
   const [edit, setEdit] = useState(false), [rep, setRep] = useState(false), [msg, setMsg] = useState('');
   const act = (fn, done) => fn().then(r => { done?.(r); reload(); }).catch(e => setMsg(e.message));
   const del = () => confirm(p.first ? 'Supprimer ce sujet et tous ses messages ?' : 'Supprimer ce message ?') && act(() => api(`/forum/posts/${p.id}`, undefined, 'DELETE'), r => r?.topicDeleted && onTopicGone());
-  return <article className={`fo-post${p.hidden ? ' hid' : ''}${ROLE_LABEL[p.author_role] ? ' staff' : ''}`} id={`p${p.id}`}>
+  return <article className={`fo-post${p.hidden ? ' hid' : ''}${ROLE_LABEL[p.author_role] ? ' staff' : ''}${p.author_race ? ' raced' : ''}`} id={`p${p.id}`} style={p.author_race ? { '--race': RACE_COLOR[p.author_race] ?? '#8a8aa0' } : undefined}>
     <header><Author p={p} /><small>{ago(p.created_at)}{p.edited_at && ` · modifié ${ago(p.edited_at)}`}</small>{p.hidden && <i className="fo-badge staff"><EyeOff size={11} /> masqué</i>}
       {me.staff && p.reports > 0 && <i className="fo-badge lock"><Flag size={11} /> {p.reports} signalement{p.reports > 1 ? 's' : ''}</i>}</header>
     {edit ? <Compose title={p.first} initial={{ title: topic.title, body: p.body }} label="Enregistrer" onSend={f => api(`/forum/posts/${p.id}`, { body: f.body, ...(p.first ? { title: f.title } : {}) }, 'PUT').then(() => { setEdit(false); reload(); })} />
@@ -92,7 +104,7 @@ function Topic({ id, page }) {
     <TosBar me={d.me} after={reload} />
     {d.posts.map(p => <Post key={p.id} p={p} me={d.me} topic={t} reload={reload} onTopicGone={() => go(`#forum/c/${d.category.id}`)} />)}
     <Pages page={d.page} pages={d.pages} to={p => `#forum/t/${id}/${p}`} />
-    {d.canReply ? <><h4 className="fo-h">Répondre</h4><Compose label="Répondre" onSend={async f => { await api(`/forum/topics/${id}/posts`, { body: f.body }); if (d.page < d.pages || d.total % 20 === 0) go(`#forum/t/${id}/${Math.ceil((d.total + 1) / 20)}`); else reload(); }} /></>
+    {d.canReply ? <><h4 className="fo-h">Répondre</h4><Compose label="Répondre" onSend={async f => { await api(`/forum/topics/${id}/posts`, { body: f.body, characterId: asChar(d.me) }); if (d.page < d.pages || d.total % 20 === 0) go(`#forum/t/${id}/${Math.ceil((d.total + 1) / 20)}`); else reload(); }} /></>
       : <p className="fo-note">{d.me.logged ? d.replyReason : <><a href="#">Connectez-vous</a> pour répondre.</>}</p>}</>;
 }
 function Legal({ k }) {
@@ -111,7 +123,7 @@ export default function Forum({ hash }) {
       <button className={r.view === 'ranking' ? 'on' : ''} onClick={() => go('#classement')}><Trophy size={15} /> Classement</button>
       <button className={r.view === 'legal' ? 'on' : ''} onClick={() => go('#legal/cgu')}><ScrollText size={15} /> Informations légales</button>
       {me?.staff && <button className={r.view === 'mod' ? 'on' : ''} onClick={() => go('#forum/mod')}><Shield size={15} /> Modération</button>}
-      <span className="grow" /><button onClick={() => go('')}>{hasToken() ? <><Home size={15} /> Retour au jeu</> : <><LogIn size={15} /> Connexion</>}</button></nav></header>
+      <span className="grow" /><AsPicker me={me} onChange={() => setMe({ ...me })} /><button onClick={() => go('')}>{hasToken() ? <><Home size={15} /> Retour au jeu</> : <><LogIn size={15} /> Connexion</>}</button></nav></header>
     <div className="fo-scroll">{r.view === 'home' && <Home_ />}{r.view === 'category' && <Category id={r.id} page={r.page} />}{r.view === 'topic' && <Topic id={r.id} page={r.page} />}
       {r.view === 'legal' && <Legal k={r.key} />}{r.view === 'story' && <Story />}{r.view === 'ranking' && <><RankingTitle /><RankingTable /></>}{r.view === 'mod' && (me?.staff ? <ForumMod me={me} /> : <p className="fo-muted">Réservé à l'équipe de modération.</p>)}</div>
     <footer className="fo-foot"><a href="#legal/cgu">CGU</a><a href="#legal/privacy">Confidentialité</a><a href="#legal/legal">Mentions légales</a><a href="#legal/rules">Règlement</a><a href="#legal/cookies">Cookies</a></footer>

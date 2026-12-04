@@ -12,7 +12,7 @@ export default function StructureModal({ id, me, close, done, toast }) {
   const setScope = async scope => { try { await api(`/buildings/${id}/scope`, { characterId: me.id, scope }, 'PUT'); toast(`Portée : ${SCOPE[scope]}`); load(); } catch (e) { toast(e.message); } };
   const portal = async () => { try { const r = await api(`/buildings/${id}/cross`, { characterId: me.id }); toast(`Vous arrivez près de ${r.to}`); done(); } catch (e) { toast(e.message); } };
   const collect = async resource => { try { const r = await api(`/buildings/${id}/collect`, { characterId: me.id, ...(resource ? { resource } : {}) }); toast(`Récupéré : ${r.taken.join(', ')}`); load(); } catch (e) { toast(e.message); } };
-  const repair = async option => { try { await api(`/buildings/${id}/repair`, { characterId: me.id, option }); toast(`${st.name} réparée`); load(); } catch (e) { toast(e.message); } };
+  const repair = async option => { try { const r = await api(`/buildings/${id}/repair`, { characterId: me.id, option }); toast(r.partial ? `${st.name} : +${r.points} points de structure` : `${st.name} réparée`); load(); } catch (e) { toast(e.message); } };
   return <Modal onClose={close} className="inv small" label={st?.name ?? 'Structure'}>
     {!st ? <p>…</p> : <>
       <h3 className="sthead"><StructureIcon b={st} size={40} /> {st.name}</h3>
@@ -37,7 +37,8 @@ export default function StructureModal({ id, me, close, done, toast }) {
       {st.portal && <div className="row"><button className="primary" disabled={!st.portal.open || !st.can_interact} title={st.portal.open ? '' : 'Activez-le d\'abord'} onClick={portal}>Traverser vers {st.portal.name}</button></div>}
       {st.repairable && st.hp < st.hp_max && <><h4>Réparer avec{st.repair_options.length > 1 ? ' (au choix)' : ''}</h4>
         {st.repair_options.map(o => <div key={o.index} className="item row2"><span>{o.cost.map(x => `${x.name} ×${x.qty}`).join(' + ')}
-          {o.missing && <><br /><small className="err">{o.missing}</small></>}</span>
+          {o.missing && <><br /><small className="err">{o.missing}</small></>}
+          {o.partial && <><br /><small className="note">Réparation partielle : +{o.points} / {st.hp_max - st.hp} points pour {o.partial.map(x => `${x.name} ×${x.qty}`).join(' + ')}</small></>}</span>
           <button className="primary" disabled={!!o.missing} onClick={() => repair(o.index)}>Réparer</button></div>)}</>}
       {st.race_note && <p className="note err">{st.race_note}</p>}
       {st.conditions && <p className="note">Conditions en plus : {st.conditions}</p>}
