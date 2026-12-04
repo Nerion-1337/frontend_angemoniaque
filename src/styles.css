@@ -1013,3 +1013,10 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .stkv{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin:8px 0}.stkv span{display:flex;flex-direction:column;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.05)}.stkv small{opacity:.7;font-size:11px}
 
 .gauges .chip.hdot{white-space:nowrap}.gauges .chip.hdot.harm{color:var(--hp);border-color:rgba(229,84,90,.45)}.gauges .chip.hdot.heal{color:var(--ok);border-color:rgba(95,208,138,.45)}
+
+/* Identité (joueur, propriétaire, maître) : race en couleur, insigne de rang selon le palier */
+.ident{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:6px 0}.ident-l{width:100%;opacity:.7;text-transform:uppercase;letter-spacing:.06em;font-size:10.5px}.ident-race{font-weight:600}.ident-g{font-size:12.5px;opacity:.9}
+.rankb{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-weight:700;font-size:12.5px;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 60%,transparent);
+  background:color-mix(in srgb,var(--c) calc(6% + var(--t) * 3%),transparent);box-shadow:0 0 calc(var(--t) * 1.4px) color-mix(in srgb,var(--c) calc(var(--t) * 7%),transparent)}
+.rankb i{font-style:normal;font-size:8px;letter-spacing:-1px}.rankb small{font-weight:500;opacity:.75;font-size:10.5px}
+.rankb.t5,.rankb.t6,.rankb.t7,.rankb.t8,.rankb.t9,.rankb.t10{text-shadow:0 0 6px color-mix(in srgb,var(--c) 70%,transparent)}

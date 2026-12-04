@@ -16,7 +16,7 @@ function ScopeEditor({ draft, set, hint }) {
   return <div className="bldextras"><h5>Portée (qui profite de la structure) {hint('scope')}</h5>
     <div className="row wrap"><small>Par défaut</small><select value={draft.scope || 'race'} onChange={e => set('scope', e.target.value)}>{SCOPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
     <div className="row wrap"><small>Le propriétaire peut choisir {hint('scope_choices')}</small>{SCOPES.map(([k, l]) => <label key={k} className="sm check"><input type="checkbox" checked={ch.includes(k)} onChange={() => toggle(k)} /> {l}</label>)}</div>
-    <p className="note">Bénéficiaires des sorts liés réglés sur « la portée choisie » et seuls à pouvoir activer ou traverser la structure : la race, le propriétaire seul, sa guilde ou tout le monde (le propriétaire en fait toujours partie). Aucune case cochée : le joueur ne peut pas la changer. Structure sans propriétaire : sa race (capitale), sinon tout le monde.</p></div>;
+    <p className="note">Bénéficiaires des sorts liés réglés sur « les alliés du propriétaire » : sa race, sa guilde, les deux, lui seul ou tout le monde (le propriétaire en fait toujours partie). Interagir avec la structure (fenêtre, activer, traverser, réparer) : son propriétaire seul. Aucune case cochée : le joueur ne peut pas la changer. Structure sans propriétaire : sa race (capitale), sinon tout le monde.</p></div>;
 }
 /** Portail relié (structure posée) : on le traverse pour arriver à côté de l'autre ; le lien est réciproque. */
 function PortalLink({ det, draft, set }) {

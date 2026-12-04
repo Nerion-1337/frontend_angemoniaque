@@ -1,0 +1,26 @@
+---
+title: Fiche « Plus d'informations » (joueur, monstre, invocation, structure, case libre) et contour des zones de structures sur la carte
+slug: map-info-ui
+status: done
+updated: 2026-12-04
+files:
+  - src/components/TileCard.jsx
+  - src/components/Identity.jsx
+  - src/three/scene.js
+  - src/lib/zoneOutline.js
+symbols:
+  - src/lib/zoneOutline.js:zoneEdges
+tests:
+  - test/zoneOutline.test.js
+---
+## Purpose
+Informer le joueur sur ce qu'il voit : état, équipement, à qui appartient une entité, sa race, son rang et sa guilde ; zones d'action des structures.
+
+## Business rules
+- Fiche : joueur (identité, état, équipement visible) ; monstre (rang, état, PV / armure, équipement, personnage lié ou « sauvage ») ; invocation (état, maître, équipement) ; structure (rareté, état sauf invulnérable, armures, zones, propriétaire ou « sans propriétaire ») ; case libre (ressource et quantité : gisement stock / max, régénération, par récolte ; ressource du terrain : illimitée, 1 par récolte).
+- `Identity` : pseudo et race à la couleur de la race, `RankBadge` (chevrons = palier jusqu'à 5, éclat croissant avec le palier), guilde cliquable (GuildName).
+- Interagir avec une structure : proposé seulement à son propriétaire (ou si elle n'en a pas).
+- Carte 3D : contour de la zone d'action (`zone`) de chaque structure à sorts liés, trait à la couleur de la race du propriétaire (doré sinon), à hauteur du sol, redessiné quand les structures visibles changent.
+
+## Tests
+`test/zoneOutline.test.js` ; serveur : `back/test/integration/mapDetails.test.ts`.
