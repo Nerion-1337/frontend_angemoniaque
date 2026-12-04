@@ -19,6 +19,7 @@ tests:
 Informer le joueur sur ce qu'il voit : état, équipement, à qui appartient une entité, sa race, son rang et sa guilde ; zones d'action des structures.
 
 ## Business rules
+- Attaque : grisée avec la raison quand le corps à corps est impossible depuis une hauteur (`melee_blocked` de l'aperçu), fiche de case et panneau Combat.
 - Avatars partout : classement (toujours une image : celle du joueur, sinon l'avatar de sa race, agrandissable) et forum (auteur : avatar devant le nom ; compte sans personnage « Voyageur # » : aucun).
 - (2026-12-04) Plus de points de vie des structures dans la carte de case. Fiche : avatar du joueur (image, défaut de la race, dessiné), bouclier (« Bouclier : Intact… », couleur) à côté de l'état. Identité : petit avatar. Carte 3D : halo bleu translucide autour d'une entité à bouclier (opacité selon son énergie) ; occupant d'une structure occupable affiché à son sommet.
 - Interaction : capitale de guilde proposée aux membres de sa guilde (`building_guild`).
