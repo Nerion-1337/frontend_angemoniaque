@@ -21,11 +21,11 @@ export const FIELDS = {
     ['data', 'Effets / effets spéciaux (JSON : {"buffs":[...],"trigger":"...","effects":{}})', 'json']
   ],
   building: [
-    ['name', 'Nom'], ['kind', 'Type (wall/tower/factory/totem/...)'], ['invulnerable', 'Invulnérable', 'check'], ['visible', 'Visible sur la carte des joueurs', 'check'], ['model', 'Design 3D', 'look'], ['icon', 'Icône', 'look'],
-    ['structure', 'Points de vie (structure)', 'number'], ['recovery', 'Régénération (points de structure rendus par heure ; 0 = aucune)', 'number'], ['xp_hit', 'XP gagnée par le joueur à chaque coup porté (structure non invulnérable)', 'number'], ['armor', 'Armure de la structure', 'number'], ['size', 'Taille (cases)', 'number'],
+    ['name', 'Nom'], ['rarity', 'Rareté', 'rarity'], ['invulnerable', 'Invulnérable', 'check'], ['visible', 'Visible sur la carte des joueurs', 'check'], ['model', 'Design 3D', 'look'], ['icon', 'Icône', 'look'],
+    ['structure', 'Points de vie (structure)', 'number'], ['recovery', 'Régénération (points de structure rendus par heure ; 0 = aucune)', 'number'], ['xp_hit', 'XP gagnée par le joueur à chaque coup porté (structure attaquable)', 'number'],
+    ['armor', 'Armure', 'number'], ['magic_armor', 'Armure magique', 'number'], ['size', 'Taille', 'number'],
     ['occupiable', 'Case occupable (un personnage peut s\'y tenir)', 'check'],
-    ['bonus_armor', 'Bonus armure (occupant / rayon)', 'number'], ['bonus_magic_armor', 'Bonus armure magique (occupant / rayon)', 'number'], ['bonus_see', 'Bonus vue (occupant / rayon)', 'number'], ['bonus_range', 'Bonus portée à distance (occupant / rayon ; armes à distance seulement)', 'number'],
-    ['bonus_radius', 'Rayon des bonus (cases autour ; 0 = seulement l\'occupant d\'une structure occupable)', 'number'],
+    ['bonus_radius', 'Zone de la structure (cases autour ; 0 = sa case seule) : là où ses sorts liés s\'appliquent', 'number'],
     ['peace_radius', 'Zone de paix (cases autour ; 0 = aucune) : personne ne peut y attaquer ni y être attaqué — corps à corps, distance, sort, monstre', 'number'],
     ['nobuild_radius', 'Zone sans construction (cases autour ; 0 = aucune)', 'number'],
     ['realm', 'Porte : monde de la porte', 'opts', [['', '— (pas une porte des mondes)'], ['human', 'Hommes'], ['demon', 'Démons'], ['angel', 'Anges'], ['dead', 'Royaume des Morts (ramène chez soi)']]],

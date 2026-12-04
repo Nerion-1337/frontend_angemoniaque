@@ -1,6 +1,7 @@
 // Fenêtre d'une structure (migrations 48-49, 53) : points de structure, régénération, réparation au prorata contre des ressources ; état d'activation, éléments d'activation (chacun sa durée ; un élément consommé peut
 // être payé plusieurs fois), conditions supplémentaires ; porte : portes en face, franchissement et choix de la porte d'arrivée.
-import { useEffect, useState } from 'react'; import Modal from './Modal'; import { api } from '../lib/api'; import { doorLines, activeLine } from '../lib/doors'; import StructureIcon from './StructureIcon.jsx';
+import { useEffect, useState } from 'react'; import Modal from './Modal'; import { api } from '../lib/api'; import { doorLines, activeLine } from '../lib/doors'; import StructureIcon from './StructureIcon.jsx'; import { fxSummary } from '../lib/spellFx.js'; import { RARITY_LABEL } from '../lib/rarities.js';
+const SCOPE = { race: 'Ma race', self: 'Moi seul', guild: 'Ma guilde', all: 'Tout le monde' };
 export default function StructureModal({ id, me, close, done, toast }) {
   const [st, setSt] = useState(null), [times, setTimes] = useState({}), [choose, setChoose] = useState(null);
   const load = () => api(`/buildings/${id}/state/${me.id}`).then(setSt).catch(e => { toast(e.message); close(); });
@@ -8,6 +9,8 @@ export default function StructureModal({ id, me, close, done, toast }) {
   const cross = async to => { try { const r = await api('/divine/door', { characterId: me.id, buildingId: id, ...(to ? { toBuildingId: to } : {}) }); if (r.choose) setChoose(r.choose); else { toast(`${st.name} franchie`); done(); } } catch (e) { toast(e.message); } };
   const activate = async el => { try { const r = await api(`/buildings/${id}/activate`, { characterId: me.id, ...(el ? { element: el.index, times: Number(times[el.index] ?? 1) } : {}) });
     toast(`${st.name} activée${r.results?.length ? ` : ${r.results.map(y => `${y.spell} → ${y.effect}`).join(' ; ')}` : ''}`); load(); } catch (e) { toast(e.message); } };
+  const setScope = async scope => { try { await api(`/buildings/${id}/scope`, { characterId: me.id, scope }, 'PUT'); toast(`Portée : ${SCOPE[scope]}`); load(); } catch (e) { toast(e.message); } };
+  const portal = async () => { try { const r = await api(`/buildings/${id}/cross`, { characterId: me.id }); toast(`Vous arrivez près de ${r.to}`); done(); } catch (e) { toast(e.message); } };
   const repair = async option => { try { await api(`/buildings/${id}/repair`, { characterId: me.id, option }); toast(`${st.name} réparée`); load(); } catch (e) { toast(e.message); } };
   return <Modal onClose={close} className="inv small" label={st?.name ?? 'Structure'}>
     {!st ? <p>…</p> : <>
@@ -16,6 +19,15 @@ export default function StructureModal({ id, me, close, done, toast }) {
       {!st.door && (st.elements.length > 0 || st.conditions) && <p className="note">{activeLine(st)}</p>}
       {!st.invulnerable && st.hp_max > 0 && <div className="structhp"><span>Structure <b>{st.hp}</b> / {st.hp_max}{st.recovery > 0 && <small> · +{st.recovery}/h</small>}</span>
         <span className="cap-meter"><i style={{ '--p': (100 * st.hp) / st.hp_max }} /></span></div>}
+      <div className="kvs stkv">{[['Rareté', RARITY_LABEL[st.rarity] ?? st.rarity], ['Armure', st.armor], ['Armure magique', st.magic_armor], ['Zone', st.zone ? `${st.zone} case(s) autour` : 'sa case'],
+        ...(st.peace_radius ? [['Zone de paix', `${st.peace_radius} case(s)`]] : []), ['Propriétaire', st.owner ?? '—'], ['Profite à', st.scope_label ?? '—']].map(([k, v]) => <span key={k}><small>{k}</small><b>{v}</b></span>)}</div>
+      {st.repairable && st.hp >= st.hp_max && <p className="note">Reconstruction / réparation : {st.repair_options.map(o => o.cost.length ? o.cost.map(x => x.name).join(' + ') : 'gratuite').join(' ou ')}, au prorata des points manquants.</p>}
+      {st.spells?.length > 0 && <><h4>Effets</h4>{st.spells.map(s => <div key={`${s.id}${s.mode}`} className="item"><b>{s.name}</b> <small>· {s.mode === 'passive' ? 'en continu dans la zone' : 'à chaque activation'} · touche {s.affects_label}</small>
+        {fxSummary(s.effects) && <><br /><small>{fxSummary(s.effects)}</small></>}</div>)}</>}
+      {st.is_owner && st.scope_choices?.length > 0 && <><h4>Qui en profite (effets et interaction)</h4><div className="row wrap">{st.scope_choices.map(k =>
+        <button key={k} className={st.scope === k ? 'primary' : ''} onClick={() => st.scope !== k && setScope(k)}>{SCOPE[k]}</button>)}</div></>}
+      {!st.can_interact && <p className="note err">Réservée par son propriétaire ({st.scope_label}).</p>}
+      {st.portal && <div className="row"><button className="primary" disabled={!st.portal.open || !st.can_interact} title={st.portal.open ? '' : 'Activez-le d\'abord'} onClick={portal}>Traverser vers {st.portal.name}</button></div>}
       {st.repairable && st.hp < st.hp_max && <><h4>Réparer avec{st.repair_options.length > 1 ? ' (au choix)' : ''}</h4>
         {st.repair_options.map(o => <div key={o.index} className="item row2"><span>{o.cost.map(x => `${x.name} ×${x.qty}`).join(' + ')}
           {o.missing && <><br /><small className="err">{o.missing}</small></>}</span>

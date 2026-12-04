@@ -6,18 +6,35 @@ import { useDispatch } from 'react-redux'; import { Ad } from '../store/admin.js
 import { Plus, Save, Trash2 } from 'lucide-react';
 import { FIELDS, jsonOr, jsonText } from './entityFields.js';
 import { BuildingExtras, BuildingSpells, ActivationEditor, ActivationElements } from './BuildingExtras.jsx';
-import { buildingBody, buildingDraft, isTypeRow, changedOnly } from './building.js';
+import { buildingBody, buildingDraft, isTypeRow, changedOnly, structKind, SCOPES } from './building.js'; import { STRUCT } from '../lib/structureCatalog.js'; import { RARITIES, RARITY_LABEL } from './rarity.js'; import Pick from './Pick.jsx';
 import { Search, matches, Empty, confirmDel } from './ui.jsx'; import { RespawnPanel } from './MonsterParts.jsx'; import MiniMap from './MiniMap.jsx';
 import StructureLook from './StructureLook.jsx'; import StructureIcon from '../components/StructureIcon.jsx';
 const F = FIELDS.building;
+/** Portée de la structure : bénéficiaires par défaut de ses sorts liés et de l'interaction ; choix laissés au propriétaire (jeu). */
+function ScopeEditor({ draft, set, hint }) {
+  const ch = draft.scope_choices ?? [], toggle = k => set('scope_choices', ch.includes(k) ? ch.filter(x => x !== k) : [...ch, k]);
+  return <div className="bldextras"><h5>Portée (qui profite de la structure) {hint('scope')}</h5>
+    <div className="row wrap"><small>Par défaut</small><select value={draft.scope || 'race'} onChange={e => set('scope', e.target.value)}>{SCOPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+    <div className="row wrap"><small>Le propriétaire peut choisir {hint('scope_choices')}</small>{SCOPES.map(([k, l]) => <label key={k} className="sm check"><input type="checkbox" checked={ch.includes(k)} onChange={() => toggle(k)} /> {l}</label>)}</div>
+    <p className="note">Bénéficiaires des sorts liés réglés sur « la portée choisie » et seuls à pouvoir activer ou traverser la structure : la race, le propriétaire seul, sa guilde ou tout le monde (le propriétaire en fait toujours partie). Aucune case cochée : le joueur ne peut pas la changer. Structure sans propriétaire : sa race (capitale), sinon tout le monde.</p></div>;
+}
+/** Portail relié (structure posée) : on le traverse pour arriver à côté de l'autre ; le lien est réciproque. */
+function PortalLink({ det, draft, set }) {
+  const [list, setList] = useState([]);
+  useEffect(() => { api('/admin/content/buildings').then(r => setList(r.filter(x => !x.is_type && x.map_id != null && x.id !== det.id))).catch(() => {}); }, [det.id]);
+  return <div className="bldextras"><h5>Portail relié (téléportation)</h5>
+    <div className="row add"><Pick options={list} value={draft.portal_to ?? ''} onPick={v => set('portal_to', v)} labelOf={o => `${o.name} · monde ${o.map_id} (${o.coord_x}, ${o.coord_y})`} placeholder="— Aucun —" />
+      {draft.portal_to && <button className="sm" onClick={() => set('portal_to', '')}>Délier</button>}</div>
+    <p className="note">Depuis une case voisine, un joueur de la portée traverse ce portail et arrive à côté du portail relié (s'il s'active : seulement pendant son activation). Le lien vaut dans les deux sens.</p></div>;
+}
 const TABS = [['data', 'Caractéristiques'], ['list', 'Sur les cartes']];
 const RACES = [['human', 'Hommes'], ['demon', 'Démons'], ['angel', 'Anges']];
-const blank = () => { const o = { is_type: true, activationGroups: [], activations: [] }; for (const [k, , t] of F) o[k] = t === 'check' ? k === 'visible' : ''; return o; };
+const blank = () => { const o = { is_type: true, activationGroups: [], activations: [], rarity: 'commun', scope: 'race', scope_choices: [] }; for (const [k, , t] of F) o[k] = t === 'check' ? k === 'visible' : ''; return o; };
 
 /** Fiche d'une structure : un type (réglages globaux) ou une structure posée (`det.type_id` : seules les valeurs changées partent et
  *  deviennent individuelles ; « individuel ↺ » remet la valeur du type). */
 function StructForm({ det, cat, onSaved, onDeleted }) {
-  const d = useDispatch(), [draft, setDraft] = useState(() => (det ? buildingDraft(det) : blank())), [dirty, setDirty] = useState(false);
+  const d = useDispatch(), [draft, setDraft] = useState(() => (det ? { ...buildingDraft(det), capital: det.kind === 'capital', capRace: det.data?.race ?? 'human' } : blank())), [dirty, setDirty] = useState(false);
   const inst = !!det?.type_id && !det?.is_type, set = (k, v) => { setDraft({ ...draft, [k]: v }); setDirty(true); };
   const err = e => d(Ad.msg(e.message));
   const save = async () => {
@@ -25,11 +42,17 @@ function StructForm({ det, cat, onSaved, onDeleted }) {
     for (const [k, , t] of F) {
       if (t === 'check') { body[k] = !!draft[k]; continue; }
       if (t === 'opts' || t === 'look') { body[k] = draft[k] || null; continue; }   // design / icône : vide = automatique
+      if (t === 'rarity') { body[k] = draft[k] || 'commun'; continue; }
       if (draft[k] === undefined || draft[k] === '') continue;
       if (t === 'json') { const v = jsonOr(draft[k], undefined); if (v === undefined) { d(Ad.msg(`JSON invalide : ${k}`)); return; } body[k] = v; }
       else if (t === 'number') body[k] = Number(draft[k]); else body[k] = String(draft[k]);
     }
-    let payload = buildingBody(body, draft);
+    // genre interne : capitale de race (sa race dans data.race), sinon d'après le design ; portée et choix du propriétaire
+    body.kind = structKind(draft, STRUCT[draft.model]?.fam);
+    if (draft.capital) { const dt = typeof body.data === 'object' && body.data ? body.data : jsonOr(draft.data, {}) ?? {}; body.data = { ...dt, race: draft.capRace || 'human' }; }
+    body.scope = draft.scope || 'race'; body.scope_choices = draft.scope_choices ?? [];
+    if (draft.portal_to !== undefined) body.portal_to = draft.portal_to === '' || draft.portal_to == null ? null : Number(draft.portal_to);
+    let payload = buildingBody({ ...body, kind: body.kind }, { ...draft, kind: body.kind });
     if (inst) { payload = changedOnly(payload, det); if (!Object.keys(payload).length) { d(Ad.msg('Rien n\'a changé')); return; } }
     if (!det) payload.is_type = true;
     try { const r = det ? await api(`/admin/content/buildings/${det.id}`, payload, 'PUT') : await api('/admin/content/buildings', payload, 'POST'); d(Ad.ok('Enregistré')); setDirty(false); onSaved(r.id); } catch (e) { err(e); }
@@ -46,14 +69,21 @@ function StructForm({ det, cat, onSaved, onDeleted }) {
     <div className="form">{F.filter(([, , t]) => t !== 'look').map(([k, label, t, opts]) =>
       t === 'check' ? <label key={k} className="sm check"><input type="checkbox" checked={!!draft[k]} onChange={e => set(k, e.target.checked)} /> {label} {hint(k)}</label>
         : t === 'opts' ? <div key={k} className="cell"><small>{label} {hint(k)}</small><select value={draft[k] ?? ''} onChange={e => set(k, e.target.value)}>{opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
+          : t === 'rarity' ? <div key={k} className="cell"><small>{label} {hint(k)}</small><select value={draft[k] || 'commun'} onChange={e => set(k, e.target.value)}>{RARITIES.map(r => <option key={r} value={r}>{RARITY_LABEL[r]}</option>)}</select></div>
           : t === 'json' ? <div key={k} className="cell span-all"><small>{label} {hint(k)}</small><textarea className="mono" rows="4" value={typeof draft[k] === 'string' ? draft[k] : jsonText(draft[k] ?? null)} onChange={e => set(k, e.target.value)} /></div>
             : <div key={k} className="cell"><small>{label} {k !== 'name' && hint(k)}</small><input type={t === 'number' ? 'number' : 'text'} value={draft[k] ?? ''} onChange={e => set(k, e.target.value)} /></div>)}</div>
     <StructureLook draft={draft} set={set} hint={hint} />
+    <div className="bldextras"><h5>Capitale de race</h5>
+      <div className="row wrap"><label className="sm check"><input type="checkbox" checked={!!draft.capital} onChange={e => set('capital', e.target.checked)} /> C'est la capitale d'une race</label>
+        {draft.capital && <select value={draft.capRace ?? 'human'} onChange={e => set('capRace', e.target.value)}>{RACES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>}</div>
+      <p className="note">Le genre de la structure suit son design (Apparence) ; seule la capitale de race se précise ici (boutique, coffre, apparition de sa race).</p></div>
+    <ScopeEditor draft={draft} set={set} hint={hint} />
+    {det?.id && !det.is_type && <PortalLink det={det} draft={draft} set={set} />}
     <BuildingExtras draft={draft} set={set} resources={cat.resources ?? []} />
     <ActivationElements list={draft.activations} set={v => set('activations', v)} cat={cat} />
     <ActivationEditor groups={draft.activationGroups} set={v => set('activationGroups', v)} cat={cat} title="Conditions supplémentaires (facultatif)"
       note="Exigées en plus de l'élément choisi (ex. rang minimum, sort connu). Il suffit d'une option ; dans une option, tout ce qui est renseigné est exigé. Sans élément d'activation, ces conditions activent seules la structure (sans durée) ; porte sans monde : conditions pour la franchir." />
-    {det?.id && <BuildingSpells id={det.id} />}
+    {det?.id && <BuildingSpells id={det.id} inst={inst} />}
     {det?.id && <div className="bldextras"><h5>Réapparition {inst ? '(cette structure)' : '(par défaut pour ce type)'}</h5>
       {det.destroyed_at && <p className="note">Détruite le {new Date(det.destroyed_at).toLocaleString('fr-FR')}{det.respawn_blockers?.length ? ` — bloquée : ${det.respawn_blockers.join(', ')}` : ''}.</p>}
       <RespawnPanel key={det.id} kind="building" monster={det} cats={cat} onSaved={() => onSaved(det.id)} /></div>}

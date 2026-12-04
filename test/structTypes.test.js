@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { isTypeRow, changedOnly, buildingBody, buildingDraft, bonusUnused, slotTierPrices } from '../src/admin/building';
+import { isTypeRow, changedOnly, buildingBody, buildingDraft, structKind, slotTierPrices } from '../src/admin/building';
 // Lot du 2026-11-28 (3, migration 50) : types de structures / structures posées, réglages du coffre de la capitale.
 describe('Types de structures, coffre', () => {
   test('liste « Types » : types et modèles sans position ; le reste est « Sur les cartes »', () => {
@@ -17,7 +17,8 @@ describe('Types de structures, coffre', () => {
     expect(slotTierPrices('500', [1, 2, 3])).toEqual([500, 1000, 1500]); expect(slotTierPrices('', [])).toEqual([500]);
   });
   test('bonus de structure sans effet : ni occupable ni rayon', () => {
-    expect(bonusUnused({ bonus_see: 2 })).toBe(true); expect(bonusUnused({ bonus_see: 2, bonus_radius: '3' })).toBe(false);
-    expect(bonusUnused({ bonus_see: 2, occupiable: true })).toBe(false); expect(bonusUnused({ bonus_see: 0, bonus_armor: '' })).toBe(false);
+    // genre interne (plus de champ « Type ») : capitale de race cochée, sinon la famille du design, sinon le genre actuel
+    expect(structKind({ capital: true }, 'tour')).toBe('capital'); expect(structKind({ kind: 'capital' }, 'portail')).toBe('portal');
+    expect(structKind({ kind: 'capital' })).toBe('hall'); expect(structKind({ kind: 'door' })).toBe('door'); expect(structKind({}, 'obelisque')).toBe('totem'); expect(structKind({})).toBe('tower');
   });
 });

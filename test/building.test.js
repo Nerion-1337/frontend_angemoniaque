@@ -8,9 +8,10 @@ test('buildingBody : occupant_attack complet, production fusionnée dans data sa
   expect(b.data).toEqual({ storage: { bois: 50 }, production: { bois: 3, fer: 1 } });
   expect(buildingBody({ name: 'X' }, { production: {} }).data).toEqual({});
 });
-test('buildingDraft isole la production ; FIELDS couvre armure, case occupable et bonus', () => {
+test('buildingDraft isole la production ; FIELDS : armure, armure magique, rareté, zone ; plus de « Type » ni de bonus généraux (sorts liés)', () => {
   expect(buildingDraft({ id: 1, data: { production: { bois: 2 } } }).production).toEqual({ bois: 2 });
-  for (const k of ['armor', 'occupiable', 'bonus_armor', 'bonus_see', 'bonus_range']) expect(FIELDS.building.some(f => f[0] === k)).toBe(true);
+  for (const k of ['armor', 'magic_armor', 'rarity', 'occupiable', 'bonus_radius']) expect(FIELDS.building.some(f => f[0] === k)).toBe(true);
+  for (const k of ['kind', 'bonus_armor', 'bonus_see', 'bonus_range', 'bonus_magic_armor']) expect(FIELDS.building.some(f => f[0] === k)).toBe(false);
 });
 test('buildingBody : combinaisons de réparation (entiers ≥ 1, vides retirées) ; brouillon repris de la fiche (ancien objet = 1 combinaison)', () => {
   expect(buildingBody({ name: 'Tour' }, { repair: [{ bois: '12.7', pierre: 0 }, {}, { fer: 3 }] }).repair).toEqual([{ bois: 12, pierre: 1 }, { fer: 3 }]);

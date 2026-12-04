@@ -7,7 +7,7 @@ import { api } from '../lib/api.js';
 import { Plus } from 'lucide-react';
 import Pick from './Pick.jsx';
 import { Empty, confirmDel } from './ui.jsx';
-import { fxSummary } from '../lib/spellFx.js'; import { groupDraft, ELEMENT_KIND, elementDraft, bonusUnused, slotTierPrices } from './building.js';
+import { fxSummary } from '../lib/spellFx.js'; import { groupDraft, ELEMENT_KIND, elementDraft, slotTierPrices, AFFECTS } from './building.js';
 
 /** Bloc contrôlé : `draft.occupant_attack` et `draft.production` (fusionnés au corps par `buildingBody`). */
 export function BuildingExtras({ draft, set, resources }) {
@@ -29,7 +29,6 @@ export function BuildingExtras({ draft, set, resources }) {
         (un palier = N emplacements achetés ; le dernier palier vaut pour la suite), comme les Améliorations.</p>
       {!draft.is_type && <div className="row"><label className="inlabel">Race rattachée <select value={draft.race ?? ''} onChange={e => set('race', e.target.value)}>
         <option value="">—</option>{[['human', 'Hommes'], ['demon', 'Démons'], ['angel', 'Anges']].map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label></div>}</>}
-    {bonusUnused(draft) && <p className="note err">Bonus réglés sans effet : rendez la case occupable ou donnez un rayon des bonus pour qu'ils s'appliquent aux personnages.</p>}
     {draft.occupiable && <><h5>Occupant de la case — peut être attaqué</h5>
       <div className="row">{[['melee', 'Au corps à corps'], ['ranged', 'À distance'], ['spell', 'Par sort']].map(([k, l]) =>
         <label key={k} className="check"><input type="checkbox" checked={oa[k] !== false} onChange={e => set('occupant_attack', { ...oa, [k]: e.target.checked })} /> {l}</label>)}</div>
@@ -61,21 +60,29 @@ function ResQty({ list, set, resources, unit = '', empty }) {
 }
 
 /** Sorts liés au bâtiment (enregistrés immédiatement). */
-export function BuildingSpells({ id }) {
-  const d = useDispatch(), [rows, setRows] = useState(null), [spells, setSpells] = useState([]), [n, setN] = useState({ spellId: '', mode: 'passive' });
+export function BuildingSpells({ id, inst = false }) {
+  const d = useDispatch(), [rows, setRows] = useState(null), [spells, setSpells] = useState([]), [n, setN] = useState({ spellId: '', mode: 'passive', affects: 'scope' });
   const load = () => api(`/admin/content/buildings/${id}/spells`).then(setRows).catch(e => d(Ad.msg(e.message)));
   useEffect(() => { load(); }, [id]);   // corps de bloc
   useEffect(() => { api('/admin/content/spells').then(setSpells).catch(() => {}); }, []);
-  const add = async () => { try { await api(`/admin/content/spells/${n.spellId}/links`, { kind: 'building', refId: id, mode: n.mode }, 'POST'); d(Ad.ok('Sort lié')); setN({ ...n, spellId: '' }); load(); } catch (e) { d(Ad.msg(e.message)); } };
+  const add = async () => { try { await api(`/admin/content/spells/${n.spellId}/links`, { kind: 'building', refId: id, mode: n.mode, affects: n.affects }, 'POST'); d(Ad.ok('Sort lié')); setN({ ...n, spellId: '' }); load(); } catch (e) { d(Ad.msg(e.message)); } };
+  const upd = async (r, v) => { try { await api(`/admin/content/buildings/${id}/spells/${r.id}`, v, 'PUT'); d(Ad.ok('Lien modifié')); load(); } catch (e) { d(Ad.msg(e.message)); } };
+  const own = (rows ?? []).filter(r => r.own), fromType = (rows ?? []).filter(r => !r.own);
   const del = async r => { if (!confirmDel(`le lien avec « ${r.name} »`)) return; try { await api(`/admin/content/spells/${r.spell_id}/links/building/${r.id}`, undefined, 'DELETE'); d(Ad.ok('Lien retiré')); load(); } catch (e) { d(Ad.msg(e.message)); } };
   return <div className="bldextras">
-    <h5>Sorts de la structure</h5>
-    <div className="row add"><Pick options={spells} value={n.spellId} onPick={v => setN({ ...n, spellId: v })} labelOf={o => o.name} placeholder="— Sort —" />
-      <select value={n.mode} onChange={e => setN({ ...n, mode: e.target.value })}><option value="passive">En continu (chaque heure)</option><option value="active">À la demande (propriétaire à côté)</option></select>
+    <h5>Sorts de la structure {inst ? '(cette structure)' : '(réglage global du type)'}</h5>
+    <div className="row add wrap"><Pick options={spells} value={n.spellId} onPick={v => setN({ ...n, spellId: v })} labelOf={o => o.name} placeholder="— Sort —" />
+      <select value={n.mode} onChange={e => setN({ ...n, mode: e.target.value })}><option value="passive">En continu</option><option value="active">Après activation</option></select>
+      <select value={n.affects} onChange={e => setN({ ...n, affects: e.target.value })} title="Qui le sort touche dans la zone">{AFFECTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
       <button className="sm" disabled={!n.spellId} onClick={add}><Plus size={14} /> Lier</button></div>
-    {rows && !rows.length ? <Empty>Aucun sort.</Empty> : <div className="chips">{(rows ?? []).map(r => <span key={r.id} className="chip on">{r.name} · {r.mode === 'passive' ? 'continu' : 'à la demande'}{fxSummary(r.effects) && <small> · {fxSummary(r.effects)}</small>}
-      <button className="x-in" onClick={() => del(r)}>×</button></span>)}</div>}
-    <p className="note">En continu : les effets partent de la case de la structure (zone = entités dans le rayon, camp relatif au propriétaire ; sinon l'occupant). Les effets se règlent dans l'onglet Sorts.</p>
+    {rows && !own.length && !fromType.length && <Empty>Aucun sort.</Empty>}
+    {own.length > 0 && <div className="tablewrap"><table><thead><tr><th>Sort</th><th>Quand</th><th>Touche dans la zone</th><th /></tr></thead><tbody>
+      {own.map(r => <tr key={r.id}><td><b>{r.name}</b>{fxSummary(r.effects) && <><br /><small>{fxSummary(r.effects)}</small></>}</td>
+        <td><select value={r.mode} onChange={e => upd(r, { mode: e.target.value })}><option value="passive">En continu</option><option value="active">Après activation</option></select></td>
+        <td><select value={r.affects ?? 'scope'} onChange={e => upd(r, { affects: e.target.value })}>{AFFECTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></td>
+        <td><button className="sm danger" title="Délier" onClick={() => del(r)}>×</button></td></tr>)}</tbody></table></div>}
+    {inst && fromType.length > 0 && <p className="note">Sorts du type{own.length ? ' (remplacés par ceux de cette structure)' : ' (valent pour cette structure tant qu\'elle n\'a pas de sort propre)'} : {fromType.map(r => `${r.name} (${r.mode === 'passive' ? 'continu' : 'après activation'})`).join(', ')}.</p>}
+    <p className="note">Zone = « Zone de la structure » (cases autour ; 0 = sa case). En continu : armure, armure magique, vue, portée, force et agilité valent tant qu'on est dans la zone ; soins, dégâts et réserves chaque heure. Après activation : tous les effets du sort sur la zone, à chaque activation. La portée (qui en profite) se règle ci-dessous et peut être laissée au choix du propriétaire.</p>
   </div>;
 }
 

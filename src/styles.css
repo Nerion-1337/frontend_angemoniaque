@@ -1009,3 +1009,5 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .rarities .rar-rows li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rarities .rar-rows .rtag{min-width:84px;text-align:center;margin:0}
 .rarities input[type=color]{width:38px;height:30px;padding:2px;border-radius:8px;cursor:pointer}.rarities .rar-rows input:not([type]){width:12em}
 .rarities code{color:var(--mute);font-size:.82em}.rarities .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+.stkv{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin:8px 0}.stkv span{display:flex;flex-direction:column;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.05)}.stkv small{opacity:.7;font-size:11px}
