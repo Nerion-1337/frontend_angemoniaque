@@ -1,6 +1,6 @@
 // Sorts proposés sur une case choisie (fiche de case de la carte) : selon la case (vide ou occupée), la distance et la portée.
-// Mêmes défauts que le moteur serveur (game/spellEffects.Effects : cible unique, portée 4, rayon 0). Pur.
-const LEGACY = { attack: 4, summon: 1 };   // sorts historiques sans effets réglés : portée fixe du serveur
+// Mêmes règles que le moteur serveur v2 (game/spellEffects.ts : cible unique, portée 4 par défaut, portée 0 = soi-même). Pur.
+import { fxV2 } from './spellFx.js';
 /**
  * `dist` : distance (Chebyshev) du personnage à la case ; `entity` : ce qui l'occupe (null = vide) ; `self` : sa propre case.
  * Renvoie [{ spell, why }] (why absent = lançable ; sinon raison affichée, bouton grisé). Sorts sans rapport avec la case : absents.
@@ -8,20 +8,14 @@ const LEGACY = { attack: 4, summon: 1 };   // sorts historiques sans effets rég
 export function cellSpells(spells, { dist, entity, self = false }) {
   const out = [];
   for (const s of spells ?? []) {
-    const e = s.effects ?? {}, fx = Object.keys(e).length > 0;
-    let range;
-    if (!fx) {   // historique : attaque (une cible) ou invocation (case voisine libre)
-      if (s.kind === 'attack' && entity && !self) range = LEGACY.attack;
-      else if (s.kind === 'summon' && !entity && dist === 1) range = LEGACY.summon;
-      else continue;
-    } else {
-      const target = e.target ?? 'single', summonOnly = e.summon && !(e.damage > 0) && !(e.heal > 0) && !e.dot && !(e.stats ?? []).length;
-      if (summonOnly) { if (e.summon.kind === 'item' || entity || self) continue; range = Math.max(1, e.range ?? 4); }
-      else if (target === 'self') continue;
-      else if (target === 'single') { if (!entity || self) continue; range = e.range ?? 4; }
-      else range = e.range ?? 4;   // zone : aussi sur une case vide (touche autour)
-    }
-    out.push({ spell: s, ...(dist > range ? { why: `hors de portée (${range})` } : s.cooldown_left_s > 0 ? { why: 'en recharge' } : {}) });
+    const e = fxV2(s.effects ?? {}); if (!Object.keys(e).length) continue;
+    const range = e.range ?? 4, target = e.target ?? 'single', acts = e.damage || e.heal || e.instantDamage || e.instantHeal || (e.stats ?? []).length;
+    if (target === 'single' && range === 0) continue;   // soi-même : pas une action sur une case
+    let max;
+    if (e.summon && !acts) { if (e.summon.kind === 'item' || entity || self) continue; max = Math.max(1, range); }   // invocation : case vide
+    else if (target === 'single') { if (!entity || self) continue; max = range; }   // cible unique : un occupant
+    else max = range;   // zone : aussi sur une case vide (touche autour)
+    out.push({ spell: s, ...(dist > max ? { why: `hors de portée (${max})` } : s.cooldown_left_s > 0 ? { why: 'en recharge' } : {}) });
   }
   return out;
 }

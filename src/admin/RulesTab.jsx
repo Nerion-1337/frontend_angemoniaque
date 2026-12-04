@@ -1,5 +1,5 @@
 // Section admin « Règles générales » (migration 48) : perte à la mort, bonus des portes ouvertes par camp ; races qui voient les autres
-// joueurs sur leur carte du monde (migration 56) ; délais de changement d'équipement (personnage, monstre ; migration 62) ; niveaux de rareté et leur couleur (migration 59, Rarities.jsx).
+// joueurs sur leur carte du monde (migration 56) ; délais de changement d'équipement (personnage, monstre ; migration 62) ; alliés de chaque race (races, guilde ; migration 63) ; niveaux de rareté et leur couleur (migration 59, Rarities.jsx).
 import { useEffect, useState } from 'react'; import { useDispatch } from 'react-redux'; import { Save } from 'lucide-react';
 import Rarities from './Rarities.jsx'; import { api } from '../lib/api.js'; import { Ad } from '../store/admin.js'; import { STAT_LABEL } from './faithPact.js'; import { FACTION_FR, rulesBody } from './rules.js';
 export default function RulesTab() {
@@ -14,6 +14,12 @@ export default function RulesTab() {
       <div className="form"><div className="cell"><small>Perte à la mort : % de l'XP non dépensée et de l'or porté</small>
         <input type="number" min="0" max="100" value={r.death_loss_pct} onChange={e => setR({ ...r, death_loss_pct: e.target.value })} /></div></div>
       <p className="note">Le joueur mort arrive au Royaume des Morts, autour de la porte centrale qui le ramène dans son monde.</p></div>
+    <div className="apanel"><h4>Alliés et ennemis</h4>
+      <p className="note">Pour chaque race : qui est son allié (sorts « Alliés » / « Ennemis »). Le reste est ennemi ; le lanceur et ses invocations sont toujours alliés.</p>
+      {(r.races ?? []).map(x => { const al = x.allies ?? { races: [x.key], guild: false }, put = v => setR({ ...r, races: r.races.map(y => (y.key === x.key ? { ...y, allies: { ...al, ...v } } : y)) });
+        return <div key={x.key} className="row wrap"><b style={{ minWidth: 110 }}>{x.name}</b>{r.races.map(o => <label key={o.key} className="check"><input type="checkbox" checked={al.races.includes(o.key)}
+          onChange={() => put({ races: al.races.includes(o.key) ? al.races.filter(k => k !== o.key) : [...al.races, o.key] })} /> {o.name}</label>)}
+          <label className="check"><input type="checkbox" checked={!!al.guild} onChange={e => put({ guild: e.target.checked })} /> Même guilde</label></div>; })}</div>
     <div className="apanel"><h4>Équipement</h4>
       <div className="form">
         <div className="cell"><small>Délai avant de changer un équipement posé — personnage (heures ; 0 = aucun)</small>

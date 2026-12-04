@@ -153,7 +153,7 @@ export function ActionsPanel() {
     {tab === 'spells' && <>
     <h4><Sparkles size={14} /> Sorts & invocations <span className="pill">{sp?.active ?? 0}/{sp?.maxSummons ?? 1} invoc.</span></h4>
     {sp && !sp.spells.length && <p className="empty">Aucun sort appris. Les sorts de base s'apprennent à la boutique de la capitale.</p>}
-    {sp?.spells.map(s => { const wait = s.cooldown_left_s > 0, calm = harmfulFx(s) ? peaceBlock(zones, P, sel) : null, off = wait || !!calm || ((s.kind === 'summon' || s.effects?.summon) && (!!blk || own || (sp.active >= sp.maxSummons && !kept(s)))) || (s.kind === 'attack' && !occ(sel.x, sel.y));
+    {sp?.spells.map(s => { const wait = s.cooldown_left_s > 0, calm = harmfulFx(s) ? peaceBlock(zones, P, sel) : null, off = wait || !!calm || (!!s.effects?.summon && (!!blk || own || (sp.active >= sp.maxSummons && !kept(s)))) || (s.effects?.target !== 'area' && Number(s.effects?.range ?? 4) > 0 && !s.effects?.summon && !occ(sel.x, sel.y));   // cible unique à distance : un occupant
       const cast = ride => run(() => api('/spells/cast', { characterId: me.id, spellId: s.id, x: sel.x, y: sel.y, ...(ride ? { ride: true } : {}) }), after), cost = <>⚡{s.energy_cost}{s.divine_energy_cost > 0 && ` ✦${s.divine_energy_cost}`}</>;
       const canRide = s.summon_mountable && me.actor.kind === 'hero' && !me.mount;   // invocation montable : monter dessus dès le lancer
       return <div key={s.id} className="item row2"><div><b>{s.name}</b><Rarity r={s.rarity} />{s.source && s.source !== 'appris' && <small> · {s.source}</small>}<br /><small>{fxSummary(s.effects) || s.description}</small>

@@ -77,7 +77,7 @@ export const changedOnly = (payload, det) => Object.fromEntries(Object.entries(p
 export const FAM_KIND = { capitale: 'hall', porte: 'door', portail: 'portal', mur: 'wall', tour: 'tower', obelisque: 'totem', usine: 'factory' };
 export const structKind = (d, fam) => (d?.capital ? 'capital' : FAM_KIND[fam] ?? (d?.kind && d.kind !== 'capital' ? d.kind : d?.kind === 'capital' ? 'hall' : 'tower'));
 /** Portée (migration 61) : bénéficiaires des sorts liés et de l'interaction ; choix laissés au propriétaire. */
-export const SCOPES = [['race', 'Sa race'], ['self', 'Lui seul'], ['guild', 'Sa guilde'], ['all', 'Tout le monde']];
-export const AFFECTS = [['scope', 'La portée choisie (ex. sa guilde)'], ['others', 'Les autres (hors portée, monstres compris)'], ['all', 'Tout le monde dans la zone']];
+export const SCOPES = [['race', 'Sa race'], ['guild', 'Sa guilde'], ['race_guild', 'Sa race et sa guilde'], ['self', 'Lui seul'], ['all', 'Tout le monde']];
+export const AFFECTS = [['scope', 'Les alliés du propriétaire (sa portée)'], ['others', 'Tous les autres (monstres compris)']];
 /** Prix des emplacements du coffre (aperçu, miroir de back/routes/market.ts slotPrice) : premier emplacement de chaque palier. */
 export const slotTierPrices = (cost, multis) => (multis.length ? multis : [1]).map(m => Math.round((Number(cost) >= 0 && cost !== '' ? Number(cost) : 500) * (Number(m) || 0)));

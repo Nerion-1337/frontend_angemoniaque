@@ -1,7 +1,7 @@
 // Fenêtre d'une structure (migrations 48-49, 53) : points de structure, régénération, réparation au prorata contre des ressources ; état d'activation, éléments d'activation (chacun sa durée ; un élément consommé peut
 // être payé plusieurs fois), conditions supplémentaires ; porte : portes en face, franchissement et choix de la porte d'arrivée.
 import { useEffect, useState } from 'react'; import Modal from './Modal'; import { api } from '../lib/api'; import { doorLines, activeLine } from '../lib/doors'; import StructureIcon from './StructureIcon.jsx'; import { fxSummary } from '../lib/spellFx.js'; import { RARITY_LABEL } from '../lib/rarities.js';
-const SCOPE = { race: 'Ma race', self: 'Moi seul', guild: 'Ma guilde', all: 'Tout le monde' };
+const SCOPE = { race: 'Ma race', guild: 'Ma guilde', race_guild: 'Ma race et ma guilde', self: 'Moi seul', all: 'Tout le monde' };
 export default function StructureModal({ id, me, close, done, toast }) {
   const [st, setSt] = useState(null), [times, setTimes] = useState({}), [choose, setChoose] = useState(null);
   const load = () => api(`/buildings/${id}/state/${me.id}`).then(setSt).catch(e => { toast(e.message); close(); });

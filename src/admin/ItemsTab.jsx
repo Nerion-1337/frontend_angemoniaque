@@ -2,7 +2,7 @@
 // décompte « détenu par N », paramètre « qui peut s'en équiper » (usable_by).
 // Rareté « Divin » : MÊME tableau et MÊME formulaire que les autres objets, plus la famille divine
 // (relique / arcane / artefact ou famille créée ici, avec son plafond) et les exemplaires uniques (Divine.jsx).
-import { ElementSpells } from './SpellFx.jsx'; import { WORLDS } from '../lib/worlds.js';
+import { ElementSpells, Conditions } from './SpellFx.jsx'; import { condDraft } from '../lib/spellFx.js'; import { WORLDS } from '../lib/worlds.js';
 import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { Ad } from '../store/admin.js';
@@ -13,7 +13,7 @@ import { RARITIES, RARITY_LABEL, USABLE_KINDS, USABLE_LABEL, usableBadge } from 
 import { itemBody, familyLabel, ITEM_STATS, statsLine } from './divine.js';
 import Divine, { Families } from './Divine.jsx'; import { ShopFields, shopLabel } from './shop.jsx';
 
-const blank = { name: '', slot: '', rarity: 'commun', price: '', armor: '', strength_bonus: '', agility_bonus: '', durability: '', weapon_damage: '', magic_armor: '', quantity_max: '', req_strength: '', usable_by: [], ranged: false, divine_family: '', shop: false, shop_stock: '', shop_races: [], bonuses: {}, two_handed: false, bag_add: '', bag_max: '', was_bag: false, map_world: '', was_map: false, xp_use: '', energy_cost: '', reach: '', full_power_at: '', power_start: '', power_end: '' };
+const blank = { cap_mode: 'none', cap_value: '', cond: null, name: '', slot: '', rarity: 'commun', price: '', armor: '', strength_bonus: '', agility_bonus: '', durability: '', weapon_damage: '', magic_armor: '', quantity_max: '', req_strength: '', usable_by: [], ranged: false, divine_family: '', shop: false, shop_stock: '', shop_races: [], bonuses: {}, two_handed: false, bag_add: '', bag_max: '', was_bag: false, map_world: '', was_map: false, xp_use: '', energy_cost: '', reach: '', full_power_at: '', power_start: '', power_end: '' };
 
 export default function ItemsTab() {
   const d = useDispatch();
@@ -45,6 +45,7 @@ export default function ItemsTab() {
     v.bonuses = { ...(row?.bonuses ?? {}) };
     const bagD = row?.data?.kind === 'bag' ? row.data : null; v.was_bag = !!bagD; v.bag_add = bagD?.add ?? ''; v.bag_max = bagD?.max ?? '';
     const mapD = row?.data?.kind === 'resource_map' ? row.data : null; v.was_map = !!mapD; v.map_world = mapD?.map_id ?? '';
+    v.cap_mode = row?.cap_mode ?? 'none'; v.cap_value = row?.cap_value ?? ''; v.cond = condDraft(row?.conditions);   // plafond, conditions (migration 63)
     v.shop = !!row?.shop; v.shop_races = typeof row?.shop_races === 'string' ? JSON.parse(row.shop_races || '[]') : (row?.shop_races ?? []);
     setF(v);
   };
@@ -108,7 +109,9 @@ export default function ItemsTab() {
         <div className="cell"><small>Coût en énergie {f.slot === 'weapon' ? 'd\'une attaque (vide = 5 par défaut)' : 'de l\'utilisation (vide = aucun)'}</small><input type="number" min="0" value={f.energy_cost ?? ''} placeholder={f.slot === 'weapon' ? '5' : '0'} onChange={e => num('energy_cost', e.target.value)} /></div>
         <div className="cell"><small>XP par utilisation {f.slot === 'weapon' ? '(chaque coup porté)' : f.slot === 'scroll' ? '(parchemin utilisé)' : ''}</small><input type="number" min="0" value={f.xp_use} onChange={e => num('xp_use', e.target.value)} /></div>
         <div className="cell"><small>Durabilité</small><input type="number" value={f.durability} onChange={e => num('durability', e.target.value)} /></div>
-        <div className="cell"><small>Plafond (quantité)</small><input type="number" value={f.quantity_max} onChange={e => num('quantity_max', e.target.value)} /></div>
+        <div className="cell"><small>Plafond (joueurs qui le détiennent)</small><div className="row">
+          <select value={f.cap_mode ?? 'none'} onChange={e => setF(x => ({ ...x, cap_mode: e.target.value }))}><option value="none">Aucun</option><option value="count">Nombre</option><option value="percent">% des joueurs</option></select>
+          {(f.cap_mode ?? 'none') !== 'none' && <input type="number" min="0" className="nb" value={f.cap_value ?? ''} onChange={e => setF(x => ({ ...x, cap_value: e.target.value }))} />}</div></div>
         <div className="cell"><small>Force requise</small><input type="number" value={f.req_strength} onChange={e => num('req_strength', e.target.value)} /></div>
         <div className="cell span-all fgroup"><h5>Caractéristiques offertes à qui le porte (négatif = malus)</h5><div className="form">
           {ITEM_STATS.map(([k, l, col]) => <div key={k} className="cell"><small>{l}</small><input type="number" value={col ? f[col] : (f.bonuses[k] ?? '')}
@@ -119,6 +122,7 @@ export default function ItemsTab() {
             <button key={k} className={`chip${f.usable_by.includes(k) ? ' on' : ''}`} onClick={() => setU(k)}>{USABLE_LABEL[k]}</button>)}
           </div>
           <p className="note">Rien de coché = tout le monde peut s'en équiper.</p></div>
+        <div className="cell span-all"><Conditions c={f.cond ?? condDraft({})} set={c => setF(x => ({ ...x, cond: c }))} title="Conditions pour utiliser ou équiper l'objet (prix payé par le joueur)" /></div>
         <ShopFields f={f} set={setF} races={races} stock what="l’objet" />
         {edit !== 'new' && <div className="cell span-all"><ElementSpells kind="item" refId={edit} /></div>}
       </div>

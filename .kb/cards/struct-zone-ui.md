@@ -4,6 +4,8 @@ slug: struct-zone-ui
 status: done
 updated: 2026-12-04
 files:
+  - src/admin/rules.js
+  - src/admin/RulesTab.jsx
   - src/admin/StructuresTab.jsx
   - src/admin/BuildingExtras.jsx
   - src/admin/building.js
@@ -20,6 +22,7 @@ tests:
 Interface de la migration 61 : effets des structures par sorts liés, portée, capitale de race, portails reliés ; le joueur voit et règle sa structure.
 
 ## Business rules
+- (2026-12-04) Sort lié : « Les alliés du propriétaire » ou « Tous les autres » ; portée « Sa race et sa guilde » ; règles générales : alliés de chaque race (races + même guilde).
 - Plus de champ « Type » ni de bonus généraux ; champs : rareté, armure, armure magique, zone de la structure (`bonus_radius`).
 - Genre interne (`structKind`) : « capitale de race » cochée → capital (+ `data.race`) ; sinon famille du design (porte → door, portail → portal, mur → wall, tour → tower, obélisque → totem, usine → factory, capitale → hall) ; sans design : genre actuel (ancienne capitale → hall).
 - Portée : par défaut + choix laissés au propriétaire (cases à cocher) ; portail relié : structures posées seulement (réciproque côté serveur).

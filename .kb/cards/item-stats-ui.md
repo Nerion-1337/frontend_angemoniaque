@@ -2,7 +2,7 @@
 title: Objets : caractéristiques offertes (toutes celles du joueur), armure magique dans les fiches
 slug: item-stats-ui
 status: done
-updated: 2026-11-26
+updated: 2026-12-04
 files:
   - src/components/TileCard.jsx
   - src/admin/SpellsTab.jsx
@@ -25,6 +25,7 @@ Onglet Objets : un groupe « Caractéristiques offertes » couvre toutes les car
 bâtiment, sort et joueur connaissent l'armure magique.
 
 ## Business rules
+- (2026-12-04) Objets : plafond (aucun / nombre / % des joueurs) et conditions d'utilisation / d'équipement (`itemBody` cap_mode, cap_value, conditions).
 - Les 10 caractéristiques (`ITEM_STATS`) : force, agilité, armure, armure magique (colonnes de l'objet) ; PV max, régénération, énergie max, énergie divine max, vue, portée (`bonuses`, `bonusesBody` : entiers, zéros et vides retirés, malus gardés).
 - La liste des objets résume les caractéristiques non nulles (`statsLine`) ; l'info-bulle de l'inventaire en jeu aussi.
 - Armure magique éditable : fiche monstre (groupe Combat), bâtiment (bonus de l'occupant), effets de sort, fiche joueur.

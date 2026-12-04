@@ -1,6 +1,6 @@
 // Section admin « Parchemins » : un parchemin (objet du catalogue) + des ressources permettent, en jeu, de fabriquer un objet,
 // d'apprendre un sort ou de bâtir une copie d'un bâtiment modèle. Par recette : parchemin consommé ou non, à l'hôtel de ville
-// seulement ou partout, coût en énergie.
+// seulement ou partout, coût en énergie ; races et rang minimum qui peuvent utiliser le parchemin (migration 63).
 import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { Ad } from '../store/admin.js';
@@ -9,6 +9,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import Pick from './Pick.jsx';
 import { Empty, confirmDel, Search, matches } from './ui.jsx';
 import { recipeBody, recipeDraft, TARGET_LABEL, resLabel } from './scrolls.js';
+const RACES = [['human', 'Humains'], ['angel', 'Anges'], ['demon', 'Démons'], ['nephilim', 'Néphilims']], RACE_FR = Object.fromEntries(RACES);
 
 export default function ScrollsTab() {
   const d = useDispatch();
@@ -44,6 +45,9 @@ export default function ScrollsTab() {
         {f.targetKind === 'item' && <div className="cell"><small>Quantité produite</small><input type="number" min="1" value={f.qtyOut} onChange={e => setF({ ...f, qtyOut: e.target.value })} /></div>}
         <div className="cell"><small>Coût en énergie</small><input type="number" min="0" value={f.energyCost} onChange={e => setF({ ...f, energyCost: e.target.value })} /></div>
         <div className="cell"><small title="0 = aucune (par défaut) ; toujours payée par le personnage">Coût en énergie divine (0 = aucune)</small><input type="number" min="0" value={f.divineEnergyCost} onChange={e => setF({ ...f, divineEnergyCost: e.target.value })} /></div>
+        <div className="cell span2"><small>Qui peut l'utiliser (rien de coché = toutes les races)</small>
+          <div className="ux">{RACES.map(([k, l]) => <button key={k} type="button" className={`chip${(f.races ?? []).includes(k) ? ' on' : ''}`} onClick={() => setF({ ...f, races: (f.races ?? []).includes(k) ? f.races.filter(x => x !== k) : [...(f.races ?? []), k] })}>{l}</button>)}</div></div>
+        <div className="cell"><small>Rang minimum (palier ; vide = aucun)</small><input type="number" min="0" max="50" value={f.minRank} onChange={e => setF({ ...f, minRank: e.target.value })} /></div>
         <div className="cell span-all">
           <label className="check"><input type="checkbox" checked={f.consumeScroll} onChange={e => setF({ ...f, consumeScroll: e.target.checked })} /> Parchemin consommé à la fabrication</label>
           <label className="check"><input type="checkbox" checked={f.atCapital} onChange={e => setF({ ...f, atCapital: e.target.checked })} /> Fabrication seulement à l'hôtel de ville</label>
@@ -66,7 +70,7 @@ export default function ScrollsTab() {
         <td>{TARGET_LABEL[r.target_kind]} : <b>{r.target_name ?? `n°${r.target_id} (supprimé)`}</b>{r.qty_out > 1 ? ` ×${r.qty_out}` : ''}</td>
         <td>{Object.entries(r.resources ?? {}).map(([id, q]) => `${resLabel(cat.resources, id)} ×${q}`).join(', ') || '—'}</td>
         <td>{[r.energy_cost ? `⚡${r.energy_cost}` : '', r.divine_energy_cost ? `✦${r.divine_energy_cost}` : ''].filter(Boolean).join(' ') || '—'}</td>
-        <td><small>{r.consume_scroll ? 'consommé' : 'conservé'}{r.at_capital ? ' · hôtel de ville' : ''}</small></td>
+        <td><small>{r.consume_scroll ? 'consommé' : 'conservé'}{r.at_capital ? ' · hôtel de ville' : ''}{r.races?.length ? ` · ${r.races.map(k => RACE_FR[k] ?? k).join(', ')}` : ''}{r.min_rank != null ? ` · rang ${r.min_rank}+` : ''}</small></td>
         <td><button className="sm danger" title="Supprimer" onClick={() => del(r)}><Trash2 size={13} /></button></td>
       </tr>)}</tbody></table></div>}
   </section>;
