@@ -1011,3 +1011,5 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .rarities code{color:var(--mute);font-size:.82em}.rarities .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 
 .stkv{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin:8px 0}.stkv span{display:flex;flex-direction:column;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.05)}.stkv small{opacity:.7;font-size:11px}
+
+.gauges .chip.hdot{white-space:nowrap}.gauges .chip.hdot.harm{color:var(--hp);border-color:rgba(229,84,90,.45)}.gauges .chip.hdot.heal{color:var(--ok);border-color:rgba(95,208,138,.45)}

@@ -4,6 +4,8 @@ slug: spell-fx-ui
 status: done
 updated: 2026-12-04
 files:
+  - src/lib/dots.js
+  - src/components/TopBar.jsx
   - src/admin/SpellsTab.jsx
   - src/admin/SpellFx.jsx
   - src/admin/ItemsTab.jsx
@@ -13,6 +15,7 @@ symbols:
   - src/lib/spellFx.js:fxBody
   - src/lib/spellFx.js:fxSummary
 tests:
+  - test/dots.test.js
   - test/spellFx.test.js
 ---
 ## Purpose
@@ -20,6 +23,7 @@ Onglet admin « Sorts » : éditeur des effets du moteur de sorts et gestion des
 provenance et le résumé des effets de chaque sort lançable.
 
 ## Business rules
+- Barre du haut : une puce par effet par heure en cours (`dotChips`, lib/dots.js) — « −6/h · 1 h 40 » (rouge) ou « +5/h · 30 min » (vert), titre : sort, montant, temps restant. Classe `hdot` (`.dot` est déjà prise par la carte).
 - (2026-12-04) Sorts v2 : formulaire réduit (nom, description, rareté, plafond nombre / %, XP, énergie, énergie divine, délai) ; effets : cible, portée (0 = soi-même), rayon, touche, durée, dégâts et régénération (par heure avec une durée, + instantanés), caractéristiques (temporaires / définitives), invocation (rappelée après la durée) ; `Conditions` (ressources, objets, dégâts subis, caractéristiques perdues), réutilisé par les objets. `fxV2` relit les anciens effets.
 - Admin Sorts : champ « Délai avant de relancer (heures ; 0 = aucun) » → `cooldownH` (décimales permises, 0,25 en 0,25), relu depuis `cooldown_h`.
 - Case « Effets paramétrés » décochée → `effects = {}` (sort historique selon son genre).
