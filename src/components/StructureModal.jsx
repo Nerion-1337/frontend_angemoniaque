@@ -1,6 +1,6 @@
 // Fenêtre d'une structure (migrations 48-49, 53) : points de structure, régénération, réparation au prorata contre des ressources ; état d'activation, éléments d'activation (chacun sa durée ; un élément consommé peut
 // être payé plusieurs fois), conditions supplémentaires ; porte : portes en face, franchissement et choix de la porte d'arrivée.
-import { useEffect, useState } from 'react'; import Modal from './Modal'; import { api } from '../lib/api'; import { doorLines, activeLine } from '../lib/doors'; import StructureIcon from './StructureIcon.jsx'; import { fxSummary } from '../lib/spellFx.js'; import { RARITY_LABEL } from '../lib/rarities.js';
+import { leftLabel } from '../lib/dots.js'; import { Shield } from 'lucide-react'; import { useEffect, useState } from 'react'; import Modal from './Modal'; import { api } from '../lib/api'; import { doorLines, activeLine } from '../lib/doors'; import StructureIcon from './StructureIcon.jsx'; import { fxSummary } from '../lib/spellFx.js'; import { RARITY_LABEL } from '../lib/rarities.js';
 const SCOPE = { race: 'Ma race', guild: 'Ma guilde', race_guild: 'Ma race et ma guilde', self: 'Moi seul', all: 'Tout le monde' };
 export default function StructureModal({ id, me, close, done, toast }) {
   const [st, setSt] = useState(null), [times, setTimes] = useState({}), [choose, setChoose] = useState(null);
@@ -20,6 +20,8 @@ export default function StructureModal({ id, me, close, done, toast }) {
       {!st.door && (st.elements.length > 0 || st.conditions) && <p className="note">{activeLine(st)}</p>}
       {!st.invulnerable && st.hp_max > 0 && <div className="structhp"><span>Structure <b>{st.hp}</b> / {st.hp_max}{st.recovery > 0 && <small> · +{st.recovery}/h</small>}</span>
         <span className="cap-meter"><i style={{ '--p': (100 * st.hp) / st.hp_max }} /></span></div>}
+      {st.shields?.map((b, i) => <div key={i} className="structhp shieldhp"><span><Shield size={13} /> {b.name} <b>{b.energy}</b> / {b.energy_max}<small>{Number(b.regen_per_h) ? ` · +${b.regen_per_h}/h` : ' · sans régénération'} · {b.left_s == null ? 'sans fin' : `encore ${leftLabel(b.left_s)}`}</small></span>
+        <span className="cap-meter"><i style={{ '--p': (100 * b.energy) / Math.max(1, b.energy_max) }} /></span></div>)}
       <div className="kvs stkv">{[['Rareté', RARITY_LABEL[st.rarity] ?? st.rarity], ['Armure', st.armor], ['Armure magique', st.magic_armor], ['Zone', st.zone ? `${st.zone} case(s) autour` : 'sa case'],
         ...(st.peace_radius ? [['Zone de paix', `${st.peace_radius} case(s)`]] : []), ['Propriétaire', st.owner ?? '—'], ['Profite à', st.scope_label ?? '—']].map(([k, v]) => <span key={k}><small>{k}</small><b>{v}</b></span>)}</div>
       {st.repairable && st.hp >= st.hp_max && <p className="note">Reconstruction / réparation : {st.repair_options.map(o => o.cost.length ? o.cost.map(x => x.name).join(' + ') : 'gratuite').join(' ou ')}, au prorata des points manquants.</p>}

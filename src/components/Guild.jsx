@@ -38,6 +38,26 @@ const Post = ({ p }) => <article className={`fo-post${p.race ? ' raced' : ''}`} 
     <b style={{ color: RACE_COLOR[p.race] }}>{p.pseudo}</b>{p.game_rank_name && <RankBadge race={p.race} rank={p.game_rank} name={p.game_rank_name} />}{p.rank && <span className="prank">{p.rank}</span>}</span>
     <small>{new Date(p.created_at).toLocaleString('fr-FR')}</small></header>
   <div className="postbody" dangerouslySetInnerHTML={{ __html: fmt(p.body) }} /></article>;
+// Cartes au style du forum global (.fo-cat / .fo-topic) : icône, titre, description, droits en badges ; statistiques à droite.
+const agoFr = d => { if (!d) return ''; const m = Math.max(0, Math.round((Date.now() - new Date(d)) / 60000)); return m < 1 ? "à l'instant" : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : `il y a ${Math.round(m / 1440)} j`; };
+const RankBadges = ({ list, empty }) => <span className="fo-badges">{list?.length ? list.map(r => <i key={r} className="fo-badge">{r}</i>) : <i className="fo-badge lock">{empty}</i>}</span>;
+function FolderCard({ f, u }) {
+  const ts = f.topics ?? [], posts = ts.reduce((n, t) => n + (Number(t.posts) || 0), 0), last = ts.filter(t => t.last_at).sort((a, b) => new Date(b.last_at) - new Date(a.last_at))[0];
+  return <div className="fo-cat gfo"><MessageSquare size={22} className="fo-ico" />
+    <div className="fo-catmain"><b><span dangerouslySetInnerHTML={{ __html: fmt(f.name) }} />{u > 0 && <span className="unread">{u}</span>}</b>
+      {f.description && <small dangerouslySetInnerHTML={{ __html: fmt(f.description) }} />}<RankBadges list={f.visible_ranks} empty="Chef seulement" /></div>
+    <div className="fo-catstats"><span><b>{ts.length}</b> sujet{ts.length > 1 ? 's' : ''}</span><span><b>{posts}</b> message{posts > 1 ? 's' : ''}</span>
+      {last && <small className="fo-last"><span dangerouslySetInnerHTML={{ __html: fmt(last.title) }} /><br />{agoFr(last.last_at)}</small>}</div></div>;
+}
+function TopicCard({ x, un }) {
+  const rep = Math.max(0, (Number(x.posts) || 1) - 1);
+  return <div className="fo-topic gfo"><span className="fo-tflags">{un > 0 && <span className="unread">{un}</span>}</span>
+    <span className="fo-ttitle"><b dangerouslySetInnerHTML={{ __html: fmt(x.title) }} />
+      <small><span className="fo-author">{x.author && <img className="fo-av" alt="" loading="lazy" style={{ borderColor: RACE_COLOR[x.author_race] }} src={avatarUrl(x.author)} />}<b style={{ color: RACE_COLOR[x.author_race] }}>{x.author ?? '—'}</b></span> · {agoFr(x.created_at)}</small>
+      {x.description && <small className="fdesc" dangerouslySetInnerHTML={{ __html: fmt(x.description) }} />}
+      {(x.visible_ranks ?? []).length > 0 && <RankBadges list={x.visible_ranks} />}</span>
+    <span className="fo-tstat"><b>{rep}</b> réponse{rep > 1 ? 's' : ''}<small>{agoFr(x.last_at)}{x.last_author ? ` · ${x.last_author}` : ''}</small></span></div>;
+}
 function NewFolderModal({ g, me, run, load, onClose, onCreated }) {
   const noChef = g.ranks.filter(r => !r.is_leader), rights = g.me.leader || !!g.me.permissions.set_rights; // le Chef a toujours tous les droits : aucune case pour lui
   const [name, setName] = useState(''), [desc, setDesc] = useState(''), [fr, setFr] = useState(noChef.map(r => r.name)), [wr, setWr] = useState(noChef.map(r => r.name));
@@ -233,7 +253,7 @@ function Forum({ g, me, run, load }) {
           {editing && <FmtBar onFmt={fmEd.fmt} onColor={fmEd.color} />}
           <div className={'row2 sel' + (editing ? ' edit' : '')}>{editing
             ? <FmtField fm={fmEd} bar={false} inrow value={draft.title} onChange={v => setD({ title: v })} placeholder="Nom de la catégorie…" />
-            : <div className="selitem"><span><b dangerouslySetInnerHTML={{ __html: fmt(f.name) }} />{u > 0 && <span className="unread">{u}</span>}</span><small><Eye size={12} /> {f.visible_ranks.length ? f.visible_ranks.join(', ') : 'personne (hors Chef)'}</small></div>}
+            : <FolderCard f={f} u={u} />}
             <span className="row">{canCat && <span className="vstack">
               {editing && <button title="Annuler les changements" onClick={closeEdit}><X size={13} /></button>}
               <button title={editing ? 'Sauvegarder les modifications' : 'Éditer (titre, description, droits)'} onClick={() => pencil('f', f.id, f)}><Pencil size={13} /></button></span>}
@@ -241,8 +261,7 @@ function Forum({ g, me, run, load }) {
           {editing
             ? <><FmtField fm={fmEd} bar={false} inrow value={draft.desc} onChange={v => setD({ desc: v })} multiline placeholder="Description…" />
               {lead && <Perks g={g} kind="folders" value={draft} onChange={setDraft} />}</>
-            : <>{f.description && <div className="fsep">-----</div>}
-              {f.description && <small className="fdesc" dangerouslySetInnerHTML={{ __html: fmt(f.description) }} />}</>}
+            : null}
           {canCat && <Arrows i={i} len={fRowsP.length} onMove={(a, d) => persistF(moveRankRow(fIds, fIds.length, startF + a, d))} />}
         </div>;
       }} />
@@ -269,15 +288,13 @@ function Forum({ g, me, run, load }) {
           {editing && <FmtBar onFmt={fmEd.fmt} onColor={fmEd.color} />}
           <div className={'row2 sel' + (editing ? ' edit' : '')}>{editing
             ? <FmtField fm={fmEd} bar={false} inrow value={draft.title} onChange={v => setD({ title: v })} placeholder="Titre du sujet…" />
-            : <div className="selitem"><span><b dangerouslySetInnerHTML={{ __html: fmt(x.title) }} />{un > 0 && <span className="unread">{un}</span>}</span><small>par {x.author} · {(x.visible_ranks ?? []).length ? `voir : ${x.visible_ranks.join(', ')}` : 'lecture héritée'}</small></div>}
+            : <TopicCard x={x} un={un} />}
             <span className="row">{editable && <span className="vstack">
               {editing && <button title="Annuler les changements" onClick={closeEdit}><X size={13} /></button>}
               <button title={editing ? 'Sauvegarder les modifications' : 'Éditer (titre, description, droits)'} onClick={() => pencil('t', x.id, x, folder)}><Pencil size={13} /></button></span>}
               {can && <button title="Transférer vers une autre catégorie" onClick={() => setMove({ id: x.id, name: x.title, from: folder.id, to: null })}><MoveRight size={13} /></button>}
               {lead && <button title="Supprimer le sujet" className="delb" onClick={() => setCDel({ kind: 't', id: x.id, name: x.title })}><Trash2 size={13} /></button>}</span></div>
-          {editing ? TopicEditBlock()
-            : <>{x.description && <div className="fsep">-----</div>}
-              {x.description && <small className="fdesc" dangerouslySetInnerHTML={{ __html: fmt(x.description) }} />}</>}
+          {editing && TopicEditBlock()}
           {can && <Arrows i={i} len={tRowsP.length} onMove={(a, d) => persistT(moveRankRow(tIds, tIds.length, startT + a, d))} />}
         </div>;
       }} />

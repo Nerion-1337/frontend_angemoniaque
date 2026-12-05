@@ -75,7 +75,7 @@ export function CharSelect({ admin, mod }) {
   return <><Backdrop /><main className="stage"><div className="glass auth wide"><Logo />
     <Tabs tabs={[['chars', 'Personnages', Users], ['account', 'Mon compte', UserCog], ['game', 'Le jeu', BookOpen]]} value={tab} onChange={setTab} label="Compte" />
     {tab === 'chars' && <CharManager play={c => d(A.setChar(c.id))} />}
-    {tab === 'account' && <><AccountSettings /><Logout className="ghost logout" /></>}
+    {tab === 'account' && <><AccountSettings /><h4>Session</h4><Logout /></>}
     {tab === 'game' && <GameLinks mod={admin || mod}>{admin && <AdminLink />}</GameLinks>}
   </div></main></>;
 }

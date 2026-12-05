@@ -120,7 +120,7 @@ test('cartes forum : clic/hover toute la carte, croix sans xbtn, Chef sans optio
   expect(css).not.toContain('.row .xbtn');
   // Clic étendu à toute la carte (boutons/entrées exclus + garde justDrag) ; le titre n'est plus un <button>
   expect(src).toContain("closest('button,select,input,textarea,label,a')");
-  expect(src).toContain('<div className="selitem">');
+  expect(src).toContain('<div className="fo-cat gfo">'); expect(src).toContain('<div className="fo-topic gfo">');   // cartes du forum global (2026-12-04)
   expect(css).toContain('.fcard:hover{');
   // Le Chef (is_leader) n'offre aucune option (modales de création + matrice d'édition)
   expect(src.split('!r.is_leader').length - 1).toBeGreaterThanOrEqual(5);

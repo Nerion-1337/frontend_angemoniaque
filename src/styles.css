@@ -1032,7 +1032,11 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .gauges .chip.hshield{white-space:nowrap;color:#7fd3ff;border-color:rgba(127,211,255,.45)}
 /* Rubriques de l'espace public (histoire, forum, classement…) : même barre que celle du jeu en bas à droite (.dockbar) */
 .fo-tabbar{display:flex;flex-wrap:wrap;gap:8px;padding:6px;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);box-shadow:0 10px 28px rgba(0,0,0,.45)}
-.fo-nav .fo-tabbar button{min-height:44px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.05);border-color:transparent}
+.fo-nav .fo-tabbar button{min-height:44px;padding:0 12px;gap:0;border-radius:999px;background:rgba(255,255,255,.05);border-color:transparent;transition:padding .5s ease,gap .5s ease,background .5s ease,border-color .5s ease}
+/* icône seule ; le libellé s'ouvre au survol et reste sur l'onglet actif (comme .dock .dockbtn) */
+.fo-tabbar button span{display:inline-block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transform:translateX(-10px);transition:max-width .5s ease,opacity .5s ease,transform .5s ease}
+.fo-tabbar button:is(:hover,:focus-visible,.on){gap:6px;padding:0 16px}.fo-tabbar button:is(:hover,:focus-visible,.on) span{max-width:200px;opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.fo-nav .fo-tabbar button,.fo-tabbar button span{transition:none}}
 .fo-nav .fo-tabbar button.on{background:rgba(240,210,138,.2);border-color:var(--halo);color:var(--halo)}
 @media (max-width:700px){.fo-tabbar{border-radius:18px}}
 /* Forum de guilde (2026-12-04) : même langage que le forum global (cartes .fo-cat / .fo-topic, messages .fo-post) */
@@ -1044,3 +1048,9 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .forum .posts{align-items:stretch;gap:10px;margin-top:12px}
 .forum .fo-post .postbody{white-space:pre-wrap;line-height:1.5}
 .forum .fo-post header small{margin-left:auto;color:var(--mute)}
+/* Forum de guilde : cartes .fo-cat / .fo-topic du forum global dans les cartes déplaçables (.fcard) ; place réservée aux boutons */
+.forum .fcard{padding:10px 56px 10px 12px}.forum .fcard .row2.sel{display:block}
+.forum .fcard .row{top:6px;right:56px}.forum .gfo{margin:0;padding:4px 0;background:none;border:0;width:100%}
+.forum .gfo.fo-cat{grid-template-columns:auto 1fr auto}.forum .gfo .fo-catstats{padding-top:24px}.forum .gfo.fo-topic .fo-tstat{padding-top:24px}
+.forum .gfo .fo-av{width:27px;height:27px}.forum .gfo .unread{margin-left:6px}
+.shieldhp .cap-meter i{background:linear-gradient(90deg,#4aa8d8,#7fd3ff)}.shieldhp span svg{color:#7fd3ff;vertical-align:-2px}
