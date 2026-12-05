@@ -12,3 +12,6 @@ export function pathEnergy(from, to, { flying = false, aquatic = false, terrestr
   } return cost;
 }
 export const COLORS = { plain: 0x4a7a46, forest: 0x2d5a30, mountain: 0x77777f, shallow: 0x4aa0b0, deep: 0x1b3f7a, arid: 0xc9a86a, snow: 0xe6eef7, ether: 0x3a3548, volcano: 0xd9481f };
+/** Couleur d'une case sur la carte globale du monde : son TYPE seulement, dans tous les mondes (2026-12-05). La couleur de zone du
+ *  monde 2 (`ground`) révélerait ses ressources : elles ne se voient qu'avec la carte des ressources (mise en valeur). */
+export const worldMapColor = t => COLORS[t.kind] ?? 0x1b3f7a;

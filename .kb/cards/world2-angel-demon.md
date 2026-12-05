@@ -2,7 +2,7 @@
 title: Monde Anges & Démons (UI) : sol par zone, ressources visibles, eau teintée, légende
 slug: world2-angel-demon
 status: done
-updated: 2026-11-24
+updated: 2026-12-05
 files:
   - src/lib/world2.js
   - src/lib/resources2.js
@@ -22,6 +22,7 @@ tests:
 Rendu du monde 2 (Anges & Démons), copie exacte de la logique du back : ce qui est dessiné sur une case est ce qu'on y récolte.
 
 ## Business rules
+- (2026-12-05) Carte globale du monde (Panels WorldPanel) : chaque case est peinte par son TYPE (`worldMapColor` = COLORS[kind]) dans TOUS les mondes, légende « Types de case » comprise ; la couleur de zone (`ground`) n'y paraît jamais : elle révélerait les ressources. Les ressources ne se voient qu'avec la carte des ressources achetée (mise en valeur d'une ressource), comme au monde des Hommes. Le rendu 3D garde `ground` (champ de vision seulement).
 - La teinte du sol suit la zone (moyenne de la couleur `ground` des cases voisines), sinon la teinte du type de case.
 - L'apparence 3D d'une ressource vient de `RESOURCES2[].look` ; herbe, arbres isolés et roches suivent la zone ; la lave porte les cristaux de Cœur de magma.
 - Eau sombre côté démons, claire côté anges (recalculée à chaque déplacement).
