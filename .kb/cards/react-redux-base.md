@@ -2,7 +2,7 @@
 title: React + Redux base: store, app shell, API client, Vite config
 slug: react-redux-base
 status: done
-updated: 2026-11-24
+updated: 2026-12-05
 files:
   - src/main.jsx
   - src/store/index.js
@@ -24,6 +24,7 @@ Socle de la SPA : React 18 + Redux Toolkit, coquille `App.jsx` (connexion → ch
 unique, proxy `/api` vers le back.
 
 ## Business rules
+- Logo et icônes dans `public/` (copiés tels quels à la racine) : `logo.svg` (source, détaillé) et `logo-1024.png` ; onglet = `favicon.svg` (variante simplifiée, lisible en 16 px) + `favicon.ico` (16/32/48) ; `apple-touch-icon.png` 180 (fond plein, iOS arrondit lui-même) ; `site.webmanifest` → `icon-192/512.png` + `icon-maskable-512.png` (motif dans la zone sûre 80 %). Liens dans `index.html` ; `test/brandIcons.test.js` vérifie qu'ils existent.
 - Tout appel serveur passe par `lib/api.js` avec une URL RELATIVE `/api/...` (Nginx/Vite retirent le préfixe) ; jamais de `fetch` direct.
 - Le jeton est gardé dans `localStorage.token` et envoyé en `Authorization: Bearer` ; au démarrage, `/auth/me` restaure la session (rôle admin compris), un échec efface le jeton.
 - `api()` lève une erreur sur toute réponse non 2xx avec le message du back (affiché tel quel dans les toasts) ; pas de nouvelle tentative silencieuse.
