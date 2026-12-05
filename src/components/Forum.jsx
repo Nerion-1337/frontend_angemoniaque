@@ -1,7 +1,7 @@
 // Annonces, forum public et pages légales, accessibles depuis l'écran d'accueil (#forum, #legal/<clé>) avec ou sans compte.
 // Écrire exige un compte et les CGU en vigueur acceptées ; l'équipe (mod / admin) modère sur place (ForumMod.jsx pour les réglages).
 import { useEffect, useState } from 'react';
-import { Megaphone, MessagesSquare, Pin, Lock, EyeOff, Eye, ArrowLeft, Flag, Pencil, Trash2, Send, Shield, ScrollText, VolumeX, Home, LogIn, BookOpen, Trophy } from 'lucide-react';
+import { Megaphone, MessagesSquare, Pin, Lock, EyeOff, Eye, ArrowLeft, Flag, Pencil, Trash2, Send, Shield, ScrollText, VolumeX, Gamepad2, LogIn, BookOpen, Trophy } from 'lucide-react';
 import { api, hasToken } from '../lib/api'; import { forumRoute, accessBadges, ago, ROLE_LABEL } from '../lib/forum.js'; import Pager from './Pager';
 import { RankBadge } from './Identity.jsx'; import { RACE_COLOR } from '../lib/raceColors';
 import Backdrop from './Backdrop'; import ForumMod from './ForumMod'; import Story from './Story'; import { RankingTable, RankingTitle } from './Ranking';
@@ -21,8 +21,8 @@ const asChar = me => { const l = me?.characters ?? [], c = readAs(); return l.so
 function AsPicker({ me, onChange }) {
   const l = me?.characters ?? []; if (!me?.logged || !l.length) return null;
   const cur = asChar(me), set = v => { try { localStorage.setItem(AS_KEY, String(v)); } catch { /* stockage indisponible */ } onChange?.(v); };
-  return <label className="fo-as"><small>Écrire en tant que</small><select value={cur ?? ''} onChange={e => set(Number(e.target.value))} style={{ color: RACE_COLOR[l.find(x => x.id === cur)?.race] }}>
-    {l.map(x => <option key={x.id} value={x.id}>{x.pseudo}{x.id === me.lastCharacterId ? ' (dernier joué)' : ''}</option>)}</select></label>;
+  return <label className="fo-as"><small>Rédiger avec</small><select value={cur ?? ''} onChange={e => set(Number(e.target.value))} style={{ color: RACE_COLOR[l.find(x => x.id === cur)?.race] }}>
+    {l.map(x => <option key={x.id} value={x.id}>{x.pseudo}</option>)}</select></label>;
 }
 const Pages = ({ page, pages, to }) => <Pager page={page} pages={pages} onPage={p => go(to(p))} />;
 
@@ -123,7 +123,7 @@ export default function Forum({ hash }) {
       <button className={r.view === 'ranking' ? 'on' : ''} onClick={() => go('#classement')}aria-label="Classement" title="Classement"><Trophy size={18} /><span>Classement</span></button>
       <button className={r.view === 'legal' ? 'on' : ''} onClick={() => go('#legal/cgu')}aria-label="Informations légales" title="Informations légales"><ScrollText size={18} /><span>Informations légales</span></button>
       {me?.staff && <button className={r.view === 'mod' ? 'on' : ''} onClick={() => go('#forum/mod')}aria-label="Modération" title="Modération"><Shield size={18} /><span>Modération</span></button>}</div>
-      <span className="grow" /><AsPicker me={me} onChange={() => setMe({ ...me })} /><button onClick={() => go('')}>{hasToken() ? <><Home size={15} /> Retour au jeu</> : <><LogIn size={15} /> Connexion</>}</button></nav></header>
+      <span className="grow" /><AsPicker me={me} onChange={() => setMe({ ...me })} /><div className="fo-tabbar">{(([l, I]) => <button aria-label={l} title={l} onClick={() => go('')}><I size={18} /><span>{l}</span></button>)(hasToken() ? ['Retour au jeu', Gamepad2] : ['Connexion', LogIn])}</div></nav></header>
     <div className="fo-scroll">{r.view === 'home' && <Home_ />}{r.view === 'category' && <Category id={r.id} page={r.page} />}{r.view === 'topic' && <Topic id={r.id} page={r.page} />}
       {r.view === 'legal' && <Legal k={r.key} />}{r.view === 'story' && <Story />}{r.view === 'ranking' && <><RankingTitle /><RankingTable /></>}{r.view === 'mod' && (me?.staff ? <ForumMod me={me} /> : <p className="fo-muted">Réservé à l'équipe de modération.</p>)}</div>
     <footer className="fo-foot"><a href="#legal/cgu">CGU</a><a href="#legal/privacy">Confidentialité</a><a href="#legal/legal">Mentions légales</a><a href="#legal/rules">Règlement</a><a href="#legal/cookies">Cookies</a></footer>

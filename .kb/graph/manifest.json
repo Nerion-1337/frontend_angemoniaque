@@ -1,1243 +1,1243 @@
 {
   ".githooks/pre-commit": {
     "mtime": 1792431106.438446,
-    "seen": 1796435687.2268333,
+    "seen": 1796436051.7507732,
     "ast_hash": "b654b47f5164d1110e7e191fbd8a6402",
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
     "mtime": 1792431106.438446,
-    "seen": 1796435687.2268379,
+    "seen": 1796436051.7507794,
     "ast_hash": "23bf5c9130ce402575cabe8288228d98",
     "semantic_hash": ""
   },
   "package.json": {
     "mtime": 1792431106.442446,
-    "seen": 1796435687.2268395,
+    "seen": 1796436051.7507808,
     "ast_hash": "d27469f0470953a71633063399c3cd85",
     "semantic_hash": ""
   },
   "src/App.jsx": {
     "mtime": 1796424534.313179,
-    "seen": 1796435687.2268403,
+    "seen": 1796436051.750782,
     "ast_hash": "13c6e1df628ce299a3742d4753969706",
     "semantic_hash": ""
   },
   "src/admin/Appearance.jsx": {
     "mtime": 1796310619.978559,
-    "seen": 1796435687.2268407,
+    "seen": 1796436051.7507825,
     "ast_hash": "92ed3cba27d04fada576bd64f1144c9b",
     "semantic_hash": ""
   },
   "src/admin/BuildingExtras.jsx": {
     "mtime": 1796424606.517206,
-    "seen": 1796435687.226841,
+    "seen": 1796436051.750783,
     "ast_hash": "38ae615f71ec593a04b3254200643b5b",
     "semantic_hash": ""
   },
   "src/admin/CombatXp.jsx": {
     "mtime": 1795809487.0356987,
-    "seen": 1796435687.226842,
+    "seen": 1796436051.7507834,
     "ast_hash": "0174e38e5f79aac1876b2d4e30e2f12f",
     "semantic_hash": ""
   },
   "src/admin/Dashboard.jsx": {
     "mtime": 1795827345.6691897,
-    "seen": 1796435687.2268424,
+    "seen": 1796436051.750784,
     "ast_hash": "909ce78d01d947814cadd1d40bac9a08",
     "semantic_hash": ""
   },
   "src/admin/Divine.jsx": {
     "mtime": 1795477795.2702408,
-    "seen": 1796435687.2268429,
+    "seen": 1796436051.7507844,
     "ast_hash": "d60b81ceb95b0d295fab2fbeb6ffed6a",
     "semantic_hash": ""
   },
   "src/admin/EntityRules.jsx": {
     "mtime": 1795477606.2103684,
-    "seen": 1796435687.226843,
+    "seen": 1796436051.750785,
     "ast_hash": "e980601b2e40ece3e5e00ed245910483",
     "semantic_hash": ""
   },
   "src/admin/FaithTab.jsx": {
     "mtime": 1795733569.0353794,
-    "seen": 1796435687.2268436,
+    "seen": 1796436051.7507856,
     "ast_hash": "9881f821849cbdd257248a9de30c566b",
     "semantic_hash": ""
   },
   "src/admin/ItemsTab.jsx": {
     "mtime": 1796401291.800196,
-    "seen": 1796435687.226844,
+    "seen": 1796436051.750786,
     "ast_hash": "379f23b3ccba45a8978203d179a5e24e",
     "semantic_hash": ""
   },
   "src/admin/MiniMap.jsx": {
     "mtime": 1795477606.2103684,
-    "seen": 1796435687.2268448,
+    "seen": 1796436051.7507865,
     "ast_hash": "fa55dddcb133571d6ee8730f87be6564",
     "semantic_hash": ""
   },
   "src/admin/MonsterDetails.jsx": {
     "mtime": 1796419737.0547554,
-    "seen": 1796435687.2268453,
+    "seen": 1796436051.750787,
     "ast_hash": "b79cfeb8412c78c26cc127a48b1914a1",
     "semantic_hash": ""
   },
   "src/admin/MonsterParts.jsx": {
     "mtime": 1796424606.517206,
-    "seen": 1796435687.2268457,
+    "seen": 1796436051.7507875,
     "ast_hash": "1f81b4b2cf609842c4121fa189a9abce",
     "semantic_hash": ""
   },
   "src/admin/PactTab.jsx": {
     "mtime": 1795827332.5971773,
-    "seen": 1796435687.226846,
+    "seen": 1796436051.7507882,
     "ast_hash": "7d3890df17d1235b5a2795e038568f07",
     "semantic_hash": ""
   },
   "src/admin/Pick.jsx": {
     "mtime": 1796216601.1382139,
-    "seen": 1796435687.2268467,
+    "seen": 1796436051.7507887,
     "ast_hash": "f4061e18f18fef2a95e62d2ed0824510",
     "semantic_hash": ""
   },
   "src/admin/PlayerWealth.jsx": {
     "mtime": 1796336605.0061631,
-    "seen": 1796435687.226847,
+    "seen": 1796436051.7507894,
     "ast_hash": "f10b4668a11c26739cb7d0455a09847e",
     "semantic_hash": ""
   },
   "src/admin/PlayersTab.jsx": {
     "mtime": 1796336611.1621678,
-    "seen": 1796435687.2268484,
+    "seen": 1796436051.7507899,
     "ast_hash": "bc48102bc8500ceb320958a7e131cc20",
     "semantic_hash": ""
   },
   "src/admin/Races.jsx": {
     "mtime": 1796410449.3434803,
-    "seen": 1796435687.226849,
+    "seen": 1796436051.7507904,
     "ast_hash": "46cff71334b706335247817987e83080",
     "semantic_hash": ""
   },
   "src/admin/RankReq.jsx": {
     "mtime": 1795685745.782958,
-    "seen": 1796435687.2268496,
+    "seen": 1796436051.7507908,
     "ast_hash": "af2f3953aa9b7327617cf51e3eb9931a",
     "semantic_hash": ""
   },
   "src/admin/Rarities.jsx": {
     "mtime": 1796300105.7577484,
-    "seen": 1796435687.2268498,
+    "seen": 1796436051.7507913,
     "ast_hash": "3720fbd740c85721557164bad77e464a",
     "semantic_hash": ""
   },
   "src/admin/ResourceMap.jsx": {
     "mtime": 1795633356.932678,
-    "seen": 1796435687.2268505,
+    "seen": 1796436051.7507923,
     "ast_hash": "a41f4ecf3006048657ed9149294c65ec",
     "semantic_hash": ""
   },
   "src/admin/ResourcesTab.jsx": {
     "mtime": 1795876731.851347,
-    "seen": 1796435687.226851,
+    "seen": 1796436051.7507927,
     "ast_hash": "c6d062330f70cf756e9231d129867dc3",
     "semantic_hash": ""
   },
   "src/admin/RulesTab.jsx": {
     "mtime": 1796401325.1482594,
-    "seen": 1796435687.2268517,
+    "seen": 1796436051.7507932,
     "ast_hash": "35927a8062fe9de5cd52ba4e69a2bf54",
     "semantic_hash": ""
   },
   "src/admin/ScrollsTab.jsx": {
     "mtime": 1796401325.1482594,
-    "seen": 1796435687.2268522,
+    "seen": 1796436051.7507937,
     "ast_hash": "c8b1ac4de14c67745eed5e8816f497a0",
     "semantic_hash": ""
   },
   "src/admin/SpellFx.jsx": {
     "mtime": 1796410449.3434803,
-    "seen": 1796435687.2268527,
+    "seen": 1796436051.7507942,
     "ast_hash": "870008d80b7a7e4c3657095eafa564f1",
     "semantic_hash": ""
   },
   "src/admin/SpellsTab.jsx": {
     "mtime": 1796401273.0761602,
-    "seen": 1796435687.226853,
+    "seen": 1796436051.7507946,
     "ast_hash": "8145f0d3cb28bfd764596ea925dee883",
     "semantic_hash": ""
   },
   "src/admin/StartKit.jsx": {
     "mtime": 1795710573.9862752,
-    "seen": 1796435687.2268534,
+    "seen": 1796436051.7507954,
     "ast_hash": "5f65c1b5d45b091f413710abaedd26ce",
     "semantic_hash": ""
   },
   "src/admin/StatCostsTab.jsx": {
     "mtime": 1795778425.2909615,
-    "seen": 1796435687.2268538,
+    "seen": 1796436051.7507958,
     "ast_hash": "6b29175a665e54b758465d3f8f927f94",
     "semantic_hash": ""
   },
   "src/admin/StructureLook.jsx": {
     "mtime": 1796310637.0985837,
-    "seen": 1796435687.2268543,
+    "seen": 1796436051.7507968,
     "ast_hash": "c3681e313e0a0a79252b6f1affdc48bb",
     "semantic_hash": ""
   },
   "src/admin/StructuresTab.jsx": {
     "mtime": 1796424609.3892071,
-    "seen": 1796435687.2268546,
+    "seen": 1796436051.7507977,
     "ast_hash": "59feeb9532890476c37040141b866818",
     "semantic_hash": ""
   },
   "src/admin/TilesTab.jsx": {
     "mtime": 1795710610.9943063,
-    "seen": 1796435687.2268553,
+    "seen": 1796436051.750799,
     "ast_hash": "839e2108ea5191ee4eddbda173c3e048",
     "semantic_hash": ""
   },
   "src/admin/XpRank.jsx": {
     "mtime": 1795646635.845938,
-    "seen": 1796435687.2268555,
+    "seen": 1796436051.7507992,
     "ast_hash": "e7935f09ca606a84612d8cbd7aaf38c4",
     "semantic_hash": ""
   },
   "src/admin/building.js": {
     "mtime": 1796401325.1482594,
-    "seen": 1796435687.226856,
+    "seen": 1796436051.7508,
     "ast_hash": "90ee2c8c1fdb1fe36e06db57240137dc",
     "semantic_hash": ""
   },
   "src/admin/combatXp.js": {
     "mtime": 1795809487.0356987,
-    "seen": 1796435687.2268565,
+    "seen": 1796436051.7508001,
     "ast_hash": "8fff6db27228ae98cb35846d9f476deb",
     "semantic_hash": ""
   },
   "src/admin/deposits.js": {
     "mtime": 1795622209.7561903,
-    "seen": 1796435687.226857,
+    "seen": 1796436051.7508006,
     "ast_hash": "df0879f39c6330220deb481f78213cc3",
     "semantic_hash": ""
   },
   "src/admin/divine.js": {
     "mtime": 1796401291.800196,
-    "seen": 1796435687.2268572,
+    "seen": 1796436051.750801,
     "ast_hash": "eac2146822531159bf744afbe25cb24d",
     "semantic_hash": ""
   },
   "src/admin/entityFields.js": {
     "mtime": 1796419737.0547554,
-    "seen": 1796435687.2268577,
+    "seen": 1796436051.7508016,
     "ast_hash": "a244d73c147bfcb98d29f2023f771e73",
     "semantic_hash": ""
   },
   "src/admin/faithPact.js": {
     "mtime": 1795778208.0312133,
-    "seen": 1796435687.2268581,
+    "seen": 1796436051.7508025,
     "ast_hash": "90a6493402c2c455258bd06a99ede8a9",
     "semantic_hash": ""
   },
   "src/admin/index.jsx": {
     "mtime": 1796216676.270357,
-    "seen": 1796435687.2268589,
+    "seen": 1796436051.7508035,
     "ast_hash": "e84cd16e3969746284005b35103a8be3",
     "semantic_hash": ""
   },
   "src/admin/monsterDetails.js": {
     "mtime": 1796419737.0547554,
-    "seen": 1796435687.2268593,
+    "seen": 1796436051.750804,
     "ast_hash": "b1a9c64ee67e96d57a75a8af9aa1ac39",
     "semantic_hash": ""
   },
   "src/admin/navOrder.js": {
     "mtime": 1796216665.0103362,
-    "seen": 1796435687.2268596,
+    "seen": 1796436051.7508044,
     "ast_hash": "605133b4ebf254ade7719d416c5633ac",
     "semantic_hash": ""
   },
   "src/admin/players.js": {
     "mtime": 1796336583.218146,
-    "seen": 1796435687.2268612,
+    "seen": 1796436051.7508068,
     "ast_hash": "c12346c8b06702bb4e1b8dae6f7e9f60",
     "semantic_hash": ""
   },
   "src/admin/raceRules.jsx": {
     "mtime": 1795533285.058515,
-    "seen": 1796435687.2268617,
+    "seen": 1796436051.750807,
     "ast_hash": "dbaa5788b345e082cce8f5142e4cbcf0",
     "semantic_hash": ""
   },
   "src/admin/rankReq.js": {
     "mtime": 1795685637.7909317,
-    "seen": 1796435687.2268624,
+    "seen": 1796436051.7508075,
     "ast_hash": "1d26a564015402a3b14e776070529cbf",
     "semantic_hash": ""
   },
   "src/admin/raritiesEdit.js": {
     "mtime": 1796300105.7577484,
-    "seen": 1796435687.2268627,
+    "seen": 1796436051.7508082,
     "ast_hash": "1201c0420e4d9c40d808d28453ca4416",
     "semantic_hash": ""
   },
   "src/admin/rarity.js": {
     "mtime": 1796300105.7617483,
-    "seen": 1796435687.2268631,
+    "seen": 1796436051.7508087,
     "ast_hash": "b73c67e6bf289622071d53ef2c14ec1b",
     "semantic_hash": ""
   },
   "src/admin/rules.js": {
     "mtime": 1796401325.1482594,
-    "seen": 1796435687.2268636,
+    "seen": 1796436051.7508094,
     "ast_hash": "301880273a2a2954030502c6bf44fa87",
     "semantic_hash": ""
   },
   "src/admin/scrolls.js": {
     "mtime": 1796401325.1482594,
-    "seen": 1796435687.2268639,
+    "seen": 1796436051.7508104,
     "ast_hash": "024a3f5b2ef29958beb8161e5a69d331",
     "semantic_hash": ""
   },
   "src/admin/shop.jsx": {
     "mtime": 1795561658.947597,
-    "seen": 1796435687.2268643,
+    "seen": 1796436051.7508109,
     "ast_hash": "8bed74cbb0fdf275d609cc360bf395b3",
     "semantic_hash": ""
   },
   "src/admin/startKit.js": {
     "mtime": 1795710584.1702838,
-    "seen": 1796435687.2268646,
+    "seen": 1796436051.7508113,
     "ast_hash": "f85a9597784cd10ecd1be68dcba7b416",
     "semantic_hash": ""
   },
   "src/admin/statCosts.js": {
     "mtime": 1795802872.5989878,
-    "seen": 1796435687.226865,
+    "seen": 1796436051.7508116,
     "ast_hash": "d60e0eebc5346ec0911a2901ea84fc03",
     "semantic_hash": ""
   },
   "src/admin/tiles.js": {
     "mtime": 1795685637.7909317,
-    "seen": 1796435687.2268658,
+    "seen": 1796436051.750812,
     "ast_hash": "f82666debc46aec111f4029d6b9ca9b1",
     "semantic_hash": ""
   },
   "src/admin/ui.jsx": {
     "mtime": 1795477606.2143683,
-    "seen": 1796435687.226866,
+    "seen": 1796436051.7508125,
     "ast_hash": "d777d460f23c0e214ff24e42b1a2290f",
     "semantic_hash": ""
   },
   "src/admin/xpRank.js": {
     "mtime": 1795646626.9459355,
-    "seen": 1796435687.2268665,
+    "seen": 1796436051.7508132,
     "ast_hash": "600f5671f8ef9557d83bdf8c39162bf5",
     "semantic_hash": ""
   },
   "src/components/Account.jsx": {
     "mtime": 1796424531.6731782,
-    "seen": 1796435687.226867,
+    "seen": 1796436051.7508137,
     "ast_hash": "fa4b195fae842f1bd5b3f52c3bcabb4b",
     "semantic_hash": ""
   },
   "src/components/AccountSettings.jsx": {
     "mtime": 1796213754.7950792,
-    "seen": 1796435687.2268672,
+    "seen": 1796436051.7508144,
     "ast_hash": "30814a8ccc4234623468371adf110f8f",
     "semantic_hash": ""
   },
   "src/components/Backdrop.jsx": {
     "mtime": 1792431106.442446,
-    "seen": 1796435687.2268677,
+    "seen": 1796436051.750815,
     "ast_hash": "efbf1dc6f47626179ffd3b75433ccad3",
     "semantic_hash": ""
   },
   "src/components/BugReport.jsx": {
     "mtime": 1796219779.83464,
-    "seen": 1796435687.226868,
+    "seen": 1796436051.7508152,
     "ast_hash": "df697a5e05d57dc81e96caccf761f451",
     "semantic_hash": ""
   },
   "src/components/BugThread.jsx": {
     "mtime": 1796219757.8026109,
-    "seen": 1796435687.2268684,
+    "seen": 1796436051.7508156,
     "ast_hash": "b1d98de36e568917fe69b326d1b57531",
     "semantic_hash": ""
   },
   "src/components/Capital.jsx": {
     "mtime": 1796424748.9772623,
-    "seen": 1796435687.2268686,
+    "seen": 1796436051.7508166,
     "ast_hash": "ee3dbbf28ddc5ca3dfc749ddf8bdd162",
     "semantic_hash": ""
   },
   "src/components/CharCard.jsx": {
     "mtime": 1796296591.4142654,
-    "seen": 1796435687.2268693,
+    "seen": 1796436051.750817,
     "ast_hash": "fe223163c918cf2038f5a7a9b883afdb",
     "semantic_hash": ""
   },
   "src/components/CharManager.jsx": {
     "mtime": 1796296591.4142654,
-    "seen": 1796435687.2268698,
+    "seen": 1796436051.7508183,
     "ast_hash": "430f7ada7344051bbb507fd1ea3966ab",
     "semantic_hash": ""
   },
   "src/components/ChatDock.jsx": {
     "mtime": 1796244945.947823,
-    "seen": 1796435687.2268703,
+    "seen": 1796436051.7508187,
     "ast_hash": "7cc35335676fdec06e456ecc7e506184",
     "semantic_hash": ""
   },
   "src/components/ChestGold.jsx": {
     "mtime": 1795991959.042023,
-    "seen": 1796435687.2268705,
+    "seen": 1796436051.7508194,
     "ast_hash": "0df1f70c31d1bdc01f6009769d8d9dc4",
     "semantic_hash": ""
   },
   "src/components/Compass.jsx": {
     "mtime": 1792614502.8330681,
-    "seen": 1796435687.226871,
+    "seen": 1796436051.7508202,
     "ast_hash": "b316f965c583020702901c92b1a68712",
     "semantic_hash": ""
   },
   "src/components/Confirm.jsx": {
     "mtime": 1792513908.353859,
-    "seen": 1796435687.2268713,
+    "seen": 1796436051.7508209,
     "ast_hash": "c1d85dad98f82afba064c6aece5b76b3",
     "semantic_hash": ""
   },
   "src/components/CreatureIcon.jsx": {
     "mtime": 1795653455.6683877,
-    "seen": 1796435687.2268717,
+    "seen": 1796436051.7508214,
     "ast_hash": "f6a52fbeea8e54b0492c05d843b2709b",
     "semantic_hash": ""
   },
   "src/components/Forum.jsx": {
-    "mtime": 1796435074.3305871,
-    "seen": 1796435687.2268722,
-    "ast_hash": "d343c65b9b7e7a2eeeca9947c92007b1",
+    "mtime": 1796435973.3514495,
+    "seen": 1796436051.7508216,
+    "ast_hash": "1955b377153a90acb4913216e2ad6522",
     "semantic_hash": ""
   },
   "src/components/ForumMod.jsx": {
     "mtime": 1796219800.1626668,
-    "seen": 1796435687.2268727,
+    "seen": 1796436051.750822,
     "ast_hash": "ebbbaab4c20a0fb5a7291d9da3033661",
     "semantic_hash": ""
   },
   "src/components/GameCanvas.jsx": {
     "mtime": 1796224098.1019208,
-    "seen": 1796435687.2268732,
+    "seen": 1796436051.7508233,
     "ast_hash": "f38051ef63da5fd56f61a1f9fed63dff",
     "semantic_hash": ""
   },
   "src/components/GameLinks.jsx": {
     "mtime": 1796424531.669178,
-    "seen": 1796435687.2268736,
+    "seen": 1796436051.7508235,
     "ast_hash": "219fc04612d085c1c3fa3230a9cf8e84",
     "semantic_hash": ""
   },
   "src/components/Guild.jsx": {
     "mtime": 1796435114.902599,
-    "seen": 1796435687.2268739,
+    "seen": 1796436051.7508242,
     "ast_hash": "4cbb486e962c4b968ee92bcf35f640d3",
     "semantic_hash": ""
   },
   "src/components/GuildName.jsx": {
     "mtime": 1796296591.4142654,
-    "seen": 1796435687.2268744,
+    "seen": 1796436051.7508247,
     "ast_hash": "3339c9a2e696a38e79d279cb0c27d9e6",
     "semantic_hash": ""
   },
   "src/components/Identity.jsx": {
     "mtime": 1796419828.57883,
-    "seen": 1796435687.2268748,
+    "seen": 1796436051.7508252,
     "ast_hash": "0dd619b27c0467957bebeb1eee87ae0c",
     "semantic_hash": ""
   },
   "src/components/Info.jsx": {
     "mtime": 1792431106.442446,
-    "seen": 1796435687.2268753,
+    "seen": 1796436051.7508256,
     "ast_hash": "298c3a86180351467bc44cfa46ec39fb",
     "semantic_hash": ""
   },
   "src/components/ItemFilters.jsx": {
     "mtime": 1796293977.5757918,
-    "seen": 1796435687.226876,
+    "seen": 1796436051.750827,
     "ast_hash": "098b96872b98e510e0d533ca8de8c135",
     "semantic_hash": ""
   },
   "src/components/Location.jsx": {
     "mtime": 1795650304.77063,
-    "seen": 1796435687.2268763,
+    "seen": 1796436051.750828,
     "ast_hash": "9e02021c132d56e07c6a9882e44c2c78",
     "semantic_hash": ""
   },
   "src/components/Login.jsx": {
     "mtime": 1796435080.5105891,
-    "seen": 1796435687.2268772,
+    "seen": 1796436051.7508285,
     "ast_hash": "121f13a9f83c437220d0a301193f4dc0",
     "semantic_hash": ""
   },
   "src/components/MapLegend.jsx": {
     "mtime": 1796248127.810895,
-    "seen": 1796435687.2268777,
+    "seen": 1796436051.750829,
     "ast_hash": "8f561832d82c0218815fb5d6ea41112e",
     "semantic_hash": ""
   },
   "src/components/Modal.jsx": {
     "mtime": 1792431106.442446,
-    "seen": 1796435687.2268782,
+    "seen": 1796436051.75083,
     "ast_hash": "682933851bbaf79ed74428b6a63d7a59",
     "semantic_hash": ""
   },
   "src/components/Pager.jsx": {
     "mtime": 1796217039.9469302,
-    "seen": 1796435687.2268786,
+    "seen": 1796436051.7508304,
     "ast_hash": "be585fc234de461c189738504066bfa3",
     "semantic_hash": ""
   },
   "src/components/Panels.jsx": {
     "mtime": 1796435594.5067568,
-    "seen": 1796435687.2268791,
+    "seen": 1796436051.750831,
     "ast_hash": "4c54b9c4e4f7b7d0dc4110deb4e4b003",
     "semantic_hash": ""
   },
   "src/components/Ranking.jsx": {
     "mtime": 1796413526.5982747,
-    "seen": 1796435687.2268796,
+    "seen": 1796436051.7508318,
     "ast_hash": "87a451124dff793623734d036a394def",
     "semantic_hash": ""
   },
   "src/components/Rarity.jsx": {
     "mtime": 1796300105.7577484,
-    "seen": 1796435687.22688,
+    "seen": 1796436051.7508578,
     "ast_hash": "e259974d056f42a93c284e0a99c92307",
     "semantic_hash": ""
   },
   "src/components/SidePanel.jsx": {
     "mtime": 1796419992.122962,
-    "seen": 1796435687.2268815,
+    "seen": 1796436051.7508616,
     "ast_hash": "788b9f36f28e0f41f6c7e3a0867d54ad",
     "semantic_hash": ""
   },
   "src/components/Story.jsx": {
     "mtime": 1796296591.4142654,
-    "seen": 1796435687.226882,
+    "seen": 1796436051.7508624,
     "ast_hash": "a04d49737d56da45d032685138222a9f",
     "semantic_hash": ""
   },
   "src/components/StructureIcon.jsx": {
     "mtime": 1796310625.5465672,
-    "seen": 1796435687.2268825,
+    "seen": 1796436051.750863,
     "ast_hash": "da00c4902eaf50ae9154a80393b4102d",
     "semantic_hash": ""
   },
   "src/components/StructureModal.jsx": {
     "mtime": 1796435145.8626084,
-    "seen": 1796435687.2268832,
+    "seen": 1796436051.7508638,
     "ast_hash": "b90742740ea68128d58ed2908bca08c1",
     "semantic_hash": ""
   },
   "src/components/SummonGear.jsx": {
     "mtime": 1796378368.5976,
-    "seen": 1796435687.2268836,
+    "seen": 1796436051.7508643,
     "ast_hash": "54aec5186a3d86659e06a3301c840f6a",
     "semantic_hash": ""
   },
   "src/components/Tabs.jsx": {
     "mtime": 1795625182.070171,
-    "seen": 1796435687.2268841,
+    "seen": 1796436051.750866,
     "ast_hash": "cf175a3fd1dd2070ded91c786f79e527",
     "semantic_hash": ""
   },
   "src/components/TileCard.jsx": {
     "mtime": 1796424748.9772623,
-    "seen": 1796435687.2268846,
+    "seen": 1796436051.750867,
     "ast_hash": "200fd16074d1769e7a42f80dc6794628",
     "semantic_hash": ""
   },
   "src/components/TopBar.jsx": {
     "mtime": 1796424448.0491486,
-    "seen": 1796435687.226885,
+    "seen": 1796436051.7508676,
     "ast_hash": "38ab199724bab0a525f2d32b9fab995f",
     "semantic_hash": ""
   },
   "src/components/fmtbar.jsx": {
     "mtime": 1792576581.5902824,
-    "seen": 1796435687.2268856,
+    "seen": 1796436051.7508686,
     "ast_hash": "f4f1b9d217471540c39ed08b4f7716c7",
     "semantic_hash": ""
   },
   "src/lib/angelDemonMap.js": {
     "mtime": 1793662511.7477646,
-    "seen": 1796435687.226886,
+    "seen": 1796436051.750869,
     "ast_hash": "6b588f6711c45101401acbdfc979345b",
     "semantic_hash": ""
   },
   "src/lib/api.js": {
     "mtime": 1796220252.2392426,
-    "seen": 1796435687.2268865,
+    "seen": 1796436051.7508698,
     "ast_hash": "c8c9c56d639cdef9bda3e9d4b30a6835",
     "semantic_hash": ""
   },
   "src/lib/cellSpells.js": {
     "mtime": 1796424485.7291617,
-    "seen": 1796435687.226887,
+    "seen": 1796436051.7508707,
     "ast_hash": "2d3e7f413688af8561acd206ec051831",
     "semantic_hash": ""
   },
   "src/lib/chat.js": {
     "mtime": 1795613520.0479534,
-    "seen": 1796435687.2268875,
+    "seen": 1796436051.7508712,
     "ast_hash": "71f10f6aa69b93f724871c91b5f3ffe1",
     "semantic_hash": ""
   },
   "src/lib/chestGold.js": {
     "mtime": 1795991940.6340346,
-    "seen": 1796435687.226888,
+    "seen": 1796436051.750872,
     "ast_hash": "aa5942997cb28af98f0a91e03e0d66c2",
     "semantic_hash": ""
   },
   "src/lib/compressImage.js": {
     "mtime": 1796219741.334589,
-    "seen": 1796435687.2268882,
+    "seen": 1796436051.7508726,
     "ast_hash": "7ee1c9d34161c1fee87cc5d5c9fa4268",
     "semantic_hash": ""
   },
   "src/lib/creatureCatalog.js": {
     "mtime": 1795653455.6683877,
-    "seen": 1796435687.226889,
+    "seen": 1796436051.7508736,
     "ast_hash": "d2e2363816b76f5577b23bdc6e433c74",
     "semantic_hash": ""
   },
   "src/lib/creatureIcons.js": {
     "mtime": 1795653440.352383,
-    "seen": 1796435687.2268891,
+    "seen": 1796436051.7508745,
     "ast_hash": "32be1ef49a2cea7dfbe1d9409c7ddf5d",
     "semantic_hash": ""
   },
   "src/lib/doors.js": {
     "mtime": 1795869001.4540064,
-    "seen": 1796435687.22689,
+    "seen": 1796436051.7508752,
     "ast_hash": "8d6f7976f21d2ad276c51aa71d79145e",
     "semantic_hash": ""
   },
   "src/lib/dots.js": {
     "mtime": 1796424448.0491486,
-    "seen": 1796435687.2268903,
+    "seen": 1796436051.7508757,
     "ast_hash": "07508f5a54105b3e569a7ce71363d641",
     "semantic_hash": ""
   },
   "src/lib/drag.js": {
     "mtime": 1792491796.6216385,
-    "seen": 1796435687.2268908,
+    "seen": 1796436051.7508762,
     "ast_hash": "02486e62f16c13e60aceaa337d057e1f",
     "semantic_hash": ""
   },
   "src/lib/energy.js": {
     "mtime": 1796435590.6387556,
-    "seen": 1796435687.2268913,
+    "seen": 1796436051.7508767,
     "ast_hash": "ad97bb728e68b6f4539c39cfb6865464",
     "semantic_hash": ""
   },
   "src/lib/equipment.js": {
     "mtime": 1795633508.71671,
-    "seen": 1796435687.2268918,
+    "seen": 1796436051.7508771,
     "ast_hash": "09b2158f80f49d6d14ce98df7a05a9d3",
     "semantic_hash": ""
   },
   "src/lib/fmt.js": {
     "mtime": 1792513826.685445,
-    "seen": 1796435687.2268922,
+    "seen": 1796436051.7508776,
     "ast_hash": "0c024ee0c8b194d42c2778dd718a5124",
     "semantic_hash": ""
   },
   "src/lib/forum.js": {
     "mtime": 1796216601.1382139,
-    "seen": 1796435687.226893,
+    "seen": 1796436051.750878,
     "ast_hash": "aed0ab887a36bad01ef6522eae23033e",
     "semantic_hash": ""
   },
   "src/lib/guild.js": {
     "mtime": 1796425023.0133789,
-    "seen": 1796435687.2268937,
+    "seen": 1796436051.7508788,
     "ast_hash": "030c5bb18f2c053e515a13652bb2c704",
     "semantic_hash": ""
   },
   "src/lib/hooks.js": {
     "mtime": 1795778995.5504434,
-    "seen": 1796435687.226894,
+    "seen": 1796436051.7508793,
     "ast_hash": "f9d4137128138f35ad5d3de3041f21e9",
     "semantic_hash": ""
   },
   "src/lib/hourly.js": {
     "mtime": 1796419988.390959,
-    "seen": 1796435687.2268944,
+    "seen": 1796436051.7508798,
     "ast_hash": "f3b65dc0ed601b9a72bf5650dfec96fe",
     "semantic_hash": ""
   },
   "src/lib/humanMap.js": {
     "mtime": 1792614502.837068,
-    "seen": 1796435687.2268949,
+    "seen": 1796436051.7508802,
     "ast_hash": "4879322571eb0c192a1b8e753c44fefa",
     "semantic_hash": ""
   },
   "src/lib/levels.js": {
     "mtime": 1795631064.6764054,
-    "seen": 1796435687.2268953,
+    "seen": 1796436051.7508807,
     "ast_hash": "c64a89c5b775564f6cc03288a0886ca0",
     "semantic_hash": ""
   },
   "src/lib/password.js": {
     "mtime": 1795655991.8650422,
-    "seen": 1796435687.2268958,
+    "seen": 1796436051.7508812,
     "ast_hash": "7c36ceb367186f71b061414d4b8b2b7f",
     "semantic_hash": ""
   },
   "src/lib/peace.js": {
     "mtime": 1795876672.9912498,
-    "seen": 1796435687.226896,
+    "seen": 1796436051.750882,
     "ast_hash": "5fa393c87ed1f83c5e41e696cda7aaf4",
     "semantic_hash": ""
   },
   "src/lib/perf.js": {
     "mtime": 1796223706.9613104,
-    "seen": 1796435687.2268965,
+    "seen": 1796436051.7508824,
     "ast_hash": "1fc31e967d701b748eef0b0151b14a3d",
     "semantic_hash": ""
   },
   "src/lib/postAuth.js": {
     "mtime": 1795198147.4766057,
-    "seen": 1796435687.2268977,
+    "seen": 1796436051.7508829,
     "ast_hash": "1586f65c5a329e721539266f8144d306",
     "semantic_hash": ""
   },
   "src/lib/pow.js": {
     "mtime": 1795655991.8650422,
-    "seen": 1796435687.2268982,
+    "seen": 1796436051.7508833,
     "ast_hash": "fc198052ecb46f0576246bedcbe4540a",
     "semantic_hash": ""
   },
   "src/lib/raceColors.js": {
     "mtime": 1796296604.0822728,
-    "seen": 1796435687.2268987,
+    "seen": 1796436051.7508838,
     "ast_hash": "91f8418d4b7d70a5886616945688a605",
     "semantic_hash": ""
   },
   "src/lib/rankingQuery.js": {
     "mtime": 1796253634.5317695,
-    "seen": 1796435687.2268991,
+    "seen": 1796436051.7508845,
     "ast_hash": "f4752b33e576954c134ff76e49d249e1",
     "semantic_hash": ""
   },
   "src/lib/rarities.js": {
     "mtime": 1796300105.7577484,
-    "seen": 1796435687.2268994,
+    "seen": 1796436051.750885,
     "ast_hash": "0e0f743104d7a993ecebd9d098a46c26",
     "semantic_hash": ""
   },
   "src/lib/relief.js": {
     "mtime": 1793662511.7477646,
-    "seen": 1796435687.2269006,
+    "seen": 1796436051.7508857,
     "ast_hash": "076d8f1c5a86ab3332376d378e5a5981",
     "semantic_hash": ""
   },
   "src/lib/resources.js": {
     "mtime": 1792614502.837068,
-    "seen": 1796435687.226901,
+    "seen": 1796436051.7508862,
     "ast_hash": "8b2164ad79e237deffbf4df43c1b3835",
     "semantic_hash": ""
   },
   "src/lib/resources2.js": {
     "mtime": 1793662511.7477646,
-    "seen": 1796435687.2269015,
+    "seen": 1796436051.7508867,
     "ast_hash": "39d35c66ffd0840a9d5a198b6ff7ce3d",
     "semantic_hash": ""
   },
   "src/lib/resources3.js": {
     "mtime": 1795633333.4606729,
-    "seen": 1796435687.2269018,
+    "seen": 1796436051.7508872,
     "ast_hash": "f99b973623de4a4b4f1a506ce95ce2d7",
     "semantic_hash": ""
   },
   "src/lib/shopFilter.js": {
     "mtime": 1796300105.7577484,
-    "seen": 1796435687.2269022,
+    "seen": 1796436051.7508876,
     "ast_hash": "dea067622a8f1939ec0b7e7ff4188202",
     "semantic_hash": ""
   },
   "src/lib/spellFx.js": {
     "mtime": 1796410449.3394804,
-    "seen": 1796435687.2269027,
+    "seen": 1796436051.750888,
     "ast_hash": "1e7d6671c8be2d39713a826b6e77eaba",
     "semantic_hash": ""
   },
   "src/lib/structureCatalog.js": {
     "mtime": 1796310380.2022164,
-    "seen": 1796435687.2269032,
+    "seen": 1796436051.7508886,
     "ast_hash": "4a8c0a4dcc213cca8f888132b026f923",
     "semantic_hash": ""
   },
   "src/lib/structureIcons.js": {
     "mtime": 1796310394.050236,
-    "seen": 1796435687.226904,
+    "seen": 1796436051.7508893,
     "ast_hash": "532141c9810c3226d1c46d55019362e8",
     "semantic_hash": ""
   },
   "src/lib/terrain.js": {
     "mtime": 1795868954.546012,
-    "seen": 1796435687.2269044,
+    "seen": 1796436051.7508898,
     "ast_hash": "403e6bd62317386c957dfc0d0d9cbc5b",
     "semantic_hash": ""
   },
   "src/lib/tiles.js": {
     "mtime": 1795474547.3352582,
-    "seen": 1796435687.2269049,
+    "seen": 1796436051.7508903,
     "ast_hash": "cb3e5d40abd7c068db261254de39e6bb",
     "semantic_hash": ""
   },
   "src/lib/time.js": {
     "mtime": 1795827260.385103,
-    "seen": 1796435687.226905,
+    "seen": 1796436051.7508907,
     "ast_hash": "8ea788b57266906f215a4ed28aebc03e",
     "semantic_hash": ""
   },
   "src/lib/usePeaceZones.js": {
     "mtime": 1795869111.8939962,
-    "seen": 1796435687.2269056,
+    "seen": 1796436051.7508912,
     "ast_hash": "fd08b53ad96fd00ef846f9b5a7fb71a4",
     "semantic_hash": ""
   },
   "src/lib/world2.js": {
     "mtime": 1793662511.7477646,
-    "seen": 1796435687.2269063,
+    "seen": 1796436051.750892,
     "ast_hash": "d7835dd1ba167b66afd50186955add4b",
     "semantic_hash": ""
   },
   "src/lib/worlds.js": {
     "mtime": 1795650304.77063,
-    "seen": 1796435687.2269068,
+    "seen": 1796436051.7508929,
     "ast_hash": "7edd22aded4387a1cfd13f5d47ae6c0d",
     "semantic_hash": ""
   },
   "src/lib/zoneOutline.js": {
     "mtime": 1796404595.6007376,
-    "seen": 1796435687.2269075,
+    "seen": 1796436051.7508934,
     "ast_hash": "b55270740f74826a73ead60b9e2e81d5",
     "semantic_hash": ""
   },
   "src/main.jsx": {
     "mtime": 1796300105.7617483,
-    "seen": 1796435687.226908,
+    "seen": 1796436051.7508938,
     "ast_hash": "10480f78a48731ef00056a90c2f24f85",
     "semantic_hash": ""
   },
   "src/store/admin.js": {
     "mtime": 1795473398.8673148,
-    "seen": 1796435687.2269084,
+    "seen": 1796436051.750895,
     "ast_hash": "60bc3b08fe5c31486d3a9297203e558a",
     "semantic_hash": ""
   },
   "src/store/index.js": {
     "mtime": 1796424748.9772623,
-    "seen": 1796435687.226909,
+    "seen": 1796436051.7508962,
     "ast_hash": "033911bad9ccc8370a1bf24a9ca95612",
     "semantic_hash": ""
   },
   "src/three/creatures.js": {
     "mtime": 1795653322.7563477,
-    "seen": 1796435687.2269094,
+    "seen": 1796436051.7508967,
     "ast_hash": "67b1988b0257961c7ebef48d9c434f2f",
     "semantic_hash": ""
   },
   "src/three/entities.js": {
     "mtime": 1796310619.978559,
-    "seen": 1796435687.2269099,
+    "seen": 1796436051.7508972,
     "ast_hash": "2e070a7eebe8cbccbad50e14bf20e6c7",
     "semantic_hash": ""
   },
   "src/three/scene.js": {
     "mtime": 1796410457.77549,
-    "seen": 1796435687.2269104,
+    "seen": 1796436051.750898,
     "ast_hash": "ada8841c09b519cb6b99f79d37a74642",
     "semantic_hash": ""
   },
   "src/three/structures.js": {
     "mtime": 1796310795.9868445,
-    "seen": 1796435687.226911,
+    "seen": 1796436051.7508984,
     "ast_hash": "872c8a2a80e342e9ed0e0d5a11068cd2",
     "semantic_hash": ""
   },
   "test/activationShop.test.js": {
     "mtime": 1796295549.8216836,
-    "seen": 1796435687.2269115,
+    "seen": 1796436051.7508993,
     "ast_hash": "64c6b894cdb90e96756807d7640b2ae4",
     "semantic_hash": ""
   },
   "test/admin.test.js": {
     "mtime": 1795710595.5902934,
-    "seen": 1796435687.2269123,
+    "seen": 1796436051.7509,
     "ast_hash": "0c02755efbffe2c63fb439b30c209d8d",
     "semantic_hash": ""
   },
   "test/adminDivinePlayers.test.js": {
     "mtime": 1796345980.425381,
-    "seen": 1796435687.2269127,
+    "seen": 1796436051.750901,
     "ast_hash": "3130471e1de7f8a6d0f185fb7df1dbf4",
     "semantic_hash": ""
   },
   "test/adminDom.test.js": {
     "mtime": 1795221651.0777771,
-    "seen": 1796435687.2269132,
+    "seen": 1796436051.7509015,
     "ast_hash": "4b01382db0772b6959a5281ac3802471",
     "semantic_hash": ""
   },
   "test/adminEffects.test.js": {
     "mtime": 1796213726.2390664,
-    "seen": 1796435687.2269137,
+    "seen": 1796436051.750902,
     "ast_hash": "6efa54e83a981d93fda3b839a968d2c2",
     "semantic_hash": ""
   },
   "test/adminPlayersWealth.test.js": {
     "mtime": 1796336583.2101462,
-    "seen": 1796435687.2269144,
+    "seen": 1796436051.7509024,
     "ast_hash": "101aaacbc9a50e07e7d6c15fc9b3d08c",
     "semantic_hash": ""
   },
   "test/adminTiles.test.js": {
     "mtime": 1795685656.2909362,
-    "seen": 1796435687.226915,
+    "seen": 1796436051.7509031,
     "ast_hash": "ff45aa19c80b11a0849092122917eaa6",
     "semantic_hash": ""
   },
   "test/adminUi.test.js": {
     "mtime": 1795878829.078096,
-    "seen": 1796435687.2269154,
+    "seen": 1796436051.7509038,
     "ast_hash": "ee31e6aaf32c300202c5b81349ef6d53",
     "semantic_hash": ""
   },
   "test/building.test.js": {
     "mtime": 1796345346.5256255,
-    "seen": 1796435687.2269158,
+    "seen": 1796436051.7509046,
     "ast_hash": "d2d4ae55c1dbb14357d881f20c82755a",
     "semantic_hash": ""
   },
   "test/buildingActivation.test.js": {
     "mtime": 1796208911.9240122,
-    "seen": 1796435687.2269163,
+    "seen": 1796436051.750905,
     "ast_hash": "1e149c4af056c6e9efb719e6a2e8815b",
     "semantic_hash": ""
   },
   "test/cellSpells.test.js": {
     "mtime": 1796424494.7891648,
-    "seen": 1796435687.2269168,
+    "seen": 1796436051.7509055,
     "ast_hash": "321283d70173769ca04dedaf481dd7fa",
     "semantic_hash": ""
   },
   "test/chat.test.js": {
     "mtime": 1795613880.5961409,
-    "seen": 1796435687.226917,
+    "seen": 1796436051.7509062,
     "ast_hash": "ccf448915d3990d5ebe109db336eb7ac",
     "semantic_hash": ""
   },
   "test/chestGold.test.js": {
     "mtime": 1795991940.6340346,
-    "seen": 1796435687.2269177,
+    "seen": 1796436051.7509067,
     "ast_hash": "03a1f2ab6c464f8796cd33149455fa49",
     "semantic_hash": ""
   },
   "test/combatXp.test.js": {
     "mtime": 1795809493.595697,
-    "seen": 1796435687.2269182,
+    "seen": 1796436051.7509072,
     "ast_hash": "29af66ed11d933ba28b30391006d977c",
     "semantic_hash": ""
   },
   "test/compressImage.test.js": {
     "mtime": 1796219832.394709,
-    "seen": 1796435687.2269187,
+    "seen": 1796436051.7509077,
     "ast_hash": "82fc053f8427c7788c5de3f976331296",
     "semantic_hash": ""
   },
   "test/creatures.test.js": {
     "mtime": 1795653626.8604422,
-    "seen": 1796435687.2269192,
+    "seen": 1796436051.7509081,
     "ast_hash": "64b63fe650955a3b80bae4f6b0c4d73e",
     "semantic_hash": ""
   },
   "test/deposits.test.js": {
     "mtime": 1795640222.9797924,
-    "seen": 1796435687.2269197,
+    "seen": 1796436051.7509086,
     "ast_hash": "9ebe58b87ecc23a12f3132f32b98b043",
     "semantic_hash": ""
   },
   "test/dots.test.js": {
     "mtime": 1796424460.525153,
-    "seen": 1796435687.2269201,
+    "seen": 1796436051.7509093,
     "ast_hash": "34a8db04d499fa60f7b4e23bf7798024",
     "semantic_hash": ""
   },
   "test/equipment.test.js": {
     "mtime": 1795650341.250632,
-    "seen": 1796435687.2269208,
+    "seen": 1796436051.75091,
     "ast_hash": "c823c33457584056a59c1e8e248ec6ed",
     "semantic_hash": ""
   },
   "test/faithPact.test.js": {
     "mtime": 1795778208.0312133,
-    "seen": 1796435687.226922,
+    "seen": 1796436051.7509108,
     "ast_hash": "dcd3dc0ed91da33813d0fa418e83a07e",
     "semantic_hash": ""
   },
   "test/fmt.test.js": {
     "mtime": 1792514144.4430246,
-    "seen": 1796435687.226923,
+    "seen": 1796436051.7509112,
     "ast_hash": "eee37526f8be628bcfcbe28610a4bfa6",
     "semantic_hash": ""
   },
   "test/forum.test.js": {
     "mtime": 1796216635.9822814,
-    "seen": 1796435687.226924,
+    "seen": 1796436051.750912,
     "ast_hash": "ab138a3197e69eea38cc8c430ffad658",
     "semantic_hash": ""
   },
   "test/gameTabs.test.js": {
     "mtime": 1795869111.8939962,
-    "seen": 1796435687.2269247,
+    "seen": 1796436051.7509124,
     "ast_hash": "3f1931d57252116335aaea49fc02c79b",
     "semantic_hash": ""
   },
   "test/gatesUi.test.js": {
     "mtime": 1796378368.5976,
-    "seen": 1796435687.226925,
+    "seen": 1796436051.7509131,
     "ast_hash": "ce171fd4344db05da7d5177debc349a7",
     "semantic_hash": ""
   },
   "test/guild.test.js": {
     "mtime": 1796435248.8946404,
-    "seen": 1796435687.2269254,
+    "seen": 1796436051.7509136,
     "ast_hash": "7e8fcd3f6fceac49af6c282ddb3e8552",
     "semantic_hash": ""
   },
   "test/hourly.test.js": {
     "mtime": 1796419988.390959,
-    "seen": 1796435687.2269258,
+    "seen": 1796436051.750914,
     "ast_hash": "6ff36340c7ec7b8ea8ea3c4fd7b56786",
     "semantic_hash": ""
   },
   "test/itemSpellRarity.test.js": {
     "mtime": 1796401358.9003236,
-    "seen": 1796435687.2269282,
+    "seen": 1796436051.750916,
     "ast_hash": "191f6b3208107e710331ede26e141082",
     "semantic_hash": ""
   },
   "test/itemStats.test.js": {
     "mtime": 1795609206.1972456,
-    "seen": 1796435687.2269285,
+    "seen": 1796436051.7509167,
     "ast_hash": "e6972e4ceb257d948e3b1324a8067820",
     "semantic_hash": ""
   },
   "test/levels.test.js": {
     "mtime": 1795631064.6764054,
-    "seen": 1796435687.226929,
+    "seen": 1796436051.7509172,
     "ast_hash": "b614aad268e91a27744310c5248683ef",
     "semantic_hash": ""
   },
   "test/lib.test.js": {
     "mtime": 1795633356.940678,
-    "seen": 1796435687.2269294,
+    "seen": 1796436051.750918,
     "ast_hash": "aacd4184048efdb09bd1830e81c5e719",
     "semantic_hash": ""
   },
   "test/monsterDetails.test.js": {
     "mtime": 1796216635.9862816,
-    "seen": 1796435687.22693,
+    "seen": 1796436051.7509181,
     "ast_hash": "3c6fda85d78c4a8f7868e81ef6588b5c",
     "semantic_hash": ""
   },
   "test/monsterRespawn.test.js": {
     "mtime": 1795646664.393946,
-    "seen": 1796435687.2269304,
+    "seen": 1796436051.7509186,
     "ast_hash": "7010e8be705285eb0d6d92b001dff5a9",
     "semantic_hash": ""
   },
   "test/mountRider.test.js": {
     "mtime": 1795653772.6924908,
-    "seen": 1796435687.2269306,
+    "seen": 1796436051.750919,
     "ast_hash": "15631be57a9d381c1a3803e7efe214c4",
     "semantic_hash": ""
   },
   "test/navOrder.test.js": {
     "mtime": 1796216676.270357,
-    "seen": 1796435687.226931,
+    "seen": 1796436051.7509196,
     "ast_hash": "a0bdabadf7bc6874f3aab8f44c494f18",
     "semantic_hash": ""
   },
   "test/noSwallowedCode.test.js": {
     "mtime": 1795640610.419939,
-    "seen": 1796435687.2269318,
+    "seen": 1796436051.7509203,
     "ast_hash": "dca5f9477b67c508e7eef27cd235734b",
     "semantic_hash": ""
   },
   "test/pager.test.js": {
     "mtime": 1796216635.9862816,
-    "seen": 1796435687.2269328,
+    "seen": 1796436051.7509208,
     "ast_hash": "23cdecda48668ecd73439e0b2aa9a78b",
     "semantic_hash": ""
   },
   "test/password.test.js": {
     "mtime": 1795656035.6090517,
-    "seen": 1796435687.2269332,
+    "seen": 1796436051.7509212,
     "ast_hash": "b5ee6027d006979f511ecd7d0d1bb17b",
     "semantic_hash": ""
   },
   "test/perf.test.js": {
     "mtime": 1796223701.2653015,
-    "seen": 1796435687.2269335,
+    "seen": 1796436051.7509217,
     "ast_hash": "07390674e69d8672c587ec08c98a2ae9",
     "semantic_hash": ""
   },
   "test/personLook.test.js": {
     "mtime": 1795650513.3986468,
-    "seen": 1796435687.2269347,
+    "seen": 1796436051.7509222,
     "ast_hash": "fbda2061aa8be966f62616ffb3543ea3",
     "semantic_hash": ""
   },
   "test/postAuth.test.js": {
     "mtime": 1795198158.9566562,
-    "seen": 1796435687.2269351,
+    "seen": 1796436051.7509227,
     "ast_hash": "3f3a349305aacd68fee09e81431d1845",
     "semantic_hash": ""
   },
   "test/raceColors.test.js": {
     "mtime": 1796296591.4102654,
-    "seen": 1796435687.2269356,
+    "seen": 1796436051.7509232,
     "ast_hash": "73ce9a72a00ad0d835413e69c6cb18e9",
     "semantic_hash": ""
   },
   "test/raceRules.test.js": {
     "mtime": 1796213798.1310985,
-    "seen": 1796435687.226936,
+    "seen": 1796436051.7509243,
     "ast_hash": "5b21bc7f6aaa33e257157f7db219e815",
     "semantic_hash": ""
   },
   "test/rangedRarity.test.js": {
     "mtime": 1795802938.1669307,
-    "seen": 1796435687.2269363,
+    "seen": 1796436051.7509248,
     "ast_hash": "56d4ec7a5d642ce71749aa4fbda13969",
     "semantic_hash": ""
   },
   "test/rankReq.test.js": {
     "mtime": 1795685656.2909362,
-    "seen": 1796435687.2269368,
+    "seen": 1796436051.7509253,
     "ast_hash": "04b3e957b623d092a019fbc4672df8a6",
     "semantic_hash": ""
   },
   "test/rankingQuery.test.js": {
     "mtime": 1796253634.5317695,
-    "seen": 1796435687.2269375,
+    "seen": 1796436051.7509263,
     "ast_hash": "d4f9604bae50b8657c3af180cbfb67f4",
     "semantic_hash": ""
   },
   "test/rarities.test.js": {
     "mtime": 1796300105.7577484,
-    "seen": 1796435687.2269378,
+    "seen": 1796436051.7509267,
     "ast_hash": "1cdc6027b90678f36612816afa5c0cf4",
     "semantic_hash": ""
   },
   "test/scrolls.test.js": {
     "mtime": 1796401358.9003236,
-    "seen": 1796435687.2269385,
+    "seen": 1796436051.7509274,
     "ast_hash": "5bf4a83854aea8a8d2d87d2de60b1b8a",
     "semantic_hash": ""
   },
   "test/spellFx.test.js": {
     "mtime": 1796410468.375502,
-    "seen": 1796435687.2269397,
+    "seen": 1796436051.7509282,
     "ast_hash": "6832bd49578acff13616cecf28da3471",
     "semantic_hash": ""
   },
   "test/startKit.test.js": {
     "mtime": 1795710595.5902934,
-    "seen": 1796435687.2269402,
+    "seen": 1796436051.7509286,
     "ast_hash": "f6ceafe633182a439e93eafc414f273b",
     "semantic_hash": ""
   },
   "test/statCosts.test.js": {
     "mtime": 1795778195.675229,
-    "seen": 1796435687.2269404,
+    "seen": 1796436051.750929,
     "ast_hash": "0fdf43b6ffacc82226e52dd0daa4ceb1",
     "semantic_hash": ""
   },
   "test/story.test.js": {
     "mtime": 1796217295.363257,
-    "seen": 1796435687.2269409,
+    "seen": 1796436051.7509296,
     "ast_hash": "1783e6b84b8237b596c484cda0f48018",
     "semantic_hash": ""
   },
   "test/structTypes.test.js": {
     "mtime": 1796345312.5895987,
-    "seen": 1796435687.2269413,
+    "seen": 1796436051.75093,
     "ast_hash": "6acf8e0b58bff74bdd0a0126532810ff",
     "semantic_hash": ""
   },
   "test/structures.test.js": {
     "mtime": 1796310690.9706612,
-    "seen": 1796435687.226942,
+    "seen": 1796436051.750931,
     "ast_hash": "c585193762364104298413373aed184c",
     "semantic_hash": ""
   },
   "test/summonAdmin.test.js": {
     "mtime": 1796249544.256232,
-    "seen": 1796435687.2269425,
+    "seen": 1796436051.7509315,
     "ast_hash": "691aa3929a17270aed67027f03531ba8",
     "semantic_hash": ""
   },
   "test/world.test.js": {
     "mtime": 1795868954.546012,
-    "seen": 1796435687.226943,
+    "seen": 1796436051.750932,
     "ast_hash": "420a470ad715313b6370d80f3d5b397e",
     "semantic_hash": ""
   },
   "test/world2.test.js": {
     "mtime": 1796435598.5667584,
-    "seen": 1796435687.2269435,
+    "seen": 1796436051.7509325,
     "ast_hash": "e5bb0d83162d8460f8188c46224f75cc",
     "semantic_hash": ""
   },
   "test/xpRank.test.js": {
     "mtime": 1795646643.8899403,
-    "seen": 1796435687.226944,
+    "seen": 1796436051.7509332,
     "ast_hash": "d4706d2b54d1ac0db80828a8d3026749",
     "semantic_hash": ""
   },
   "test/zoneOutline.test.js": {
     "mtime": 1796404595.6007376,
-    "seen": 1796435687.2269442,
+    "seen": 1796436051.7509336,
     "ast_hash": "ad6920c25d3a9b1562b1aa5245b40a19",
     "semantic_hash": ""
   },
   "vite.config.js": {
     "mtime": 1795655938.681031,
-    "seen": 1796435687.2269447,
+    "seen": 1796436051.7509341,
     "ast_hash": "39ee56a9f5883e9a76b6a63db116f712",
     "semantic_hash": ""
   },
   "AGENTS.md": {
     "mtime": 1792434414.2497456,
-    "seen": 1796435687.2269452,
+    "seen": 1796436051.7509348,
     "ast_hash": "804bab68c6d02be1383c8598fde5c283",
     "semantic_hash": ""
   },
   "index.html": {
     "mtime": 1792431106.438446,
-    "seen": 1796435687.2269456,
+    "seen": 1796436051.750936,
     "ast_hash": "49b8f0e35ebf099dc478be7c8a47b253",
     "semantic_hash": ""
   },
   "package-lock.json": {
     "mtime": 1792514163.5191174,
-    "seen": 1796435687.226946,
+    "seen": 1796436051.7509363,
     "ast_hash": "4ba243ed2a125b9890020559cfa6a397",
     "semantic_hash": ""
   }

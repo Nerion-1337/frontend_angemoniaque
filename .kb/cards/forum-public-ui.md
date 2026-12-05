@@ -23,6 +23,7 @@ tests:
 Écran d'accueil (liens, dernières annonces, connexion Google, case CGU à l'inscription) et espace Annonces / forum / pages légales accessible sans compte ; modération sur place pour l'équipe.
 
 ## Business rules
+- (2026-12-05) « Retour au jeu » (icône manette ; déconnecté : « Connexion ») dans sa propre barre `.fo-tabbar` : icône seule, libellé au survol. Choix du personnage : « Rédiger avec », sans mention « dernier joué » (le dernier joué reste le choix par défaut).
 - (2026-12-04, précision) Barre des rubriques : icône seule ; le libellé s'ouvre au survol / focus et reste sur l'onglet actif (même animation que `.dock .dockbtn`).
 - (2026-12-04) Rubriques (histoire, forum, classement, légal, modération) : barre `.fo-tabbar` au style de la barre du jeu en bas à droite (pilule vitrée, boutons arrondis, actif doré).
 - Routes par hash (`lib/forum.js:forumRoute`) : `#forum`, `#classement` (card `faith-pact-ui`), `#forum/c/ID[/page]`, `#forum/t/ID[/page]`, `#forum/mod`, `#legal/<clé>` ; App les affiche AVANT l'écran de connexion (avec ou sans compte).
