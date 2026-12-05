@@ -6,10 +6,10 @@
     <linearGradient id="crown" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c2"/><stop offset=".6" stop-color="#f0d28a"/><stop offset="1" stop-color="#c9a36b"/></linearGradient>
     <clipPath id="back"><rect x="0" y="0" width="512" height="118"/></clipPath>
     <clipPath id="front"><rect x="0" y="118" width="512" height="60"/></clipPath>
-    <filter id="sh" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000" flood-opacity=".6"/></filter>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="120%"><feMorphology in="SourceAlpha" operator="dilate" radius="12" result="d"/><feFlood flood-color="#140f24"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>
-  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
-  <g transform="translate(256 262) scale(0.972) translate(-290 -262)">
+  
+  <g transform="translate(256 256) scale(1.100) translate(-293 -269)">
   <g filter="url(#sh)">
   <ellipse cx="256" cy="118" rx="78" ry="22" fill="none" stroke="url(#halo)" stroke-width="24" clip-path="url(#back)"/>
   <g fill="url(#A)">
