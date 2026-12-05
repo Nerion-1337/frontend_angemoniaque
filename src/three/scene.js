@@ -190,7 +190,7 @@ export function createScene(el, { onClick = () => {}, onHover = () => {}, orbit 
   function syncEntities(me, list0) {
     const keep = new Set(), tops = new Map();   // case d'une structure occupable → hauteur de son sommet (l'occupant s'y tient)
     const list = [...list0].sort((a, b) => (b.kind === 'building') - (a.kind === 'building'));   // structures d'abord
-    for (const e of list) { if (Math.max(Math.abs(e.x - me.pos.x), Math.abs(e.y - me.pos.y)) > see) continue; const key = `${e.kind}:${e.char_id ?? e.monster_id ?? e.summon_id ?? e.building_id ?? e.x + ',' + e.y}:${e.mount_name ?? ''}:${e.rank ?? ''}`; keep.add(key);
+    for (const e of list) { if (Math.max(Math.abs(e.x - me.pos.x), Math.abs(e.y - me.pos.y)) > see) continue; const key = `${e.kind}:${e.char_id ?? e.monster_id ?? e.summon_id ?? e.building_id ?? e.x + ',' + e.y}:${e.mount_name ?? ''}:${e.rank ?? ''}:${e.look ?? ''}`; keep.add(key);
       const top = e.kind !== 'building' && !e.flying ? tops.get(`${e.x},${e.y}`) ?? 0 : 0, y = e.flying ? FLY_Y : SY(e.x, e.y) + top; let o = ents.get(key); if (!o) { o = { g: makeEntity(e, e.char_id === me.id), t: new THREE.Vector3(e.x, y, e.y) }; o.g.position.copy(o.t); root.add(o.g); ents.set(key, o); }
       o.t.set(e.x, y, e.y); o.g.userData.cell = { x: e.x, y: e.y };
       // bouclier (sort) : halo translucide bleuté autour de l'entité, plus pâle quand il s'use

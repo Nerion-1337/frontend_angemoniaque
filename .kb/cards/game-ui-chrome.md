@@ -2,7 +2,7 @@
 title: Interface de jeu : barre d accès, messagerie, paramètres, navigation du haut, panneaux, invocations (montées ou non)
 slug: game-ui-chrome
 status: done
-updated: 2026-12-04
+updated: 2026-12-05
 files:
   - src/components/ChatDock.jsx
   - src/components/Account.jsx
@@ -50,7 +50,7 @@ compte, navigation du haut libellée, en-tête des panneaux et boutons harmonis�
 - Pactes, Actions, Invocations, Compte : fenêtres CENTRÉES (`Panel` = `Modal`), fermées par Échap / clic extérieur / ×.
 - Hôtel de ville, onglet Boutique : offre « Carte des ressources — <monde de cette capitale> » (prix serveur, « Acquise » si ce monde est dans `me.map_worlds`). Carte du monde : la mise en valeur des ressources n'apparaît que si le monde affiché est dans `me.map_worlds` ; sinon une note renvoie à l'Hôtel de ville de ce monde ou à son parchemin. La légende des ressources (`MapLegend`) est à droite de la carte (dessous sous 900 px) ; avec la carte des ressources, le nom d'une ressource présente sur ce monde se clique pour la mettre en valeur (re-clic = carte habituelle) ; nom activé = doré + pastille verte. Pas de liste de tags à part.
 - Roue d'action : au survol, elle grossit (×1,15, transition 0,5 s), sans rotation.
-- Fiche du personnage : « Changer l'image » et « (2 Mo max) » centrés sur deux lignes ; titre « Personnages (n/3) » centré.
+- Fiche du personnage : liens « Changer d'avatar · Apparence » (boutique, card `shop-ui`) centrés ; titre « Personnages (n) » centré.
 - Carte de case sélectionnée : en-tête (nom, case, niveau, coût, ressource), infos, entité, jauge de toucher, une action = un bouton avec son coût (plus de liste + « Valider ») ; construction : choix du bâtiment en boutons ; reste dans l'écran.
 - Carte de case : si une condition de récolte manque à CE personnage (`harvestMissing`), pas d'action « Récolter » mais « Vous n'êtes pas équipé pour récolter X » ; survol / focus : ce qui manque, par option.
 - Hôtel de ville, Coffre : emplacements utilisés (objets + piles) ; ressources regroupées par type dans les colonnes Coffre et Sac, déplacées en un clic.

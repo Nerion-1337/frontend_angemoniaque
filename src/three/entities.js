@@ -1,4 +1,4 @@
-import * as THREE from 'three'; import { buildCreature } from './creatures.js'; import { designFor } from '../lib/creatureCatalog.js'; import { hash } from '../lib/relief'; import { STRUCT } from '../lib/structureCatalog.js'; import { buildStructure } from './structures.js';
+import * as THREE from 'three'; import { buildCreature } from './creatures.js'; import { designFor } from '../lib/creatureCatalog.js'; import { hash } from '../lib/relief'; import { STRUCT } from '../lib/structureCatalog.js'; import { buildStructure } from './structures.js'; import { lookFor } from '../lib/heroLooks.js';
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0, ...o });
 const stone = () => M(0x8a867f, { roughness: 0.95 }), mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
 function label(text, color = '#fff') { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.font = '600 30px "Alegreya Sans", system-ui, sans-serif'; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = 'rgba(8,8,16,.85)'; g.strokeText(text, 128, 40); g.fillStyle = color; g.fillText(text, 128, 40);
@@ -7,12 +7,7 @@ function label(text, color = '#fff') { const c = document.createElement('canvas'
 // Néphilim = hybride ange/démon : une aile de plumes et une aile membraneuse, une corne, un demi-halo brisé, yeux vairons, tenue blanc/pourpre.
 // Le RANG (1 à 5) change l'allure : 2 épaulières et ceinture de bronze, 3 plastron d'argent et diadème, 4 or et aura au sol,
 // 5 couronne rayonnante, orbes en orbite, lumière, silhouette plus grande ; ailes et cornes grandissent avec le rang.
-const RACE_LOOK = {
-  human: { cloth: 0x7a5a3a, cloth2: 0x24406b, skin: 0xd9a77e, hair: 0x4a3020, boots: 0x3a2a1c },
-  angel: { cloth: 0xeef1fb, cloth2: 0xd9b45a, skin: 0xf1d2b8, hair: 0xf4e3a1, boots: 0xcfc6ad },
-  demon: { cloth: 0x3b0f12, cloth2: 0x6a1a14, skin: 0xa8544a, hair: 0x1a0c0c, boots: 0x1d0d0d },
-  nephilim: { cloth: 0xe9e4f2, cloth2: 0x5e1424, skin: 0xcdbfc4, hair: 0x2a2030, boots: 0x231a24 },
-};
+// Couleurs de la tenue : catalogue lib/heroLooks.js (apparence choisie, du rang, de la race, sinon d'origine).
 /** Métal d'ornement par rang (bronze, argent, or, lumière) ; null au rang 1. */
 export const RANK_METAL = { 2: [0xa86b3c, 0], 3: [0xc8ccd6, 0], 4: [0xe0b54a, 0.25], 5: [0xfff0b0, 0.9] };
 export const rankOf = r => Math.min(5, Math.max(1, Math.trunc(Number(r) || 1)));
@@ -28,8 +23,8 @@ const batWing = (s, k, col = 0x2a0a10) => { const w = new THREE.Group(), mat = M
     bone.rotation.z = Math.atan2(y, x) - Math.PI / 2; w.add(bone); }
   w.scale.set(s * k * 1.1, k * 1.1, k); return w; };
 const horn = (s, k) => { const h = mesh(new THREE.ConeGeometry(0.035 * k, 0.24 * k, 10), M(0x1a0c0c, { roughness: 0.4 }), s * 0.085, 0.13 + 0.03 * k, 0); h.rotation.z = -s * 0.55; return h; };
-function person(race, me, rankIn) {
-  const L = RACE_LOOK[race] ?? RACE_LOOK.human, rk = rankOf(rankIn), g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+function person(raceIn, me, rankIn, lookKey) {
+  const look = lookFor(lookKey, raceIn), race = look.body, L = look, rk = rankOf(rankIn), g = new THREE.Group(), body = new THREE.Group(); g.add(body);
   const neph = race === 'nephilim', grow = 0.85 + rk * 0.12;   // ailes et cornes : ×0,97 au rang 1 → ×1,45 au rang 5
   const cloth = M(L.cloth, { roughness: 0.7 }), cloth2 = M(L.cloth2, { roughness: 0.6, metalness: race === 'angel' ? 0.4 : 0 }), skin = M(L.skin, { roughness: 0.55 });
   const [mc, me2] = RANK_METAL[rk] ?? [], metal = mc ? M(mc, { roughness: 0.35, metalness: 0.45, emissive: mc, emissiveIntensity: me2 }) : null;
@@ -164,7 +159,7 @@ export function mounted(mount, rider) {
 }
 const RACE_COL = { human: '#e8c89a', demon: '#ff8a70', angel: '#cfeaff', nephilim: '#e2b8ff' };
 export function makeEntity(e, me) {
-  let g = e.kind === 'monster' || e.kind === 'summon' ? creature(e) : e.kind === 'building' ? building(e) : person(e.race, me, e.rank);
+  let g = e.kind === 'monster' || e.kind === 'summon' ? creature(e) : e.kind === 'building' ? building(e) : person(e.race, me, e.rank, e.look);
   if (e.kind === 'character' && e.mount_name) g = mounted(creature({ mount: true, model: e.mount_model, name: e.mount_name, flying: e.mount_flying, locomotion: e.mount_loco, size: e.mount_size }), g);
   const h = g.userData.height ? g.userData.height + 0.4 : e.mount_name ? 2.2 : e.kind === 'summon' ? 1.9 : e.kind === 'monster' ? 3.3 : e.kind === 'building' ? (e.building_kind === 'capital' ? 3.9 : 2.9) : 1.75;
   const wrap = new THREE.Group(); wrap.add(g); wrap.userData.tick = g.userData.tick; const l = label(e.name ?? '', e.kind === 'character' ? RACE_COL[e.race] ?? '#fff' : e.kind === 'monster' ? '#ff9a8a' : e.kind === 'summon' ? '#8fe9ff' : '#f0d28a'); l.position.y = h; wrap.add(l); return wrap;

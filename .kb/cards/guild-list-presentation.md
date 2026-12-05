@@ -10,14 +10,14 @@ symbols:
   - src/components/Guild.jsx:Members
 tests:
   - test/guild.test.js
-updated: 2026-11-24
+updated: 2026-12-05
 ---
 ## Purpose
 Mise en page des onglets « Présentation » et « Liste » de la guilde : colonne unique centrée (emblème en tête), invitations puis
 postulants puis membres (2 par ligne) avec leur rang de jeu.
 
 ## Business rules
-- Présentation : emblème (logo, nom, tag) AVANT mantra et histoire ; tout centré ; édition réservée au Chef.
+- Présentation : emblème (blason, nom, tag) AVANT mantra et histoire ; tout centré ; édition réservée au Chef ; « Choisir le blason » (boutique) pour le Chef ou le droit `manage_crest`.
 - Liste dans cet ordre : « Inviter un joueur » (si `send_invites`), postulants (si `accept_applicants`), membres.
 - Postulants en puces qui s'étendent sur la ligne avant de passer à la suivante (un seul postulant = toute la largeur).
 - Membres en grille de 2 colonnes (1 sur petit écran) : pseudo · race · rang de jeu · rang de guilde (sélecteur si `assign_ranks`).

@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from 'react'; import { api } from '../l
 import XpRank from './XpRank.jsx'; import CombatXp from './CombatXp.jsx'; import { COMBAT_KEYS, rankCombatValue } from './combatXp.js';
 import { useDispatch } from 'react-redux'; import { Ad } from '../store/admin.js';
 import { FIELDS, jsonOr, jsonText } from './entityFields.js';
-import { confirmDel } from './ui.jsx'; import { ActivationEditor } from './BuildingExtras.jsx'; import { groupDraft, activationBody, groupSummary } from './building.js'; import { RaceRules, rulesDraft, rulesBody, rulesLabel } from './raceRules.jsx'; import StartKit from './StartKit.jsx'; import RankReq from './RankReq.jsx'; import { reqSummary } from './rankReq.js'; import { kitSummary, kitDraft } from './startKit.js';
+import { confirmDel } from './ui.jsx'; import { ActivationEditor } from './BuildingExtras.jsx'; import { groupDraft, activationBody, groupSummary } from './building.js'; import { RaceRules, rulesDraft, rulesBody, rulesLabel } from './raceRules.jsx'; import StartKit from './StartKit.jsx'; import HeroLookPick from './HeroLook.jsx'; import RankReq from './RankReq.jsx'; import { reqSummary } from './rankReq.js'; import { kitSummary, kitDraft } from './startKit.js';
 /** Couleur de la race (appliquée partout en jeu) : sélecteur + code #rrggbb. */
 /** Avatar par défaut de la race (personnages sans image) : aperçu, envoi d'une image (128 px), retour à l'avatar dessiné du jeu. */
 function RaceAvatar({ race, done }) {
@@ -24,18 +24,18 @@ export default function Races() {
   const load = () => api('/admin/content/races').then(setRaces).catch(e => d(Ad.msg(e.message)));
   useEffect(() => { load(); }, []);
   useEffect(() => { api('/admin/catalog').then(setCat).catch(() => {}); }, []);   // corps de bloc : l'effet ne retourne jamais la Promise du loader (crash unmount « destroy is not a function »)
-  const openRace = r => { setSel(r.key); setRaceDraft({ id: r.id, key: r.key, name: r.name, color: r.color ?? '', active: r.active, base_stats: jsonText(r.base_stats ?? null), ...rulesDraft(r), selectable: r.selectable !== false, accessGroups: (r.access?.groups ?? []).map(groupDraft) }); };
+  const openRace = r => { setSel(r.key); setRaceDraft({ id: r.id, key: r.key, name: r.name, color: r.color ?? '', active: r.active, base_stats: jsonText(r.base_stats ?? null), ...rulesDraft(r), selectable: r.selectable !== false, accessGroups: (r.access?.groups ?? []).map(groupDraft), look: r.look ?? null }); };
   const newRace = () => { setSel(null); setRaceDraft({ id: null, key: '', name: '', color: '', active: true, base_stats: '', ...rulesDraft(null), selectable: true, accessGroups: [] }); };
   const delRace = async r => { if (!confirmDel(`la race « ${r.name} » et ses paliers`)) return; try { await api(`/admin/content/races/${r.id}`, undefined, 'DELETE'); d(Ad.ok('Race supprimée')); load(); } catch (e) { d(Ad.msg(e.message)); } };
   const saveRace = async () => {
     const body = { key: raceDraft.key, name: raceDraft.name, color: raceDraft.color || undefined, active: raceDraft.active,
       base_stats: raceDraft.base_stats ? jsonOr(raceDraft.base_stats, undefined) : null, ...rulesBody(raceDraft),
-      selectable: raceDraft.selectable !== false, access: activationBody(raceDraft.accessGroups ?? []) };
+      selectable: raceDraft.selectable !== false, access: activationBody(raceDraft.accessGroups ?? []), look: raceDraft.look ?? null };
     if (body.base_stats === undefined && raceDraft.base_stats) { d(Ad.msg('JSON invalide : base_stats')); return; }
     try { await api(raceDraft.id ? `/admin/content/races/${raceDraft.id}` : '/admin/content/races', body, raceDraft.id ? 'PUT' : 'POST');
       d(Ad.ok('Enregistré')); setRaceDraft(null); load(); loadRaceColors(); } catch (e) { d(Ad.msg(e.message)); }
   };
-  const openRank = (r, s) => setRank({ id: s?.id ?? null, values: { race: s?.race ?? r.key, name: s?.name ?? '', current_rank: s?.current_rank ?? 1, max_population_percent: s?.max_population_percent ?? 100, gain_xp_hour: s?.gain_xp_hour ?? 1, hp_max: s?.hp_max, recovery: s?.recovery, see: s?.see, strength: s?.strength, agility: s?.agility, energy_max: s?.energy_max, divine_energy_max: s?.divine_energy_max, prereq_xp: s?.prereq_xp, xp_hit_player: s?.xp_hit_player ?? '', xp_dodge: s?.xp_dodge ?? '', train_energy: s?.train_energy ?? '', train_xp: s?.train_xp ?? '', multipliers: jsonText(s?.multipliers ?? null), evolution: s?.evolution ?? '' } });
+  const openRank = (r, s) => setRank({ id: s?.id ?? null, values: { race: s?.race ?? r.key, name: s?.name ?? '', current_rank: s?.current_rank ?? 1, max_population_percent: s?.max_population_percent ?? 100, gain_xp_hour: s?.gain_xp_hour ?? 1, hp_max: s?.hp_max, recovery: s?.recovery, see: s?.see, strength: s?.strength, agility: s?.agility, energy_max: s?.energy_max, divine_energy_max: s?.divine_energy_max, prereq_xp: s?.prereq_xp, xp_hit_player: s?.xp_hit_player ?? '', xp_dodge: s?.xp_dodge ?? '', train_energy: s?.train_energy ?? '', train_xp: s?.train_xp ?? '', multipliers: jsonText(s?.multipliers ?? null), evolution: s?.evolution ?? '', look: s?.look ?? null } });
   const saveRank = async () => {
     const v = rank.values, body = {};
     for (const [k, , t] of FIELDS.rank) {
@@ -44,6 +44,7 @@ export default function Races() {
       if (k === 'multipliers') { const m = jsonOr(v[k], undefined); if (m === undefined && v[k]) { d(Ad.msg('JSON invalide : multipliers')); return; } if (v[k]) body.multipliers = m; continue; }
       body[k] = t === 'number' ? Number(v[k]) : v[k];
     }
+    if (rank.id) body.look = v.look ?? null;   // apparence 3D du rang (null = celle de la race)
     try { await api(rank.id ? `/admin/content/ranks/${rank.id}` : '/admin/content/ranks', body, rank.id ? 'PUT' : 'POST');
       d(Ad.ok('Enregistré')); setRank(null); load(); } catch (e) { d(Ad.msg(e.message)); }
   };
@@ -69,6 +70,8 @@ export default function Races() {
             : k === 'color' ? [<ColorCell key={k} label={label} value={raceDraft.color} set={v => setRaceDraft({ ...raceDraft, color: v })} />, raceDraft.id && <RaceAvatar key="av" race={raceDraft} />]
             : <div key={k} className="cell"><small>{label}</small><input value={raceDraft[k] ?? ''} onChange={e => setRaceDraft({ ...raceDraft, [k]: e.target.value })} /></div>)}
         <RaceRules draft={raceDraft} set={setRaceDraft} maps={maps} />
+        <h5 className="looksub span-all">Apparence 3D de la race <small>(chaque rang peut avoir la sienne ; le joueur peut en acheter une autre)</small></h5>
+        <HeroLookPick value={raceDraft.look} set={v => setRaceDraft({ ...raceDraft, look: v })} race={raceDraft.key} autoLabel="Apparence d'origine de la race" />
         <label className="sm check"><input type="checkbox" checked={raceDraft.selectable !== false} onChange={e => setRaceDraft({ ...raceDraft, selectable: e.target.checked })} /> Choisissable à la création d'un personnage</label>
         <ActivationEditor groups={raceDraft.accessGroups ?? []} set={v => setRaceDraft({ ...raceDraft, accessGroups: v })} cat={{ ...(cat ?? {}), races: (races ?? []).filter(x => x.key !== raceDraft.key) }} raceFields
           title="Accès par transformation" consumeLabel="Consommés à la transformation (objets, ressources, or ; objets divins rendus)"
@@ -110,6 +113,9 @@ export default function Races() {
           : k === 'race'
             ? <div key={k} className="cell"><small>{label}</small><select value={rank.values[k] ?? ''} onChange={e => setRank({ ...rank, values: { ...rank.values, [k]: e.target.value } })}>{races.map(x => <option key={x.key} value={x.key}>{x.key}</option>)}</select></div>
             : <div key={k} className="cell"><small>{label}</small><input type={t === 'number' ? 'number' : 'text'} placeholder={COMBAT_KEYS.includes(k) && gen ? `générale : ${gen[k]}` : undefined} value={rank.values[k] ?? ''} onChange={e => setRank({ ...rank, values: { ...rank.values, [k]: e.target.value } })} disabled={!rank.id && false} /></div>)}
+        {rank.id ? <><h5 className="looksub span-all">Apparence 3D du rang</h5>
+          <HeroLookPick value={rank.values.look} set={v => setRank({ ...rank, values: { ...rank.values, look: v } })} race={rank.values.race} rank={Number(rank.values.current_rank) || 1} autoLabel="Apparence de la race" /></>
+          : <small className="note span-all">Apparence 3D : réglable une fois le palier créé.</small>}
         <div className="row"><button onClick={saveRank}>{rank.id ? 'Enregistrer' : 'Créer'}</button>
           <button className="sm" onClick={() => setRank(null)}>Annuler</button></div>
       </div>

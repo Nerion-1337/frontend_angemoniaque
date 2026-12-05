@@ -21,6 +21,7 @@ tests:
 Gérer personnages et compte au même endroit, avant et pendant le jeu ; l'admin retrouve les comptes sans personnage.
 
 ## Business rules
+- (migration 71) Plus de place : « Acheter une place de personnage · prix » (Stripe) si le serveur en vend une (`slots.next`).
 - (2026-12-04) Écran de choix, onglet Mon compte : bouton « Se déconnecter » identique à celui des paramètres du jeu (section Session, bouton rouge pleine largeur).
 - (2026-12-04) « Se déconnecter » seulement dans l'onglet Compte (paramètres du jeu et écran de choix). L'écran de choix a aussi l'onglet « Le jeu » (`GameLinks` : histoire, forum, mentions légales, modération, espace admin) ; les liens du bas sont retirés.
 - `CharManager` (partagé) : liste (CharCard : jouer, évoluer, supprimer), création (races fournies par le serveur), erreurs.

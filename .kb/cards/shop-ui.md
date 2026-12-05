@@ -1,0 +1,44 @@
+---
+title: Boutique en jeu (avatar, blason, apparence 3D, places) et admin Boutique ; catalogue des apparences de héros
+slug: shop-ui
+status: done
+updated: 2026-12-05
+files:
+  - src/components/Shop.jsx
+  - src/lib/shop.js
+  - src/admin/ShopTab.jsx
+  - src/admin/HeroLook.jsx
+  - src/lib/heroLooks.js
+  - src/components/LookPreview.jsx
+symbols:
+  - src/components/Shop.jsx:CosmeticPicker
+  - src/components/Shop.jsx:usePayReturn
+  - src/components/Shop.jsx:BuySlot
+  - src/lib/shop.js:money
+  - src/lib/shop.js:toCents
+  - src/lib/shop.js:payReturn
+  - src/lib/heroLooks.js:lookFor
+  - src/admin/HeroLook.jsx:HeroLookPick
+  - src/admin/ShopTab.jsx:ShopTab
+tests:
+  - test/shop.test.js
+---
+## Purpose
+Plus de téléversement d'avatar ni de logo de guilde : le joueur choisit parmi les articles proposés pour sa race (gratuits, acquis
+ou à acheter via Stripe). L'admin gère les articles, les places de personnage et voit les paiements.
+
+## Business rules
+- `CosmeticPicker` (kind avatar | crest | look) : « Par défaut » + articles de la race ; acquis/gratuit → « Utiliser » (`/shop/use`) ; sinon « Acheter · prix » → `/shop/checkout` puis redirection vers l'URL Stripe ; bouton désactivé si `payable=false`.
+- Ouvert depuis le portrait (SidePanel : « Changer d'avatar · Apparence ») et la présentation de guilde (« Choisir le blason » : Chef ou droit `manage_crest`, nouveau droit de rang).
+- Retour de Stripe (`?paiement=ok&p=<id>`, `usePayReturn` dans App) : URL nettoyée, sondage de `/shop/payments` toutes les 2 s (60 s max) jusqu'à `paid` → toast + événement window `shop-paid` (SidePanel, Guild, CharManager se rafraîchissent via `useOnPaid`). Annulé → toast.
+- Places : CharManager affiche « Acheter une place de personnage · prix » quand `/characters/races` renvoie `slots.next`.
+- Apparences 3D : `lib/heroLooks.js` = 20 apparences (4 silhouettes × 5 couleurs) ; clé = race → apparence d'origine ; `person(race, me, rank, look)` prend la silhouette ET les couleurs de l'apparence ; l'entité de carte porte `look` (choix du joueur, sinon rang, sinon race) et la clé de scène inclut `look` (changement → maillage reconstruit).
+- Admin Races & rangs : `HeroLookPick` pour l'apparence de la race et de chaque palier existant (null = automatique).
+- Admin Boutique : statut Stripe (présence des variables, URL du webhook à déclarer, événements), onglets Avatars / Blasons / Apparences 3D (filtre par race, import d'image recadrée 256 px WebP, prix en euros → centimes), Places de personnage (plafond, devise, paliers), Paiements.
+
+## Gotchas
+- Le paquet joueur ne doit RIEN importer de `src/admin/` (servi aux seuls admins par Nginx : 403 sinon, page blanche) → aperçu 3D partagé dans `components/LookPreview.jsx` ; test dédié dans `test/shop.test.js`.
+- Ne pas réutiliser les classes `.avatar` ni `.actions` (déjà stylées ailleurs : 52 px, menu déroulant) → `k-<kind>`, `.shop-actions`.
+
+## Tests
+`test/shop.test.js` (prix, saisie en euros, retour de Stripe, catalogue d'apparences : clés uniques et valides, origine par race, repli ; aucune importation de src/admin/ hors admin).
