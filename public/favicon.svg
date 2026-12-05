@@ -1,17 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="45%" r="72%"><stop offset="0" stop-color="#2d2149"/><stop offset=".6" stop-color="#17112b"/><stop offset="1" stop-color="#0d0b16"/></radialGradient>
-    <linearGradient id="angel" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#bfe4ff"/><stop offset="1" stop-color="#78aee0"/></linearGradient>
-    <linearGradient id="demon" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff9a5c"/><stop offset=".5" stop-color="#e2603a"/><stop offset="1" stop-color="#a42c1c"/></linearGradient>
-    <linearGradient id="flame" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#b8894c"/><stop offset=".55" stop-color="#f0d28a"/><stop offset="1" stop-color="#fff4d0"/></linearGradient>
-    <linearGradient id="halo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#bfe4ff"/><stop offset=".5" stop-color="#f0d28a"/><stop offset="1" stop-color="#e2603a"/></linearGradient>
-    <path id="f" d="M0 0 C24 40 26 150 0 185 C-26 150 -24 40 0 0Z"/>
+    <radialGradient id="bg" cx="50%" cy="42%" r="72%"><stop offset="0" stop-color="#2d2149"/><stop offset=".6" stop-color="#17112b"/><stop offset="1" stop-color="#0d0b16"/></radialGradient>
+    <linearGradient id="A" gradientUnits="userSpaceOnUse" x1="110" y1="240" x2="480" y2="300"><stop offset="0" stop-color="#bfe4ff"/><stop offset=".48" stop-color="#f0d28a"/><stop offset="1" stop-color="#e2603a"/></linearGradient>
+    <linearGradient id="halo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6f4ff"/><stop offset=".5" stop-color="#ffe9a8"/><stop offset="1" stop-color="#f0d28a"/></linearGradient>
+    <linearGradient id="crown" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c2"/><stop offset=".6" stop-color="#f0d28a"/><stop offset="1" stop-color="#c9a36b"/></linearGradient>
+    <clipPath id="back"><rect x="0" y="0" width="512" height="118"/></clipPath>
+    <clipPath id="front"><rect x="0" y="118" width="512" height="60"/></clipPath>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000" flood-opacity=".6"/></filter>
   </defs>
   <rect width="512" height="512" rx="96" fill="url(#bg)"/>
-  <g transform="translate(256 262) scale(1.16) translate(-256 -272)"><ellipse cx="256" cy="128" rx="80" ry="24" fill="none" stroke="url(#halo)" stroke-width="30"/>
-  <g fill="url(#angel)" transform="translate(232 318)">
-    <use href="#f" transform="rotate(96) scale(.9)"/><use href="#f" transform="rotate(112) scale(1.05)"/>
-    <use href="#f" transform="rotate(128) scale(1.16)"/><use href="#f" transform="rotate(144) scale(1.04)"/></g>
-  <path fill="url(#demon)" d="M280 318 C322 270 370 212 440 162 Q428 214 468 240 Q428 256 462 318 Q412 312 424 370 Q364 340 300 350 Z"/>
-  <path fill="url(#flame)" stroke="#0d0b16" stroke-opacity=".55" stroke-width="12" d="M256 212 C270 250 304 272 308 322 C312 374 290 420 256 430 C222 420 200 374 204 322 C207 286 230 270 238 246 C248 264 252 278 256 290 C264 262 264 238 256 212Z"/></g>
+  <g transform="translate(256 262) scale(0.972) translate(-290 -262)">
+  <g filter="url(#sh)">
+  <ellipse cx="256" cy="118" rx="78" ry="22" fill="none" stroke="url(#halo)" stroke-width="24" clip-path="url(#back)"/>
+  <g fill="url(#A)">
+    <path d="M249 62 L263 62 L138.0 424 L102.0 424 Z"/>
+    <path d="M86 420 H176 Q178 436 170 440 H90 Q82 436 86 420Z"/>
+    <path d="M249 62 L263 62 L382 396 C404 450 462 446 458 384 L436 392 L468 318 L500 384 L478 382 C488 474 360 478 318 400 Z"/>
+    <path d="M176 318 H346 L352 342 H168 Z"/>
+  </g>
+  <path fill="url(#crown)" stroke="#1a1208" stroke-opacity=".55" stroke-width="9" stroke-linejoin="round" d="M196 318 L184 252 L222 284 L256 236 L290 284 L328 252 L316 318 Z"/>
+  
+  <ellipse cx="256" cy="118" rx="78" ry="22" fill="none" stroke="url(#halo)" stroke-width="24" clip-path="url(#front)"/>
+  </g></g>
 </svg>
