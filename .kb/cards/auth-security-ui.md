@@ -28,6 +28,7 @@ Inscription robuste (mot de passe fort guidé, anti-robot) et interface d'admini
 - Déconnexion : `POST /auth/logout` (retire le cookie admin) avant d'effacer le jeton.
 
 ## Gotchas
+- `submit` de `Login.jsx` doit toujours remettre `busy` à faux (`finally`) : un `finally` avalé par un commentaire `//` laissait le bouton « Un instant… » grisé après un email ou mot de passe faux (corrigé 2026-12-05, `test/noSwallowedCode.test.js` détecte désormais aussi `} // … finally {`).
 - En dev, Vite sert les sources : Nginx protège `/src/admin/` de la même manière que `/assets-admin/` en prod.
 
 ## Tests

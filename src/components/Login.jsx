@@ -51,7 +51,8 @@ export function Login() {
     if (reg && !pow) return setErr('Vérification anti-robot en cours : un instant…');
     setBusy(true);
     try { const r = await api(reg ? '/auth/register' : '/auth/login', { email: f.email, password: f.password, ...(reg ? { acceptTos: true, pow, website: honey.current?.value ?? '' } : {}) }); done(r, f.email); }
-    catch (er) { setErr(er.message); if (reg) renewPow(); }   // une preuve ne sert qu'une fois finally { setBusy(false); }
+    catch (er) { setErr(er.message); if (reg) renewPow(); }   // une preuve ne sert qu'une fois
+    finally { setBusy(false); }
   };
   const done = (r, email) => { const p = postAuth(r, email); d(A.setAuth(p.auth)); if (p.hash) location.hash = p.hash; };
   const field = k => ({ value: f[k], onChange: e => set({ ...f, [k]: e.target.value }) }), tab = m => () => { setMode(m); setErr(''); };
