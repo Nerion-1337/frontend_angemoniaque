@@ -24,11 +24,11 @@ test('ItemsTab : sous-onglets par rareté (Divin = objets uniques) + filtre par 
   expect(s.includes('/admin/content/items')).toBe(true);
 });
 
-test('SpellsTab : sous-onglets par rareté + décompte apprenants + usable_by', () => {
+test('SpellsTab : sous-onglets par rareté + décompte apprenants + plafond + conditions (plus de genre ni de « qui peut l\'apprendre »)', () => {
   const s = fs.readFileSync('src/admin/SpellsTab.jsx', 'utf8');
   expect(s.includes('RARITIES')).toBe(true);
   expect(s.includes('Appris par')).toBe(true);
-  expect(s.includes('usableBy')).toBe(true);
+  expect(s.includes('usableBy')).toBe(false); expect(s.includes('capMode')).toBe(true); expect(s.includes('<Conditions')).toBe(true);
   expect(s.includes('/admin/content/spells')).toBe(true);
 });
 

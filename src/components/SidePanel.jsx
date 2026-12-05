@@ -1,5 +1,5 @@
-import { Rarity, rarClass, RARITY_LABEL } from './Rarity'; import ItemFilters from './ItemFilters'; import { NO_FILTER, passes, rarKey } from '../lib/shopFilter';
-import { useState } from 'react'; import { useSelector, useDispatch } from 'react-redux'; import { Backpack, ScrollText, Lock, TrendingUp, Package } from 'lucide-react'; import Info from './Info'; import { worldName } from '../lib/worlds.js';
+import { Rarity, rarClass, RARITY_LABEL } from './Rarity'; import ItemFilters from './ItemFilters'; import { NO_FILTER, passes, rarKey } from '../lib/shopFilter'; import { hourlyText } from '../lib/hourly.js';
+import { useState } from 'react'; import { useSelector, useDispatch } from 'react-redux'; import { Backpack, ScrollText, Lock, TrendingUp, Package, Coins } from 'lucide-react'; import Info from './Info'; import { worldName } from '../lib/worlds.js';
 import Modal from './Modal'; import { GROUP } from '../lib/equipment'; import { api } from '../lib/api'; import { A } from '../store'; import { useData, useDo } from '../lib/hooks'; import { useRefreshMe } from './GameCanvas';
 const DEFAULT = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#2b2842"/><circle cx="48" cy="38" r="18" fill="#8a85a8"/><rect x="20" y="62" width="56" height="30" rx="14" fill="#8a85a8"/></svg>');
 const LABEL = { hp_max: 'Vie max', energy_max: 'Énergie max', divine_energy_max: 'Énergie divine max', recovery: 'Régénération (Vie, Énergie & Énergie divine /h)', see: 'Vision (cases)', range: 'Portée à distance (armes à distance)', agility: 'Agilité (toucher / esquive)', strength: 'Force', armor: 'Armure physique', magic_armor: 'Armure magique' };
@@ -13,9 +13,9 @@ function History({ id, close }) {
 }
 // Silhouette en étoile (bras tendus, jambes écartées) : coordonnées dans un repère 120 × 100. Chaque emplacement est posé sur le segment du corps concerné.
 // Mains : deux blocs superposés (arme/bouclier au-dessus, bague en dessous) avec la main au centre, entre les deux.
-const SLOTS = [['head', 'Tête', 60, 7.7], ['amulet', 'Collier', 60, 41], ['chest', 'Plastron', 60, 56], ['foot', 'Chaussures', 60, 90], ['weapon_main', 'Arme (main G.)', 11, 20.5], ['ring_l', 'Bague G.', 11, 45.5], ['weapon_off', 'Bouclier / 2ᵉ arme', 109, 20.5], ['ring_r', 'Bague D.', 109, 45.5],
+export const SLOTS = [['head', 'Tête', 60, 7.7], ['amulet', 'Collier', 60, 41], ['chest', 'Plastron', 60, 56], ['foot', 'Chaussures', 60, 90], ['weapon_main', 'Arme (main G.)', 11, 20.5], ['ring_l', 'Bague G.', 11, 45.5], ['weapon_off', 'Bouclier / 2ᵉ arme', 109, 20.5], ['ring_r', 'Bague D.', 109, 45.5],
   ['bracelet_l', 'Bracelet G.', 33, 17], ['bracelet_r', 'Bracelet D.', 87, 17]];
-const LEADERS = [[60, 15.3, 60, 17], [33, 24, 24, 33], [87, 24, 96, 33], [60, 83, 36, 95], [60, 83, 84, 95]];
+export const LEADERS = [[60, 15.3, 60, 17], [33, 24, 24, 33], [87, 24, 96, 33], [60, 83, 36, 95], [60, 83, 84, 95]];
 const TYPE = { weapon: 'Arme', shield: 'Bouclier', head: 'Casque', chest: 'Plastron', foot: 'Chaussures', amulet: 'Collier', ring: 'Bague', bracelet: 'Bracelet', special: 'Objet spécial', scroll: 'Parchemin', tool: 'Outil' };
 const BONUS_LABEL = { hp_max: 'PV max', recovery: 'Régén./h', energy_max: 'Énergie max', divine_energy_max: 'Énergie divine max', see: 'Vue', range: 'Portée à distance' };
 const statLine = i => [i.data?.kind === 'bag' ? `Agrandit le sac : +${i.data.add} (max ${i.data.max})` : i.data?.kind === 'resource_map' ? `Carte des ressources : ${worldName(i.data.map_id)}` : null, i.weapon_damage ? `Arme ×${i.weapon_damage}${i.two_handed ? ' (deux mains)' : ''}` : i.two_handed ? 'Deux mains' : null, i.reach > 1 ? `Portée ${i.reach}${i.full_power_at ? ` (${i.power_start ?? 100} % → 100 % à ${i.full_power_at} → ${i.power_end ?? 100} % à ${i.reach})` : ''}` : null, i.armor || i.magic_armor ? `Armure ${i.armor ?? 0}/${i.magic_armor ?? 0}` : null, i.strength_bonus ? `${i.strength_bonus > 0 ? '+' : ''}${i.strength_bonus} Force` : null, i.agility_bonus ? `${i.agility_bonus > 0 ? '+' : ''}${i.agility_bonus} Agilité` : null,
@@ -27,7 +27,7 @@ function RankUp({ me, after }) {
   const run = useDo(), [r, load] = useData(`/characters/${me.id}/rank-up`, [me.xp, me.energy_current]);
   if (!r) return null;
   const req = r.requirements, paths = req ? [['permanent', 'définitif'], ['temporary', 'temporaire']].filter(([m]) => req[m]) : [];
-  return <div className="item rankup"><div><b>Rang : {me.rank?.rank_name ?? '—'}</b>
+  return <div className="item rankup"><div><b>Rang : {me.rank?.rank_name ?? '—'}</b> <span className="pill" title={hourlyText(me.hourly, 'xp')}>+{me.hourly?.xp ?? 0} XP / h</span>
     {r.temp && <><br /><small>Rang temporaire jusqu'au {new Date(r.temp.until).toLocaleString()}</small></>}
     {!r.next ? <><br /><small>Rang maximal.</small></> : !paths.length ? <><br /><small>Prochain : {r.next.name} — passage non disponible par conditions.</small></>
       : paths.map(([m, l]) => { const c = req[m], miss = r.missing?.[m] ?? [];
@@ -77,14 +77,15 @@ function Inventory({ close }) {
     <div className="sumgrid" style={{ '--n': T.length }}>{T.map(([l, v, c, keys, note, info]) => <div key={l} className="sumc" style={{ '--c': c }} tabIndex={keys ? 0 : undefined}>
       <small>{l}</small><b>{v}</b>{info && <span className="corner">{info}</span>}{keys && <StatDetail keys={keys} B={B} note={note} />}</div>)}</div>
     {tab === 'equip' && <><p className="formula">{st.weaponName ? <>Dégâts = <b>{st.weaponDamage}</b> (arme « {st.weaponName} ») × (Force <b>{st.strength}</b> − Force requise <b>{st.reqStrength}</b>) = <b>{st.damage}</b></> : <>Dégâts = mains nues : <b>1</b></>} · réduits de l'armure de la cible · Limite d'invocations : <b>{me.maxSummons}</b></p>
-      <div className="invbody2"><div><div className="eqtitle"><h4>Équipement</h4><Info title="Un équipement posé est verrouillé 12 h">Une fois un équipement mis en place, vous ne pouvez <b>ni le retirer ni le remplacer pendant 12 heures</b> : un cadenas indique le temps restant sur l'emplacement.<br />Poser un objet sur un emplacement vide reste immédiat. Choisissez bien votre équipement !</Info></div>
+      <div className="invbody2"><div><div className="eqtitle"><h4>Équipement</h4><Info title={`Un équipement posé est verrouillé ${inv?.lockHours ?? 12} h`}>Une fois un équipement mis en place, vous ne pouvez <b>ni le retirer ni le remplacer pendant {inv?.lockHours ?? 12} heures</b> : un cadenas indique le temps restant sur l'emplacement.<br />Poser un objet sur un emplacement vide reste immédiat. Choisissez bien votre équipement !</Info></div>
         <div className="star2"><svg className="body" viewBox="0 0 120 100" aria-hidden="true"><g className="limbs"><circle cx="60" cy="22" r="6.5" /><path d="M50 29 L70 29 L66 66 L54 66 Z" /><line x1="52" y1="31" x2="11" y2="33" /><line x1="68" y1="31" x2="109" y2="33" /><line x1="56" y1="66" x2="36" y2="96" /><line x1="64" y1="66" x2="84" y2="96" /></g>
           {LEADERS.map((l, i) => <line key={i} className="leader" x1={l[0]} y1={l[1]} x2={l[2]} y2={l[3]} />)}<circle className="hand" cx="11" cy="33" r="3.4" /><circle className="hand" cx="109" cy="33" r="3.4" /></svg>
           {SLOTS.map(([k, label, x, y]) => slot({ k, label, x, y }))}</div>
         <h4>Objets spéciaux <small>({inv?.specialSlots ?? 4} emplacements pour {me.race === 'human' ? 'un Humain' : 'un Ange / Démon'})</small></h4>
         <div className="specials2" style={{ '--n': inv?.specialSlots ?? 4 }}>{Array.from({ length: inv?.specialSlots ?? 4 }, (_, i) => slot({ k: `special_${i + 1}`, label: `Spécial ${i + 1}`, flow: true }))}</div>
-        <small className="hint">Cliquez un objet du sac (les emplacements compatibles s'illuminent) puis l'emplacement, ou faites-le glisser sur l'emplacement ; cliquez un emplacement pour déséquiper (si le verrou de 12 h est écoulé).</small></div>
+        <small className="hint">Cliquez un objet du sac (les emplacements compatibles s'illuminent) puis l'emplacement, ou faites-le glisser sur l'emplacement ; cliquez un emplacement pour déséquiper (si le verrou est écoulé).</small></div>
         <div><h4>Sac à dos <small>{inv?.bagUsed ?? bag.length}/{bagMax} emplacements</small></h4>
+          <p className="goldline" title={hourlyText(me.hourly, 'gold')}><Coins size={14} /> <b>{me.gold}</b> or <small>(+{me.hourly?.gold ?? 0} / h)</small></p>
           {selItem?.data?.kind === 'bag' && <div className="baguse"><span>{selItem.name} : +{selItem.data.add} emplacements (jusqu'à {selItem.data.max})</span>
             <button className="primary sm" disabled={bagMax >= selItem.data.max} title={bagMax >= selItem.data.max ? `Sac déjà à ${bagMax} emplacements` : ''} onClick={() => act(async () => { await api('/inventory/use', { characterId: me.id, itemId: selItem.id }); setSel(null); })}>Utiliser</button></div>}
           {selItem?.data?.kind === 'resource_map' && <div className="baguse"><span>{selItem.name} : ouvre la carte des ressources — {worldName(selItem.data.map_id)}</span>
@@ -103,7 +104,7 @@ function Inventory({ close }) {
 export default function SidePanel() {
   const { me } = useSelector(s => s.game), d = useDispatch(), refresh = useRefreshMe(), [modal, setModal] = useState(null), [chars] = useData('/characters', [me?.id]), [hist] = useData(me?.id ? `/characters/${me.id}/history` : null, [me?.id, me?.xp, me?.energy_current]); if (!me) return null;
   const pick = e => { const f = e.target.files[0]; if (!f) return; const img = new Image(); img.onload = async () => { const c = document.createElement('canvas'); c.width = c.height = 128; c.getContext('2d').drawImage(img, 0, 0, 128, 128); await api(`/characters/${me.id}/portrait`, { data: c.toDataURL('image/jpeg', .8) }); refresh(); }; img.src = URL.createObjectURL(f); };
-  return <aside className={`glass portrait race-${me.race}`}><button className="ring" aria-label="Ouvrir l'inventaire" onClick={() => setModal('inv')}><img alt="" src={me.portrait ?? DEFAULT} /></button>
+  return <aside className={`glass portrait race-${me.race}`}><button className="ring" aria-label="Ouvrir l'inventaire" onClick={() => setModal('inv')}><img alt="" src={me.portrait ?? `/api/ranking/portrait/${encodeURIComponent(me.pseudo)}`} onError={e => { e.currentTarget.src = DEFAULT; }} /></button>
     <label className="chg">Changer l'image<small>(2 Mo max)</small><input type="file" accept="image/*" hidden onChange={pick} /></label>
     <div className="pseudo" title="Le pseudo ne peut pas être modifié">{me.pseudo} <Lock size={12} /></div><div className="rank">{RACES[me.race]} · {me.rank.rank_name}</div><small>{me.actor.kind === 'summon' ? `Contrôle : ${me.actor.name}` : 'Héros principal'}</small>
     <div className="tools"><button className="ico sm" title="Inventaire en étoile" onClick={() => setModal('inv')}><Backpack size={18} /></button><button className="ico sm histbtn" title="Parchemin d'historique" onClick={() => setModal('hist')}><ScrollText size={18} /><i className="badge">{hist?.length ?? 0}</i></button></div>

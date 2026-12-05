@@ -2,8 +2,9 @@
 title: Coffre de la capitale : trésor d'or mis en avant, emplacements, colonnes coffre / sac
 slug: chest-vault-ui
 status: done
-updated: 2026-11-29
+updated: 2026-12-04
 files:
+  - src/store/index.js
   - src/components/ChestGold.jsx
   - src/lib/chestGold.js
   - src/components/Capital.jsx
@@ -16,6 +17,7 @@ tests:
 Le dépôt / retrait d'or du coffre est l'action principale de l'onglet Coffre : bloc « Trésor » en tête, au-dessus des emplacements.
 
 ## Business rules
+- (migration 68) La fenêtre de capitale sait laquelle est ouverte (`capPlace` du store, posé à l'interaction : race | guilde) et l'envoie (`place`) à toutes les routes du coffre et du marché : coffre de guilde distinct. Capitale de guilde : titre propre ; marché : choix « Ouvert à toute la race / Réservé à ma guilde », annonces réservées marquées « Guilde ».
 - Dépôt ≤ or porté et ≤ place restante sous le plafond (`goldCap` = or par emplacement × emplacements) ; retrait ≤ or au coffre.
 - Montant tronqué à l'entier ; raccourcis « Max à déposer » / « Tout retirer » ; message clair si le montant dépasse (or porté ou plafond).
 - L'or du coffre est à l'abri : la perte à la mort ne touche que l'or porté (back `divine.ts` deathLoss).

@@ -50,9 +50,12 @@ export const MONSTER_GROUPS = [
   ['Combat', ['strength', 'agility', 'armor', 'magic_armor', 'range', 'see']],
   ['Rang et récompenses', ['rank', 'xp_reward', 'xp_hit', 'gold_current']],
   ['Rareté et déplacement', ['rarity', 'locomotion']],
+  ['Attaques', ['attack_modes']],
   ['Invocation et monte', ['mountable', 'size', 'resummon_delay_h']],
   ['Apparence', ['model', 'icon']],
 ];
+/** Modes d'attaque (migration 67) : [clé, libellé]. */
+export const ATTACK_MODES = [['melee', 'Au corps à corps'], ['ranged', 'À distance'], ['spell', 'Par sort']];
 /** Déplacement : combinaison de 1 à 3 modes (CHECK migration 25). */
 export const LOCO = [['land', 'Terrestre'], ['air', 'Aérien'], ['water', 'Aquatique']];
 /** Bascule un mode ; refuse de retirer le dernier (au moins un mode). */

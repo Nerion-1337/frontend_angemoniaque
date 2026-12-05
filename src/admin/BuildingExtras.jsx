@@ -7,7 +7,7 @@ import { api } from '../lib/api.js';
 import { Plus } from 'lucide-react';
 import Pick from './Pick.jsx';
 import { Empty, confirmDel } from './ui.jsx';
-import { fxSummary } from '../lib/spellFx.js'; import { groupDraft, ELEMENT_KIND, elementDraft, bonusUnused, slotTierPrices } from './building.js';
+import { fxSummary } from '../lib/spellFx.js'; import { groupDraft, ELEMENT_KIND, elementDraft, slotTierPrices, AFFECTS } from './building.js';
 
 /** Bloc contrôlé : `draft.occupant_attack` et `draft.production` (fusionnés au corps par `buildingBody`). */
 export function BuildingExtras({ draft, set, resources }) {
@@ -29,13 +29,14 @@ export function BuildingExtras({ draft, set, resources }) {
         (un palier = N emplacements achetés ; le dernier palier vaut pour la suite), comme les Améliorations.</p>
       {!draft.is_type && <div className="row"><label className="inlabel">Race rattachée <select value={draft.race ?? ''} onChange={e => set('race', e.target.value)}>
         <option value="">—</option>{[['human', 'Hommes'], ['demon', 'Démons'], ['angel', 'Anges']].map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label></div>}</>}
-    {bonusUnused(draft) && <p className="note err">Bonus réglés sans effet : rendez la case occupable ou donnez un rayon des bonus pour qu'ils s'appliquent aux personnages.</p>}
-    {draft.occupiable && <><h5>Occupant de la case — peut être attaqué</h5>
+    {draft.occupiable && <><h5>Occupant de la case — peut attaquer et être attaqué</h5>
       <div className="row">{[['melee', 'Au corps à corps'], ['ranged', 'À distance'], ['spell', 'Par sort']].map(([k, l]) =>
         <label key={k} className="check"><input type="checkbox" checked={oa[k] !== false} onChange={e => set('occupant_attack', { ...oa, [k]: e.target.checked })} /> {l}</label>)}</div>
-      <p className="note">L'occupant reçoit les bonus d'armure, de vue et de portée de la structure.</p></>}
-    <h5>Extraction / production (par heure, pour le propriétaire)</h5>
-    <ResQty list={prod} set={v => set('production', v)} resources={resources} unit="/ h" empty="Aucune production." />
+      <p className="note">Dans les deux sens : décoché, l'occupant ne peut ni attaquer ni être attaqué de cette façon (ex. tour : corps à corps décoché). L'occupant reçoit les bonus des sorts liés de la structure.</p></>}
+    <h5>Usine : récolte sur la zone (quantité par case et par heure)</h5>
+    <div className="row"><small>Stockage (capacité totale, en unités ; 0 = aucun : rien n'est récolté)</small><input type="number" min="0" className="nb" value={draft.storage_cap ?? 0} onChange={e => set('storage_cap', e.target.value)} /></div>
+    <ResQty list={prod} set={v => set('production', v)} resources={resources} unit="/ case / h" empty="Aucune récolte." />
+    <p className="note">Chaque heure, la structure (avec un propriétaire, posée sur la carte) récolte chaque ressource réglée sur les cases de sa zone où elle se trouve (gisement : son stock baisse ; terrain : illimité) et la garde dans son stockage. Plein : elle s'arrête. Le propriétaire la récupère depuis la fenêtre de la structure.</p>
     <h5>Réparation par les joueurs</h5>
     <p className="note">Combinaisons au choix : le joueur en remplit UNE. Chacune donne les ressources d'une réparation totale (de 1 point de structure
       au maximum) ; le jeu en demande une part proportionnelle aux points manquants (arrondie au supérieur). Aucune combinaison = la structure ne se
@@ -61,23 +62,37 @@ function ResQty({ list, set, resources, unit = '', empty }) {
 }
 
 /** Sorts liés au bâtiment (enregistrés immédiatement). */
-export function BuildingSpells({ id }) {
-  const d = useDispatch(), [rows, setRows] = useState(null), [spells, setSpells] = useState([]), [n, setN] = useState({ spellId: '', mode: 'passive' });
-  const load = () => api(`/admin/content/buildings/${id}/spells`).then(setRows).catch(e => d(Ad.msg(e.message)));
+/** Sans `id` (création d'un type) : liens gardés dans `pending` / `setPending`, créés après l'enregistrement du type (linkPending). */
+export function BuildingSpells({ id, inst = false, pending, setPending }) {
+  const d = useDispatch(), [rows, setRows] = useState(null), [spells, setSpells] = useState([]), [n, setN] = useState({ spellId: '', mode: 'passive', affects: 'scope' });
+  const local = !id, load = () => (local ? null : api(`/admin/content/buildings/${id}/spells`).then(setRows).catch(e => d(Ad.msg(e.message))));
   useEffect(() => { load(); }, [id]);   // corps de bloc
   useEffect(() => { api('/admin/content/spells').then(setSpells).catch(() => {}); }, []);
-  const add = async () => { try { await api(`/admin/content/spells/${n.spellId}/links`, { kind: 'building', refId: id, mode: n.mode }, 'POST'); d(Ad.ok('Sort lié')); setN({ ...n, spellId: '' }); load(); } catch (e) { d(Ad.msg(e.message)); } };
-  const del = async r => { if (!confirmDel(`le lien avec « ${r.name} »`)) return; try { await api(`/admin/content/spells/${r.spell_id}/links/building/${r.id}`, undefined, 'DELETE'); d(Ad.ok('Lien retiré')); load(); } catch (e) { d(Ad.msg(e.message)); } };
+  const add = async () => { if (local) { const sp = spells.find(o => String(o.id) === String(n.spellId)); setPending([...(pending ?? []).filter(r => String(r.spell_id) !== String(n.spellId)), { id: `p${n.spellId}`, spell_id: Number(n.spellId), name: sp?.name ?? `n°${n.spellId}`, effects: sp?.effects, mode: n.mode, affects: n.affects, own: true }]); setN({ ...n, spellId: '' }); return; }
+    try { await api(`/admin/content/spells/${n.spellId}/links`, { kind: 'building', refId: id, mode: n.mode, affects: n.affects }, 'POST'); d(Ad.ok('Sort lié')); setN({ ...n, spellId: '' }); load(); } catch (e) { d(Ad.msg(e.message)); } };
+  const upd = async (r, v) => { if (local) { setPending(pending.map(x => (x === r ? { ...x, ...v } : x))); return; } try { await api(`/admin/content/buildings/${id}/spells/${r.id}`, v, 'PUT'); d(Ad.ok('Lien modifié')); load(); } catch (e) { d(Ad.msg(e.message)); } };
+  const all = local ? pending ?? [] : rows, own = (all ?? []).filter(r => r.own), fromType = (all ?? []).filter(r => !r.own);
+  const del = async r => { if (local) { setPending(pending.filter(x => x !== r)); return; } if (!confirmDel(`le lien avec « ${r.name} »`)) return; try { await api(`/admin/content/spells/${r.spell_id}/links/building/${r.id}`, undefined, 'DELETE'); d(Ad.ok('Lien retiré')); load(); } catch (e) { d(Ad.msg(e.message)); } };
   return <div className="bldextras">
-    <h5>Sorts de la structure</h5>
-    <div className="row add"><Pick options={spells} value={n.spellId} onPick={v => setN({ ...n, spellId: v })} labelOf={o => o.name} placeholder="— Sort —" />
-      <select value={n.mode} onChange={e => setN({ ...n, mode: e.target.value })}><option value="passive">En continu (chaque heure)</option><option value="active">À la demande (propriétaire à côté)</option></select>
+    <h5>Sorts de la structure {inst ? '(cette structure)' : '(réglage global du type)'}</h5>
+    <div className="row add wrap"><Pick options={spells} value={n.spellId} onPick={v => setN({ ...n, spellId: v })} labelOf={o => o.name} placeholder="— Sort —" />
+      <select value={n.mode} onChange={e => setN({ ...n, mode: e.target.value })}><option value="passive">En continu</option><option value="active">Après activation</option></select>
+      <select value={n.affects} onChange={e => setN({ ...n, affects: e.target.value })} title="Qui le sort touche dans la zone">{AFFECTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
       <button className="sm" disabled={!n.spellId} onClick={add}><Plus size={14} /> Lier</button></div>
-    {rows && !rows.length ? <Empty>Aucun sort.</Empty> : <div className="chips">{(rows ?? []).map(r => <span key={r.id} className="chip on">{r.name} · {r.mode === 'passive' ? 'continu' : 'à la demande'}{fxSummary(r.effects) && <small> · {fxSummary(r.effects)}</small>}
-      <button className="x-in" onClick={() => del(r)}>×</button></span>)}</div>}
-    <p className="note">En continu : les effets partent de la case de la structure (zone = entités dans le rayon, camp relatif au propriétaire ; sinon l'occupant). Les effets se règlent dans l'onglet Sorts.</p>
+    {all && !own.length && !fromType.length && <Empty>Aucun sort.</Empty>}
+    {local && own.length > 0 && <p className="note">Liés à l'enregistrement du type.</p>}
+    {own.length > 0 && <div className="tablewrap"><table><thead><tr><th>Sort</th><th>Quand</th><th>Touche dans la zone</th><th /></tr></thead><tbody>
+      {own.map(r => <tr key={r.id}><td><b>{r.name}</b>{fxSummary(r.effects) && <><br /><small>{fxSummary(r.effects)}</small></>}</td>
+        <td><select value={r.mode} onChange={e => upd(r, { mode: e.target.value })}><option value="passive">En continu</option><option value="active">Après activation</option></select></td>
+        <td><select value={r.affects ?? 'scope'} onChange={e => upd(r, { affects: e.target.value })}>{AFFECTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></td>
+        <td><button className="sm danger" title="Délier" onClick={() => del(r)}>×</button></td></tr>)}</tbody></table></div>}
+    {inst && fromType.length > 0 && <p className="note">Sorts du type{own.length ? ' (remplacés par ceux de cette structure)' : ' (valent pour cette structure tant qu\'elle n\'a pas de sort propre)'} : {fromType.map(r => `${r.name} (${r.mode === 'passive' ? 'continu' : 'après activation'})`).join(', ')}.</p>}
+    <p className="note">Zone = « Zone de la structure » (cases autour ; 0 = sa case). En continu : armure, armure magique, vue, portée, force et agilité valent tant qu'on est dans la zone ; soins, dégâts et réserves chaque heure. Après activation : tous les effets du sort sur la zone, à chaque activation. La portée (qui en profite) se règle dans « Portée » plus haut et peut être laissée au choix du propriétaire. Dans le résumé du sort, cible, portée et camp ne comptent pas ici : la zone et le lien décident.</p>
   </div>;
 }
+
+/** Liens de sorts choisis à la création d'un type : créés une fois le type enregistré. */
+export const linkPending = (id, pending) => Promise.all((pending ?? []).map(r => api(`/admin/content/spells/${r.spell_id}/links`, { kind: 'building', refId: id, mode: r.mode, affects: r.affects }, 'POST')));
 
 /** Conditions d'activation (lot E) : options alternatives ; dans une option, tout ce qui est renseigné est exigé. */
 const ACT_NOTE = <>Portail : conditions pour le franchir (remplacent l'objet divin historique). Autre structure : conditions pour déclencher ses sorts « à activer »

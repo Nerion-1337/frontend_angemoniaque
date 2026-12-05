@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from 'three'; import { zoneEdges } from '../lib/zoneOutline.js'; import { RACE_COLOR } from '../lib/raceColors';
 import { Sky } from 'three/examples/jsm/objects/Sky.js'; import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'; import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'; import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'; import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { noiseAt, terrain, setWorld, FEATURES } from '../lib/terrain'; import { groundColor, hash } from '../lib/relief'; import { levelAt, LEVEL_H, WATER_Y, FLY_Y, standY } from '../lib/levels'; import { makeEntity } from './entities'; import { RESOURCES2 } from '../lib/resources2'; import { RESOURCES3 } from '../lib/resources3'; import { waterTint } from '../lib/world2'; import { nextDraw } from '../lib/perf';
@@ -187,16 +187,36 @@ export function createScene(el, { onClick = () => {}, onHover = () => {}, orbit 
     pg.attributes.position.needsUpdate = true; }
   // ---- entités (diff par clé, déplacement interpolé)
   const ents = new Map(), root = new THREE.Group(); scene.add(root);
-  function syncEntities(me, list) {
-    const keep = new Set();
+  function syncEntities(me, list0) {
+    const keep = new Set(), tops = new Map();   // case d'une structure occupable → hauteur de son sommet (l'occupant s'y tient)
+    const list = [...list0].sort((a, b) => (b.kind === 'building') - (a.kind === 'building'));   // structures d'abord
     for (const e of list) { if (Math.max(Math.abs(e.x - me.pos.x), Math.abs(e.y - me.pos.y)) > see) continue; const key = `${e.kind}:${e.char_id ?? e.monster_id ?? e.summon_id ?? e.building_id ?? e.x + ',' + e.y}:${e.mount_name ?? ''}:${e.rank ?? ''}`; keep.add(key);
-      const y = e.flying ? FLY_Y : SY(e.x, e.y); let o = ents.get(key); if (!o) { o = { g: makeEntity(e, e.char_id === me.id), t: new THREE.Vector3(e.x, y, e.y) }; o.g.position.copy(o.t); root.add(o.g); ents.set(key, o); }
+      const top = e.kind !== 'building' && !e.flying ? tops.get(`${e.x},${e.y}`) ?? 0 : 0, y = e.flying ? FLY_Y : SY(e.x, e.y) + top; let o = ents.get(key); if (!o) { o = { g: makeEntity(e, e.char_id === me.id), t: new THREE.Vector3(e.x, y, e.y) }; o.g.position.copy(o.t); root.add(o.g); ents.set(key, o); }
       o.t.set(e.x, y, e.y); o.g.userData.cell = { x: e.x, y: e.y };
+      // bouclier (sort) : halo translucide bleuté autour de l'entité, plus pâle quand il s'use
+      if (e.shield && e.shield !== 'Brisé') { const h = (o.g.userData.height ?? 1.6), op = 0.12 + 0.22 * Math.min(1, (Number(e.shield_pct) || 0) / 100);
+        if (!o.bubble) { o.bubble = new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 16), new THREE.MeshBasicMaterial({ color: 0x7fd3ff, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending })); o.g.add(o.bubble); }
+        o.bubble.scale.set(1, Math.max(1, h / 1.1), 1); o.bubble.position.y = h / 2; o.bubble.material.opacity = op;
+      } else if (o.bubble) { o.g.remove(o.bubble); o.bubble.geometry.dispose(); o.bubble.material.dispose(); o.bubble = null; }
+      if (e.kind === 'building' && e.building_occupiable) tops.set(`${e.x},${e.y}`, Math.max(0.6, (o.g.userData.height ?? 1.6) - 0.15));
       if (e.flying) {   // volant au niveau +6 : fil et anneau vers la case survolée
         if (!o.tether) { o.tether = new THREE.Group(); const m = new THREE.MeshBasicMaterial({ color: 0xbfe3ff, transparent: true, opacity: 0.35, depthWrite: false });
           o.tether.add(new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1, 6).translate(0, -0.5, 0), m), new THREE.Mesh(new THREE.RingGeometry(0.3, 0.38, 28).rotateX(-Math.PI / 2), m)); o.g.add(o.tether); }
         const drop = y - SY(e.x, e.y) - 0.02; o.tether.children[0].scale.y = drop; o.tether.children[1].position.y = -drop; } }
     for (const [k, o] of ents) if (!keep.has(k)) { root.remove(o.g); ents.delete(k); freeTree(o.g); }   // libère la mémoire GPU (géométries, matériaux, étiquettes)
+  }
+  // ---- zones d'action des structures (sorts liés) : trait de couleur (race du propriétaire) sur le bord extérieur, à hauteur du sol
+  const zones = new THREE.Group(); zones.renderOrder = 3; scene.add(zones); let zoneKey = '';
+  function drawZones(list) {
+    const zs = list.filter(e => e.kind === 'building' && Number(e.zone) > 0), key = zs.map(e => `${e.building_id}:${e.x},${e.y}:${e.zone}`).join('|');
+    if (key === zoneKey) return; zoneKey = key;
+    for (const c of [...zones.children]) { zones.remove(c); c.geometry.dispose(); c.material.dispose(); }
+    for (const e of zs) {
+      const pos = []; for (const [x1, z1, x2, z2, cx, cz] of zoneEdges(e.x, e.y, Number(e.zone))) { const y = SY(cx, cz) + 0.06; pos.push(x1, y, z1, x2, y, z2); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      const line = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: new THREE.Color(RACE_COLOR[e.building_owner_race ?? e.building_race] ?? '#f0d28a'), transparent: true, opacity: 0.9, depthWrite: false }));
+      line.renderOrder = 3; line.frustumCulled = false; zones.add(line);
+    }
   }
   const freeTree = g => g.traverse(o => { o.geometry?.dispose(); for (const m of [].concat(o.material ?? [])) { m.map?.dispose(); m.dispose(); } });
   // ---- caméra, interactions, boucle
@@ -226,7 +246,7 @@ export function createScene(el, { onClick = () => {}, onHover = () => {}, orbit 
   return {
     update(me, entities) { const w0 = world; world = me.actor.pos.map_id ?? 1; setWorld(world); curFly = me.actor.kind === 'hero' ? !!me.mount?.flying : !!me.actor.loco?.flying; /* caméra au niveau des volants (héros sur monture volante ou créature volante contrôlée) */ if (w0 !== world) last = null; me = { ...me, pos: me.actor.pos, see_eff: me.actor.see }; const s = me.see_eff; if (s !== see || !geo) allocate(s); const moved = !last || me.pos.x !== cur.x || me.pos.y !== cur.y || s !== last.s;
       if (moved) { cur.x = me.pos.x; cur.y = me.pos.y; if (!last) focus.set(cur.x, SY(cur.x, cur.y), cur.y); last = { s }; buildTerrain(); buildGrid(); placeCardinals(); }
-      syncEntities(me, entities); buildVegetation(new Set(entities.map(e => e.x + ',' + e.y))); },
+      syncEntities(me, entities); drawZones(entities); buildVegetation(new Set(entities.map(e => e.x + ',' + e.y))); },
     setSelected: c => put2(selc, c),
     dispose() { cancelAnimationFrame(raf); clearInterval(clock); removeEventListener('resize', resize); removeEventListener('pointerup', stopDrag); removeEventListener('ange:yaw-reset', resetYaw); comp.dispose(); r.dispose(); env?.dispose(); d.remove(); },
   };

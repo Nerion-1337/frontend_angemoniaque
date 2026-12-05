@@ -9,10 +9,8 @@ export const raceOf = p => p.race_name ?? RACE_NAME[p.race] ?? p.race;
 export const PlayerCard = ({ p }) => <span className="pcard"><b>{p.pseudo}</b><small>{p.rank_name ?? '—'} · {raceOf(p)}{p.guild && <> · <GuildName name={p.guild} /></>}</small></span>;
 
 export const portraitUrl = pseudo => `/api/ranking/portrait/${encodeURIComponent(pseudo)}`;
-/** Miniature de l'avatar (clic = agrandir) ; sans avatar : initiale sur la couleur de la race. */
-const Avatar = ({ r, onZoom }) => r.has_portrait
-  ? <button type="button" className="rk-av" title="Agrandir l'avatar" onClick={() => onZoom(r)}><img alt="" loading="lazy" src={portraitUrl(r.pseudo)} /></button>
-  : <span className="rk-av none" aria-hidden="true">{r.pseudo.slice(0, 1).toUpperCase()}</span>;
+/** Miniature de l'avatar (clic = agrandir) : l'image du joueur, sinon l'avatar par défaut de sa race (le serveur le fournit toujours). */
+const Avatar = ({ r, onZoom }) => <button type="button" className="rk-av" title="Agrandir l'avatar" onClick={() => onZoom(r)}><img alt="" loading="lazy" src={portraitUrl(r.pseudo)} /></button>;
 /** Filtres, ligne sous les titres du tableau (alignés sur leur colonne) : races (initiale dans un cercle de la couleur de la race) et
  *  paliers (numéro dans un cercle), plusieurs à la fois ; guilde (champ libre + 5 suggestions). */
 const EMPTY = { race: [], rank: [], guild: '' };

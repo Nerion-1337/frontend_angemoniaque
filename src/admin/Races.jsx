@@ -4,6 +4,15 @@ import { useDispatch } from 'react-redux'; import { Ad } from '../store/admin.js
 import { FIELDS, jsonOr, jsonText } from './entityFields.js';
 import { confirmDel } from './ui.jsx'; import { ActivationEditor } from './BuildingExtras.jsx'; import { groupDraft, activationBody, groupSummary } from './building.js'; import { RaceRules, rulesDraft, rulesBody, rulesLabel } from './raceRules.jsx'; import StartKit from './StartKit.jsx'; import RankReq from './RankReq.jsx'; import { reqSummary } from './rankReq.js'; import { kitSummary, kitDraft } from './startKit.js';
 /** Couleur de la race (appliquée partout en jeu) : sélecteur + code #rrggbb. */
+/** Avatar par défaut de la race (personnages sans image) : aperçu, envoi d'une image (128 px), retour à l'avatar dessiné du jeu. */
+function RaceAvatar({ race, done }) {
+  const d = useDispatch(), [v, setV] = useState(0), save = async data => { try { await api(`/admin/content/races/${race.id}`, { name: race.name, default_portrait: data }, 'PUT'); d(Ad.ok('Avatar de la race enregistré')); setV(v + 1); done?.(); } catch (e) { d(Ad.msg(e.message)); } };
+  const pick = e => { const f = e.target.files?.[0]; if (!f) return; if (f.size > 2e6) { d(Ad.msg('Image trop lourde (2 Mo max)')); return; } const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 128; c.getContext('2d').drawImage(img, 0, 0, 128, 128); save(c.toDataURL('image/jpeg', 0.85)); }; img.src = URL.createObjectURL(f); };
+  return <div className="cell raceav"><small>Avatar par défaut (personnages sans image)</small>
+    <span className="row"><img alt="" src={`/api/ranking/race-avatar/${race.key}?v=${v}`} width="56" height="56" />
+      <label className="sm btnlike">Changer<input type="file" accept="image/*" hidden onChange={pick} /></label>
+      <button type="button" className="sm" onClick={() => save(null)}>Avatar du jeu</button></span></div>;
+}
 const ColorCell = ({ label, value, set }) => <div className="cell racecolor"><small>{label} (appliquée en jeu)</small>
   <span className="row"><input type="color" value={/^#[0-9a-f]{6}$/i.test(value ?? '') ? value : '#888888'} onChange={e => set(e.target.value)} aria-label="Choisir la couleur" />
     <input value={value ?? ''} placeholder="#rrggbb" maxLength={7} onChange={e => set(e.target.value)} /></span></div>;
@@ -57,7 +66,7 @@ export default function Races() {
           ? <label key={k} className="sm check"><input type="checkbox" checked={!!raceDraft[k]} onChange={e => setRaceDraft({ ...raceDraft, [k]: e.target.checked })} /> {label}</label>
           : t === 'json'
             ? <div key={k} className="cell span-all"><small>{label}</small><textarea rows="4" className="mono" value={raceDraft[k] ?? ''} onChange={e => setRaceDraft({ ...raceDraft, [k]: e.target.value })} /></div>
-            : k === 'color' ? <ColorCell key={k} label={label} value={raceDraft.color} set={v => setRaceDraft({ ...raceDraft, color: v })} />
+            : k === 'color' ? [<ColorCell key={k} label={label} value={raceDraft.color} set={v => setRaceDraft({ ...raceDraft, color: v })} />, raceDraft.id && <RaceAvatar key="av" race={raceDraft} />]
             : <div key={k} className="cell"><small>{label}</small><input value={raceDraft[k] ?? ''} onChange={e => setRaceDraft({ ...raceDraft, [k]: e.target.value })} /></div>)}
         <RaceRules draft={raceDraft} set={setRaceDraft} maps={maps} />
         <label className="sm check"><input type="checkbox" checked={raceDraft.selectable !== false} onChange={e => setRaceDraft({ ...raceDraft, selectable: e.target.checked })} /> Choisissable à la création d'un personnage</label>
@@ -83,7 +92,7 @@ export default function Races() {
         ? <label key={k} className="sm check"><input type="checkbox" checked={!!raceDraft[k]} onChange={e => setRaceDraft({ ...raceDraft, [k]: e.target.checked })} /> {label}</label>
         : t === 'json'
           ? <div key={k} className="cell span-all"><small>{label}</small><textarea rows="4" className="mono" value={raceDraft[k] ?? ''} onChange={e => setRaceDraft({ ...raceDraft, [k]: e.target.value })} /></div>
-          : k === 'color' ? <ColorCell key={k} label={label} value={raceDraft.color} set={v => setRaceDraft({ ...raceDraft, color: v })} />
+          : k === 'color' ? [<ColorCell key={k} label={label} value={raceDraft.color} set={v => setRaceDraft({ ...raceDraft, color: v })} />, raceDraft.id && <RaceAvatar key="av" race={raceDraft} />]
             : <div key={k} className="cell"><small>{label}</small><input value={raceDraft[k] ?? ''} onChange={e => setRaceDraft({ ...raceDraft, [k]: e.target.value })} /></div>)}
         <RaceRules draft={raceDraft} set={setRaceDraft} maps={maps} />
         <label className="sm check"><input type="checkbox" checked={raceDraft.selectable !== false} onChange={e => setRaceDraft({ ...raceDraft, selectable: e.target.checked })} /> Choisissable à la création d'un personnage</label>

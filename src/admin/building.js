@@ -71,10 +71,13 @@ export const isTypeRow = r => !!r.is_type || (r.map_id == null && !r.home && !r.
 const same = (a, b) => (a == null || a === '' ? null : typeof a === 'object' ? JSON.stringify(a) : String(a)) === (b == null || b === '' ? null : typeof b === 'object' ? JSON.stringify(b) : String(b));
 /** Structure posée : seulement ce qui change par rapport à la fiche chargée (le reste continue de suivre le type). */
 export const changedOnly = (payload, det) => Object.fromEntries(Object.entries(payload).filter(([k, v]) => !same(v, det?.[k])));
-/** Apparences (rendu 3D) : NULL = selon le type de construction. */
-export const MODELS = [['', '— selon le type de construction —'], ['capital_human', 'Capitale des Hommes'], ['capital_demon', 'Capitale des Démons'], ['capital_angel', 'Capitale des Anges'],
-  ['door', 'Porte'], ['tower', 'Tour'], ['wall', 'Muraille'], ['factory', 'Atelier'], ['totem', 'Totem']];
-/** Bonus d'une structure sans effet (pur) : bonus réglé mais ni case occupable ni rayon. */
-export const bonusUnused = d => ['bonus_armor', 'bonus_magic_armor', 'bonus_see', 'bonus_range'].some(k => Number(d?.[k]) !== 0 && d?.[k] !== '' && d?.[k] != null) && !d?.occupiable && !(Number(d?.bonus_radius) > 0);
+/** Genre interne d'une structure (plus de champ « Type », 2026-12-04) : capitale de race cochée → `capital` ; sinon d'après la famille de
+ *  son design (porte → door, portail → portal, mur → wall, tour → tower, obélisque → totem, usine → factory, capitale → hall) ;
+ *  sans design : le genre actuel (une ancienne capitale décochée devient `hall`). Pur. */
+export const FAM_KIND = { capitale: 'hall', porte: 'door', portail: 'portal', mur: 'wall', tour: 'tower', obelisque: 'totem', usine: 'factory' };
+export const structKind = (d, fam) => (d?.capital ? 'capital' : FAM_KIND[fam] ?? (d?.kind && d.kind !== 'capital' ? d.kind : d?.kind === 'capital' ? 'hall' : 'tower'));
+/** Portée (migration 61) : bénéficiaires des sorts liés et de l'interaction ; choix laissés au propriétaire. */
+export const SCOPES = [['race', 'Sa race'], ['guild', 'Sa guilde'], ['race_guild', 'Sa race et sa guilde'], ['self', 'Lui seul'], ['all', 'Tout le monde']];
+export const AFFECTS = [['scope', 'Les alliés du propriétaire (sa portée)'], ['others', 'Tous les autres (monstres compris)']];
 /** Prix des emplacements du coffre (aperçu, miroir de back/routes/market.ts slotPrice) : premier emplacement de chaque palier. */
 export const slotTierPrices = (cost, multis) => (multis.length ? multis : [1]).map(m => Math.round((Number(cost) >= 0 && cost !== '' ? Number(cost) : 500) * (Number(m) || 0)));

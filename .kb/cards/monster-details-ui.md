@@ -2,7 +2,7 @@
 title: Onglet Monstres : liste des types + fiche (caractéristiques groupées, capacités, équipement, réapparition, instances sur les cartes)
 slug: monster-details-ui
 status: done
-updated: 2026-11-26
+updated: 2026-12-04
 files:
   - src/components/Panels.jsx
   - src/admin/MonsterDetails.jsx
@@ -53,3 +53,4 @@ Spécificités (quantités max, parties du corps équipables), Liste (instances 
 
 ## Tests
 `test/monsterRespawn.test.js` (`respawnBody`, `respawnSummary`, plus de champ « Garde », `toggleLoco`, `locoLabel`) ; `test/admin.test.js` (`jsonOr` objet, champs montable / délai de ré-invocation du monstre, plus de vitesse / portage) ; `test/monsterDetails.test.js` (silhouette à bascule + liste retirable, 7 `SLOTS`, filtres, libellés, `placeBody`, effets en corps de bloc, `<thead>/<tbody>`, `Pick` paginé, `MiniMap`) ; `test/adminDom.test.js`.
+- (2026-12-04) Groupe « Attaques » : cases corps à corps / distance / sort (`attack_modes`, type 'modes' de FIELDS.monster, ATTACK_MODES), dans les deux sens.

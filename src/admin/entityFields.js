@@ -1,4 +1,3 @@
-import { MODELS as MODELS_OPTS } from './building.js';
 /** Descripteurs de champs par type d'entité (panneaux d'admin) : [colonne, libellé, type?] (type: number|check|json). */
 export const FIELDS = {
   monster: [
@@ -7,6 +6,7 @@ export const FIELDS = {
     ['armor', 'Armure', 'number'], ['magic_armor', 'Armure magique', 'number'], ['range', 'Portée d\'attaque (cases)', 'number'], ['see', 'Portée de vue', 'number'],
     ['rank', 'Rang (écart de rang avec le joueur : bonus / malus d\'XP)', 'number'], ['xp_reward', 'XP donnée au tueur (une fois)', 'number'], ['xp_hit', 'XP gagnée par le joueur à chaque coup porté (touché)', 'number'], ['gold_current', 'Or', 'number'],
     ['rarity', 'Rareté', 'rarity'], ['locomotion', 'Déplacement', 'loco'],
+    ['attack_modes', 'Attaques (dans les deux sens) : ce type, ses invocations et le cavalier de cette monture peuvent attaquer et être attaqués', 'modes'],
     ['mountable', 'Montable : invoqué, son propriétaire peut monter dessus', 'check'],
     ['size', 'Taille (1 à 3 : +1 vue / portée par niveau pour son cavalier, s\'il est terrestre ou aquatique ; volant : +6)', 'number'],
     ['resummon_delay_h', 'Délai avant de relancer son sort d\'invocation après sa mort (heures, décimales permises ; 0 = aucun)', 'number'],
@@ -22,11 +22,11 @@ export const FIELDS = {
     ['data', 'Effets / effets spéciaux (JSON : {"buffs":[...],"trigger":"...","effects":{}})', 'json']
   ],
   building: [
-    ['name', 'Nom'], ['kind', 'Type (wall/tower/factory/totem/...)'], ['invulnerable', 'Invulnérable', 'check'], ['visible', 'Visible sur la carte des joueurs', 'check'], ['model', 'Apparence', 'opts', MODELS_OPTS],
-    ['structure', 'Points de vie (structure)', 'number'], ['recovery', 'Régénération (points de structure rendus par heure ; 0 = aucune)', 'number'], ['xp_hit', 'XP gagnée par le joueur à chaque coup porté (structure non invulnérable)', 'number'], ['armor', 'Armure de la structure', 'number'], ['size', 'Taille (cases)', 'number'],
+    ['name', 'Nom'], ['rarity', 'Rareté', 'rarity'], ['invulnerable', 'Invulnérable', 'check'], ['visible', 'Visible sur la carte des joueurs', 'check'], ['model', 'Design 3D', 'look'], ['icon', 'Icône', 'look'],
+    ['structure', 'Points de vie (structure)', 'number'], ['recovery', 'Régénération (points de structure rendus par heure ; 0 = aucune)', 'number'], ['xp_hit', 'XP gagnée par le joueur à chaque coup porté (structure attaquable)', 'number'],
+    ['armor', 'Armure', 'number'], ['magic_armor', 'Armure magique', 'number'], ['size', 'Taille', 'number'],
     ['occupiable', 'Case occupable (un personnage peut s\'y tenir)', 'check'],
-    ['bonus_armor', 'Bonus armure (occupant / rayon)', 'number'], ['bonus_magic_armor', 'Bonus armure magique (occupant / rayon)', 'number'], ['bonus_see', 'Bonus vue (occupant / rayon)', 'number'], ['bonus_range', 'Bonus portée à distance (occupant / rayon ; armes à distance seulement)', 'number'],
-    ['bonus_radius', 'Rayon des bonus (cases autour ; 0 = seulement l\'occupant d\'une structure occupable)', 'number'],
+    ['bonus_radius', 'Zone de la structure (cases autour ; 0 = sa case seule) : là où ses sorts liés s\'appliquent', 'number'],
     ['peace_radius', 'Zone de paix (cases autour ; 0 = aucune) : personne ne peut y attaquer ni y être attaqué — corps à corps, distance, sort, monstre', 'number'],
     ['nobuild_radius', 'Zone sans construction (cases autour ; 0 = aucune)', 'number'],
     ['realm', 'Porte : monde de la porte', 'opts', [['', '— (pas une porte des mondes)'], ['human', 'Hommes'], ['demon', 'Démons'], ['angel', 'Anges'], ['dead', 'Royaume des Morts (ramène chez soi)']]],

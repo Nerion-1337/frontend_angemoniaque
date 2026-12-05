@@ -1,13 +1,13 @@
 // Section admin « Joueurs » : onglet Personnages (liste paginée par race : pseudo, rang, position, XP, or) et onglet Comptes
 // (tous les comptes, même sans personnage ; un compte cliqué → ses personnages seulement),
-// et fiche éditable : caractéristiques, XP, or, rang ; objets (équipés / sac / coffre-fort), sorts,
+// et fiche éditable : caractéristiques, XP, rang ; objets (équipés / sac / coffre-fort), ressources, parchemins et or (sur soi / coffre, PlayerWealth), sorts,
 // bâtiments, objets divins et invocations (caractéristiques, sorts individuels, équipement du type) possédés.
 import { useEffect, useState } from 'react'; import { WORLDS } from '../lib/worlds.js';
 import { useDispatch } from 'react-redux';
 import { Ad } from '../store/admin.js';
 import { api } from '../lib/api.js';
 import { Plus, Trash2, Save, ArrowLeft } from 'lucide-react'; import Pager from '../components/Pager.jsx';
-import Pick from './Pick.jsx';
+import Pick from './Pick.jsx'; import PlayerWealth from './PlayerWealth.jsx';
 import { Search, Empty, confirmDel } from './ui.jsx';
 import { RACE_LABEL, PLACE_LABEL, STAT_GROUPS, statDiff, posLabel, SUMMON_FIELDS, summonDiff } from './players.js';
 
@@ -96,7 +96,7 @@ function SummonEditor({ owner, s, spells, run }) {
     {s.equips.length > 0 && <small className="hint">Équipement du type (modifiable dans Monstres) : commun à toutes ses invocations.</small>}
   </div>;
 }
-const TABS = [['stats', 'Caractéristiques'], ['items', 'Objets'], ['spells', 'Sorts'], ['buildings', 'Structures'], ['divine', 'Objets divins'], ['summons', 'Invocations']];
+const TABS = [['stats', 'Caractéristiques'], ['items', 'Objets'], ['wealth', 'Ressources & or'], ['spells', 'Sorts'], ['buildings', 'Structures'], ['divine', 'Objets divins'], ['summons', 'Invocations']];
 /** Fiche d'un joueur : onglets d'édition. */
 function PlayerSheet({ id, close, onSaved }) {
   const d = useDispatch(), [p, setP] = useState(null), [tab, setTab] = useState('stats'), [form, setForm] = useState({}), [cat, setCat] = useState(null), [free, setFree] = useState([]);
@@ -117,7 +117,7 @@ function PlayerSheet({ id, close, onSaved }) {
     <div className="headrow"><h3>{ch.pseudo}</h3><small>{RACE_LABEL[ch.race] ?? ch.race} · {ch.rank_name ?? 'sans rang'} · {posLabel(ch)} · {ch.email}</small><span className="grow" />
       <button className={`sm${ch.blocked ? '' : ' danger'}`} onClick={block}>{ch.blocked ? 'Débloquer' : 'Bloquer'}</button>
       <button className="sm ghost" onClick={close}>Fermer</button></div>
-    <div className="tabs">{TABS.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}{k !== 'stats' && ` (${p[k].length})`}</button>)}</div>
+    <div className="tabs">{TABS.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}{Array.isArray(p[k]) && ` (${p[k].length})`}</button>)}</div>
 
     {tab === 'stats' && <>
       <div className="form">
@@ -152,6 +152,8 @@ function PlayerSheet({ id, close, onSaved }) {
             <td><button className="sm danger" title="Retirer" onClick={delWith(`« ${i.name} » (${PLACE_LABEL[pl]})`, `/admin/players/${id}/items/${i.item_id}?place=${pl}`, 'Objet retiré')}><Trash2 size={13} /></button></td></tr>)}
         </tbody></table></div> : <Empty>Vide.</Empty>}</div>; })}
     </>}
+
+    {tab === 'wealth' && <PlayerWealth p={p} cat={cat} run={run} del={delWith} />}
 
     {tab === 'spells' && <>
       <div className="row add"><Pick options={cat?.spells ?? []} value={ns} onPick={setNs} labelOf={o => o.name} placeholder="— Sort —" />

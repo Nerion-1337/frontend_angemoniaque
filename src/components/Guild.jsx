@@ -1,6 +1,6 @@
 import GuildName from './GuildName'; import { useEffect, useRef, useState, Fragment } from 'react'; import { useSelector, useDispatch } from 'react-redux'; import { ShieldCheck, Users, MessageSquare, Settings, Upload, UserPlus, Eye, Shield, Plus, Pencil, ArrowLeft, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Trash2, MoveRight, X } from 'lucide-react';
-import Modal from './Modal'; import Pager, { pagesOf } from './Pager'; import { api } from '../lib/api'; import { A } from '../store'; import { useDo } from '../lib/hooks'; import { useRefreshMe } from './GameCanvas'; import { lastChef, displayRanks, moveRankRow, dropRankRow, insertRankTarget, effWrite, canEditTopic } from '../lib/guild'; import { useDrag } from '../lib/drag'; import { fmt } from '../lib/fmt'; import { FmtBar, FmtField, PrevToggle, useFmt } from './fmtbar'; import Confirm from './Confirm';
-const PERMS = [['accept_applicants', 'Accepter des postulants'], ['send_invites', 'Envoyer des invitations'], ['create_topics', 'Créer catégories et sujets'], ['assign_ranks', 'Attribuer des rangs']], words = t => (t.trim() ? t.trim().split(/\s+/).length : 0);
+import Modal from './Modal'; import Pager, { pagesOf } from './Pager'; import { api } from '../lib/api'; import { A } from '../store'; import { useDo } from '../lib/hooks'; import { useRefreshMe } from './GameCanvas'; import { lastChef, displayRanks, moveRankRow, dropRankRow, insertRankTarget, effWrite, canEditTopic } from '../lib/guild'; import { useDrag } from '../lib/drag'; import { fmt } from '../lib/fmt'; import { FmtBar, FmtField, PrevToggle, useFmt } from './fmtbar'; import Confirm from './Confirm'; import { RankBadge, avatarUrl } from './Identity.jsx'; import { RACE_COLOR } from '../lib/raceColors';
+const PERMS = [['accept_applicants', 'Accepter des postulants'], ['send_invites', 'Envoyer des invitations'], ['create_categories', 'Créer des catégories'], ['create_topics', 'Créer des sujets'], ['set_rights', 'Choisir qui voit / écrit (à la création)'], ['assign_ranks', 'Attribuer des rangs']], words = t => (t.trim() ? t.trim().split(/\s+/).length : 0);
 const RankPick = ({ ranks, value, onChange }) => <div className="gear">{ranks.map(r => <button type="button" key={r.id} className={'pill' + (value.includes(r.name) ? ' on' : '')} onClick={() => onChange(value.includes(r.name) ? value.filter(x => x !== r.name) : [...value, r.name])}>{r.name}</button>)}</div>;
 const PAGE = 10; // éléments par page — listes (postulants/membres)
 const PFOLDER = 8; // éléments par page — catégories ET sujets (forum)
@@ -25,40 +25,64 @@ function Members({ g, me, run, load }) {
     {g.applicants.length ? <><div className="achips">{applicantsP.map(a => <div key={a.id} className="achip"><span>{a.pseudo} <small>{a.race}</small></span><span className="row"><button className="primary" onClick={() => run(() => api(`/guilds/applicants/${a.id}/answer`, { characterId: me.id, accept: true }), load)}>Accepter</button><button onClick={() => run(() => api(`/guilds/applicants/${a.id}/answer`, { characterId: me.id, accept: false }), load)}>Refuser</button></span></div>)}</div>
       <Pager page={aP} pages={pagesOf(g.applicants.length, PAGE)} onPage={setPgA} label="Pages des postulants" /></> : null}
     <h4>Membres ({g.members.length}) <small>{P.assign_ranks ? 'Vous pouvez attribuer des rangs' : 'Lecture seule'}</small></h4>
-    <div className="mgrid">{membersP.map(m => <div key={m.id} className="item row2 member"><span className="minfo"><b>{m.pseudo}</b><small>{m.race}</small><small className="mgrank" title="Rang de jeu">{m.game_rank ?? '—'}</small>{P.assign_ranks ? <select value={m.rank_id} disabled={m.id === me.id && lastChef(g)} title={m.id === me.id && lastChef(g) ? 'Le dernier Chef ne peut pas changer de rang' : ''} onChange={e => run(() => api('/guilds/members/rank', { characterId: me.id, memberId: m.id, rankId: +e.target.value }), load)}>{g.ranks.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select> : <span className="pill">{m.rank}</span>}</span></div>)}</div>
+    <div className="mgrid">{membersP.map(m => <div key={m.id} className="item row2 member"><span className="minfo"><b>{m.pseudo}</b><small>{m.race}</small><small className="mgrank" title="Rang de jeu">{m.game_rank ?? '—'}</small>{P.assign_ranks ? <select value={m.rank_id} disabled={m.id === me.id && lastChef(g)} title={m.id === me.id && lastChef(g) ? 'Le dernier Chef ne peut pas changer de rang' : ''} onChange={e => run(() => api('/guilds/members/rank', { characterId: me.id, memberId: m.id, rankId: +e.target.value }), load)}>{g.ranks.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select> : <span className="pill">{m.rank}</span>}</span>{P.assign_ranks && m.id !== me.id && !g.ranks.find(r => r.id === m.rank_id)?.is_leader && <button className="sm danger" title="Exclure de la guilde (ses capitales de guilde et son coffre reviennent au Chef)" onClick={() => window.confirm(`Exclure ${m.pseudo} de la guilde ?`) && run(() => api(`/guilds/members/${m.id}/kick`, { characterId: me.id }), load)}>Exclure</button>}</div>)}</div>
     {g.members.length > 0 && <Pager page={mP} pages={pagesOf(g.members.length, PAGE)} onPage={setPgM} label="Pages des membres" />}
   </div>;
 }
 const AV = ['#c8a24a', '#7fa8d9', '#9d7fce', '#7fce9d', '#d98f7f', '#69c9c9'];
 const Avatar = ({ p }) => <span className="avatar" style={{ background: AV[[...p].reduce((h, c) => h + c.charCodeAt(0), 0) % AV.length] }}>{(p[0] || '?').toUpperCase()}</span>;
-// Carte de message : div auteur à GAUCHE (avatar 40 px → rang guilde → pseudo), div message à DROITE,
-// date en bas à droite (right:10px / bottom:5px) ; fond alterné pair/impair sur les deux divs.
-const Post = ({ p }) => <div className="post"><div className="pauthor"><Avatar p={p.pseudo} />{p.rank && <span className="prank">{p.rank}</span>}<b>{p.pseudo}</b></div>
-  <div className="pmsg"><div className="postbody" dangerouslySetInnerHTML={{ __html: fmt(p.body) }} />
-    <small className="ptime">{new Date(p.created_at).toLocaleString('fr-FR')}</small></div></div>;
+// Message : même carte que le forum global (portrait bordé de la couleur de race, pseudo coloré, rang de jeu en étoiles, rang
+// de guilde, date ; fond teinté de la couleur de race).
+const Post = ({ p }) => <article className={`fo-post${p.race ? ' raced' : ''}`} style={p.race ? { '--race': RACE_COLOR[p.race] ?? '#8a8aa0' } : undefined}>
+  <header><span className="fo-author"><img className="fo-av" alt="" loading="lazy" style={{ borderColor: RACE_COLOR[p.race] }} src={avatarUrl(p.pseudo)} />
+    <b style={{ color: RACE_COLOR[p.race] }}>{p.pseudo}</b>{p.game_rank_name && <RankBadge race={p.race} rank={p.game_rank} name={p.game_rank_name} />}{p.rank && <span className="prank">{p.rank}</span>}</span>
+    <small>{new Date(p.created_at).toLocaleString('fr-FR')}</small></header>
+  <div className="postbody" dangerouslySetInnerHTML={{ __html: fmt(p.body) }} /></article>;
+// Cartes au style du forum global (.fo-cat / .fo-topic) : icône, titre, description, droits en badges ; statistiques à droite.
+const agoFr = d => { if (!d) return ''; const m = Math.max(0, Math.round((Date.now() - new Date(d)) / 60000)); return m < 1 ? "à l'instant" : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : `il y a ${Math.round(m / 1440)} j`; };
+const RankBadges = ({ list, empty }) => <span className="fo-badges">{list?.length ? list.map(r => <i key={r} className="fo-badge">{r}</i>) : <i className="fo-badge lock">{empty}</i>}</span>;
+function FolderCard({ f, u }) {
+  const ts = f.topics ?? [], posts = ts.reduce((n, t) => n + (Number(t.posts) || 0), 0), last = ts.filter(t => t.last_at).sort((a, b) => new Date(b.last_at) - new Date(a.last_at))[0];
+  return <div className="fo-cat gfo"><MessageSquare size={22} className="fo-ico" />
+    <div className="fo-catmain"><b><span dangerouslySetInnerHTML={{ __html: fmt(f.name) }} />{u > 0 && <span className="unread">{u}</span>}</b>
+      {f.description && <small dangerouslySetInnerHTML={{ __html: fmt(f.description) }} />}<RankBadges list={f.visible_ranks} empty="Chef seulement" /></div>
+    <div className="fo-catstats"><span><b>{ts.length}</b> sujet{ts.length > 1 ? 's' : ''}</span><span><b>{posts}</b> message{posts > 1 ? 's' : ''}</span>
+      {last && <small className="fo-last"><span dangerouslySetInnerHTML={{ __html: fmt(last.title) }} /><br />{agoFr(last.last_at)}</small>}</div></div>;
+}
+function TopicCard({ x, un }) {
+  const rep = Math.max(0, (Number(x.posts) || 1) - 1);
+  return <div className="fo-topic gfo"><span className="fo-tflags">{un > 0 && <span className="unread">{un}</span>}</span>
+    <span className="fo-ttitle"><b dangerouslySetInnerHTML={{ __html: fmt(x.title) }} />
+      <small><span className="fo-author">{x.author && <img className="fo-av" alt="" loading="lazy" style={{ borderColor: RACE_COLOR[x.author_race] }} src={avatarUrl(x.author)} />}<b style={{ color: RACE_COLOR[x.author_race] }}>{x.author ?? '—'}</b></span> · {agoFr(x.created_at)}</small>
+      {x.description && <small className="fdesc" dangerouslySetInnerHTML={{ __html: fmt(x.description) }} />}
+      {(x.visible_ranks ?? []).length > 0 && <RankBadges list={x.visible_ranks} />}</span>
+    <span className="fo-tstat"><b>{rep}</b> réponse{rep > 1 ? 's' : ''}<small>{agoFr(x.last_at)}{x.last_author ? ` · ${x.last_author}` : ''}</small></span></div>;
+}
 function NewFolderModal({ g, me, run, load, onClose, onCreated }) {
-  const noChef = g.ranks.filter(r => !r.is_leader); // le Chef a toujours tous les droits : aucune case pour lui
+  const noChef = g.ranks.filter(r => !r.is_leader), rights = g.me.leader || !!g.me.permissions.set_rights; // le Chef a toujours tous les droits : aucune case pour lui
   const [name, setName] = useState(''), [desc, setDesc] = useState(''), [fr, setFr] = useState(noChef.map(r => r.name)), [wr, setWr] = useState(noChef.map(r => r.name));
   const fm = useFmt(); // le SEUL groupe d'icônes de la modale, partagé par les deux champs
   return <Modal onClose={onClose} className="inv guild" label="Nouvelle catégorie"><div className="form"><h4><Plus size={14} /> Nouvelle catégorie</h4>
     <FmtField value={name} onChange={setName} fm={fm} placeholder="Titre…" />
     <FmtField value={desc} onChange={setDesc} fm={fm} bar={false} multiline placeholder="Description (facultative) (formattable : [g]gras[/g] · [i]italique[/i] · [rgb:R.G.B]couleur[/rgb])…" />
-    <small>Qui peut VOIR :</small><RankPick ranks={noChef} value={fr} onChange={setFr} />
-    <small>Qui peut ÉCRIRE (créer des sujets) :</small><RankPick ranks={noChef} value={wr} onChange={setWr} />
-    <button className="primary" disabled={!name.trim()} onClick={() => run(() => api('/guilds/folders', { characterId: me.id, name: name.trim(), description: desc.trim() || undefined, visibleRanks: fr, writeRanks: wr }), () => { onClose(); (onCreated ?? load)(); })}>Créer la catégorie</button></div></Modal>;
+    {rights ? <><small>Qui peut VOIR :</small><RankPick ranks={noChef} value={fr} onChange={setFr} />
+      <small>Qui peut ÉCRIRE (créer des sujets) :</small><RankPick ranks={noChef} value={wr} onChange={setWr} /></>
+      : <small className="note">Visible et ouverte en écriture à tous les rangs (votre rang ne règle pas les droits).</small>}
+    <button className="primary" disabled={!name.trim()} onClick={() => run(() => api('/guilds/folders', { characterId: me.id, name: name.trim(), description: desc.trim() || undefined, ...(rights ? { visibleRanks: fr, writeRanks: wr } : {}) }), () => { onClose(); (onCreated ?? load)(); })}>Créer la catégorie</button></div></Modal>;
 }
 function NewTopicModal({ g, folder, me, run, load, onClose, onCreated }) {
   const [t, setT] = useState({ title: '', body: '', description: '' }), [tr, setTr] = useState([]), [tw, setTw] = useState([]), [inhR, setInhR] = useState(true), [inhW, setInhW] = useState(true);
-  const set = k => v => setT(x => ({ ...x, [k]: v }));
+  const set = k => v => setT(x => ({ ...x, [k]: v })), rights = g.me.leader || !!g.me.permissions.set_rights;   // sans ce droit : droits hérités de la catégorie
   const fm = useFmt(); // le SEUL groupe d'icônes de la modale, partagé par les trois champs
   return <Modal onClose={onClose} className="inv guild" label="Nouveau sujet"><div className="form"><h4><Plus size={14} /> Nouveau sujet — {folder.name}</h4>
     <FmtField value={t.title} onChange={set('title')} fm={fm} placeholder="Titre du sujet…" />
     <FmtField value={t.body} onChange={set('body')} fm={fm} bar={false} multiline rows={4} placeholder="Contenu… ([g]gras[/g] · [i]italique[/i] · [rgb:R.G.B]couleur[/rgb])" />
     <FmtField value={t.description} onChange={set('description')} fm={fm} bar={false} multiline placeholder="Description (facultative, formattable)…" />
-    <label className="chk"><input type="checkbox" checked={inhR} onChange={e => setInhR(e.target.checked)} /> Lecture héritée de la catégorie</label>
-    {!inhR && <><small>Qui peut VOIR :</small><RankPick ranks={g.ranks.filter(r => !r.is_leader)} value={tr} onChange={setTr} /></>}
-    <label className="chk"><input type="checkbox" checked={inhW} onChange={e => setInhW(e.target.checked)} /> Écriture héritée de la catégorie</label>
-    {!inhW && <><small>Qui peut ÉCRIRE :</small><RankPick ranks={g.ranks.filter(r => !r.is_leader)} value={tw} onChange={setTw} /></>}
+    {rights ? <><label className="chk"><input type="checkbox" checked={inhR} onChange={e => setInhR(e.target.checked)} /> Lecture héritée de la catégorie</label>
+      {!inhR && <><small>Qui peut VOIR :</small><RankPick ranks={g.ranks.filter(r => !r.is_leader)} value={tr} onChange={setTr} /></>}
+      <label className="chk"><input type="checkbox" checked={inhW} onChange={e => setInhW(e.target.checked)} /> Écriture héritée de la catégorie</label>
+      {!inhW && <><small>Qui peut ÉCRIRE :</small><RankPick ranks={g.ranks.filter(r => !r.is_leader)} value={tw} onChange={setTw} /></>}</>
+      : <small className="note">Droits de la catégorie (votre rang ne règle pas les droits).</small>}
     <button className="primary" disabled={!t.title.trim() || !t.body.trim()} onClick={() => run(() => api('/guilds/topics', { characterId: me.id, folderId: folder.id, title: t.title.trim(), body: t.body, description: t.description.trim() || undefined, visibleRanks: inhR ? [] : tr, writeRanks: inhW ? undefined : tw }), () => { onClose(); (onCreated ?? load)(); })}>Publier le sujet</button></div></Modal>;
 }
 function Perks({ g, kind, value, onChange }) {
@@ -110,7 +134,7 @@ function DndList({ rows, onReorder, renderRow, className = 'dlist' }) {
   </div>;
 }
 function Forum({ g, me, run, load }) {
-  const can = g.me.permissions.create_topics, lead = g.me.leader;
+  const lead = g.me.leader, canCat = lead || !!g.me.permissions.create_categories, can = lead || !!g.me.permissions.create_topics;   // catégories / sujets : droits distincts
   const [fid, setFid] = useState(null), [tid, setTid] = useState(null), [posts, setPosts] = useState([]), [reply, setReply] = useState(''), [pv, setPv] = useState(false);
   const [nfold, setNfold] = useState(false), [ntopic, setNtopic] = useState(false);
   const [fBelow, setFBelow] = useState(false);
@@ -223,23 +247,22 @@ function Forum({ g, me, run, load }) {
     {!folder && <div className="fview">
       <div className="row2 fhead2"><span /><h4 className="rhead">Catégories</h4><span /></div>
       <DndList rows={fRowsP} onReorder={(a, b) => persistF(dropRankRow(fIds, fIds.length, startF + a, startF + Math.min(b, fRealP.length)))} renderRow={(row, i, dnd) => {
-        if (row.add) return <AddCard i={i} len={fRowsP.length} onOpen={() => setNfold(true)} dnd={null} below={fBelow} setBelow={setFBelow} label="Ajouter une catégorie" />;
+        if (row.add) return canCat ? <AddCard i={i} len={fRowsP.length} onOpen={() => setNfold(true)} dnd={null} below={fBelow} setBelow={setFBelow} label="Ajouter une catégorie" /> : null;
         const f = g.folders.find(x => x.id === row.id), u = unread.folders[f.id] ?? 0, editing = ed?.id === f.id;
         return <div className={'item fcard' + (dnd.drag?.from === i ? ' rkdr' : '')} onClick={e => { if (editing || dnd.justDrag.current || e.target.closest('button,select,input,textarea,label,a')) return; setFid(f.id); setTid(null); }} {...dnd.rowProps(i)}>
           {editing && <FmtBar onFmt={fmEd.fmt} onColor={fmEd.color} />}
           <div className={'row2 sel' + (editing ? ' edit' : '')}>{editing
             ? <FmtField fm={fmEd} bar={false} inrow value={draft.title} onChange={v => setD({ title: v })} placeholder="Nom de la catégorie…" />
-            : <div className="selitem"><span><b dangerouslySetInnerHTML={{ __html: fmt(f.name) }} />{u > 0 && <span className="unread">{u}</span>}</span><small><Eye size={12} /> {f.visible_ranks.length ? f.visible_ranks.join(', ') : 'personne (hors Chef)'}</small></div>}
-            <span className="row">{can && <span className="vstack">
+            : <FolderCard f={f} u={u} />}
+            <span className="row">{canCat && <span className="vstack">
               {editing && <button title="Annuler les changements" onClick={closeEdit}><X size={13} /></button>}
               <button title={editing ? 'Sauvegarder les modifications' : 'Éditer (titre, description, droits)'} onClick={() => pencil('f', f.id, f)}><Pencil size={13} /></button></span>}
               {lead && <button title="Supprimer la catégorie" className="delb" onClick={() => setCDel({ kind: 'f', id: f.id, name: f.name })}><Trash2 size={13} /></button>}</span></div>
           {editing
             ? <><FmtField fm={fmEd} bar={false} inrow value={draft.desc} onChange={v => setD({ desc: v })} multiline placeholder="Description…" />
               {lead && <Perks g={g} kind="folders" value={draft} onChange={setDraft} />}</>
-            : <>{f.description && <div className="fsep">-----</div>}
-              {f.description && <small className="fdesc" dangerouslySetInnerHTML={{ __html: fmt(f.description) }} />}</>}
-          {can && <Arrows i={i} len={fRowsP.length} onMove={(a, d) => persistF(moveRankRow(fIds, fIds.length, startF + a, d))} />}
+            : null}
+          {canCat && <Arrows i={i} len={fRowsP.length} onMove={(a, d) => persistF(moveRankRow(fIds, fIds.length, startF + a, d))} />}
         </div>;
       }} />
       <Pager page={fpg} pages={pagesOf(fIds.length, PFOLDER)} onPage={setPgF} label="Pages des catégories" />
@@ -251,7 +274,7 @@ function Forum({ g, me, run, load }) {
         {ed?.id === folder.id
           ? <FmtField fm={fmEd} bar={false} value={draft.title} onChange={v => setD({ title: v })} placeholder="Nom de la catégorie…" />
           : <h4 className="rhead" dangerouslySetInnerHTML={{ __html: fmt(folder.name) }} />}
-        {can && <span className="vstack">
+        {canCat && <span className="vstack">
           {ed?.id === folder.id && <button title="Annuler les changements" onClick={closeEdit}><X size={13} /></button>}
           <button className="btnlike" title={ed?.id === folder.id ? 'Sauvegarder les modifications' : 'Éditer (titre, description, droits)'} onClick={() => pencil('f', folder.id, folder)}><Pencil size={13} /></button></span>}
         <span /></div>
@@ -259,21 +282,19 @@ function Forum({ g, me, run, load }) {
       {ed?.id === folder.id && <><FmtField fm={fmEd} bar={false} value={draft.desc} onChange={v => setD({ desc: v })} multiline placeholder="Description…" />
         {lead && <Perks g={g} kind="folders" value={draft} onChange={setDraft} />}</>}
       <DndList rows={tRowsP} onReorder={(a, b) => persistT(dropRankRow(tIds, tIds.length, startT + a, startT + Math.min(b, tRealP.length)))} renderRow={(row, i, dnd) => {
-        if (row.add) return <AddCard i={i} len={tRowsP.length} onOpen={() => setNtopic(true)} dnd={null} below={tBelow} setBelow={setTBelow} label="Ajouter un sujet" />;
+        if (row.add) return can ? <AddCard i={i} len={tRowsP.length} onOpen={() => setNtopic(true)} dnd={null} below={tBelow} setBelow={setTBelow} label="Ajouter un sujet" /> : null;
         const x = folder.topics.find(t => t.id === row.id), un = unread.topics[x.id] ?? 0, editable = canEditTopic(x, folder, g.me, me.id), editing = ed?.id === x.id;
         return <div className={'item fcard' + (dnd.drag?.from === i ? ' rkdr' : '')} onClick={e => { if (editing || dnd.justDrag.current || e.target.closest('button,select,input,textarea,label,a')) return; open(x); }} {...dnd.rowProps(i)}>
           {editing && <FmtBar onFmt={fmEd.fmt} onColor={fmEd.color} />}
           <div className={'row2 sel' + (editing ? ' edit' : '')}>{editing
             ? <FmtField fm={fmEd} bar={false} inrow value={draft.title} onChange={v => setD({ title: v })} placeholder="Titre du sujet…" />
-            : <div className="selitem"><span><b dangerouslySetInnerHTML={{ __html: fmt(x.title) }} />{un > 0 && <span className="unread">{un}</span>}</span><small>par {x.author} · {(x.visible_ranks ?? []).length ? `voir : ${x.visible_ranks.join(', ')}` : 'lecture héritée'}</small></div>}
+            : <TopicCard x={x} un={un} />}
             <span className="row">{editable && <span className="vstack">
               {editing && <button title="Annuler les changements" onClick={closeEdit}><X size={13} /></button>}
               <button title={editing ? 'Sauvegarder les modifications' : 'Éditer (titre, description, droits)'} onClick={() => pencil('t', x.id, x, folder)}><Pencil size={13} /></button></span>}
               {can && <button title="Transférer vers une autre catégorie" onClick={() => setMove({ id: x.id, name: x.title, from: folder.id, to: null })}><MoveRight size={13} /></button>}
               {lead && <button title="Supprimer le sujet" className="delb" onClick={() => setCDel({ kind: 't', id: x.id, name: x.title })}><Trash2 size={13} /></button>}</span></div>
-          {editing ? TopicEditBlock()
-            : <>{x.description && <div className="fsep">-----</div>}
-              {x.description && <small className="fdesc" dangerouslySetInnerHTML={{ __html: fmt(x.description) }} />}</>}
+          {editing && TopicEditBlock()}
           {can && <Arrows i={i} len={tRowsP.length} onMove={(a, d) => persistT(moveRankRow(tIds, tIds.length, startT + a, d))} />}
         </div>;
       }} />
@@ -319,7 +340,7 @@ function MoveModal({ g, move, setMove, doMove }) {
     <div className="row"><button className="primary" disabled={!move.to} onClick={doMove}>Transférer</button><button className="btnlike" onClick={() => setMove(null)}>Annuler</button></div></div></Modal>;
 }
 function NewRankModal({ me, run, load, onClose, onCreated }) {
-  const [name, setName] = useState(''), [perms, setPerms] = useState({ create_topics: true });
+  const [name, setName] = useState(''), [perms, setPerms] = useState({ create_topics: true });   // nouveau rang : crée des sujets
   return <Modal onClose={onClose} className="inv guild" label="Nouveau rang"><div className="form"><h4><Plus size={14} /> Créer un rang</h4><input placeholder="Nom (ex : Sénéchal, Recrue…)" value={name} onChange={e => setName(e.target.value)} />
     {PERMS.map(([k, l]) => <label key={k} className="chk"><input type="checkbox" checked={!!perms[k]} onChange={e => setPerms({ ...perms, [k]: e.target.checked })} /> {l}</label>)}
     <button className="primary" disabled={name.trim().length < 2} onClick={() => run(() => api('/guilds/ranks', { characterId: me.id, name: name.trim(), permissions: perms }), () => { onClose(); (onCreated ?? load)(); })}>Créer le rang</button></div></Modal>;

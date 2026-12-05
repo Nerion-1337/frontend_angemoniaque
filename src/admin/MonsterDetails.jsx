@@ -5,7 +5,7 @@ import { Plus, Save, Trash2 } from 'lucide-react';
 import { BodyParts, RespawnPanel } from './MonsterParts.jsx'; import { ElementSpells } from './SpellFx.jsx';
 import { FIELDS, jsonOr, jsonText } from './entityFields.js';
 import { RARITIES, RARITY_LABEL } from './rarity.js';
-import { SLOT_LABEL, MONSTER_GROUPS, LOCO, toggleLoco, locoLabel, respawnSummary, spellLabel, capLabel, equipLabel, capsToMaxCaps, placeBody, linkedLabel, respawnIn } from './monsterDetails.js';
+import { ATTACK_MODES, SLOT_LABEL, MONSTER_GROUPS, LOCO, toggleLoco, locoLabel, respawnSummary, spellLabel, capLabel, equipLabel, capsToMaxCaps, placeBody, linkedLabel, respawnIn } from './monsterDetails.js';
 import Appearance from './Appearance.jsx';
 /**
  * Monstres (Étape 2 phase 3b) : liste des types (création) → clic sur un nom → onglets :
@@ -65,7 +65,8 @@ export default function MonsterDetails() {
     const body = {};
     for (const [k, , t] of FIELDS.monster) {
       if (t === 'check') { body[k] = !!draft[k]; continue; }
-      if (t === 'look') { body[k] = draft[k] || null; continue; }   // design / icône : vide = automatique
+      if (t === 'look') { body[k] = draft[k] || null; continue; }
+      if (t === 'modes') { const m = draft[k] ?? {}; body[k] = { melee: m.melee !== false, ranged: m.ranged !== false, spell: m.spell !== false }; continue; }   // design / icône : vide = automatique
       if (draft[k] === undefined || draft[k] === '') continue;
       if (t === 'json') { const v = jsonOr(draft[k], undefined); if (v === undefined) { d(Ad.msg(`JSON invalide : ${k}`)); return; } body[k] = v; }
       else if (t === 'number') body[k] = Number(draft[k]);
@@ -160,6 +161,9 @@ export default function MonsterDetails() {
   const fieldOf = k => F.find(f => f[0] === k);
   const input = ([k, label, t]) => t === 'check' ? <div key={k} className="cell span-all"><label className="check"><input type="checkbox" checked={!!draft?.[k]} onChange={e => set(k, e.target.checked)} /> {label}</label></div>
     : t === 'rarity' ? <div key={k} className="cell"><small>{label}</small><select value={draft?.[k] || 'commun'} onChange={e => set(k, e.target.value)}>{RARITIES.map(r => <option key={r} value={r}>{RARITY_LABEL[r]}</option>)}</select></div>
+      : t === 'modes' ? <div key={k} className="cell span-all"><small>{label}</small><div className="row">{ATTACK_MODES.map(([m, l]) =>
+        <label key={m} className="check"><input type="checkbox" checked={(draft?.[k] ?? {})[m] !== false} onChange={e => set(k, { ...(draft?.[k] ?? {}), [m]: e.target.checked })} /> {l}</label>)}</div>
+        <p className="note">Décoché : ni attaquer ni être attaqué de cette façon (ex. créature volante : corps à corps décoché, son cavalier aussi).</p></div>
       : t === 'loco' ? <div key={k} className="cell span2"><small>{label} (combinable)</small><div className="seg2">{LOCO.map(([v, l]) =>
         <button key={v} type="button" className={`chip${(draft?.[k] || ['land']).includes(v) ? ' on' : ''}`} aria-pressed={(draft?.[k] || ['land']).includes(v)} onClick={() => set(k, toggleLoco(draft?.[k], v))}>{l}</button>)}</div></div>
         : <div key={k} className="cell"><small>{label}</small><input type={t === 'number' ? 'number' : 'text'} value={draft?.[k] ?? ''} onChange={e => set(k, e.target.value)} /></div>;
