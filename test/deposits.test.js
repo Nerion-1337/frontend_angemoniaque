@@ -1,5 +1,5 @@
 // Secteurs de ressources (admin) : tirage miroir du back, parts par type de case, corps d'API, ressources naturelles.
-import { test, expect } from 'vitest';
+import { describe, test, expect } from 'vitest';
 import { sectorDraft, sectorBody, zoneLabel, cellRoll, pickShare, shareTotals, overLimit, newShare, cellResource, sortSectors, naturalScan } from '../src/admin/deposits.js';
 import { terrain } from '../src/lib/terrain';
 test('cellRoll : mêmes valeurs que le serveur (back/test/deposits.test.ts)', () => {
@@ -50,4 +50,19 @@ test('conditions de récolte : éditeur branché (objets équipés ou sac, sort)
   expect(card).toMatch(/noTool = canTry && miss\?\.length > 0/);   // pas équipé : pas d'action « Récolter »
   expect(card).toMatch(/if \(canTry && !noTool\) acts\.push\(\['harvest'/); expect(card).toMatch(/Vous n'êtes pas équipé pour récolter/);
   expect(card).toMatch(/Récolte : nécessite \{sc\.harvestNeeds\}/);
+});
+
+import { cellBody, cellLabel } from '../src/admin/deposits.js';
+describe('stock par case (terrain naturel)', () => {
+  test('vide ou 0 = illimité (repousse ignorée) ; sinon entiers', () => {
+    expect(cellBody({ cell: '', regen: 5 })).toEqual({ cellStock: null, regenPerH: 0 });
+    expect(cellBody({ cell: '0', regen: 5 })).toEqual({ cellStock: null, regenPerH: 0 });
+    expect(cellBody({ cell: '3.7', regen: '2' })).toEqual({ cellStock: 3, regenPerH: 2 });
+    expect(cellBody({ cell: 4, regen: -1 })).toEqual({ cellStock: 4, regenPerH: 0 });
+  });
+  test('libellé', () => {
+    expect(cellLabel(undefined)).toBe('illimité par case');
+    expect(cellLabel({ cell_stock: 5, cell_regen_per_h: 2 })).toBe('5 par case (+2/h)');
+    expect(cellLabel({ cell_stock: 5, cell_regen_per_h: 0 })).toBe('5 par case, sans repousse');
+  });
 });

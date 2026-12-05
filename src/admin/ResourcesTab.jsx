@@ -11,10 +11,11 @@ import { ActivationEditor } from './BuildingExtras.jsx'; import { groupDraft, ac
 import Pick from './Pick.jsx';
 import { Empty, confirmDel } from './ui.jsx';
 import ResourceMap, { RES_COLOR } from './ResourceMap.jsx';
-import { KINDS, KIND_NAME, sectorDraft, sectorBody, zoneLabel, shareTotals, overLimit, newShare, naturalScan, cellResource, sortSectors } from './deposits.js';
+import { KINDS, KIND_NAME, sectorDraft, sectorBody, zoneLabel, shareTotals, overLimit, newShare, naturalScan, cellResource, sortSectors, cellBody, cellLabel } from './deposits.js';
 import { WORLD_LABEL } from './tiles.js';
 
 const Dot = ({ id }) => <i className="resdot" style={{ background: RES_COLOR[id] ?? '#ccc' }} />;
+
 export default function ResourcesTab() {
   const d = useDispatch();
   const [cat, setCat] = useState({}), [rules, setRules] = useState([]), [rule, setRule] = useState(null);
@@ -28,11 +29,13 @@ export default function ResourcesTab() {
   const nameOf = Object.fromEntries(res.map(r => [r.id, r.name]));
   const ruleOf = Object.fromEntries(rules.filter(r => r.harvest?.groups?.length).map(r => [r.resource, r.harvest]));   // ressources à conditions de récolte
   const stackOf = Object.fromEntries(rules.map(r => [r.resource, r.stack_max ?? 20]));
-  const tuned = rules.filter(r => r.harvest?.groups?.length || (r.stack_max ?? 20) !== 20);
-  const openRule = id => { setEdit(null); setRule({ resource: id, stack: stackOf[id] ?? 20, groups: (ruleOf[id]?.groups ?? []).map(groupDraft) }); };
+  const ruleRow = Object.fromEntries(rules.map(r => [r.resource, r]));
+  const tuned = rules.filter(r => r.harvest?.groups?.length || (r.stack_max ?? 20) !== 20 || r.cell_stock);
+  const openRule = id => { setEdit(null); setRule({ resource: id, stack: stackOf[id] ?? 20, cell: ruleRow[id]?.cell_stock ?? '', regen: ruleRow[id]?.cell_regen_per_h ?? 0, groups: (ruleOf[id]?.groups ?? []).map(groupDraft) }); };
   const saveRule = async () => {
     try { const id = encodeURIComponent(rule.resource);
       await api(`/admin/content/resource-stack/${id}`, { stackMax: Math.max(1, Math.trunc(Number(rule.stack) || 20)) }, 'PUT');
+      await api(`/admin/content/resource-cell/${id}`, cellBody(rule), 'PUT');
       await api(`/admin/content/resource-rules/${id}`, activationBody(rule.groups), 'PUT'); d(Ad.ok('Réglages de la ressource enregistrés')); setRule(null); loadRules(); }
     catch (e) { d(Ad.msg(e.message)); }
   };
@@ -88,6 +91,9 @@ export default function ResourcesTab() {
           <h3><Dot id={rule.resource} /> Réglages — {nameOf[rule.resource] ?? rule.resource}</h3>
           <div className="form"><div className="cell"><small>Quantité par emplacement (sac et coffre)</small><input type="number" min="1" value={rule.stack} onChange={e => setRule({ ...rule, stack: e.target.value })} /></div>
             <div className="cell"><small>&nbsp;</small><small className="note">Ex. 20 : 45 unités occupent 3 emplacements du sac.</small></div></div>
+          <h4>Stock par case <small>terrain naturel · les secteurs ont leur propre stock</small></h4>
+          <div className="form"><div className="cell"><small>Disponible par case (vide = illimité)</small><input type="number" min="1" placeholder="illimité" value={rule.cell} onChange={e => setRule({ ...rule, cell: e.target.value })} /></div>
+            <div className="cell"><small>Renouvelé par heure</small><input type="number" min="0" disabled={!cellBody(rule).cellStock} value={rule.regen} onChange={e => setRule({ ...rule, regen: e.target.value })} /></div></div>
           <h4>Conditions de récolte</h4>
           <ActivationEditor groups={rule.groups} set={g => setRule({ ...rule, groups: g })} cat={cat} title={null} itemHint="— Objet (équipé ou sac) —"
             consumeLabel="Consommés à chaque récolte (objets, ressources, or)"
@@ -139,11 +145,11 @@ export default function ResourcesTab() {
           <h4>Carte des ressources <small>amélioration vendue à l'Hôtel de ville</small></h4>
           <small className="note">Prix : celui du parchemin de carte des ressources du monde (catalogue Objets) ; il suit ses changements.</small>
           <small className="note">Le joueur qui l'achète peut, sur sa carte du monde, choisir une ressource pour la mettre en valeur (comme cette carte). Accordable aussi depuis la fiche du joueur.</small>
-          <h4>Réglages des ressources <small>quantité par emplacement · conditions de récolte</small></h4>
+          <h4>Réglages des ressources <small>quantité par emplacement · stock par case · conditions de récolte</small></h4>
           {tuned.length > 0 && <div className="sectorlist">{tuned.map(r => <button key={r.resource} className="sector" onClick={() => openRule(r.resource)}>
             <span className="shareline sm"><Dot id={r.resource} /><b>{r.resource_name}</b><span className="grow" /><small>{r.stack_max ?? 20} / emplacement</small></span>
-            <small>{r.harvest?.groups?.length ? `Récolte : ${r.needs || activationSummary(r.harvest)}` : 'Récolte libre'}</small></button>)}</div>}
-          <Pick options={res} value="" placeholder="+ Régler une ressource (par emplacement, conditions)" labelOf={o => `${o.name} · ${stackOf[o.id] ?? 20} / emplacement`} onPick={id => id && openRule(id)} />
+            <small>{cellLabel(r)} · {r.harvest?.groups?.length ? `Récolte : ${r.needs || activationSummary(r.harvest)}` : 'Récolte libre'}</small></button>)}</div>}
+          <Pick options={res} value="" placeholder="+ Régler une ressource (par emplacement, stock par case, conditions)" labelOf={o => `${o.name} · ${stackOf[o.id] ?? 20} / emplacement · ${cellLabel(ruleRow[o.id])}`} onPick={id => id && openRule(id)} />
           <h4>Ressources naturelles <small>{natList.length} · cliquez pour les repérer</small></h4>
           <div className="natlist">{natList.map(([id, e]) => <button key={id} className={`chip${focus === id ? ' on' : ''}`} onClick={() => setFocus(focus === id ? null : id)}>
             <Dot id={id} />{nameOf[id] ?? id}<Locked id={id} /><small>{e.n} · {KIND_NAME[e.kind]}</small></button>)}</div>

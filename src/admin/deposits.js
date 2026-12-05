@@ -57,3 +57,7 @@ export const sectorBody = (f, mapId) => {
 /** « case 12, 40 » ou « 10–14 × 40–42 (15 cases) » */
 export const zoneLabel = r => (r.x_min === r.x_max && r.y_min === r.y_max ? `case ${r.x_min}, ${r.y_min}`
   : `${r.x_min}–${r.x_max} × ${r.y_min}–${r.y_max} (${(r.x_max - r.x_min + 1) * (r.y_max - r.y_min + 1)} cases)`);
+
+/** Stock par case du terrain naturel : vide ou 0 = illimité. */
+export const cellBody = r => { const n = Math.trunc(Number(r.cell)) || 0; return { cellStock: n >= 1 ? n : null, regenPerH: n >= 1 ? Math.max(0, Math.trunc(Number(r.regen)) || 0) : 0 }; };
+export const cellLabel = r => (r?.cell_stock ? `${r.cell_stock} par case${r.cell_regen_per_h ? ` (+${r.cell_regen_per_h}/h)` : ', sans repousse'}` : 'illimité par case');

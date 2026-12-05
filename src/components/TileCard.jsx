@@ -99,6 +99,7 @@ export default function TileCard() {
         <div className="tc-tags"><span><MapPin size={11} /> {t.x}, {t.y}</span><span>niveau {levelLabel(lvl)}</span><span><Zap size={11} /> {cost}/case</span>{resName && <span className="res">{resName}</span>}</div></div>
         <button className="x" aria-label="Fermer" onClick={() => d(A.setSelected(null))}><X size={14} /></button></header>
       <TileInfo tile={sc?.tile} />
+      {sc?.cellStock && <div className="note">Sur cette case : {sc.cellStock.left}/{sc.cellStock.max} {res?.resource}{sc.cellStock.regenPerH ? ` (+${sc.cellStock.regenPerH}/h)` : ' (ne repousse pas)'}</div>}
       {sc?.deposit && <div className="note">Gisement{sc.deposit.sector ? ` « ${sc.deposit.sector} »` : ''} : {sc.deposit.resource} — {sc.deposit.stock}/{sc.deposit.stockMax} (+{sc.deposit.regenPerH}/h, {sc.deposit.yieldPerHarvest} par récolte)</div>}
       {noTool ? <div className="note tc-need" tabIndex={0} aria-label={`Il manque : ${miss.join(' ; ')}`}><Ban size={14} /> Vous n'êtes pas équipé pour récolter {dep?.resource ?? res?.resource}
           <div className="bd" role="tooltip"><b>Pour récolter, il faut :</b>{miss.map((m, i) => <div key={i} className="bdl neg"><span>{m}</span></div>)}{miss.length > 1 && <small className="bdnote">Une seule de ces options suffit.</small>}</div></div>
