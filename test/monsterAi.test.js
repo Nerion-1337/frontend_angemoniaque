@@ -1,11 +1,15 @@
 import { describe, test, expect } from 'vitest';
-import { aiBody, aiTypeValue, AI_FIELDS, AI_TYPE } from '../src/admin/monsterAi.js';
+import { aiBody, aiTypeValue, instAiBody, AI_FIELDS, AI_TYPE } from '../src/admin/monsterAi.js';
 import { FIELDS } from '../src/admin/entityFields.js'; import { MONSTER_GROUPS } from '../src/admin/monsterDetails.js';
 // IA des monstres (migration 74) : corps des valeurs générales et champs du type (vide = valeur générale).
 describe('IA des monstres (admin)', () => {
   test('valeurs générales : entiers bornés, combat ≥ aggro, activation booléenne', () => {
-    expect(aiBody({ enabled: 1, intervalS: '1', aggro: '5', combat: '2', flee: '99', fleeHp: '150' })).toEqual({ enabled: true, intervalS: 2, aggro: 5, combat: 5, flee: 50, fleeHp: 100 });
-    expect(Object.keys(aiBody({}))).toEqual(['enabled', ...AI_FIELDS.map(([k]) => k)]);
+    expect(aiBody({ intervalS: '1', aggro: '5', combat: '2', flee: '99', fleeHp: '150' })).toEqual({ intervalS: 2, aggro: 5, combat: 5, flee: 50, fleeHp: 100 });
+    expect(Object.keys(aiBody({}))).toEqual(AI_FIELDS.map(([k]) => k));
+  });
+  test('IA d\'un monstre posé : attribuée, ancrage entier, zones vides = celles du type', () => {
+    expect(instAiBody({ enabled: 1, homeX: '12', homeY: '7', ai_aggro: '2', ai_combat: '', ai_flee: '', ai_flee_hp: '30' }))
+      .toEqual({ enabled: true, homeX: 12, homeY: 7, aggro: 2, combat: null, flee: null, fleeHp: 30 });
   });
   test('champ du type : vide = null (valeur générale), sinon entier borné', () => {
     expect(aiTypeValue('ai_aggro', '')).toBeNull(); expect(aiTypeValue('ai_aggro', '3')).toBe(3);

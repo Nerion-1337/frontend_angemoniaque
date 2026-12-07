@@ -6,7 +6,7 @@ import { BodyParts, RespawnPanel } from './MonsterParts.jsx'; import { ElementSp
 import { FIELDS, jsonOr, jsonText } from './entityFields.js';
 import { RARITIES, RARITY_LABEL } from './rarity.js';
 import { ATTACK_MODES, SLOT_LABEL, MONSTER_GROUPS, LOCO, toggleLoco, locoLabel, respawnSummary, spellLabel, capLabel, equipLabel, capsToMaxCaps, placeBody, linkedLabel, respawnIn } from './monsterDetails.js';
-import Appearance from './Appearance.jsx'; import MonsterAi from './MonsterAi.jsx'; import { AI_TYPE, aiTypeValue } from './monsterAi.js';
+import Appearance from './Appearance.jsx'; import MonsterAi from './MonsterAi.jsx'; import { AI_TYPE, aiTypeValue, instAiBody } from './monsterAi.js';
 /**
  * Monstres (Étape 2 phase 3b) : liste des types (création) → clic sur un nom → onglets :
  *  1. Caractéristiques (édition des champs du type),
@@ -19,6 +19,20 @@ import Appearance from './Appearance.jsx'; import MonsterAi from './MonsterAi.js
 // Réapparition et objet divin porté : réglés sur chaque monstre posé (onglet « Sur les cartes »), plus sur le type (migration 35).
 const TABS = [['data', 'Caractéristiques'], ['caps', 'Capacités'], ['spec', 'Équipement et quantité'], ['list', 'Sur les cartes']];
 const EMPTY = () => Object.fromEntries(FIELDS.monster.map(([k, , t]) => [k, t === 'check' ? false : '']));
+/** IA de CE monstre posé (migration 77) : attribuée ou non, point d'ancrage (centre des zones, case de réapparition), zones propres. */
+function InstAi({ row, type, pick, gen, onSaved }) {
+  const d = useDispatch(), [f, setF] = useState({ enabled: !!row.ai_enabled, homeX: row.ai_home_x ?? '', homeY: row.ai_home_y ?? '',
+    ...Object.fromEntries(Object.keys(AI_TYPE).map(k => [k, row[k] ?? ''])) });
+  const save = async () => { try { await api(`/admin/bestiary/ai/${row.id}`, instAiBody(f), 'PUT'); onSaved(); d(Ad.ok('IA du monstre enregistrée')); } catch (e) { d(Ad.msg(e.message)); } };
+  return <div className="form">
+    <div className="cell span-all"><label className="check"><input type="checkbox" checked={f.enabled} onChange={e => setF({ ...f, enabled: e.target.checked })} /> IA attribuée : il défend sa zone (sinon il reste passif)</label></div>
+    <div className="cell"><small>Ancrage x</small><input type="number" value={f.homeX} onChange={e => setF({ ...f, homeX: e.target.value })} /></div>
+    <div className="cell"><small>Ancrage y</small><input type="number" value={f.homeY} onChange={e => setF({ ...f, homeY: e.target.value })} /></div>
+    <button className="sm" onClick={() => setF({ ...f, homeX: pick.x, homeY: pick.y })}>Ancrage = case choisie ({pick.x},{pick.y})</button>
+    {Object.entries(AI_TYPE).map(([k, g]) => <div key={k} className="cell"><small>{FIELDS.monster.find(x => x[0] === k)?.[1]}</small>
+      <input type="number" min="0" placeholder={type?.[k] != null && type[k] !== '' ? `type : ${type[k]}` : `générale : ${gen?.[g] ?? '?'}`} value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} /></div>)}
+    <button className="sm primary" onClick={save}>Enregistrer l'IA</button></div>;
+}
 /** XP de CE monstre posé (copiée du type au placement, réglable ici) : au tueur et à chaque coup porté. */
 function InstXp({ row, onSaved }) {
   const d = useDispatch(), [f, setF] = useState({ xp_reward: row.xp_reward ?? 0, xp_hit: row.xp_hit ?? 0 });
@@ -238,10 +252,11 @@ export default function MonsterDetails() {
         <div className="actions"><button className="sm" onClick={() => { setNw({ type: sel, mapId: '', x: 1, y: 1 }); setLMode('new'); }}>+ Ajouter</button></div>
         {mine.length === 0 && <p className="note">Aucun monstre de ce type sur les maps.</p>}
         {mine.length > 0 && <div className="tablewrap"><table>
-          <thead><tr><th>Monstre</th><th>Type</th><th>Carte</th><th>Position</th><th>PV</th><th>Liaison</th><th>Réapparition</th><th></th></tr></thead>
+          <thead><tr><th>Monstre</th><th>Type</th><th>Carte</th><th>Position</th><th>PV</th><th>IA (ancrage)</th><th>Liaison</th><th>Réapparition</th><th></th></tr></thead>
           <tbody>{mine.map(i => <tr key={i.id}>
             <td>{i.name}</td><td>{typeOf(i)}</td><td>{i.map_id}</td><td>{i.x},{i.y}</td>
             <td>{i.hp_current}/{i.hp_max}</td>
+            <td>{i.ai_enabled ? `oui (${i.ai_home_x},${i.ai_home_y})` : 'non'}</td>
             <td>{linkedLabel(i)}</td>
             <td>{i.spawned ? 'disparaît (sauvage)' : respawnSummary({ ...i, reincarnate_delay_h: i.reincarnate_h })}{respawnIn(i) ? ` · ${respawnIn(i)}` : ''}{i.divine_family ? ` · porte ${i.divine_carried ? '1' : '0'} ${i.divine_family}` : ''}</td>
             <td><button className={`sm${instSel?.id === i.id && lMode === 'edit' ? ' on' : ''}`} onClick={() => selectInst(i.id)}>Sélectionner</button></td>
@@ -297,6 +312,10 @@ export default function MonsterDetails() {
               <div className="cell"><small>Chance (%)</small><input type="number" min="0" max="100" value={nl.dropRate} onChange={e => setNl({ ...nl, dropRate: e.target.value })} /></div>
               <button className="sm" onClick={addLoot}>+ Ajouter au butin</button>
             </div>
+            {instRow && <><h4>IA et point d'ancrage</h4>
+              <p className="note">L'ancrage est le centre de ses zones (aggro, combat, fuite) et la case où il réapparaît. Choisir une case sur la mini-carte ci-dessus puis « Ancrage = case choisie ».
+                Zones vides = celles du type. Le monstre retourne à son ancrage après un combat.</p>
+              <InstAi key={`ai${instRow.id}`} row={instRow} type={draft} gen={gen} pick={{ x: Number(mx), y: Number(my) }} onSaved={() => { refresh(); selectInst(instRow.id); }} /></>}
             {instRow && <InstXp key={instRow.id} row={instRow} onSaved={v => setInstRow({ ...instRow, ...v })} />}
             {iGrid.length === 0 && <p className="note">Aucune partie du corps n'est cochée en <b>Spécificités</b> pour ce type : ce monstre ne peut porter aucun équipement
               (cochez au moins une partie sur ce type pour autoriser l'équipement).</p>}

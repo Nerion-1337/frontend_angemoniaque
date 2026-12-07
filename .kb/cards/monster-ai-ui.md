@@ -19,7 +19,8 @@ tests:
 Réglage de l'IA des monstres (back card `monster-ai`, migration 74) dans la section admin Monstres.
 
 ## Business rules
-- Panneau repliable en tête de la section : activation, cadence (s), zones d'aggro / combat / fuite (cases), seuil de fuite (%) ; `PUT /admin/content/monster-ai` ; combat forcé ≥ aggro (`aiBody`).
+- Panneau repliable en tête de la section : cadence de combat (s), zones d'aggro / combat / fuite (cases), seuil de fuite (%) par défaut ; `PUT /admin/content/monster-ai` ; combat forcé ≥ aggro (`aiBody`).
+- Onglet « Sur les cartes », monstre sélectionné : « IA et point d'ancrage » (`InstAi`) — IA attribuée, ancrage x/y (bouton : case choisie sur la mini-carte), zones propres (vide = type) ; `PUT /admin/bestiary/ai/{id}` (`instAiBody`). Colonne « IA (ancrage) » dans la liste.
 - Type de monstre, groupe « Comportement (IA) » : 4 champs `optnum` ; vide = null = valeur générale (affichée en placeholder) ; `aiTypeValue` borne les entiers.
 
 - Type, groupe « Rareté et déplacement » : case « Insensible aux dégâts des cases » (`ground_immune`, migration 76).
