@@ -51,6 +51,7 @@ export const MONSTER_GROUPS = [
   ['Rang et récompenses', ['rank', 'xp_reward', 'xp_hit', 'gold_current']],
   ['Rareté et déplacement', ['rarity', 'locomotion']],
   ['Attaques', ['attack_modes']],
+  ['Comportement (IA)', ['ai_aggro', 'ai_combat', 'ai_flee', 'ai_flee_hp']],
   ['Invocation et monte', ['mountable', 'size', 'resummon_delay_h']],
   ['Apparence', ['model', 'icon']],
 ];

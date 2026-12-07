@@ -6,7 +6,7 @@ import { BodyParts, RespawnPanel } from './MonsterParts.jsx'; import { ElementSp
 import { FIELDS, jsonOr, jsonText } from './entityFields.js';
 import { RARITIES, RARITY_LABEL } from './rarity.js';
 import { ATTACK_MODES, SLOT_LABEL, MONSTER_GROUPS, LOCO, toggleLoco, locoLabel, respawnSummary, spellLabel, capLabel, equipLabel, capsToMaxCaps, placeBody, linkedLabel, respawnIn } from './monsterDetails.js';
-import Appearance from './Appearance.jsx';
+import Appearance from './Appearance.jsx'; import MonsterAi from './MonsterAi.jsx'; import { AI_TYPE, aiTypeValue } from './monsterAi.js';
 /**
  * Monstres (Étape 2 phase 3b) : liste des types (création) → clic sur un nom → onglets :
  *  1. Caractéristiques (édition des champs du type),
@@ -29,6 +29,8 @@ function InstXp({ row, onSaved }) {
     <button className="sm primary" onClick={save}>Enregistrer l'XP</button></div>;
 }
 export default function MonsterDetails() {
+  const [gen, setGen] = useState(null);   // IA des monstres : valeurs générales (placeholders des champs du type)
+  useEffect(() => { api('/admin/content/monster-ai').then(setGen).catch(() => {}); }, []);
   const d = useDispatch();
   const [monsters, setMonsters] = useState([]), [cats, setCats] = useState(null), [status, setStatus] = useState(null);
   const [sel, setSel] = useState(''), [tab, setTab] = useState('data'), [draft, setDraft] = useState(null), [q, setQ] = useState(''), [dirty, setDirty] = useState(false);
@@ -66,6 +68,7 @@ export default function MonsterDetails() {
     for (const [k, , t] of FIELDS.monster) {
       if (t === 'check') { body[k] = !!draft[k]; continue; }
       if (t === 'look') { body[k] = draft[k] || null; continue; }
+      if (t === 'optnum') { body[k] = aiTypeValue(k, draft[k]); continue; }   // IA : vide = valeur générale
       if (t === 'modes') { const m = draft[k] ?? {}; body[k] = { melee: m.melee !== false, ranged: m.ranged !== false, spell: m.spell !== false }; continue; }   // design / icône : vide = automatique
       if (draft[k] === undefined || draft[k] === '') continue;
       if (t === 'json') { const v = jsonOr(draft[k], undefined); if (v === undefined) { d(Ad.msg(`JSON invalide : ${k}`)); return; } body[k] = v; }
@@ -166,12 +169,13 @@ export default function MonsterDetails() {
         <p className="note">Décoché : ni attaquer ni être attaqué de cette façon (ex. créature volante : corps à corps décoché, son cavalier aussi).</p></div>
       : t === 'loco' ? <div key={k} className="cell span2"><small>{label} (combinable)</small><div className="seg2">{LOCO.map(([v, l]) =>
         <button key={v} type="button" className={`chip${(draft?.[k] || ['land']).includes(v) ? ' on' : ''}`} aria-pressed={(draft?.[k] || ['land']).includes(v)} onClick={() => set(k, toggleLoco(draft?.[k], v))}>{l}</button>)}</div></div>
+        : t === 'optnum' ? <div key={k} className="cell"><small>{label}</small><input type="number" min="0" placeholder={gen ? `générale : ${gen[AI_TYPE[k]]}` : 'générale'} value={draft?.[k] ?? ''} onChange={e => set(k, e.target.value)} /></div>
         : <div key={k} className="cell"><small>{label}</small><input type={t === 'number' ? 'number' : 'text'} value={draft?.[k] ?? ''} onChange={e => set(k, e.target.value)} /></div>;
   /** Groupe « Invocation et monte » : la taille ne sert qu'à un type montable. */
   const groupKeys = (title, keys) => (title === 'Invocation et monte' && !draft?.mountable ? keys.filter(k => k !== 'size') : keys);
   const view = monsters.filter(m => matches(q, m.name, m.id));
   const onMap = m => (status?.instances ?? []).some(i => i.prototype === m.id || i.id === m.id);
-  return <section className="split">
+  return <><MonsterAi value={gen} onSaved={setGen} /><section className="split">
     <div className="listpane apanel">
       <div className="headrow"><Search value={q} onChange={setQ} /><button className="sm" onClick={newOne}><Plus size={14} /> Nouveau type</button></div>
       <small className="count">{view.length} / {monsters.length}</small>
@@ -312,5 +316,5 @@ export default function MonsterDetails() {
 
     </div>}
     </div>
-  </section>;
+  </section></>;
 }

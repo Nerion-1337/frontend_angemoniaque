@@ -10,6 +10,9 @@ export const FIELDS = {
     ['mountable', 'Montable : invoqué, son propriétaire peut monter dessus', 'check'],
     ['size', 'Taille (1 à 3 : +1 vue / portée par niveau pour son cavalier, s\'il est terrestre ou aquatique ; volant : +6)', 'number'],
     ['resummon_delay_h', 'Délai avant de relancer son sort d\'invocation après sa mort (heures, décimales permises ; 0 = aucun)', 'number'],
+    ['ai_aggro', 'Zone d\'aggro (cases autour de son point d\'attache) : il attaque tout personnage qui y entre', 'optnum'],
+    ['ai_combat', 'Zone de combat (cases) : il y poursuit qui l\'a attaqué', 'optnum'],
+    ['ai_flee', 'Zone de fuite (cases) : il fuit sans en sortir', 'optnum'], ['ai_flee_hp', 'Fuite sous … % de vie (0 = jamais)', 'optnum'],
     ['model', 'Design 3D', 'look'], ['icon', 'Icône', 'look'],
     ['data', 'Comportement (JSON : {"behavior":"...","loot":[...]})', 'json']
   ],
