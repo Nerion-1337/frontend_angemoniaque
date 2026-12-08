@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { aiBody, aiTypeValue, instAiBody, AI_FIELDS, AI_TYPE } from '../src/admin/monsterAi.js';
+import { aiBody, aiTypeValue, instAiBody, canToggleAir, AI_FIELDS, AI_TYPE } from '../src/admin/monsterAi.js';
 import { FIELDS } from '../src/admin/entityFields.js'; import { MONSTER_GROUPS } from '../src/admin/monsterDetails.js';
 // IA des monstres (migration 74) : corps des valeurs générales et champs du type (vide = valeur générale).
 describe('IA des monstres (admin)', () => {
@@ -19,5 +19,8 @@ describe('IA des monstres (admin)', () => {
     const keys = Object.keys(AI_TYPE);
     expect(FIELDS.monster.filter(f => keys.includes(f[0])).map(f => f[2])).toEqual(['optnum', 'optnum', 'optnum', 'optnum']);
     expect(MONSTER_GROUPS.find(([t]) => t.startsWith('Comportement'))[1]).toEqual(keys);
+  });
+  test('vol combiné : décoller / se poser seulement si le type vole ET marche ou nage', () => {
+    expect(canToggleAir(['land', 'air'])).toBe(true); expect(canToggleAir(['air'])).toBe(false); expect(canToggleAir(['land'])).toBe(false); expect(canToggleAir(null)).toBe(false);
   });
 });

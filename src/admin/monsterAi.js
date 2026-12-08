@@ -12,3 +12,5 @@ export const instAiBody = v => ({ enabled: !!v.enabled, homeX: Math.trunc(Number
   ...Object.fromEntries(Object.entries(AI_TYPE).map(([col, k]) => [k, aiTypeValue(col, v[col])])) });
 /** Valeur d'un champ du type : vide → null (= valeur générale), sinon entier borné. */
 export const aiTypeValue = (k, v) => (v === '' || v == null ? null : int(v, AI_TYPE[k]));
+/** Le type combine le vol avec un autre déplacement : il décolle / se pose (migration 78). Miroir de back layers.ts. */
+export const canToggleAir = l => !!l?.includes('air') && l.some(x => x !== 'air');

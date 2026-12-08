@@ -79,6 +79,8 @@ export function FaithPanel() {
   </Panel>;
 }
 
+/** Vol combiné à un autre déplacement : la créature décolle / se pose (migration 78). */
+const canToggleAir = l => !!l?.includes('air') && l.some(x => x !== 'air');
 const LOCO_FR = { land: 'terrestre', air: 'volante', water: 'aquatique' };
 /** Délai restant lisible (secondes → « 1 h 05 » / « 12 min »). */
 export { fmtWait };   // lib/time.js
@@ -99,7 +101,7 @@ export function MountsPanel() {
     {me.summons.map(s => { const ctl = ctlOf(s.id), loco = (s.locomotion ?? []).map(l => LOCO_FR[l] ?? l).join(' · ') || 'terrestre', fly = (s.locomotion ?? []).includes('air');
       return <div key={s.id} className={`item mount${s.ridden ? ' riding' : ' called'}`}>
       <div className="head"><span className="row"><CreatureIcon c={s} size={34} /><b>{s.name}</b></span><span className="pill">{s.reserve ? 'En réserve' : s.ridden ? 'Montée' : ctl ? 'Invoquée · contrôlée' : 'Invoquée'}</span></div>
-      <small>{loco} · {s.mountable ? 'peut être montée' : 'ne se monte pas'}{s.x != null && ` · (${s.x}, ${s.y})`}</small>
+      <small>{loco}{canToggleAir(s.locomotion) && (s.airborne !== false ? ' · en vol' : ' · au sol')} · {s.mountable ? 'peut être montée' : 'ne se monte pas'}{s.x != null && ` · (${s.x}, ${s.y})`}</small>
       <KV items={[['Vie', `${s.hp_current}/${s.hp_max}`], ['Énergie', `${s.energy_current}/${s.energy_max}`], ['Régén.', `+${s.recovery}/h`], ...(s.mountable ? [['Taille', `${s.size ?? 1} (+${fly ? 6 : s.size ?? 1} vue / portée montée)`]] : []), ['Force', s.strength], ['Agilité', s.agility], ['Dégâts', s.damage], ['Armure', `${s.armor}/${s.magic_armor ?? 0}`]]} />
       <div className="row">
         {s.reserve ? <><button className="primary" onClick={() => act(() => api(`/summons/${s.id}/return`, { characterId: me.id }))}>Faire revenir</button>
@@ -108,6 +110,8 @@ export function MountsPanel() {
           : <>{s.mountable && hero && !riding && <button className="primary" disabled={!near(s)} title={near(s) ? '' : 'Approchez-vous (case voisine)'} onClick={() => act(() => api('/summons/ride', { characterId: me.id, summonId: s.id }))}>Monter dessus</button>}
             <button className={s.mountable ? '' : 'primary'} onClick={() => control(s.id)}>{ctl ? `Revenir sur ${me.pseudo}` : 'Contrôler'}</button>
             <button onClick={() => act(() => api(`/summons/${s.id}/recall`, { characterId: me.id }))} title="Elle quitte la carte et garde sa vie, son énergie et ses sorts ; elle se régénère en attendant. Relancer son sort la ramène telle quelle.">Rappeler</button></>}
+        {canToggleAir(s.locomotion) && !s.reserve && <button onClick={() => act(() => api(`/summons/${s.id}/air`, { characterId: me.id, air: s.airborne === false }))}
+          title={`En vol : 1 énergie par case, insensible aux cases, ni corps à corps donné ni reçu. Au sol : coûts et dégâts des cases.${s.air_toggle_cost ? ` Coût : ${s.air_toggle_cost} énergie.` : ''}`}>{s.airborne === false ? 'Décoller' : 'Se poser'}</button>}
         {s.equipable && !s.reserve && <button onClick={() => setGear(s.id)} disabled={!s.ridden && !near(s)} title={s.ridden || near(s) ? 'Équiper depuis votre sac' : 'Approchez-vous (case voisine) pour l\'équiper'}>Équipement</button>}
       </div>{s.reserve && <small className="note">En réserve : elle reviendra (bouton ou en relançant son sort) avec sa vie et son énergie, plus sa régénération par heure écoulée. Sans équipement, elle est oubliée une fois revenue au maximum.</small>}{s.mountable && !s.reserve && !s.ridden && hero && !riding && !near(s) && <small className="note">Pour monter dessus, rejoignez une case voisine de la créature.</small>}</div>; })}
   </Panel>;
