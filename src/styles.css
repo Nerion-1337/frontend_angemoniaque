@@ -1078,11 +1078,6 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .tbl tr.pay-paid td:last-child{color:#8fe08f}.tbl tr.pay-failed td:last-child,.tbl tr.pay-expired td:last-child{color:#e08a8a}
 .lookcard .shop-sw{width:26px;height:26px;border-radius:6px;flex:none}
 /* Caractéristiques (bas à gauche) : bouton de la barre d'accès, déplié vers la droite ; jauges du haut sur une seule ligne */
-.dock.statsdock{left:14px;right:auto;flex-direction:row;align-items:flex-end;max-width:calc(100vw - 28px)}
-.statsdock>.dockbtn{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);box-shadow:0 10px 28px rgba(0,0,0,.45)}
-.statsbox{position:relative;display:flex;flex-direction:column;gap:8px;padding:10px 34px 10px 14px;border-radius:16px;max-width:min(620px,calc(100vw - 110px));animation:slidein .18s ease-out}
-.statsbox .srow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.statsbox .srow>b{display:inline-flex;align-items:center;gap:6px;font-family:var(--serif);font-weight:500;min-width:90px}
-.statsbox .chips{display:flex;flex-wrap:wrap;gap:6px 14px}.statsbox .x{position:absolute;top:6px;right:6px;min-height:0;padding:4px}
 @keyframes slidein{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
 .hud .gauges,.hud .gauges .grp{flex-wrap:nowrap;white-space:nowrap}.hud .gauges{align-self:center;max-width:100%}
 @media (max-width:600px){.hud .gauges{gap:10px;padding:6px 12px}.hud .gauges .grp{gap:8px}.hud .track{width:44px}.hud .gauge b small{display:none}}
@@ -1090,5 +1085,13 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .portrait{max-height:calc(100vh - 92px - 76px);overflow-y:auto;overscroll-behavior:contain}.portrait>*{flex-shrink:0}.portrait>.chars-mini{flex:1 1 auto;min-height:96px;overflow-y:auto}
 @media (max-width:900px){.portrait{max-height:calc(100vh - 170px)}}
 @media (min-width:901px){.portrait{max-height:calc(100vh - 240px - 76px)}}
-@media (max-width:600px){.statsbox{position:absolute;left:0;bottom:56px;width:calc(100vw - 28px);max-width:none}.statsdock .dockbtn span{display:none}}
 .admin .leveltabs{display:flex;flex-direction:column;gap:8px;margin:6px 0 12px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}.admin .leveltabs .tabs{flex-wrap:wrap}.admin .leveltabs .row{align-items:flex-end;gap:10px}
+
+/* Caractéristiques : boutons à gauche, à la hauteur de la barre de vie (personnage, monture) ; tiroir déplié vers la droite */
+.dock.statsdock{left:14px;right:auto;bottom:auto;flex-direction:row;align-items:flex-start;gap:8px;z-index:7}
+.statsdock>.dockbtn{width:44px;padding:0;justify-content:center;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);box-shadow:0 10px 28px rgba(0,0,0,.45)}
+.statsbox{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:16px;width:min(250px,calc(100vw - 86px));max-height:calc(100vh - 120px);overflow-y:auto;animation:slidein .18s ease-out}
+.statsbox header{display:flex;align-items:center;gap:6px;margin-bottom:4px}.statsbox header b{display:inline-flex;align-items:center;gap:6px;font-family:var(--serif);font-weight:500;flex:1}
+.statsbox .x{min-height:0;padding:4px}.statsbox .srow{display:flex;align-items:center;gap:8px;font-size:.92em}.statsbox .srow svg{color:var(--mute);flex:none}
+.statsbox .srow span{flex:1;color:var(--mute)}.statsbox .srow b{font-weight:500;font-variant-numeric:tabular-nums}
+.place{top:300px}

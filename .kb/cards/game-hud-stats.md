@@ -25,7 +25,7 @@ Interface de jeu plus compacte et admin des options de la migration 79 (back car
 
 ## Business rules
 - Barre du haut : jauges seulement (vie, énergie, énergie divine — aussi celle d'une invocation contrôlée ou de la monture si son max > 0), sur une ligne ; brûlure, effets par heure et boucliers restent à côté.
-- Caractéristiques (régénération, vision, agilité, force, dégâts, armures, XP, or) : bouton « Caract. » en bas à gauche, du même style que la barre d'accès ; il déplie vers la droite le personnage (ou l'invocation contrôlée) et la monture s'il est monté. Téléphone : le tiroir s'ouvre au-dessus du bouton.
+- (2026-12-10) Caractéristiques : deux boutons à gauche, chacun à la hauteur de sa barre de vie (mesurée à l'écran) : personnage (ou invocation contrôlée) et monture quand il est monté. Le clic déplie vers la droite la liste complète : vie, énergie (et énergie divine), régénération, vision, agilité, force, dégâts, armures ; + XP et or pour le personnage. La fiche « Lieu » (gauche) descend à 300 px pour laisser la place.
 - Portrait (droite) : hauteur bornée à l'écran ; la liste des personnages défile, le portrait entier défile si l'écran est trop bas.
 - Admin Monstres : énergie divine max, « Unique à l'invocation » ; onglet Sur les cartes : « Caractéristiques de ce monstre » (toutes, pour lui seul ; remplace l'ancien bloc XP).
 - Invocations (migration 80) : bouton « Amélioration (n XP) » sur une créature dont le type gagne de l'XP ; fenêtre = paliers et +1 comme l'onglet Amélioration du personnage, payés avec l'XP de la créature. Admin Monstres : groupe « Expérience (une fois invoqué) ».

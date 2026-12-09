@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'; import { Trophy } from 'lucide-react';
 import { api } from '../lib/api'; import Pager from './Pager'; import GuildName from './GuildName';
 import { rankingQuery, guildSuggest } from '../lib/rankingQuery.js'; import { Badge, RACE_COLOR } from './GuildName';
-export const RACE_NAME = { human: 'Humain', angel: 'Ange', demon: 'Démon', nephilim: 'Néphilim' };
+export const RACE_NAME = { human: 'Humain', angel: 'Ange', demon: 'Démon', nephilim: 'Néphilim', spectre: 'Spectre' };
 /** Pseudo · rang · race · guilde (même informations que le classement). */
 export const raceOf = p => p.race_name ?? RACE_NAME[p.race] ?? p.race;
 export const PlayerCard = ({ p }) => <span className="pcard"><b>{p.pseudo}</b><small>{p.rank_name ?? '—'} · {raceOf(p)}{p.guild && <> · <GuildName name={p.guild} /></>}</small></span>;

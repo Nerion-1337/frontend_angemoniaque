@@ -1,6 +1,6 @@
 // Couleur de chaque race : réglée dans l'admin (Races & rangs), lue au démarrage (GET /ranking/races, public) et appliquée partout :
 // pastilles et points (RACE_COLOR, objet mis à jour sur place), classes CSS .race-<clé> (--race), .rc-<clé>, .cap-<clé>, .r-<clé>.
-export const RACE_COLOR = { human: '#d9b47a', demon: '#ec623c', angel: '#bfe4ff', nephilim: '#b28cff' };
+export const RACE_COLOR = { human: '#d9b47a', demon: '#ec623c', angel: '#bfe4ff', nephilim: '#b28cff', spectre: '#9fb4c8' };
 const HEX = /^#[0-9a-f]{6}$/i;
 const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).join(',');
 /** Feuille de style des couleurs de race (clés et couleurs validées : rien d'autre n'entre dans le CSS). */

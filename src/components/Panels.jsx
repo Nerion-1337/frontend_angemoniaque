@@ -193,7 +193,7 @@ export function ActionsPanel() {
 /** Ressources présentes sur la carte : { id: nombre de cases } (carte des ressources, amélioration de l'Hôtel de ville). */
 export const mapResources = (mapId, w, h) => { const n = {}; for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { const id = terrain(i, j, mapId).resourceId; if (id) n[id] = (n[id] ?? 0) + 1; } return n; };
 /** Couleur des autres joueurs sur la carte du monde : celle de leur race (comme les pseudos de la messagerie). */
-const RACE_DOT = RACE_COLOR, RACE_FR = { human: 'Humains', demon: 'Démons', angel: 'Anges', nephilim: 'Néphilims' };
+const RACE_DOT = RACE_COLOR, RACE_FR = { human: 'Humains', demon: 'Démons', angel: 'Anges', nephilim: 'Néphilims', spectre: 'Spectres' };
 const RES_INFO = Object.fromEntries([...RESOURCES, ...RESOURCES2, ...RESOURCES3].map(r => [r.id, r]));
 export function WorldPanel() {
   const { me } = useSelector(s => s.game), d = useDispatch(), P = me.actor.pos, zones = usePeaceZones(P.map_id), [lm] = useData(`/map/${P.map_id}/landmarks`), cv = useRef(), base = useRef(), hl = useRef(), [view, setView] = useState({ z: 1, x: 0, y: 0 }), drag = useRef(null), S = 720;

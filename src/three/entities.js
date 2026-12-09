@@ -157,7 +157,7 @@ export function mounted(mount, rider) {
   const g = new THREE.Group(), mt = mount.userData.tick, rt = rider.userData.tick; g.add(mount); rider.position.copy(mount.userData.saddle).add(new THREE.Vector3(0, -0.36, 0)); g.add(rider);
   g.userData = { tick: t => { mt?.(t); rt?.(t); }, height: Math.max(mount.userData.height, mount.userData.saddle.y + 1.2), rider }; return g;
 }
-const RACE_COL = { human: '#e8c89a', demon: '#ff8a70', angel: '#cfeaff', nephilim: '#e2b8ff' };
+const RACE_COL = { human: '#e8c89a', demon: '#ff8a70', angel: '#cfeaff', nephilim: '#e2b8ff', spectre: '#c9d6e2' };
 export function makeEntity(e, me) {
   let g = e.kind === 'monster' || e.kind === 'summon' ? creature(e) : e.kind === 'building' ? building(e) : person(e.race, me, e.rank, e.look);
   if (e.kind === 'character' && e.mount_name) g = mounted(creature({ mount: true, model: e.mount_model, name: e.mount_name, flying: e.mount_flying, locomotion: e.mount_loco, size: e.mount_size }), g);
