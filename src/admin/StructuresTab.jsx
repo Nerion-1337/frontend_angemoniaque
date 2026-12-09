@@ -1,3 +1,4 @@
+import LevelTabs from './LevelTabs';
 // Section admin « Structures », sur le modèle de « Monstres » (migration 50) : à gauche les TYPES de structure ; un type ouvert a ses
 // onglets — Caractéristiques (réglages globaux), Sur les cartes (ses structures posées : ajout sur la mini-carte,
 // déplacement, retrait, et édition individuelle : chaque valeur suit le type sauf celles précisées sur la structure).
@@ -162,6 +163,7 @@ export default function StructuresTab() {
       {sel === 'free' && <div className="apanel"><h3>Constructions des joueurs</h3><Placed type={null} rows={free} cat={cat} reload={list} /></div>}
       {det && sel === det.id && <div className="apanel">
         <div className="headrow"><h3>{det.name}</h3></div>
+        {det.is_type && tab === 'data' && <LevelTabs kind="building" id={det.id} onOpen={id => open(id, true)} />}
         <div className="tabs">{TABS.filter(([k]) => det.is_type || k !== 'list').map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
         {tab === 'data' && <StructForm key={det.id} det={det} cat={cat} onSaved={async id => { await list(); open(id, true); }} onDeleted={() => { setSel(null); setDet(null); list(); }} />}
 

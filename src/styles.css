@@ -1091,3 +1091,4 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 @media (max-width:900px){.portrait{max-height:calc(100vh - 170px)}}
 @media (min-width:901px){.portrait{max-height:calc(100vh - 240px - 76px)}}
 @media (max-width:600px){.statsbox{position:absolute;left:0;bottom:56px;width:calc(100vw - 28px);max-width:none}.statsdock .dockbtn span{display:none}}
+.admin .leveltabs{display:flex;flex-direction:column;gap:8px;margin:6px 0 12px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}.admin .leveltabs .tabs{flex-wrap:wrap}.admin .leveltabs .row{align-items:flex-end;gap:10px}

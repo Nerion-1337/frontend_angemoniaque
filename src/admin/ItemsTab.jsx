@@ -1,3 +1,4 @@
+import LevelTabs from './LevelTabs';
 // Onglet admin « Objets » : sous-onglets par rareté, filtre par type d'équipement (slot),
 // décompte « détenu par N », paramètre « qui peut s'en équiper » (usable_by).
 // Rareté « Divin » : MÊME tableau et MÊME formulaire que les autres objets, plus la famille divine
@@ -81,6 +82,7 @@ export default function ItemsTab() {
     </div>
     {edit && <div className="editor apanel">
       <h3>{edit === 'new' ? 'Nouvel objet' : `Édition — ${f.name}`}</h3>
+      {edit !== 'new' && <LevelTabs kind="item" id={edit} onOpen={async id => open(await api(`/admin/content/items/${id}`))} />}
       <div className="form">
         <div className="cell"><small>Nom</small><input value={f.name} onChange={e => setF(x => ({ ...x, name: e.target.value }))} /></div>
         <div className="cell"><small>Type (slot)</small>

@@ -1,3 +1,4 @@
+import { nextLevelLabel, canLevel, levelUpBody } from '../lib/entityLevels.js';
 import { Rarity, rarClass, RARITY_LABEL } from './Rarity'; import ItemFilters from './ItemFilters'; import { NO_FILTER, passes, rarKey } from '../lib/shopFilter'; import { hourlyText } from '../lib/hourly.js';
 import CosmeticPicker, { useOnPaid } from './Shop';
 import { useState } from 'react'; import { useSelector, useDispatch } from 'react-redux'; import { Backpack, ScrollText, Lock, TrendingUp, Package, Coins } from 'lucide-react'; import Info from './Info'; import { worldName } from '../lib/worlds.js';
@@ -87,6 +88,8 @@ function Inventory({ close }) {
         <small className="hint">Cliquez un objet du sac (les emplacements compatibles s'illuminent) puis l'emplacement, ou faites-le glisser sur l'emplacement ; cliquez un emplacement pour déséquiper (si le verrou est écoulé).</small></div>
         <div><h4>Sac à dos <small>{inv?.bagUsed ?? bag.length}/{bagMax} emplacements</small></h4>
           <p className="goldline" title={hourlyText(me.hourly, 'gold')}><Coins size={14} /> <b>{me.gold}</b> or <small>(+{me.hourly?.gold ?? 0} / h)</small></p>
+          {selItem?.next_level && <div className="baguse"><span>{selItem.name} : niveau {selItem.level ?? 1} → {selItem.next_level.level}</span>
+            <button className="primary sm" disabled={!canLevel(selItem.next_level, me.xp)} title={canLevel(selItem.next_level, me.xp) ? 'Payé avec votre XP' : `XP insuffisante (${me.xp})`} onClick={() => act(async () => { await api('/levels/up', levelUpBody(me.id, 'item', selItem.id)); setSel(null); })}>{nextLevelLabel(selItem.next_level)}</button></div>}
           {selItem?.data?.kind === 'bag' && <div className="baguse"><span>{selItem.name} : +{selItem.data.add} emplacements (jusqu'à {selItem.data.max})</span>
             <button className="primary sm" disabled={bagMax >= selItem.data.max} title={bagMax >= selItem.data.max ? `Sac déjà à ${bagMax} emplacements` : ''} onClick={() => act(async () => { await api('/inventory/use', { characterId: me.id, itemId: selItem.id }); setSel(null); })}>Utiliser</button></div>}
           {selItem?.data?.kind === 'resource_map' && <div className="baguse"><span>{selItem.name} : ouvre la carte des ressources — {worldName(selItem.data.map_id)}</span>

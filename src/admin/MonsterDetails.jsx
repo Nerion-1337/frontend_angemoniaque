@@ -1,3 +1,4 @@
+import LevelTabs from './LevelTabs';
 import { INST_STATS, instStatsBody } from './monsterDetails.js';
 import { useEffect, useState } from 'react'; import { api } from '../lib/api';
 import { useDispatch } from 'react-redux'; import { Ad } from '../store/admin.js';
@@ -201,6 +202,7 @@ export default function MonsterDetails() {
     {sel === '' && <div className="apanel"><Empty>Sélectionnez un type de monstre dans la liste ou créez-en un nouveau.</Empty></div>}
     {sel !== '' && <div className="editor apanel">
       <div className="headrow"><h3>{sel === 'new' ? 'Nouveau type de monstre' : draft?.name ?? `n°${sel}`}</h3>{dirty && <span className="dirty">non enregistré</span>}</div>
+      {sel !== 'new' && sel !== '' && tab === 'data' && draft && !draft.data?.placed && <LevelTabs kind="monster" id={Number(sel)} onOpen={id => open(id, true)} />}
       {sel !== 'new' && <div className="tabs">{TABS.map(([k, label]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{label}</button>)}</div>}
 
       {tab === 'data' && <>

@@ -1,3 +1,4 @@
+import LevelTabs from './LevelTabs';
 // Onglet admin « Sorts » (v2, migration 63) : nom, description, rareté, plafond (nombre ou % des joueurs qui le maîtrisent), XP
 // par lancer, coûts (énergie, énergie divine), délai de relance, effets précis (cible, portée, zone, camp, dégâts, régénération,
 // durée, caractéristiques, invocation) et conditions (prix du lanceur). Un sort s'apprend par son parchemin (section Parchemins :
@@ -39,6 +40,7 @@ export default function SpellsTab() {
       <button className="sm" onClick={() => open(null)}>+ Nouveau sort</button></div>
     {edit && <div className="editor apanel">
       <h3>{edit === 'new' ? 'Nouveau sort' : 'Édition du sort'}</h3>
+      {edit !== 'new' && <LevelTabs kind="spell" id={edit} onOpen={async id => open(await api(`/admin/content/spells/${id}`))} />}
       <div className="form">
         <div className="cell"><small>Nom</small><input value={f.name} onChange={e => set('name', e.target.value)} /></div>
         <div className="cell"><small>Rareté</small><select value={f.rarity} onChange={e => set('rarity', e.target.value)}>{RARITIES.map(r => <option key={r} value={r}>{RARITY_LABEL[r]}</option>)}</select></div>
