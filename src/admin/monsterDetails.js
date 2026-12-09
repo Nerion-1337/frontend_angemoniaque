@@ -46,13 +46,13 @@ export const respawnIn = i => {
 /** Groupes de champs de la fiche monstre (clés de FIELDS.monster). */
 export const MONSTER_GROUPS = [
   ['Identité', ['name']],
-  ['Vie et énergie', ['hp_max', 'hp_current', 'recovery', 'energy_max']],
+  ['Vie et énergie', ['hp_max', 'hp_current', 'recovery', 'energy_max', 'divine_energy_max']],
   ['Combat', ['strength', 'agility', 'armor', 'magic_armor', 'range', 'see']],
   ['Rang et récompenses', ['rank', 'xp_reward', 'xp_hit', 'gold_current']],
   ['Rareté et déplacement', ['rarity', 'locomotion', 'air_toggle_cost', 'ground_immune']],
   ['Attaques', ['attack_modes']],
   ['Comportement (IA)', ['ai_aggro', 'ai_combat', 'ai_flee', 'ai_flee_hp']],
-  ['Invocation et monte', ['mountable', 'size', 'resummon_delay_h']],
+  ['Invocation et monte', ['mountable', 'summon_unique', 'size', 'resummon_delay_h']],
   ['Apparence', ['model', 'icon']],
 ];
 /** Modes d'attaque (migration 67) : [clé, libellé]. */
@@ -74,3 +74,9 @@ export const respawnBody = r => ({
 /** « Ne réapparaît pas · … » / « Réapparaît après 6 h · 2 condition(s) » / « Réapparaît aussitôt » */
 export const respawnSummary = m => (m.respawn === false ? 'Non recréé après sa mort'
   : `${m.reincarnate_delay_h > 0 ? `Réapparaît après ${m.reincarnate_delay_h} h` : 'Réapparaît aussitôt'}${m.respawn_limits?.length ? ` · ${m.respawn_limits.length} condition(s)` : ''}`);
+/** Caractéristiques de CE monstre posé (copiées du type au placement, réglables une à une) : vie, énergie, combat, XP, or. */
+export const INST_STATS = [['hp_current', 'PV'], ['hp_max', 'PV max'], ['recovery', 'Régén./h'], ['energy_current', 'Énergie'], ['energy_max', 'Énergie max'],
+  ['divine_energy_current', 'Énergie divine'], ['divine_energy_max', 'Énergie divine max'], ['strength', 'Force'], ['agility', 'Agilité'], ['armor', 'Armure'],
+  ['magic_armor', 'Armure magique'], ['range', 'Portée d\'attaque'], ['see', 'Vue'], ['xp_reward', 'XP donnée au tueur'], ['xp_hit', 'XP à chaque coup porté (touché)'], ['gold_current', 'Or']];
+/** Corps du PUT : entiers ≥ 0, vide = 0. */
+export const instStatsBody = f => Object.fromEntries(INST_STATS.map(([k]) => [k, Math.max(0, Math.trunc(Number(f[k]) || 0))]));

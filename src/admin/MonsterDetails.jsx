@@ -1,3 +1,4 @@
+import { INST_STATS, instStatsBody } from './monsterDetails.js';
 import { useEffect, useState } from 'react'; import { api } from '../lib/api';
 import { useDispatch } from 'react-redux'; import { Ad } from '../store/admin.js';
 import Pick from './Pick.jsx'; import { confirmDel, Search, matches, Empty } from './ui.jsx'; import MiniMap from './MiniMap.jsx';
@@ -34,14 +35,12 @@ function InstAi({ row, type, pick, gen, onSaved }) {
       <input type="number" min="0" placeholder={type?.[k] != null && type[k] !== '' ? `type : ${type[k]}` : `générale : ${gen?.[g] ?? '?'}`} value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} /></div>)}
     <button className="sm primary" onClick={save}>Enregistrer l'IA</button></div>;
 }
-/** XP de CE monstre posé (copiée du type au placement, réglable ici) : au tueur et à chaque coup porté. */
-function InstXp({ row, onSaved }) {
-  const d = useDispatch(), [f, setF] = useState({ xp_reward: row.xp_reward ?? 0, xp_hit: row.xp_hit ?? 0 });
-  const save = async () => { try { const b = { xp_reward: Math.max(0, Math.trunc(Number(f.xp_reward) || 0)), xp_hit: Math.max(0, Math.trunc(Number(f.xp_hit) || 0)) };
-    await api(`/admin/content/monsters/${row.id}`, b, 'PUT'); onSaved(b); d(Ad.ok('XP du monstre enregistrée')); } catch (e) { d(Ad.msg(e.message)); } };
-  return <div className="form"><div className="cell"><small>XP donnée au tueur</small><input type="number" min="0" value={f.xp_reward} onChange={e => setF({ ...f, xp_reward: e.target.value })} /></div>
-    <div className="cell"><small>XP à chaque coup porté (touché)</small><input type="number" min="0" value={f.xp_hit} onChange={e => setF({ ...f, xp_hit: e.target.value })} /></div>
-    <button className="sm primary" onClick={save}>Enregistrer l'XP</button></div>;
+function InstStats({ row, onSaved }) {
+  const d = useDispatch(), [f, setF] = useState(Object.fromEntries(INST_STATS.map(([k]) => [k, row[k] ?? 0])));
+  const save = async () => { try { const b = instStatsBody(f);
+    await api(`/admin/content/monsters/${row.id}`, b, 'PUT'); onSaved(b); d(Ad.ok('Caractéristiques du monstre enregistrées')); } catch (e) { d(Ad.msg(e.message)); } };
+  return <div className="form">{INST_STATS.map(([k, l]) => <div key={k} className="cell"><small>{l}</small><input type="number" min="0" value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} /></div>)}
+    <button className="sm primary" onClick={save}>Enregistrer les caractéristiques</button></div>;
 }
 export default function MonsterDetails() {
   const [gen, setGen] = useState(null);   // IA des monstres : valeurs générales (placeholders des champs du type)
@@ -317,7 +316,8 @@ export default function MonsterDetails() {
               <p className="note">L'ancrage est le centre de ses zones (aggro, combat, fuite) et la case où il réapparaît. Choisir une case sur la mini-carte ci-dessus puis « Ancrage = case choisie ».
                 Zones vides = celles du type. Le monstre retourne à son ancrage après un combat.</p>
               <InstAi key={`ai${instRow.id}`} row={instRow} type={draft} gen={gen} pick={{ x: Number(mx), y: Number(my) }} onSaved={() => { refresh(); selectInst(instRow.id); }} /></>}
-            {instRow && <InstXp key={instRow.id} row={instRow} onSaved={v => setInstRow({ ...instRow, ...v })} />}
+            {instRow && <><h4>Caractéristiques de ce monstre</h4><p className="note">Copiées du type quand il a été posé ; modifiées ici pour lui seul.</p>
+              <InstStats key={instRow.id} row={instRow} onSaved={v => setInstRow({ ...instRow, ...v })} /></>}
             {iGrid.length === 0 && <p className="note">Aucune partie du corps n'est cochée en <b>Spécificités</b> pour ce type : ce monstre ne peut porter aucun équipement
               (cochez au moins une partie sur ce type pour autoriser l'équipement).</p>}
             {iGrid.length > 0 && <h4>Équipement porté (parties équipables : {iGrid.map(s => SLOT_LABEL[s]).join(', ')})</h4>}

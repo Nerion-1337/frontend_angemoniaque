@@ -24,13 +24,14 @@ export default function Races() {
   const load = () => api('/admin/content/races').then(setRaces).catch(e => d(Ad.msg(e.message)));
   useEffect(() => { load(); }, []);
   useEffect(() => { api('/admin/catalog').then(setCat).catch(() => {}); }, []);   // corps de bloc : l'effet ne retourne jamais la Promise du loader (crash unmount « destroy is not a function »)
-  const openRace = r => { setSel(r.key); setRaceDraft({ id: r.id, key: r.key, name: r.name, color: r.color ?? '', active: r.active, base_stats: jsonText(r.base_stats ?? null), ...rulesDraft(r), selectable: r.selectable !== false, accessGroups: (r.access?.groups ?? []).map(groupDraft), look: r.look ?? null }); };
+  const openRace = r => { setSel(r.key); setRaceDraft({ id: r.id, key: r.key, name: r.name, color: r.color ?? '', active: r.active, base_stats: jsonText(r.base_stats ?? null), ...rulesDraft(r), selectable: r.selectable !== false, accessGroups: (r.access?.groups ?? []).map(groupDraft), look: r.look ?? null, phys_pct: r.phys_pct ?? 100, magic_pct: r.magic_pct ?? 100 }); };
   const newRace = () => { setSel(null); setRaceDraft({ id: null, key: '', name: '', color: '', active: true, base_stats: '', ...rulesDraft(null), selectable: true, accessGroups: [] }); };
   const delRace = async r => { if (!confirmDel(`la race « ${r.name} » et ses paliers`)) return; try { await api(`/admin/content/races/${r.id}`, undefined, 'DELETE'); d(Ad.ok('Race supprimée')); load(); } catch (e) { d(Ad.msg(e.message)); } };
   const saveRace = async () => {
     const body = { key: raceDraft.key, name: raceDraft.name, color: raceDraft.color || undefined, active: raceDraft.active,
       base_stats: raceDraft.base_stats ? jsonOr(raceDraft.base_stats, undefined) : null, ...rulesBody(raceDraft),
-      selectable: raceDraft.selectable !== false, access: activationBody(raceDraft.accessGroups ?? []), look: raceDraft.look ?? null };
+      selectable: raceDraft.selectable !== false, access: activationBody(raceDraft.accessGroups ?? []), look: raceDraft.look ?? null,
+      ...(raceDraft.id ? { phys_pct: Number(raceDraft.phys_pct ?? 100) || 0, magic_pct: Number(raceDraft.magic_pct ?? 100) || 0 } : {}) };
     if (body.base_stats === undefined && raceDraft.base_stats) { d(Ad.msg('JSON invalide : base_stats')); return; }
     try { await api(raceDraft.id ? `/admin/content/races/${raceDraft.id}` : '/admin/content/races', body, raceDraft.id ? 'PUT' : 'POST');
       d(Ad.ok('Enregistré')); setRaceDraft(null); load(); loadRaceColors(); } catch (e) { d(Ad.msg(e.message)); }
@@ -70,6 +71,8 @@ export default function Races() {
             : k === 'color' ? [<ColorCell key={k} label={label} value={raceDraft.color} set={v => setRaceDraft({ ...raceDraft, color: v })} />, raceDraft.id && <RaceAvatar key="av" race={raceDraft} />]
             : <div key={k} className="cell"><small>{label}</small><input value={raceDraft[k] ?? ''} onChange={e => setRaceDraft({ ...raceDraft, [k]: e.target.value })} /></div>)}
         <RaceRules draft={raceDraft} set={setRaceDraft} maps={maps} />
+        <h5 className="looksub span-all">Sensibilité aux dégâts reçus <small>(en % : 100 = normale, 150 = +50 %, 50 = moitié ; résultat arrondi au supérieur)</small></h5>
+        {[['phys_pct', 'Dégâts physiques (corps à corps et distance) %'], ['magic_pct', 'Dégâts magiques (sorts) %']].map(([k, l]) => <div key={k} className="cell"><small>{l}</small><input type="number" min="0" max="1000" value={raceDraft[k] ?? 100} onChange={e => setRaceDraft({ ...raceDraft, [k]: e.target.value })} /></div>)}
         <h5 className="looksub span-all">Apparence 3D de la race <small>(chaque rang peut avoir la sienne ; le joueur peut en acheter une autre)</small></h5>
         <HeroLookPick value={raceDraft.look} set={v => setRaceDraft({ ...raceDraft, look: v })} race={raceDraft.key} autoLabel="Apparence d'origine de la race" />
         <label className="sm check"><input type="checkbox" checked={raceDraft.selectable !== false} onChange={e => setRaceDraft({ ...raceDraft, selectable: e.target.checked })} /> Choisissable à la création d'un personnage</label>

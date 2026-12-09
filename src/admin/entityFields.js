@@ -2,7 +2,7 @@
 export const FIELDS = {
   monster: [
     ['name', 'Nom'], ['hp_max', 'PV max', 'number'], ['hp_current', 'PV', 'number'], ['recovery', 'Régén/h', 'number'],
-    ['energy_max', 'Énergie max', 'number'], ['strength', 'Force', 'number'], ['agility', 'Agilité', 'number'],
+    ['energy_max', 'Énergie max', 'number'], ['divine_energy_max', 'Énergie divine max (0 = aucune ; régénérée comme la vie)', 'number'], ['strength', 'Force', 'number'], ['agility', 'Agilité', 'number'],
     ['armor', 'Armure', 'number'], ['magic_armor', 'Armure magique', 'number'], ['range', 'Portée d\'attaque (cases)', 'number'], ['see', 'Portée de vue', 'number'],
     ['rank', 'Rang (écart de rang avec le joueur : bonus / malus d\'XP)', 'number'], ['xp_reward', 'XP donnée au tueur (une fois)', 'number'], ['xp_hit', 'XP gagnée par le joueur à chaque coup porté (touché)', 'number'], ['gold_current', 'Or', 'number'],
     ['rarity', 'Rareté', 'rarity'], ['locomotion', 'Déplacement', 'loco'],
@@ -10,6 +10,7 @@ export const FIELDS = {
     ['air_toggle_cost', 'Énergie pour décoller / se poser (type qui vole ET marche ou nage ; payée par la créature)', 'number'],
     ['ground_immune', 'Insensible aux dégâts des cases (brûlure du volcan, sorts de case en malus) — ex. créature de feu', 'check'],
     ['mountable', 'Montable : invoqué, son propriétaire peut monter dessus', 'check'],
+    ['summon_unique', 'Unique à l\'invocation : une seule invocation de ce type à la fois dans tout le jeu (sur la carte ou en réserve)', 'check'],
     ['size', 'Taille (1 à 3 : +1 vue / portée par niveau pour son cavalier, s\'il est terrestre ou aquatique ; volant : +6)', 'number'],
     ['resummon_delay_h', 'Délai avant de relancer son sort d\'invocation après sa mort (heures, décimales permises ; 0 = aucun)', 'number'],
     ['ai_aggro', 'Zone d\'aggro (cases autour de son point d\'ancrage) : il attaque tout personnage qui y entre', 'optnum'],
@@ -28,7 +29,7 @@ export const FIELDS = {
   ],
   building: [
     ['name', 'Nom'], ['rarity', 'Rareté', 'rarity'], ['invulnerable', 'Invulnérable', 'check'], ['visible', 'Visible sur la carte des joueurs', 'check'], ['model', 'Design 3D', 'look'], ['icon', 'Icône', 'look'],
-    ['structure', 'Points de vie (structure)', 'number'], ['recovery', 'Régénération (points de structure rendus par heure ; 0 = aucune)', 'number'], ['xp_hit', 'XP gagnée par le joueur à chaque coup porté (structure attaquable)', 'number'],
+    ['structure', 'Points de vie (structure)', 'number'], ['recovery', 'Régénération (points de structure rendus par heure ; 0 = aucune)', 'number'], ['xp_hit', 'XP gagnée par le joueur à chaque coup porté (structure attaquable)', 'number'], ['xp_attacked', 'XP donnée au propriétaire de la structure chaque fois qu\'elle est touchée', 'number'],
     ['armor', 'Armure', 'number'], ['magic_armor', 'Armure magique', 'number'], ['size', 'Taille', 'number'],
     ['occupiable', 'Case occupable (un personnage peut s\'y tenir)', 'check'],
     ['bonus_radius', 'Zone de la structure (cases autour ; 0 = sa case seule) : là où ses sorts liés s\'appliquent', 'number'],

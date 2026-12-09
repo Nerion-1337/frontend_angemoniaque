@@ -1,0 +1,32 @@
+---
+title: Barre du haut sur une ligne, caractéristiques en tiroir (bas à gauche), liste des personnages défilante ; champs admin du lot 79
+slug: game-hud-stats
+status: done
+updated: 2026-12-09
+files:
+  - src/components/TopBar.jsx
+  - src/components/StatsDock.jsx
+  - src/App.jsx
+  - src/styles.css
+  - src/admin/MonsterDetails.jsx
+  - src/admin/Races.jsx
+  - src/admin/SpellsTab.jsx
+  - src/admin/entityFields.js
+  - src/admin/monsterDetails.js
+symbols:
+  - src/components/StatsDock.jsx:StatsDock
+tests:
+  - test/instStats.test.js
+---
+## Purpose
+Interface de jeu plus compacte et admin des options de la migration 79 (back card `lot79-options`).
+
+## Business rules
+- Barre du haut : jauges seulement (vie, énergie, énergie divine — aussi celle d'une invocation contrôlée ou de la monture si son max > 0), sur une ligne ; brûlure, effets par heure et boucliers restent à côté.
+- Caractéristiques (régénération, vision, agilité, force, dégâts, armures, XP, or) : bouton « Caract. » en bas à gauche, du même style que la barre d'accès ; il déplie vers la droite le personnage (ou l'invocation contrôlée) et la monture s'il est monté. Téléphone : le tiroir s'ouvre au-dessus du bouton.
+- Portrait (droite) : hauteur bornée à l'écran ; la liste des personnages défile, le portrait entier défile si l'écran est trop bas.
+- Admin Monstres : énergie divine max, « Unique à l'invocation » ; onglet Sur les cartes : « Caractéristiques de ce monstre » (toutes, pour lui seul ; remplace l'ancien bloc XP).
+- Admin Races : sensibilité aux dégâts physiques / magiques en % ; Structures : XP donnée au propriétaire quand elle est touchée ; Sorts : énergie par heure pour le lanceur.
+
+## Tests
+`test/instStats.test.js` (corps envoyé pour un monstre posé) ; vérifié à l'écran (captures bureau, petit écran, téléphone ; aucune erreur JS).
