@@ -53,6 +53,7 @@ export const MONSTER_GROUPS = [
   ['Attaques', ['attack_modes']],
   ['Comportement (IA)', ['ai_aggro', 'ai_combat', 'ai_flee', 'ai_flee_hp']],
   ['Invocation et monte', ['mountable', 'summon_unique', 'size', 'resummon_delay_h']],
+  ['Expérience (une fois invoqué)', ['xp_enabled', 'xp_per_h', 'xp_unarmed', 'xp_keep']],
   ['Apparence', ['model', 'icon']],
 ];
 /** Modes d'attaque (migration 67) : [clé, libellé]. */

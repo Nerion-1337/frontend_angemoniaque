@@ -1,6 +1,6 @@
 import { RACE_COLOR } from '../lib/raceColors';
 import { useEffect, useMemo, useRef, useState } from 'react'; import { useSelector, useDispatch } from 'react-redux'; import { Dumbbell, X, Hammer, Sparkles, Castle, Swords, Pickaxe, Dices, ZoomIn, ZoomOut, Maximize, Handshake, Inbox, Flame, Crown, PawPrint, Ghost, Crosshair, DoorOpen } from 'lucide-react'; import CreatureIcon from './CreatureIcon'; import SummonGear from './SummonGear.jsx'; import { RankingTable, PlayerCard, RACE_NAME } from './Ranking';
-import { Tabs, useTab } from './Tabs'; import { fmtWait } from '../lib/time';
+import SummonUpgrades from './SummonUpgrades'; import { Tabs, useTab } from './Tabs'; import { fmtWait } from '../lib/time';
 import { fxSummary } from '../lib/spellFx.js';
 import Modal from './Modal'; import StructureModal from './StructureModal'; import { peaceBlock, harmfulFx } from '../lib/peace'; import usePeaceZones from '../lib/usePeaceZones'; import { Rarity } from './Rarity'; import Confirm from './Confirm'; import { api } from '../lib/api'; import { A } from '../store'; import { useData, useDo } from '../lib/hooks'; import { useRefreshMe } from './GameCanvas'; import { terrain } from '../lib/terrain'; import { COLORS, worldMapColor } from '../lib/energy'; import MapLegend from './MapLegend'; import { RESOURCES } from '../lib/resources'; import { RESOURCES2 } from '../lib/resources2'; import { RESOURCES3 } from '../lib/resources3';
 /** Fenêtre de jeu centrée (comme l'Hôtel de ville ou l'inventaire) : Échap ou clic hors de la fenêtre pour fermer. */
@@ -92,9 +92,10 @@ export function MountsPanel() {
   const hp = me.pos, near = s => s.x != null && Math.max(Math.abs(s.x - hp.x), Math.abs(s.y - hp.y)) <= 1;   // monter dessus : case voisine
   const hero = me.actor.kind === 'hero', ctlOf = id => me.actor.kind === 'summon' && me.actor.id === id, riding = me.summons.some(s => s.ridden);
   const control = id => act(() => api('/summons/control', { characterId: me.id, summonId: ctlOf(id) ? null : id }));
-  const [gear, setGear] = useState(null);
+  const [gear, setGear] = useState(null), [upg, setUpg] = useState(null);
   return <Panel title="Invocations" wide>
     {gear && <SummonGear id={gear} me={me} close={() => setGear(null)} after={refresh} />}
+    {upg && <SummonUpgrades s={upg} me={me} close={() => setUpg(null)} after={refresh} />}
     <div className="crhead"><p className="note">Une créature s'invoque par un sort, à côté de vous. Vous pouvez la contrôler (elle se déplace et lance ses capacités avec sa propre énergie). Si son type est montable, vous pouvez monter dessus (depuis une case voisine, ou dès le lancer du sort) : vos déplacements et ses capacités consomment alors son énergie. Volante : 1 énergie par case, au niveau +6.</p>
       <span className="pill">Invoquées : {me.summons.length} / {me.maxSummons}{me.summons.some(s => s.reserve) && ` (dont ${me.summons.filter(s => s.reserve).length} en réserve)`}</span></div>
     {!me.summons.length && <p className="empty">Aucune créature invoquée. Les sorts d'invocation se lancent depuis « Actions › Sorts ».</p>}
@@ -112,6 +113,7 @@ export function MountsPanel() {
             <button onClick={() => act(() => api(`/summons/${s.id}/recall`, { characterId: me.id }))} title="Elle quitte la carte et garde sa vie, son énergie et ses sorts ; elle se régénère en attendant. Relancer son sort la ramène telle quelle.">Rappeler</button></>}
         {canToggleAir(s.locomotion) && !s.reserve && <button onClick={() => act(() => api(`/summons/${s.id}/air`, { characterId: me.id, air: s.airborne === false }))}
           title={`En vol : 1 énergie par case, insensible aux cases, ni corps à corps donné ni reçu. Au sol : coûts et dégâts des cases.${s.air_toggle_cost ? ` Coût : ${s.air_toggle_cost} énergie.` : ''}`}>{s.airborne === false ? 'Décoller' : 'Se poser'}</button>}
+        {s.xp_enabled && <button onClick={() => setUpg(s)} title="Dépenser l'expérience de la créature pour l'améliorer">Amélioration ({s.xp ?? 0} XP)</button>}
         {s.equipable && !s.reserve && <button onClick={() => setGear(s.id)} disabled={!s.ridden && !near(s)} title={s.ridden || near(s) ? 'Équiper depuis votre sac' : 'Approchez-vous (case voisine) pour l\'équiper'}>Équipement</button>}
       </div>{s.reserve && <small className="note">En réserve : elle reviendra (bouton ou en relançant son sort) avec sa vie et son énergie, plus sa régénération par heure écoulée. Sans équipement, elle est oubliée une fois revenue au maximum.</small>}{s.mountable && !s.reserve && !s.ridden && hero && !riding && !near(s) && <small className="note">Pour monter dessus, rejoignez une case voisine de la créature.</small>}</div>; })}
   </Panel>;

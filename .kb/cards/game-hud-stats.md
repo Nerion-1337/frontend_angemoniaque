@@ -13,6 +13,8 @@ files:
   - src/admin/SpellsTab.jsx
   - src/admin/entityFields.js
   - src/admin/monsterDetails.js
+  - src/components/SummonUpgrades.jsx
+  - src/components/Panels.jsx
 symbols:
   - src/components/StatsDock.jsx:StatsDock
 tests:
@@ -26,6 +28,7 @@ Interface de jeu plus compacte et admin des options de la migration 79 (back car
 - Caractéristiques (régénération, vision, agilité, force, dégâts, armures, XP, or) : bouton « Caract. » en bas à gauche, du même style que la barre d'accès ; il déplie vers la droite le personnage (ou l'invocation contrôlée) et la monture s'il est monté. Téléphone : le tiroir s'ouvre au-dessus du bouton.
 - Portrait (droite) : hauteur bornée à l'écran ; la liste des personnages défile, le portrait entier défile si l'écran est trop bas.
 - Admin Monstres : énergie divine max, « Unique à l'invocation » ; onglet Sur les cartes : « Caractéristiques de ce monstre » (toutes, pour lui seul ; remplace l'ancien bloc XP).
+- Invocations (migration 80) : bouton « Amélioration (n XP) » sur une créature dont le type gagne de l'XP ; fenêtre = paliers et +1 comme l'onglet Amélioration du personnage, payés avec l'XP de la créature. Admin Monstres : groupe « Expérience (une fois invoqué) ».
 - Admin Races : sensibilité aux dégâts physiques / magiques en % ; Structures : XP donnée au propriétaire quand elle est touchée ; Sorts : énergie par heure pour le lanceur.
 
 ## Tests
