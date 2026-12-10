@@ -9,7 +9,8 @@ describe('IA des monstres (admin)', () => {
   });
   test('IA d\'un monstre posé : attribuée, ancrage entier, zones vides = celles du type', () => {
     expect(instAiBody({ enabled: 1, homeX: '12', homeY: '7', ai_aggro: '2', ai_combat: '', ai_flee: '', ai_flee_hp: '30' }))
-      .toEqual({ enabled: true, homeX: 12, homeY: 7, aggro: 2, combat: null, flee: null, fleeHp: 30 });
+      .toEqual({ enabled: true, mode: 'rules', homeX: 12, homeY: 7, aggro: 2, combat: null, flee: null, fleeHp: 30 });
+    expect(instAiBody({ enabled: 1, mode: 'learned', homeX: 1, homeY: 1 }).mode).toBe('learned');   // IA apprise (migration 85)
   });
   test('champ du type : vide = null (valeur générale), sinon entier borné', () => {
     expect(aiTypeValue('ai_aggro', '')).toBeNull(); expect(aiTypeValue('ai_aggro', '3')).toBe(3);

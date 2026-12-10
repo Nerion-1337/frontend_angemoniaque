@@ -23,11 +23,14 @@ const TABS = [['data', 'Caractéristiques'], ['caps', 'Capacités'], ['spec', '�
 const EMPTY = () => Object.fromEntries(FIELDS.monster.map(([k, , t]) => [k, t === 'check' ? false : '']));
 /** IA de CE monstre posé (migration 77) : attribuée ou non, point d'ancrage (centre des zones, case de réapparition), zones propres. */
 function InstAi({ row, type, pick, gen, onSaved }) {
-  const d = useDispatch(), [f, setF] = useState({ airborne: row.airborne !== false, enabled: !!row.ai_enabled, homeX: row.ai_home_x ?? '', homeY: row.ai_home_y ?? '',
+  const d = useDispatch(), [f, setF] = useState({ airborne: row.airborne !== false, enabled: !!row.ai_enabled, mode: row.ai_mode === 'learned' ? 'learned' : '', homeX: row.ai_home_x ?? '', homeY: row.ai_home_y ?? '',
     ...Object.fromEntries(Object.keys(AI_TYPE).map(k => [k, row[k] ?? ''])) });
   const save = async () => { try { await api(`/admin/bestiary/ai/${row.id}`, { ...instAiBody(f), ...(canToggleAir(type?.locomotion) ? { airborne: !!f.airborne } : {}) }, 'PUT'); onSaved(); d(Ad.ok('IA du monstre enregistrée')); } catch (e) { d(Ad.msg(e.message)); } };
   return <div className="form">
     <div className="cell span-all"><label className="check"><input type="checkbox" checked={f.enabled} onChange={e => setF({ ...f, enabled: e.target.checked })} /> IA attribuée : il défend sa zone (sinon il reste passif)</label></div>
+    <div className="cell span-all"><small>Façon de combattre</small><select value={f.mode} onChange={e => setF({ ...f, mode: e.target.value })}>
+      <option value="">Règles (cible le rang le plus faible, fuit sous le seuil de vie)</option>
+      <option value="learned">IA apprise (entraînée par renforcement ; hors combat, les règles)</option></select></div>
     <div className="cell"><small>Ancrage x</small><input type="number" value={f.homeX} onChange={e => setF({ ...f, homeX: e.target.value })} /></div>
     <div className="cell"><small>Ancrage y</small><input type="number" value={f.homeY} onChange={e => setF({ ...f, homeY: e.target.value })} /></div>
     <button className="sm" onClick={() => setF({ ...f, homeX: pick.x, homeY: pick.y })}>Ancrage = case choisie ({pick.x},{pick.y})</button>
@@ -258,7 +261,7 @@ export default function MonsterDetails() {
           <tbody>{mine.map(i => <tr key={i.id}>
             <td>{i.name}</td><td>{typeOf(i)}</td><td>{i.map_id}</td><td>{i.x},{i.y}</td>
             <td>{i.hp_current}/{i.hp_max}</td>
-            <td>{i.ai_enabled ? `oui (${i.ai_home_x},${i.ai_home_y})` : 'non'}</td>
+            <td>{i.ai_enabled ? `oui (${i.ai_home_x},${i.ai_home_y})${i.ai_mode === 'learned' ? ' · apprise' : ''}` : 'non'}</td>
             <td>{linkedLabel(i)}</td>
             <td>{i.spawned ? 'disparaît (sauvage)' : respawnSummary({ ...i, reincarnate_delay_h: i.reincarnate_h })}{respawnIn(i) ? ` · ${respawnIn(i)}` : ''}{i.divine_family ? ` · porte ${i.divine_carried ? '1' : '0'} ${i.divine_family}` : ''}</td>
             <td><button className={`sm${instSel?.id === i.id && lMode === 'edit' ? ' on' : ''}`} onClick={() => selectInst(i.id)}>Sélectionner</button></td>
