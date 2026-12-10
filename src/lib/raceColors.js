@@ -1,13 +1,15 @@
 // Couleur de chaque race : réglée dans l'admin (Races & rangs), lue au démarrage (GET /ranking/races, public) et appliquée partout :
 // pastilles et points (RACE_COLOR, objet mis à jour sur place), classes CSS .race-<clé> (--race), .rc-<clé>, .cap-<clé>, .r-<clé>.
-export const RACE_COLOR = { human: '#d9b47a', demon: '#ec623c', angel: '#bfe4ff', nephilim: '#b28cff', spectre: '#9fb4c8' };
+export const RACE_COLOR = { human: '#d9b47a', demon: '#ec623c', angel: '#bfe4ff', nephilim: '#b28cff', spectre: '#18181f' };
+/** Nom de chaque race (singulier), complété au démarrage par les races de la base : une race ajoutée en admin apparaît partout. */
+export const RACE_NAME = { human: 'Humain', demon: 'Démon', angel: 'Ange', nephilim: 'Néphilim', spectre: 'Spectre' };
 const HEX = /^#[0-9a-f]{6}$/i;
 const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).join(',');
 /** Feuille de style des couleurs de race (clés et couleurs validées : rien d'autre n'entre dans le CSS). */
 export const raceCss = list => list.filter(r => /^[a-z0-9_-]+$/i.test(r.key) && HEX.test(r.color ?? '')).map(({ key: k, color: c }) =>
   `.race-${k}{--race:${c}}:is(.bubble .who b,.mailhead span).rc-${k}{color:${c}}.story-race.r-${k}{color:${c}}:is(.capital,.wheel).cap-${k}{--capc:${rgb(c)}}`).join('\n');
 export function applyRaceColors(list) {
-  for (const r of list) if (HEX.test(r.color ?? '')) RACE_COLOR[r.key] = r.color;
+  for (const r of list) { if (HEX.test(r.color ?? '')) RACE_COLOR[r.key] = r.color; if (r.name) RACE_NAME[r.key] = r.name; }
   let el = document.getElementById('race-colors');
   if (!el) { el = document.createElement('style'); el.id = 'race-colors'; document.head.appendChild(el); }
   el.textContent = raceCss(list);

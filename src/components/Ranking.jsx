@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'; import { Trophy } from 'lucide-react';
 import { api } from '../lib/api'; import Pager from './Pager'; import GuildName from './GuildName';
 import { rankingQuery, guildSuggest } from '../lib/rankingQuery.js'; import { Badge, RACE_COLOR } from './GuildName';
-export const RACE_NAME = { human: 'Humain', angel: 'Ange', demon: 'Démon', nephilim: 'Néphilim', spectre: 'Spectre' };
+import { RACE_NAME } from '../lib/raceColors'; export { RACE_NAME };
 /** Pseudo · rang · race · guilde (même informations que le classement). */
 export const raceOf = p => p.race_name ?? RACE_NAME[p.race] ?? p.race;
 export const PlayerCard = ({ p }) => <span className="pcard"><b>{p.pseudo}</b><small>{p.rank_name ?? '—'} · {raceOf(p)}{p.guild && <> · <GuildName name={p.guild} /></>}</small></span>;
@@ -25,7 +25,7 @@ function FilterRow({ filters, f, pick, reset }) {
     <td colSpan={2}>{any ? <button type="button" className="sm rk-reset" onClick={reset}>Tout afficher</button> : <small className="fo-muted">Filtrer :</small>}</td>
     <td><div className="rk-chips" role="group" aria-label="Filtrer par rang (plusieurs possibles)">{filters.ranks.map(r => chip('rank', r.rank, f.rank.includes(r.rank), `Palier ${r.rank} : ${r.names}`, <Badge c="#f0d28a">{r.rank}</Badge>))}</div></td>
     <td><div className="rk-chips" role="group" aria-label="Filtrer par race (plusieurs possibles)">{filters.races.map(r => { const n = r.name ?? RACE_NAME[r.key] ?? r.key;
-      return chip('race', r.key, f.race.includes(r.key), n, <Badge c={RACE_COLOR[r.key]}>{n.slice(0, 1).toUpperCase()}</Badge>); })}</div></td>
+      return chip('race', r.key, f.race.includes(r.key), n, <Badge c={r.color ?? RACE_COLOR[r.key]}>{n.slice(0, 1).toUpperCase()}</Badge>); })}</div></td>
     <td><div className="rk-guild">
       <input value={text} placeholder="Nom de la guilde…" aria-label="Filtrer par guilde" onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
         onChange={e => { setText(e.target.value); setOpen(true); if (!e.target.value) pick('guild', ''); }} onKeyDown={e => { if (e.key === 'Enter' && sugg[0]) choose(sugg[0]); if (e.key === 'Escape') setOpen(false); }} />

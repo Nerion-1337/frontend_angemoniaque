@@ -2,7 +2,7 @@
 // (blason, devise, description, membres) ; en jeu, sans guilde, on peut y postuler.
 import { useEffect, useState } from 'react'; import { useSelector } from 'react-redux'; import { Shield, Crown, Send, Users, X, Check } from 'lucide-react';
 import Modal from './Modal'; import { api } from '../lib/api';
-export const RACE_FR = { human: 'Humain', angel: 'Ange', demon: 'Démon', nephilim: 'Néphilim', spectre: 'Spectre' };
+import { RACE_NAME } from '../lib/raceColors'; export const RACE_FR = RACE_NAME;
 export { RACE_COLOR } from '../lib/raceColors';
 import { RACE_COLOR } from '../lib/raceColors';
 /** Pastille ronde : initiale (race) ou numéro (palier), sur la couleur `c`. */

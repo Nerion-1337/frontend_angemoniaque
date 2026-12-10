@@ -2,7 +2,7 @@
 title: Barre du haut sur une ligne, caractéristiques en tiroir (bas à gauche), liste des personnages défilante ; champs admin du lot 79
 slug: game-hud-stats
 status: done
-updated: 2026-12-09
+updated: 2026-12-10
 files:
   - src/components/TopBar.jsx
   - src/components/StatsDock.jsx
@@ -15,6 +15,10 @@ files:
   - src/admin/monsterDetails.js
   - src/components/SummonUpgrades.jsx
   - src/components/Panels.jsx
+  - src/lib/raceColors.js
+  - src/components/Ranking.jsx
+  - src/components/GuildName.jsx
+  - src/components/Account.jsx
 symbols:
   - src/components/StatsDock.jsx:StatsDock
 tests:
@@ -24,8 +28,8 @@ tests:
 Interface de jeu plus compacte et admin des options de la migration 79 (back card `lot79-options`).
 
 ## Business rules
-- Barre du haut : jauges seulement (vie, énergie, énergie divine — aussi celle d'une invocation contrôlée ou de la monture si son max > 0), sur une ligne ; brûlure, effets par heure et boucliers restent à côté.
-- (2026-12-10) Caractéristiques : deux boutons à gauche, chacun à la hauteur de sa barre de vie (mesurée à l'écran) : personnage (ou invocation contrôlée) et monture quand il est monté. Le clic déplie vers la droite la liste complète : vie, énergie (et énergie divine), régénération, vision, agilité, force, dégâts, armures ; + XP et or pour le personnage. La fiche « Lieu » (gauche) descend à 300 px pour laisser la place.
+- (2026-12-10, v3) Plus de jauges au centre de l'écran. Deux boutons à gauche (`StatsDock`) : personnage (ou invocation contrôlée), à 172 px ; monture quand il est monté, à 228 px. Le clic ouvre à droite du bouton une section sur UNE ligne : vie, énergie (énergie divine), régénération, vision, agilité, force, dégâts, armures, + XP, or, brûlure, effets par heure et boucliers pour le personnage. Ouvert / fermé retenu par navigateur (`localStorage` ange.statsOpen, try/catch). Téléphone : la ligne défile horizontalement.
+- (2026-12-10) Noms des races : un seul objet `RACE_NAME` (lib/raceColors.js), complété par GET /ranking/races au démarrage (avec les couleurs) : une race ajoutée en admin apparaît partout (classement, guilde, fiche, compte). Filtres du classement : couleur venue du serveur.
 - Portrait (droite) : hauteur bornée à l'écran ; la liste des personnages défile, le portrait entier défile si l'écran est trop bas.
 - Admin Monstres : énergie divine max, « Unique à l'invocation » ; onglet Sur les cartes : « Caractéristiques de ce monstre » (toutes, pour lui seul ; remplace l'ancien bloc XP).
 - Invocations (migration 80) : bouton « Amélioration (n XP) » sur une créature dont le type gagne de l'XP ; fenêtre = paliers et +1 comme l'onglet Amélioration du personnage, payés avec l'XP de la créature. Admin Monstres : groupe « Expérience (une fois invoqué) ».

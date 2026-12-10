@@ -3,7 +3,7 @@
 import { useSelector, useDispatch } from 'react-redux'; import CharManager from './CharManager'; import AccountSettings from './AccountSettings'; import { Tabs, useTab } from './Tabs';
 import { Lock, Clock, Shield, MapPin, Users, UserCog, BookOpen } from 'lucide-react'; import { GameLinks, AdminLink, Logout } from './GameLinks';
 import { api } from '../lib/api'; import { A } from '../store'; import { useDo } from '../lib/hooks'; import { Panel } from './Panels'; import { useRefreshMe } from './GameCanvas';
-const RACE = { human: 'Humain', angel: 'Ange', demon: 'Démon', spectre: 'Spectre' };
+import { RACE_NAME as RACE } from '../lib/raceColors';
 export const raceName = k => RACE[k] ?? k;
 export default function Account() {
   const { me, auth } = useSelector(s => s.game), d = useDispatch(), run = useDo(), [tab, setTab] = useTab('account', ['chars', 'account', 'game']);
