@@ -1100,3 +1100,5 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 /* Lignes des joueurs deux fois plus hautes : avatar 60 px, pseudo plus grand */
 .ranking tbody td{padding-top:14px;padding-bottom:14px}.ranking tbody .rk-av{width:60px;height:60px;border-width:2px}.ranking tbody .rk-who{gap:14px}.ranking tbody .rk-name{font-size:1.35em}
 .gbadge.dark{color:#c9d0dc;border-color:#8f97a6;background:var(--c)}.rk-chip.on .gbadge.dark{color:#e8edf5;box-shadow:0 0 10px #8f97a6}
+/* Position : bouton sous ceux des caractéristiques, même ligne dépliée */
+.statsdock.sd-place{top:284px}.place-line b{font-family:var(--serif);font-weight:500;font-size:15px}

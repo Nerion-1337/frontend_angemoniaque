@@ -17,6 +17,7 @@ files:
   - src/components/Panels.jsx
   - src/lib/raceColors.js
   - src/components/CharCard.jsx
+  - src/components/Location.jsx
   - src/components/Ranking.jsx
   - src/components/GuildName.jsx
   - src/components/Account.jsx
@@ -29,6 +30,7 @@ tests:
 Interface de jeu plus compacte et admin des options de la migration 79 (back card `lot79-options`).
 
 ## Business rules
+- (2026-12-10) Position (`Location.jsx`) : même principe que les caractéristiques : bouton à gauche (284 px, sous ceux du personnage et de la monture) qui ouvre une ligne : monde, case, terrain, vision (et créature contrôlée) ; ouvert / fermé retenu (`localStorage` ange.placeOpen). Plus de fiche « Lieu » fixe.
 - (2026-12-10) Classement : fenêtre à part (`Panel cls="rankpanel"`, 960 px) ; filtres de race et de rang chacun sur une ligne ; lignes des joueurs deux fois plus hautes (avatar 60 px, pseudo 1,35 em). Pastille d'une race très sombre (`isDark`, lib/raceColors.js) : contour et lettre pâles.
 - (2026-12-10) Carte de personnage : bouton Transformation réduit à l'icône, détail (races possibles) au survol.
 - (2026-12-10, v3) Plus de jauges au centre de l'écran. Deux boutons à gauche (`StatsDock`) : personnage (ou invocation contrôlée), à 172 px ; monture quand il est monté, à 228 px. Le clic ouvre à droite du bouton une section sur UNE ligne : vie, énergie (énergie divine), régénération, vision, agilité, force, dégâts, armures, + XP, or, brûlure, effets par heure et boucliers pour le personnage. Ouvert / fermé retenu par navigateur (`localStorage` ange.statsOpen, try/catch). Téléphone : la ligne défile horizontalement.
