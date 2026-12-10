@@ -1,8 +1,8 @@
 // Catalogue des apparences 3D des personnages (migration 71). Données pures : `body` = silhouette de race (ailes, cornes, halo,
 // robe…), puis couleurs de la tenue. La clé égale à une race est l'apparence d'origine de cette race.
 // Utilisé par : three/entities.js (rendu), admin Races & rangs (apparence par défaut), admin Boutique (apparences vendues), choix du joueur.
-export const BODIES = [['human', 'Humain'], ['angel', 'Ange'], ['demon', 'Démon'], ['nephilim', 'Néphilim']];
-const L = (key, name, body, cloth, cloth2, skin, hair, boots) => ({ key, name, body, cloth, cloth2, skin, hair, boots });
+export const BODIES = [['human', 'Humain'], ['angel', 'Ange'], ['demon', 'Démon'], ['nephilim', 'Néphilim'], ['spectre', 'Spectre']];
+const L = (key, name, body, cloth, cloth2, skin, hair, boots, gear) => ({ key, name, body, cloth, cloth2, skin, hair, boots, ...(gear ? { gear } : {}) });
 export const HERO_LOOKS = [
   L('human', 'Écuyer (origine)', 'human', 0x7a5a3a, 0x24406b, 0xd9a77e, 0x4a3020, 0x3a2a1c),
   L('human_ranger', 'Rôdeur des Bois', 'human', 0x3e5a2c, 0x5a3a1e, 0xd2a07a, 0x6a3a1c, 0x2a1e12),
@@ -23,6 +23,10 @@ export const HERO_LOOKS = [
   L('nephilim_twilight', 'Crépuscule', 'nephilim', 0xd8c8e8, 0x3a1a5a, 0xc8b0c0, 0x4a2a5a, 0x1a1028),
   L('nephilim_eclipse', 'Éclipse', 'nephilim', 0x1a1a24, 0xd8b45a, 0xb0a0a8, 0xe8e0f0, 0x101018),
   L('nephilim_verdigris', 'Vert-de-gris', 'nephilim', 0xc8dcd0, 0x2a5a4a, 0xc0c4bc, 0x1a2a24, 0x16201c),
+  // Spectre (2026-12-10) : `gear` = soldier | reaper | death (three/spectre.js) ; skin = mains osseuses
+  L('spectre', 'Soldat spectral (origine)', 'spectre', 0x14141a, 0x3a4250, 0xcfc8b8, 0x000000, 0x000000, 'soldier'),
+  L('spectre_reaper', 'La Faucheuse', 'spectre', 0x0c0c10, 0x2a2a34, 0xd8d0c0, 0x000000, 0x000000, 'reaper'),
+  L('spectre_death', 'La Mort (divin)', 'spectre', 0x08060c, 0x4a2a7a, 0xe8e0d0, 0x000000, 0x000000, 'death'),
   L('nephilim_ivory', 'Ivoire et sang', 'nephilim', 0xf4efe4, 0x8a0a1a, 0xe0d0c8, 0xf0e8d8, 0x3a1a1a),
 ];
 export const LOOK_BY_KEY = Object.fromEntries(HERO_LOOKS.map(l => [l.key, l]));

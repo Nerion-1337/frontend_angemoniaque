@@ -1,4 +1,4 @@
-import * as THREE from 'three'; import { buildCreature } from './creatures.js'; import { designFor } from '../lib/creatureCatalog.js'; import { hash } from '../lib/relief'; import { STRUCT } from '../lib/structureCatalog.js'; import { buildStructure } from './structures.js'; import { lookFor } from '../lib/heroLooks.js';
+import * as THREE from 'three'; import { buildCreature } from './creatures.js'; import { designFor } from '../lib/creatureCatalog.js'; import { hash } from '../lib/relief'; import { STRUCT } from '../lib/structureCatalog.js'; import { buildStructure } from './structures.js'; import { lookFor } from '../lib/heroLooks.js'; import { spectreHero } from './spectre.js';
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0, ...o });
 const stone = () => M(0x8a867f, { roughness: 0.95 }), mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
 function label(text, color = '#fff') { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.font = '600 30px "Alegreya Sans", system-ui, sans-serif'; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = 'rgba(8,8,16,.85)'; g.strokeText(text, 128, 40); g.fillStyle = color; g.fillText(text, 128, 40);
@@ -24,7 +24,9 @@ const batWing = (s, k, col = 0x2a0a10) => { const w = new THREE.Group(), mat = M
   w.scale.set(s * k * 1.1, k * 1.1, k); return w; };
 const horn = (s, k) => { const h = mesh(new THREE.ConeGeometry(0.035 * k, 0.24 * k, 10), M(0x1a0c0c, { roughness: 0.4 }), s * 0.085, 0.13 + 0.03 * k, 0); h.rotation.z = -s * 0.55; return h; };
 function person(raceIn, me, rankIn, lookKey) {
-  const look = lookFor(lookKey, raceIn), race = look.body, L = look, rk = rankOf(rankIn), g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+  const look = lookFor(lookKey, raceIn), race = look.body, L = look, rk = rankOf(rankIn);
+  if (race === 'spectre') return spectreHero(L, me, rk, RANK_METAL[rk]);   // silhouette à part (three/spectre.js)
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
   const neph = race === 'nephilim', grow = 0.85 + rk * 0.12;   // ailes et cornes : ×0,97 au rang 1 → ×1,45 au rang 5
   const cloth = M(L.cloth, { roughness: 0.7 }), cloth2 = M(L.cloth2, { roughness: 0.6, metalness: race === 'angel' ? 0.4 : 0 }), skin = M(L.skin, { roughness: 0.55 });
   const [mc, me2] = RANK_METAL[rk] ?? [], metal = mc ? M(mc, { roughness: 0.35, metalness: 0.45, emissive: mc, emissiveIntensity: me2 }) : null;
