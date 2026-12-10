@@ -8,7 +8,7 @@ export default function CharCard({ c, label, Icon, play, changed, setErr, active
   return <div className={`charcard race-${c.race}${active ? ' on' : ''}`}>
     <button className="char" onClick={play}><Icon size={22} />{c.pseudo}<small>{label} · {active ? 'En jeu' : <><Play size={11} /> Jouer</>}</small></button>
     <div className="characts">
-      {evo?.length > 0 && <button className={`sm${open ? ' on' : ''}`} onClick={() => setOpen(!open)} title="Changer de race"><Sparkles size={13} /> Transformation</button>}
+      {evo?.length > 0 && <button className={`sm${open ? ' on' : ''}`} onClick={() => setOpen(!open)} title={`Transformation : changer de race (${evo.map(e => e.name ?? e.key ?? e.race).join(', ')}) si les conditions sont remplies`} aria-label="Transformation : changer de race"><Sparkles size={13} /></button>}
       {!active && <button className="sm ghost" aria-label={`Supprimer ${c.pseudo}`} title="Supprimer ce personnage" onClick={() => { setDel(!del); setTyped(''); }}><Trash2 size={13} /></button>}
     </div>
     {open && <div className="charpanel">{evo.map(r => <div key={r.key} className="evo">

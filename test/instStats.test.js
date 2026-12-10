@@ -14,3 +14,5 @@ test('fiche du type : groupe Expérience (migration 80), énergie divine et invo
   expect(g['Vie et énergie']).toContain('divine_energy_max'); expect(g['Invocation et monte']).toContain('summon_unique');
   const known = new Set(FIELDS.monster.map(([k]) => k)); for (const k of MONSTER_GROUPS.flatMap(([, ks]) => ks)) expect(known.has(k), k).toBe(true);
 });
+import { isDark } from '../src/lib/raceColors.js';
+test('pastille de race : couleur très sombre détectée (contour pâle)', () => { expect(isDark('#18181f')).toBe(true); expect(isDark('#292929')).toBe(true); expect(isDark('#d9b47a')).toBe(false); expect(isDark(undefined)).toBe(false); });

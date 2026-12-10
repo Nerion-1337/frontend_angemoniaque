@@ -16,6 +16,7 @@ files:
   - src/components/SummonUpgrades.jsx
   - src/components/Panels.jsx
   - src/lib/raceColors.js
+  - src/components/CharCard.jsx
   - src/components/Ranking.jsx
   - src/components/GuildName.jsx
   - src/components/Account.jsx
@@ -28,6 +29,8 @@ tests:
 Interface de jeu plus compacte et admin des options de la migration 79 (back card `lot79-options`).
 
 ## Business rules
+- (2026-12-10) Classement : fenêtre à part (`Panel cls="rankpanel"`, 960 px) ; filtres de race et de rang chacun sur une ligne ; lignes des joueurs deux fois plus hautes (avatar 60 px, pseudo 1,35 em). Pastille d'une race très sombre (`isDark`, lib/raceColors.js) : contour et lettre pâles.
+- (2026-12-10) Carte de personnage : bouton Transformation réduit à l'icône, détail (races possibles) au survol.
 - (2026-12-10, v3) Plus de jauges au centre de l'écran. Deux boutons à gauche (`StatsDock`) : personnage (ou invocation contrôlée), à 172 px ; monture quand il est monté, à 228 px. Le clic ouvre à droite du bouton une section sur UNE ligne : vie, énergie (énergie divine), régénération, vision, agilité, force, dégâts, armures, + XP, or, brûlure, effets par heure et boucliers pour le personnage. Ouvert / fermé retenu par navigateur (`localStorage` ange.statsOpen, try/catch). Téléphone : la ligne défile horizontalement.
 - (2026-12-10) Noms des races : un seul objet `RACE_NAME` (lib/raceColors.js), complété par GET /ranking/races au démarrage (avec les couleurs) : une race ajoutée en admin apparaît partout (classement, guilde, fiche, compte). Filtres du classement : couleur venue du serveur.
 - Portrait (droite) : hauteur bornée à l'écran ; la liste des personnages défile, le portrait entier défile si l'écran est trop bas.

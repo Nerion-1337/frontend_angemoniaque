@@ -5,8 +5,8 @@ import SummonUpgrades from './SummonUpgrades'; import { Tabs, useTab } from './T
 import { fxSummary } from '../lib/spellFx.js';
 import Modal from './Modal'; import StructureModal from './StructureModal'; import { peaceBlock, harmfulFx } from '../lib/peace'; import usePeaceZones from '../lib/usePeaceZones'; import { Rarity } from './Rarity'; import Confirm from './Confirm'; import { api } from '../lib/api'; import { A } from '../store'; import { useData, useDo } from '../lib/hooks'; import { useRefreshMe } from './GameCanvas'; import { terrain } from '../lib/terrain'; import { COLORS, worldMapColor } from '../lib/energy'; import MapLegend from './MapLegend'; import { RESOURCES } from '../lib/resources'; import { RESOURCES2 } from '../lib/resources2'; import { RESOURCES3 } from '../lib/resources3';
 /** Fenêtre de jeu centrée (comme l'Hôtel de ville ou l'inventaire) : Échap ou clic hors de la fenêtre pour fermer. */
-export const Panel = ({ title, wide, children }) => { const d = useDispatch(), close = () => d(A.setPanel(null));
-  return <Modal onClose={close} className={'panel' + (wide ? ' wide' : '')} label={title}><header className="phead"><h3>{title}</h3><button className="x" aria-label="Fermer" onClick={close}><X size={14} /></button></header><div className="pbody">{children}</div></Modal>; };
+export const Panel = ({ title, wide, cls, children }) => { const d = useDispatch(), close = () => d(A.setPanel(null));
+  return <Modal onClose={close} className={'panel' + (wide ? ' wide' : '') + (cls ? ` ${cls}` : '')} label={title}><header className="phead"><h3>{title}</h3><button className="x" aria-label="Fermer" onClick={close}><X size={14} /></button></header><div className="pbody">{children}</div></Modal>; };
 const KV = ({ items }) => <div className="kv">{items.map(([k, v]) => <span key={k}>{k} <b>{v}</b></span>)}</div>;
 
 export const STAT_FR = { strength: 'Force', agility: 'Agilité', armor: 'Armure', magic_armor: 'Armure magique', see: 'Vision', range: 'Portée à distance', recovery: 'Régénération', hp_max: 'PV max', energy_max: 'Énergie max', divine_energy_max: 'Énergie divine max' };
@@ -239,4 +239,4 @@ export function WorldPanel() {
 }
 
 /** Classement en jeu (bouton de la barre d'accès) : s'ouvre sur la page du joueur. */
-export function RankingPanel() { const { me } = useSelector(s => s.game); return <Panel title="Classement" wide><RankingTable me={me.pseudo} /></Panel>; }
+export function RankingPanel() { const { me } = useSelector(s => s.game); return <Panel title="Classement" wide cls="rankpanel"><RankingTable me={me.pseudo} /></Panel>; }

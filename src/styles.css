@@ -1095,3 +1095,8 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 @media (max-width:600px){.statsline{gap:10px;padding:6px 12px}.statsline .track{width:44px}.statsline .gauge b small{display:none}}
 .place{top:300px}
 
+/* Classement : fenêtre plus large, filtres de race et de rang chacun sur une ligne */
+.modal>.panel.rankpanel{width:min(960px,calc(100vw - 32px))}.ranking .rk-filterrow .rk-chips{flex-wrap:nowrap}
+/* Lignes des joueurs deux fois plus hautes : avatar 60 px, pseudo plus grand */
+.ranking tbody td{padding-top:14px;padding-bottom:14px}.ranking tbody .rk-av{width:60px;height:60px;border-width:2px}.ranking tbody .rk-who{gap:14px}.ranking tbody .rk-name{font-size:1.35em}
+.gbadge.dark{color:#c9d0dc;border-color:#8f97a6;background:var(--c)}.rk-chip.on .gbadge.dark{color:#e8edf5;box-shadow:0 0 10px #8f97a6}

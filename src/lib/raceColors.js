@@ -1,6 +1,6 @@
 // Couleur de chaque race : réglée dans l'admin (Races & rangs), lue au démarrage (GET /ranking/races, public) et appliquée partout :
 // pastilles et points (RACE_COLOR, objet mis à jour sur place), classes CSS .race-<clé> (--race), .rc-<clé>, .cap-<clé>, .r-<clé>.
-export const RACE_COLOR = { human: '#d9b47a', demon: '#ec623c', angel: '#bfe4ff', nephilim: '#b28cff', spectre: '#18181f' };
+export const RACE_COLOR = { human: '#d9b47a', demon: '#ec623c', angel: '#bfe4ff', nephilim: '#b28cff', spectre: '#292929' };
 /** Nom de chaque race (singulier), complété au démarrage par les races de la base : une race ajoutée en admin apparaît partout. */
 export const RACE_NAME = { human: 'Humain', demon: 'Démon', angel: 'Ange', nephilim: 'Néphilim', spectre: 'Spectre' };
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -16,3 +16,5 @@ export function applyRaceColors(list) {
 }
 /** (api importé à la demande : ce module reste testable sans navigateur.) Au démarrage et après un enregistrement dans l'admin ; hors ligne : couleurs par défaut. */
 export const loadRaceColors = () => import('./api').then(m => m.api('/ranking/races')).then(applyRaceColors).catch(() => {});
+/** Couleur très sombre (ex. Spectre, noir) : pastilles avec contour et lettre pâles pour rester lisibles. */
+export const isDark = c => /^#[0-9a-f]{6}$/i.test(c ?? '') && [1, 3, 5].reduce((a, i, j) => a + parseInt(c.slice(i, i + 2), 16) * [0.299, 0.587, 0.114][j], 0) / 255 < 0.2;

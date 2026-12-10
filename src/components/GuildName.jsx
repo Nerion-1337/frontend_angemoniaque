@@ -4,9 +4,9 @@ import { useEffect, useState } from 'react'; import { useSelector } from 'react-
 import Modal from './Modal'; import { api } from '../lib/api';
 import { RACE_NAME } from '../lib/raceColors'; export const RACE_FR = RACE_NAME;
 export { RACE_COLOR } from '../lib/raceColors';
-import { RACE_COLOR } from '../lib/raceColors';
+import { RACE_COLOR, isDark } from '../lib/raceColors';
 /** Pastille ronde : initiale (race) ou numéro (palier), sur la couleur `c`. */
-export const Badge = ({ c = '#8a8aa0', children, title }) => <span className="gbadge" style={{ '--c': c }} title={title}>{children}</span>;
+export const Badge = ({ c = '#8a8aa0', children, title }) => <span className={`gbadge${isDark(c) ? ' dark' : ''}`} style={{ '--c': c }} title={title}>{children}</span>;
 function GuildView({ name, onClose }) {
   const me = useSelector(s => s.game?.me), [g, setG] = useState(null), [err, setErr] = useState(''), [sent, setSent] = useState(false), [busy, setBusy] = useState(false);
   useEffect(() => { api(`/ranking/guild?name=${encodeURIComponent(name)}`).then(setG).catch(e => setErr(e.message)); }, [name]);   // corps de bloc
