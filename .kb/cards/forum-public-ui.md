@@ -2,11 +2,12 @@
 title: Annonces, forum, pages légales, modération et connexion Google (écran d accueil)
 slug: forum-public-ui
 status: done
-updated: 2026-12-05
+updated: 2026-12-11
 files:
   - src/components/Identity.jsx
   - src/components/Forum.jsx
   - src/components/ForumMod.jsx
+  - src/admin/ForumAdmin.jsx
   - src/lib/forum.js
   - src/components/Login.jsx
   - src/App.jsx
@@ -23,6 +24,7 @@ tests:
 Écran d'accueil (liens, dernières annonces, connexion Google, case CGU à l'inscription) et espace Annonces / forum / pages légales accessible sans compte ; modération sur place pour l'équipe.
 
 ## Business rules
+- Onglets admin de la modération (catégories et accès, pages légales) : code dans `src/admin/ForumAdmin.jsx`, donc dans le paquet admin que Nginx ne sert qu'à un admin vérifié ; `ForumMod` le charge à la demande (`lazy`), un refus affiche « Réservé à l'administration ». Le paquet joueur ne contient pas ces éditeurs.
 - (2026-12-05) « Retour au jeu » (icône manette ; déconnecté : « Connexion ») dans sa propre barre `.fo-tabbar` : icône seule, libellé au survol. Choix du personnage : « Rédiger avec », sans mention « dernier joué » (le dernier joué reste le choix par défaut).
 - (2026-12-04, précision) Barre des rubriques : icône seule ; le libellé s'ouvre au survol / focus et reste sur l'onglet actif (même animation que `.dock .dockbtn`).
 - (2026-12-04) Rubriques (histoire, forum, classement, légal, modération) : barre `.fo-tabbar` au style de la barre du jeu en bas à droite (pilule vitrée, boutons arrondis, actif doré).
