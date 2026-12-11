@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { aiBody, aiTypeValue, instAiBody, canToggleAir, AI_FIELDS, AI_TYPE } from '../src/admin/monsterAi.js';
+import { aiBody, aiTypeValue, instAiBody, berserkBody, canToggleAir, AI_FIELDS, AI_TYPE } from '../src/admin/monsterAi.js';
 import { FIELDS } from '../src/admin/entityFields.js'; import { MONSTER_GROUPS } from '../src/admin/monsterDetails.js';
 // IA des monstres (migration 74) : corps des valeurs générales et champs du type (vide = valeur générale).
 describe('IA des monstres (admin)', () => {
@@ -9,8 +9,14 @@ describe('IA des monstres (admin)', () => {
   });
   test('IA d\'un monstre posé : attribuée, ancrage entier, zones vides = celles du type', () => {
     expect(instAiBody({ enabled: 1, homeX: '12', homeY: '7', ai_aggro: '2', ai_combat: '', ai_flee: '', ai_flee_hp: '30' }))
-      .toEqual({ enabled: true, mode: 'rules', homeX: 12, homeY: 7, aggro: 2, combat: null, flee: null, fleeHp: 30 });
+      .toEqual({ enabled: true, mode: 'rules', berserkWhen: [], homeX: 12, homeY: 7, aggro: 2, combat: null, flee: null, fleeHp: 30 });
     expect(instAiBody({ enabled: 1, mode: 'learned', homeX: 1, homeY: 1 }).mode).toBe('learned');   // IA apprise (migration 85)
+    expect(instAiBody({ enabled: 1, mode: 'berserker', homeX: 1, homeY: 1 }).mode).toBe('berserker');   // berserker (migration 87)
+    expect(instAiBody({ mode: 'bof' }).mode).toBe('rules');
+  });
+  test('berserker automatique : conditions sans référence retirées, au moins 1, objet / sort en id', () => {
+    expect(berserkBody([{ kind: 'item', ref: '12', min: '3' }, { kind: 'spell', ref: '', min: 2 }, { kind: 'resource', ref: 'or', min: 0 }]))
+      .toEqual([{ kind: 'item', ref: 12, min: 3 }, { kind: 'resource', ref: 'or', min: 1 }]);
   });
   test('champ du type : vide = null (valeur générale), sinon entier borné', () => {
     expect(aiTypeValue('ai_aggro', '')).toBeNull(); expect(aiTypeValue('ai_aggro', '3')).toBe(3);

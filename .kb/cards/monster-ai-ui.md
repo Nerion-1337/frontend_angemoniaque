@@ -2,8 +2,9 @@
 title: Admin Monstres : IA (valeurs générales) et comportement par type
 slug: monster-ai-ui
 status: done
-updated: 2026-12-10
+updated: 2026-12-11
 files:
+  - src/admin/MonsterParts.jsx
   - src/admin/MonsterAi.jsx
   - src/admin/monsterAi.js
   - src/admin/MonsterDetails.jsx
@@ -20,6 +21,7 @@ tests:
 Réglage de l'IA des monstres (back card `monster-ai`, migration 74) dans la section admin Monstres.
 
 ## Business rules
+- `instAiBody` : `mode` 'learned' | 'berserker' (migration 87), sinon 'rules' ; `berserkWhen` = `berserkBody` (conditions sans référence retirées, min ≥ 1, objet / sort → id) ; éditeur `BerserkWhen` (MonsterParts.jsx), masqué quand le mode est déjà berserker.
 - `instAiBody` envoie aussi `mode` : 'learned' (IA apprise, migration 85) ou 'rules' (toute autre valeur) ; sélecteur dans `MonsterDetails.jsx` (InstAi).
 - Panneau repliable en tête de la section : cadence de combat (s), zones d'aggro / combat / fuite (cases), seuil de fuite (%) par défaut ; `PUT /admin/content/monster-ai` ; combat forcé ≥ aggro (`aiBody`).
 - Onglet « Sur les cartes », monstre sélectionné : « IA et point d'ancrage » (`InstAi`) — IA attribuée, ancrage x/y (bouton : case choisie sur la mini-carte), zones propres (vide = type) ; `PUT /admin/bestiary/ai/{id}` (`instAiBody`). Colonne « IA (ancrage) » dans la liste.

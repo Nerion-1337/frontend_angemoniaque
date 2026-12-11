@@ -8,7 +8,10 @@ const int = (v, k) => Math.min(MAX[k] ?? 50, Math.max(MIN[k] ?? 0, Math.trunc(Nu
 /** Corps des valeurs générales : entiers bornés, zone de combat au moins égale à l'aggro. */
 export const aiBody = v => { const b = { ...Object.fromEntries(AI_FIELDS.map(([k]) => [k, int(v?.[k], k)])) }; b.combat = Math.max(b.combat, b.aggro); return b; };
 /** IA d'un monstre posé : attribuée, ancrage (entier), zones propres (vide = celles du type). */
-export const instAiBody = v => ({ enabled: !!v.enabled, mode: v.mode === 'learned' ? 'learned' : 'rules', homeX: Math.trunc(Number(v.homeX) || 0), homeY: Math.trunc(Number(v.homeY) || 0),
+export const AI_MODES = ['learned', 'berserker'];   // + règles (défaut)
+/** Conditions du berserker automatique (migration 87) : référence choisie, au moins 1 exemplaire ; objet / sort → id numérique. */
+export const berserkBody = list => (list ?? []).filter(c => c.ref !== '' && c.ref != null).map(c => ({ kind: c.kind, ref: c.kind === 'resource' ? String(c.ref) : Number(c.ref), min: Math.max(1, Math.trunc(Number(c.min) || 1)) }));
+export const instAiBody = v => ({ enabled: !!v.enabled, mode: AI_MODES.includes(v.mode) ? v.mode : 'rules', berserkWhen: berserkBody(v.berserkWhen), homeX: Math.trunc(Number(v.homeX) || 0), homeY: Math.trunc(Number(v.homeY) || 0),
   ...Object.fromEntries(Object.entries(AI_TYPE).map(([col, k]) => [k, aiTypeValue(col, v[col])])) });
 /** Valeur d'un champ du type : vide → null (= valeur générale), sinon entier borné. */
 export const aiTypeValue = (k, v) => (v === '' || v == null ? null : int(v, AI_TYPE[k]));
