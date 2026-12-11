@@ -5,69 +5,46 @@ import LevelTabs from './LevelTabs';
 // (relique / arcane / artefact ou famille créée ici, avec son plafond) et les exemplaires uniques (Divine.jsx).
 import { ElementSpells, Conditions } from './SpellFx.jsx'; import { condDraft } from '../lib/spellFx.js'; import { WORLDS } from '../lib/worlds.js';
 import { useEffect, useState } from 'react';
-import { useDispatch } from 'react-redux';
-import { Ad } from '../store/admin.js';
-import { api } from '../lib/api.js';
+import { api } from '../lib/api.js'; import { useCrud } from './crud.js';
 import { ITEM_SLOTS as SLOT_OPTS, ITEM_SLOT_LABEL as SLOT_LABEL } from './divine.js';
-import { Search, matches, Empty, confirmDel } from './ui.jsx';
+import { Search, matches, Empty, RarityTabs, Editor, EditToggle } from './ui.jsx';
 import { RARITIES, RARITY_LABEL, USABLE_KINDS, USABLE_LABEL, usableBadge } from './rarity.js';
 import { itemBody, familyLabel, ITEM_STATS, statsLine } from './divine.js';
 import Divine, { Families } from './Divine.jsx'; import { ShopFields, shopLabel } from './shop.jsx';
 
 const blank = { cap_mode: 'none', cap_value: '', cond: null, name: '', slot: '', rarity: 'commun', price: '', armor: '', strength_bonus: '', agility_bonus: '', durability: '', weapon_damage: '', magic_armor: '', quantity_max: '', req_strength: '', usable_by: [], ranged: false, divine_family: '', shop: false, shop_stock: '', shop_races: [], bonuses: {}, two_handed: false, bag_add: '', bag_max: '', was_bag: false, map_world: '', was_map: false, xp_use: '', energy_cost: '', reach: '', full_power_at: '', power_start: '', power_end: '' };
 
+/** Ligne de l'API → formulaire (null = nouvel objet). */
+function draft(row) {
+  const v = { ...blank };
+  for (const k of Object.keys(blank)) if (row?.[k] != null) v[k] = row[k];
+  v.rarity = row?.rarity_n ?? row?.rarity ?? 'commun';
+  v.usable_by = typeof row?.usable_by === 'string' ? JSON.parse(row.usable_by || '[]') : (row?.usable_by ?? []);
+  v.bonuses = { ...(row?.bonuses ?? {}) };
+  const bagD = row?.data?.kind === 'bag' ? row.data : null; v.was_bag = !!bagD; v.bag_add = bagD?.add ?? ''; v.bag_max = bagD?.max ?? '';
+  const mapD = row?.data?.kind === 'resource_map' ? row.data : null; v.was_map = !!mapD; v.map_world = mapD?.map_id ?? '';
+  v.cap_mode = row?.cap_mode ?? 'none'; v.cap_value = row?.cap_value ?? ''; v.cond = condDraft(row?.conditions);   // plafond, conditions (migration 63)
+  v.shop = !!row?.shop; v.shop_races = typeof row?.shop_races === 'string' ? JSON.parse(row.shop_races || '[]') : (row?.shop_races ?? []);
+  return v;
+}
+
 export default function ItemsTab() {
-  const d = useDispatch();
   const [rar, setRar] = useState('');            // '' = toutes raretés
   const [slot, setSlot] = useState('');          // '' = tous / 'none' = sans slot
-  const [rows, setRows] = useState([]);
-  const [edit, setEdit] = useState(null);        // id en cours | 'new' | null
-  const [f, setF] = useState(blank);             // formulaire (édition ou création)
   const [q, setQ] = useState('');                // recherche locale (nom, type)
   const [fams, setFams] = useState([]);          // familles divines
   const [races, setRaces] = useState([]);        // races (boutique)
-
-  const load = () => {
-    const p = new URLSearchParams();
-    if (rar) p.set('rarity', rar);
-    if (slot) p.set('slot', slot);
-    const qs = p.toString();
-    api(`/admin/content/items${qs ? `?${qs}` : ''}`).then(setRows).catch(e => d(Ad.msg(e.message)));
-  };
   const loadFams = () => api('/admin/content/divine-families').then(setFams).catch(() => setFams([]));
-  useEffect(() => { load(); setEdit(null); setF(blank); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [rar, slot]);
+  const { rows, load, edit, close, f, setF, open, save, del } = useCrud({ url: '/admin/content/items', query: new URLSearchParams({ ...(rar && { rarity: rar }), ...(slot && { slot }) }).toString(),
+    draft, toBody: itemBody, what: r => `l’objet « ${r.name} »`, saved: ['Objet créé', 'Objet mis à jour'], onSaved: loadFams });
   useEffect(() => { loadFams(); api('/admin/content/races').then(setRaces).catch(() => {}); }, []);
-  const open = row => {
-    setEdit(row ? row.id : 'new');
-    const v = { ...blank };
-    for (const k of Object.keys(blank)) if (row?.[k] != null) v[k] = row[k];
-    v.rarity = row?.rarity_n ?? row?.rarity ?? 'commun';
-    v.usable_by = typeof row?.usable_by === 'string' ? JSON.parse(row.usable_by || '[]') : (row?.usable_by ?? []);
-    v.bonuses = { ...(row?.bonuses ?? {}) };
-    const bagD = row?.data?.kind === 'bag' ? row.data : null; v.was_bag = !!bagD; v.bag_add = bagD?.add ?? ''; v.bag_max = bagD?.max ?? '';
-    const mapD = row?.data?.kind === 'resource_map' ? row.data : null; v.was_map = !!mapD; v.map_world = mapD?.map_id ?? '';
-    v.cap_mode = row?.cap_mode ?? 'none'; v.cap_value = row?.cap_value ?? ''; v.cond = condDraft(row?.conditions);   // plafond, conditions (migration 63)
-    v.shop = !!row?.shop; v.shop_races = typeof row?.shop_races === 'string' ? JSON.parse(row.shop_races || '[]') : (row?.shop_races ?? []);
-    setF(v);
-  };
-  const save = async () => {
-    try {
-      const body = itemBody(f);
-      if (edit === 'new') await api('/admin/content/items', body, 'POST');
-      else await api(`/admin/content/items/${edit}`, body, 'PUT');
-      d(Ad.ok(edit === 'new' ? 'Objet créé' : 'Objet mis à jour')); setEdit(null); load(); loadFams();
-    } catch (e) { d(Ad.msg(e.message)); }
-  };
-  const del = async row => { if (!confirmDel(`l’objet « ${row.name} »`)) return; try { await api(`/admin/content/items/${row.id}`, undefined, 'DELETE'); d(Ad.ok('Supprimé')); load(); } catch (e) { d(Ad.msg(e.message)); } };
   const setU = k => setF(v => ({ ...v, usable_by: v.usable_by.includes(k) ? v.usable_by.filter(x => x !== k) : [...v.usable_by, k] }));
   const num = (k, v) => setF(x => ({ ...x, [k]: v === '' ? '' : Number(v) }));
   const divine = rar === 'divin';
 
-  const view = rows.filter(r => matches(q, r.name, r.slot, r.family_name));
+  const view = (rows ?? []).filter(r => matches(q, r.name, r.slot, r.family_name));
   return <section>
-    <div className="tabs">{['', ...RARITIES].map(r =>
-      <button key={r || 'all'} className={rar === r ? 'on' : ''} onClick={() => setRar(r)}>{r === '' ? 'Toutes raretés' : RARITY_LABEL[r]}</button>)}
-    </div>
+    <RarityTabs value={rar} onChange={setRar} />
     {divine && <Families fams={fams} reload={() => { loadFams(); load(); }} />}
     <div className="filterrow">
       <small>Type d'équipement</small>
@@ -78,10 +55,9 @@ export default function ItemsTab() {
       </select>
       <Search value={q} onChange={setQ} />
       <small>{view.length} objet(s)</small><span className="grow" />
-      <button className="sm" onClick={() => { setEdit('new'); setF({ ...blank, rarity: rar || 'commun', divine_family: divine ? fams[0]?.key ?? '' : '' }); }}>+ Nouvel objet</button>
+      <button className="sm" onClick={() => open(null, { ...blank, rarity: rar || 'commun', divine_family: divine ? fams[0]?.key ?? '' : '' })}>+ Nouvel objet</button>
     </div>
-    {edit && <div className="editor apanel">
-      <h3>{edit === 'new' ? 'Nouvel objet' : `Édition — ${f.name}`}</h3>
+    {edit && <Editor title={edit === 'new' ? 'Nouvel objet' : `Édition — ${f.name}`} onSave={save} onCancel={close} saveLabel={edit === 'new' ? 'Créer le nouvel objet' : 'Enregistrer'}>
       {edit !== 'new' && <LevelTabs kind="item" id={edit} onOpen={async id => open(await api(`/admin/content/items/${id}`))} />}
       <div className="form">
         <div className="cell"><small>Nom</small><input value={f.name} onChange={e => setF(x => ({ ...x, name: e.target.value }))} /></div>
@@ -130,16 +106,12 @@ export default function ItemsTab() {
       </div>
       {f.rarity === 'divin' && edit !== 'new' && <Divine itemId={edit} onChange={load} />}
       {f.rarity === 'divin' && edit === 'new' && <p className="note">Les exemplaires uniques se créent une fois l’objet enregistré.</p>}
-      <div className="actions">
-        <button className="ghost" onClick={() => setEdit(null)}>Annuler</button>
-        <button className="primary" onClick={save}>{edit === 'new' ? 'Créer le nouvel objet' : 'Enregistrer'}</button>
-      </div>
-    </div>}
+    </Editor>}
     <div className="tablewrap"><table><thead><tr>
       <th>Nom</th><th>Type</th><th>Rareté</th>{divine && <th>Famille · exemplaires</th>}<th>Équipable par</th><th>Détenu par</th><th>Prix</th><th>Boutique</th><th />
     </tr></thead><tbody>
       {view.map(r => <tr key={r.id} className={edit === r.id ? 'sel' : ''}>
-        <td><b>{r.name}</b>{statsLine(r) && <><br /><small>{statsLine(r)}</small></>} <button className="sm" onClick={() => edit === r.id ? setEdit(null) : open(r)}>{edit === r.id ? 'Fermer' : 'Éditer'}</button></td>
+        <td><b>{r.name}</b>{statsLine(r) && <><br /><small>{statsLine(r)}</small></>} <EditToggle open={edit === r.id} onClick={() => (edit === r.id ? close() : open(r))} /></td>
         <td>{r.slot ? SLOT_LABEL[r.slot] ?? r.slot : '—'}</td>
         <td><span className={`rar ${r.rarity_n ?? r.rarity ?? 'commun'}`}>{RARITY_LABEL[r.rarity_n ?? r.rarity ?? 'commun'] ?? r.rarity}</span></td>
         {divine && <td>{r.divine_family ? `${r.family_name ?? r.divine_family} · ${r.copies ?? 0} / ${r.family_cap ?? '∞'}` : <small>sans famille</small>}</td>}
@@ -149,6 +121,6 @@ export default function ItemsTab() {
         <td>{shopLabel(r.shop, r.shop_races, races)}</td>
         <td><button className="sm danger" onClick={() => del(r)}>Suppr.</button></td>
       </tr>)}</tbody></table></div>
-    {!view.length && <Empty>{rows.length ? 'Aucun résultat pour cette recherche.' : 'Aucun élément dans cette catégorie.'}</Empty>}
+    {!view.length && <Empty>{rows?.length ? 'Aucun résultat pour cette recherche.' : 'Aucun élément dans cette catégorie.'}</Empty>}
   </section>;
 };

@@ -8,7 +8,7 @@ import { Ad } from '../store/admin.js';
 import { api } from '../lib/api.js';
 import { Plus, Trash2, Save, ArrowLeft } from 'lucide-react'; import Pager from '../components/Pager.jsx';
 import Pick from './Pick.jsx'; import PlayerWealth from './PlayerWealth.jsx';
-import { Search, Empty, confirmDel } from './ui.jsx';
+import { Search, Empty, confirmDel, SubTabs } from './ui.jsx';
 import { RACE_LABEL, PLACE_LABEL, STAT_GROUPS, statDiff, posLabel, SUMMON_FIELDS, summonDiff } from './players.js';
 
 const PER = 20;
@@ -117,7 +117,7 @@ function PlayerSheet({ id, close, onSaved }) {
     <div className="headrow"><h3>{ch.pseudo}</h3><small>{RACE_LABEL[ch.race] ?? ch.race} · {ch.rank_name ?? 'sans rang'} · {posLabel(ch)} · {ch.email}</small><span className="grow" />
       <button className={`sm${ch.blocked ? '' : ' danger'}`} onClick={block}>{ch.blocked ? 'Débloquer' : 'Bloquer'}</button>
       <button className="sm ghost" onClick={close}>Fermer</button></div>
-    <div className="tabs">{TABS.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}{Array.isArray(p[k]) && ` (${p[k].length})`}</button>)}</div>
+    <SubTabs items={TABS.map(([k, l]) => [k, Array.isArray(p[k]) ? `${l} (${p[k].length})` : l])} value={tab} onChange={setTab} />
 
     {tab === 'stats' && <>
       <div className="form">

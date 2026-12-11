@@ -8,7 +8,7 @@ import { Plus, Save, Trash2 } from 'lucide-react';
 import { FIELDS, jsonOr, jsonText } from './entityFields.js';
 import { BuildingExtras, BuildingSpells, ActivationEditor, ActivationElements, linkPending } from './BuildingExtras.jsx';
 import { buildingBody, buildingDraft, isTypeRow, changedOnly, structKind, SCOPES } from './building.js'; import { STRUCT } from '../lib/structureCatalog.js'; import { RARITIES, RARITY_LABEL } from './rarity.js'; import Pick from './Pick.jsx';
-import { Search, matches, Empty, confirmDel } from './ui.jsx'; import { RespawnPanel } from './MonsterParts.jsx'; import MiniMap from './MiniMap.jsx';
+import { Search, matches, Empty, confirmDel, SubTabs } from './ui.jsx'; import { RespawnPanel } from './MonsterParts.jsx'; import MiniMap from './MiniMap.jsx';
 import StructureLook from './StructureLook.jsx'; import StructureIcon from '../components/StructureIcon.jsx';
 const F = FIELDS.building;
 /** Portée de la structure : bénéficiaires par défaut de ses sorts liés et de l'interaction ; choix laissés au propriétaire (jeu). */
@@ -164,7 +164,7 @@ export default function StructuresTab() {
       {det && sel === det.id && <div className="apanel">
         <div className="headrow"><h3>{det.name}</h3></div>
         {det.is_type && tab === 'data' && <LevelTabs kind="building" id={det.id} onOpen={id => open(id, true)} />}
-        <div className="tabs">{TABS.filter(([k]) => det.is_type || k !== 'list').map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
+        <SubTabs items={TABS.filter(([k]) => det.is_type || k !== 'list')} value={tab} onChange={setTab} />
         {tab === 'data' && <StructForm key={det.id} det={det} cat={cat} onSaved={async id => { await list(); open(id, true); }} onDeleted={() => { setSel(null); setDet(null); list(); }} />}
 
         {tab === 'list' && det.is_type && <Placed type={det} rows={(rows ?? []).filter(r => r.type_id === det.id)} cat={cat} reload={list} />}

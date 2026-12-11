@@ -2,7 +2,7 @@
 title: Admin dashboard (Étape 2 phase 1) : shell + éditeurs d'entités génériques
 slug: admin-dashboard
 status: done
-updated: 2026-11-26
+updated: 2026-12-11
 files:
   - src/admin/index.jsx
   - src/admin/Dashboard.jsx
@@ -12,6 +12,7 @@ files:
   - src/admin/Divine.jsx
   - src/admin/entityFields.js
   - src/admin/ui.jsx
+  - src/admin/crud.js
   - src/store/admin.js
   - src/store/index.js
 symbols:
@@ -28,6 +29,8 @@ Back-office d'administration (`src/admin/`, route `#admin`) : application plein 
 Monstres (dont les types montables), Objets, Sorts, Parchemins, Cases, Ressources, Bâtiments), éditeur générique d'entités, règles transverses, toasts et éléments partagés.
 
 ## Business rules
+- Éléments communs des onglets admin (`ui.jsx`) : `SubTabs` (sous-onglets), `RarityTabs` (« Toutes raretés » + raretés), `ListBar` (recherche, décompte, bouton « nouveau »), `Editor` (panneau d'édition + Annuler / Enregistrer), `EditToggle` (Éditer / Fermer). Ne pas réécrire ces motifs à la main dans un onglet.
+- `useCrud` (`crud.js`) : liste, ouverture (ligne → formulaire par `draft`), POST / PUT (`toBody`), suppression confirmée (`confirmDel`), toasts. Utilisé par Objets, Sorts, Parchemins ; `open(null, init)` pour un nouvel élément pré-rempli (rareté de l'onglet).
 - Accès : `#admin` ET `auth.admin` ; sinon « Accès réservé ».
 - Toute suppression demande confirmation (`confirmDel`) ; toute action affiche un toast : succès `Ad.ok` (vert, 4 s), erreur `Ad.msg` (rouge, 6 s).
 - La dernière section ouverte est retenue dans `localStorage` (`admin.section`), lecture/écriture protégées par try/catch.

@@ -2,39 +2,26 @@
 // d'apprendre un sort ou de bâtir une copie d'un bâtiment modèle. Par recette : parchemin consommé ou non, à l'hôtel de ville
 // seulement ou partout, coût en énergie ; races et rang minimum qui peuvent utiliser le parchemin (migration 63).
 import { useEffect, useState } from 'react';
-import { useDispatch } from 'react-redux';
-import { Ad } from '../store/admin.js';
 import { api } from '../lib/api.js';
 import { Plus, Trash2 } from 'lucide-react';
 import Pick from './Pick.jsx';
-import { Empty, confirmDel, Search, matches } from './ui.jsx';
+import { Empty, matches, ListBar, Editor, EditToggle } from './ui.jsx'; import { useCrud } from './crud.js';
 import { recipeBody, recipeDraft, TARGET_LABEL, resLabel } from './scrolls.js';
 const RACES = [['human', 'Humains'], ['angel', 'Anges'], ['demon', 'Démons'], ['nephilim', 'Néphilims']], RACE_FR = Object.fromEntries(RACES);
 
 export default function ScrollsTab() {
-  const d = useDispatch();
-  const [rows, setRows] = useState(null), [cat, setCat] = useState({}), [bld, setBld] = useState([]), [edit, setEdit] = useState(null), [f, setF] = useState(recipeDraft()), [q, setQ] = useState(''), [res, setRes] = useState({ id: '', qty: 1 });
-  const load = () => api('/admin/content/recipes').then(setRows).catch(e => d(Ad.msg(e.message)));
-  useEffect(() => { load(); }, []);   // corps de bloc : l'effet ne retourne jamais la Promise du loader
+  const [cat, setCat] = useState({}), [bld, setBld] = useState([]), [q, setQ] = useState(''), [res, setRes] = useState({ id: '', qty: 1 });
+  const { rows, edit, close, f, setF, open, save, del } = useCrud({ url: '/admin/content/recipes', draft: recipeDraft, toBody: recipeBody,
+    what: r => `la recette du parchemin « ${r.scroll_name} »`, saved: ['Parchemin enregistré', 'Parchemin enregistré'] });
   useEffect(() => { api('/admin/catalog').then(setCat).catch(() => {}); api('/admin/content/buildings').then(setBld).catch(() => {}); }, []);
   const targets = { item: cat.items ?? [], spell: cat.spells ?? [], building: bld };
-  const open = r => { setEdit(r ? r.id : 'new'); setF(recipeDraft(r)); };
-  const save = async () => {
-    try {
-      await api(edit === 'new' ? '/admin/content/recipes' : `/admin/content/recipes/${edit}`, recipeBody(f), edit === 'new' ? 'POST' : 'PUT');
-      d(Ad.ok('Parchemin enregistré')); setEdit(null); load();
-    } catch (e) { d(Ad.msg(e.message)); }
-  };
-  const del = async r => { if (!confirmDel(`la recette du parchemin « ${r.scroll_name} »`)) return; try { await api(`/admin/content/recipes/${r.id}`, undefined, 'DELETE'); d(Ad.ok('Recette supprimée')); load(); } catch (e) { d(Ad.msg(e.message)); } };
   const view = (rows ?? []).filter(r => matches(q, r.scroll_name, r.target_name));
   return <section>
     <p className="note">Un parchemin dans le sac + les ressources de sa recette permettent au joueur de fabriquer l'objet, d'apprendre le sort ou de bâtir la structure liée
       (panneau « Actions », section Fabrication). Pour rendre un objet ou un sort obtenable SEULEMENT ainsi, retire-le de la boutique dans son onglet.</p>
-    <div className="filterrow"><Search value={q} onChange={setQ} /><small>{view.length} parchemin(s)</small><span className="grow" />
-      <button className="sm" onClick={() => open(null)}><Plus size={14} /> Nouveau parchemin</button></div>
+    <ListBar q={q} setQ={setQ} count={`${view.length} parchemin(s)`} onNew={() => open(null)} newLabel={<><Plus size={14} /> Nouveau parchemin</>} />
 
-    {edit && <div className="editor apanel">
-      <h3>{edit === 'new' ? 'Nouveau parchemin' : `Parchemin — ${rows?.find(r => r.id === edit)?.scroll_name ?? ''}`}</h3>
+    {edit && <Editor title={edit === 'new' ? 'Nouveau parchemin' : `Parchemin — ${rows?.find(r => r.id === edit)?.scroll_name ?? ''}`} onSave={save} onCancel={close}>
       <div className="form">
         {edit === 'new' && <div className="cell span2"><small>Nom du parchemin (créé avec la recette)</small>
           <input placeholder="ex. Parchemin de la lame runique" value={f.newScrollName} onChange={e => setF({ ...f, newScrollName: e.target.value })} /></div>}
@@ -60,13 +47,12 @@ export default function ScrollsTab() {
         <button className="sm" disabled={!res.id} onClick={() => setF({ ...f, resources: { ...f.resources, [res.id]: Math.max(1, Number(res.qty) || 1) } })}><Plus size={14} /> Ajouter</button></div>
       {Object.keys(f.resources).length ? <div className="chips">{Object.entries(f.resources).map(([id, qty]) => <span key={id} className="chip on">{resLabel(cat.resources, id)} ×{qty}
         <button className="x-in" onClick={() => { const r = { ...f.resources }; delete r[id]; setF({ ...f, resources: r }); }}>×</button></span>)}</div> : <Empty>Aucune ressource : le parchemin seul suffit.</Empty>}
-      <div className="actions"><button className="ghost" onClick={() => setEdit(null)}>Annuler</button><button className="primary" onClick={save}>Enregistrer</button></div>
-    </div>}
+    </Editor>}
 
     {rows && !rows.length && <Empty>Aucun parchemin de fabrication.</Empty>}
     {view.length > 0 && <div className="tablewrap"><table><thead><tr><th>Parchemin</th><th>Fabrique</th><th>Ressources</th><th>Énergie</th><th>Règles</th><th /></tr></thead><tbody>
       {view.map(r => <tr key={r.id} className={edit === r.id ? 'sel' : ''}>
-        <td><b>{r.scroll_name}</b> <button className="sm" onClick={() => edit === r.id ? setEdit(null) : open(r)}>{edit === r.id ? 'Fermer' : 'Éditer'}</button></td>
+        <td><b>{r.scroll_name}</b> <EditToggle open={edit === r.id} onClick={() => (edit === r.id ? close() : open(r))} /></td>
         <td>{TARGET_LABEL[r.target_kind]} : <b>{r.target_name ?? `n°${r.target_id} (supprimé)`}</b>{r.qty_out > 1 ? ` ×${r.qty_out}` : ''}</td>
         <td>{Object.entries(r.resources ?? {}).map(([id, q]) => `${resLabel(cat.resources, id)} ×${q}`).join(', ') || '—'}</td>
         <td>{[r.energy_cost ? `⚡${r.energy_cost}` : '', r.divine_energy_cost ? `✦${r.divine_energy_cost}` : ''].filter(Boolean).join(' ') || '—'}</td>

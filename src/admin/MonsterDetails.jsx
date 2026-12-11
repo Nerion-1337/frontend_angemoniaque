@@ -2,7 +2,7 @@ import LevelTabs from './LevelTabs';
 import { INST_STATS, instStatsBody } from './monsterDetails.js';
 import { useEffect, useState } from 'react'; import { api } from '../lib/api';
 import { useDispatch } from 'react-redux'; import { Ad } from '../store/admin.js';
-import Pick from './Pick.jsx'; import { confirmDel, Search, matches, Empty } from './ui.jsx'; import MiniMap from './MiniMap.jsx';
+import Pick from './Pick.jsx'; import { confirmDel, Search, matches, Empty, SubTabs } from './ui.jsx'; import MiniMap from './MiniMap.jsx';
 import { Plus, Save, Trash2 } from 'lucide-react';
 import { BodyParts, RespawnPanel, BerserkWhen } from './MonsterParts.jsx'; import { ElementSpells } from './SpellFx.jsx';
 import { FIELDS, jsonOr, jsonText } from './entityFields.js';
@@ -208,7 +208,7 @@ export default function MonsterDetails() {
     {sel !== '' && <div className="editor apanel">
       <div className="headrow"><h3>{sel === 'new' ? 'Nouveau type de monstre' : draft?.name ?? `n°${sel}`}</h3>{dirty && <span className="dirty">non enregistré</span>}</div>
       {sel !== 'new' && sel !== '' && tab === 'data' && draft && !draft.data?.placed && <LevelTabs kind="monster" id={Number(sel)} onOpen={id => open(id, true)} />}
-      {sel !== 'new' && <div className="tabs">{TABS.map(([k, label]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{label}</button>)}</div>}
+      {sel !== 'new' && <SubTabs items={TABS} value={tab} onChange={setTab} />}
 
       {tab === 'data' && <>
         {MONSTER_GROUPS.map(([title, keys]) => <div key={title} className="fgroup"><h5>{title}</h5>{title === 'Apparence' ? <Appearance draft={draft} set={set} />

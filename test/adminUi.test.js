@@ -18,8 +18,9 @@ test('recherche locale : insensible à la casse et aux accents, vide = tout', ()
 test('suppressions : chaque panneau demande confirmation avant DELETE', () => {
   for (const f of ['StructuresTab', 'ItemsTab', 'SpellsTab', 'Races', 'MonsterDetails']) {
     const s = fs.readFileSync(`src/admin/${f}.jsx`, 'utf8');
-    expect(s.includes('confirmDel('), f).toBe(true);
+    expect(s.includes('confirmDel(') || s.includes('useCrud('), f).toBe(true);   // useCrud : suppression confirmée (crud.js)
   }
+  expect(fs.readFileSync('src/admin/crud.js', 'utf8').includes('confirmDel(')).toBe(true);
 });
 test('Objets / Sorts : « Éditer » ouvre la ligne (open reçoit la ligne, pas son id)', () => {
   for (const f of ['ItemsTab', 'SpellsTab']) {
