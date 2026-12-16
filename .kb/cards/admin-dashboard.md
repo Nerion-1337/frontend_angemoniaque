@@ -2,7 +2,7 @@
 title: Admin dashboard (Étape 2 phase 1) : shell + éditeurs d'entités génériques
 slug: admin-dashboard
 status: done
-updated: 2026-12-11
+updated: 2026-12-16
 files:
   - src/admin/index.jsx
   - src/admin/Dashboard.jsx
@@ -29,6 +29,7 @@ Back-office d'administration (`src/admin/`, route `#admin`) : application plein 
 Monstres (dont les types montables), Objets, Sorts, Parchemins, Cases, Ressources, Bâtiments), éditeur générique d'entités, règles transverses, toasts et éléments partagés.
 
 ## Business rules
+- (2026-12-16) Section « Agent IA » (dernière du menu) : retours de l'agent du serveur, card admin-agent.
 - Éléments communs des onglets admin (`ui.jsx`) : `SubTabs` (sous-onglets), `RarityTabs` (« Toutes raretés » + raretés), `ListBar` (recherche, décompte, bouton « nouveau »), `Editor` (panneau d'édition + Annuler / Enregistrer), `EditToggle` (Éditer / Fermer). Ne pas réécrire ces motifs à la main dans un onglet.
 - `useCrud` (`crud.js`) : liste, ouverture (ligne → formulaire par `draft`), POST / PUT (`toBody`), suppression confirmée (`confirmDel`), toasts. Utilisé par Objets, Sorts, Parchemins ; `open(null, init)` pour un nouvel élément pré-rempli (rareté de l'onglet).
 - Accès : `#admin` ET `auth.admin` ; sinon « Accès réservé ».

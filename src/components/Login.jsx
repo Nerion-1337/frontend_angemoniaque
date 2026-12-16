@@ -40,26 +40,31 @@ function LatestNews() {
   return <aside className="glass news"><h3><Megaphone size={16} /> Dernières annonces</h3>{list.map(t => <a key={t.id} href={`#forum/t/${t.id}`}><b>{t.title}</b><small>{new Date(t.created_at).toLocaleDateString('fr-FR')}</small></a>)}<a className="more" href="#forum">Toutes les annonces et le forum →</a></aside>;
 }
 export function Login() {
-  const d = useDispatch(), [mode, setMode] = useState('login'), [f, set] = useState({ email: '', password: '', confirm: '', tos: false }), [err, setErr] = useState(() => { const e = sessionStorage.getItem('loginError') ?? ''; sessionStorage.removeItem('loginError'); return e; }), [busy, setBusy] = useState(false), [show, setShow] = useState(false), reg = mode === 'register';
+  const d = useDispatch(), [mode, setMode] = useState('login'), [info, setInfo] = useState(''), [unverified, setUnverified] = useState(false), forgot = mode === 'forgot', [f, set] = useState({ email: '', password: '', confirm: '', tos: false }), [err, setErr] = useState(() => { const e = sessionStorage.getItem('loginError') ?? ''; sessionStorage.removeItem('loginError'); return e; }), [busy, setBusy] = useState(false), [show, setShow] = useState(false), reg = mode === 'register';
   const [pow, powBusy, renewPow] = usePow(reg), honey = useRef();
   const submit = async e => {
-    e.preventDefault(); setErr('');
+    e.preventDefault(); setErr(''); setInfo(''); setUnverified(false);
     if (!/^\S+@\S+\.\S+$/.test(f.email)) return setErr('Adresse email invalide');
+    if (forgot) { setBusy(true); try { await api('/auth/forgot', { email: f.email }); setInfo(`Si un compte existe pour ${f.email}, un lien pour choisir un nouveau mot de passe vient d’y être envoyé (valable 1 h).`); } catch (er) { setErr(er.message); } finally { setBusy(false); } return; }
     if (reg && !passwordOk(f.password, f.email)) return setErr('Mot de passe trop faible : suivez les critères sous le champ');
     if (reg && f.password !== f.confirm) return setErr('Les mots de passe ne correspondent pas');
     if (reg && !f.tos) return setErr('Acceptez les conditions générales d\'utilisation pour créer un compte');
     if (reg && !pow) return setErr('Vérification anti-robot en cours : un instant…');
     setBusy(true);
-    try { const r = await api(reg ? '/auth/register' : '/auth/login', { email: f.email, password: f.password, ...(reg ? { acceptTos: true, pow, website: honey.current?.value ?? '' } : {}) }); done(r, f.email); }
-    catch (er) { setErr(er.message); if (reg) renewPow(); }   // une preuve ne sert qu'une fois
+    try { const r = await api(reg ? '/auth/register' : '/auth/login', { email: f.email, password: f.password, ...(reg ? { acceptTos: true, pow, website: honey.current?.value ?? '' } : {}) });
+      if (r.verify) { setMode('login'); setInfo(`Compte créé : ouvrez le lien envoyé à ${f.email} pour l’activer (pensez aux indésirables).`); setUnverified(true); return; }   // email à vérifier
+      done(r, f.email); }
+    catch (er) { setErr(er.message); setUnverified(/^Email non vérifié/.test(er.message)); if (reg) renewPow(); }   // une preuve ne sert qu'une fois
     finally { setBusy(false); }
   };
   const done = (r, email) => { const p = postAuth(r, email); d(A.setAuth(p.auth)); if (p.hash) location.hash = p.hash; };
-  const field = k => ({ value: f[k], onChange: e => set({ ...f, [k]: e.target.value }) }), tab = m => () => { setMode(m); setErr(''); };
+  const field = k => ({ value: f[k], onChange: e => set({ ...f, [k]: e.target.value }) }), tab = m => () => { setMode(m); setErr(''); setInfo(''); setUnverified(false); };
+  const resend = async () => { setErr(''); try { await api('/auth/verify/resend', { email: f.email }); setInfo(`Nouveau lien envoyé à ${f.email} (s’il s’agit bien d’un compte à activer).`); setUnverified(false); } catch (er) { setErr(er.message); } };
   return <><Backdrop /><main className="stage"><form className="glass auth" onSubmit={submit}>
     <Logo /><p className="tag">Anges, Démons et Hommes se disputent trois mondes.</p>
-    <div className="seg" role="tablist"><button type="button" role="tab" aria-selected={!reg} className={!reg ? 'on' : ''} onClick={tab('login')}>Connexion</button><button type="button" role="tab" aria-selected={reg} className={reg ? 'on' : ''} onClick={tab('register')}>Inscription</button></div>
+    <div className="seg" role="tablist"><button type="button" role="tab" aria-selected={!reg} className={!reg ? 'on' : ''} onClick={tab('login')}>{forgot ? 'Mot de passe oublié' : 'Connexion'}</button><button type="button" role="tab" aria-selected={reg} className={reg ? 'on' : ''} onClick={tab('register')}>Inscription</button></div>
     <label>Email<input type="email" autoComplete="email" {...field('email')} /></label>
+    {forgot ? <p className="hint">Indiquez l’email de votre compte : vous recevrez un lien pour choisir un nouveau mot de passe.</p> : <>
     <label>Mot de passe<span className="pwfield"><input type={show ? 'text' : 'password'} autoComplete={reg ? 'new-password' : 'current-password'} {...field('password')} />
       <button type="button" className="pweye" aria-label={show ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} onClick={() => setShow(!show)}>{show ? <EyeOff size={16} /> : <Eye size={16} />}</button></span></label>
     {reg && <PasswordMeter pw={f.password} email={f.email} />}
@@ -67,8 +72,12 @@ export function Login() {
     {reg && <label>Confirmer le mot de passe<input type="password" autoComplete="new-password" {...field('confirm')} /></label>}
     {reg && <label className="chk tos"><input type="checkbox" checked={f.tos} onChange={e => set({ ...f, tos: e.target.checked })} /><span>J'accepte les <a href="#legal/cgu">conditions générales d'utilisation</a> et la <a href="#legal/privacy">politique de confidentialité</a>.</span></label>}
     {reg && <small className="powstate">{pow ? <><ShieldCheck size={13} /> Vérification anti-robot prête</> : <><Loader size={13} className="spin" /> Vérification anti-robot en cours…</>}</small>}
-    <button className="primary" disabled={busy || (reg && (!passwordOk(f.password, f.email) || !pow))}>{busy ? 'Un instant…' : reg ? 'Créer mon compte' : 'Se connecter'}</button>
-    {err && <p className="err" role="alert">{err}</p>}<GoogleLogin done={done} /><HomeLinks /></form><LatestNews /></main></>;
+    </>}
+    <button className="primary" disabled={busy || (reg && (!passwordOk(f.password, f.email) || !pow))}>{busy ? 'Un instant…' : forgot ? 'Envoyer le lien' : reg ? 'Créer mon compte' : 'Se connecter'}</button>
+    {!reg && <button type="button" className="linkbtn" onClick={tab(forgot ? 'login' : 'forgot')}>{forgot ? '← Retour à la connexion' : 'Mot de passe oublié ?'}</button>}
+    {info && <p className="ok" role="status">{info}</p>}
+    {err && <p className="err" role="alert">{err}</p>}{unverified && <button type="button" className="linkbtn" onClick={resend}>Renvoyer le lien d’activation</button>}
+    {!forgot && <GoogleLogin done={done} />}<HomeLinks /></form><LatestNews /></main></>;
 }
 /** Écran après connexion : onglets Personnages, Mon compte (e-mail, mot de passe, déconnexion) et Le jeu (liens, espace admin). */
 export function CharSelect({ admin, mod }) {

@@ -2,7 +2,7 @@
 title: Inscription sécurisée (jauge de mot de passe, anti-robot) et interface admin chargée à la demande
 slug: auth-security-ui
 status: done
-updated: 2026-12-05
+updated: 2026-12-16
 files:
   - src/components/Login.jsx
   - src/lib/password.js
@@ -21,6 +21,7 @@ tests:
 Inscription robuste (mot de passe fort guidé, anti-robot) et interface d'administration livrée seulement aux admins.
 
 ## Business rules
+- (2026-12-16) Mot de passe oublié, activation par email et renvoi du lien : card email-links-ui (Login.jsx, AuthLink.jsx).
 - Vite : `server.allowedHosts` admet les domaines ngrok (tests des webhooks Stripe) ; le retour de paiement `?paiement=` est traité dans App (`usePayReturn`).
 - Interface admin : `React.lazy(import('./admin'))` ; au build, tout src/admin/ va dans un paquet `assets-admin/admin-*.js` (vite manualChunks : admin / vendor / app), jamais préchargé ; un refus (403 Nginx) affiche « Accès à l'administration refusé ». Aucun module hors src/admin/ ne doit importer src/admin/ (sinon le paquet admin deviendrait une dépendance statique).
 - Jauge de mot de passe (`PasswordMeter`) : barre animée (largeur, couleur), niveau Très faible → Excellent, critères cochés au fil de la saisie ; « Fort » seulement si le serveur l'accepterait (`lib/password.js`, miroir du back) ; bouton désactivé tant que le mot de passe n'est pas accepté.

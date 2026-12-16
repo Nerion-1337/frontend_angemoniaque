@@ -1102,3 +1102,7 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .gbadge.dark{color:#c9d0dc;border-color:#8f97a6;background:var(--c)}.rk-chip.on .gbadge.dark{color:#e8edf5;box-shadow:0 0 10px #8f97a6}
 /* Position : bouton sous ceux des caractéristiques, même ligne dépliée */
 .statsdock.sd-place{top:284px}.place-line b{font-family:var(--serif);font-weight:500;font-size:15px}
+.auth .ok{color:#8fe3a8;margin:0}.auth p.hint{margin:0;opacity:.8;font-size:13px}
+.admin .agbar{display:grid;grid-template-columns:minmax(120px,220px) 1fr auto auto;gap:10px;align-items:center;margin:6px 0}.admin .agbar .bar{height:10px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden}.admin .agbar .bar i{display:block;height:100%;background:var(--gold,#e0b04a)}.admin .agbar .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin .agfind{margin:10px 0}.admin .agfind.done,.admin .agfind.rejected{opacity:.6}.admin .agfind .row{flex-wrap:wrap}.admin .agfind .pre{white-space:pre-wrap;margin:8px 0}.admin .agprompt{white-space:pre-wrap;max-height:320px;overflow:auto;background:rgba(0,0,0,.3);padding:10px;border-radius:8px;font-size:12px}
+@media (max-width:640px){.admin .agbar{grid-template-columns:1fr auto}.admin .agbar .bar,.admin .agbar small{display:none}}
