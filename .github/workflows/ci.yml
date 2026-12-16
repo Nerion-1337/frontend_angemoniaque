@@ -8,6 +8,17 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm install && npm test && npm run build
+  # Déploiement : main testé → la production se met à jour (même commande que le dépôt infra, voir infra/MISE_EN_PRODUCTION.md).
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency: { group: prod-deploy, cancel-in-progress: false }
+    steps:
+      - uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2   # v1.2.5, figée sur un commit
+        with: { host: "${{ secrets.HOST }}", username: "${{ secrets.USER }}", key: "${{ secrets.SSH_KEY }}", fingerprint: "${{ secrets.SSH_FINGERPRINT }}",
+                command_timeout: 30m, script: "cd /srv/angemoniaque/infra && ./update.sh prod" }
   publish:
     needs: test
     if: github.ref == 'refs/heads/main'
