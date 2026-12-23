@@ -77,7 +77,7 @@ export const CHAPTERS = [
 const ICON_BY_RACE = { human: User, angel: Feather, demon: Flame };
 export default function Story() {
   return <article className="story">
-    <header className="story-hero"><p className="story-kicker">Chronique d’Angemoniaque</p><h2>L’histoire des trois mondes</h2>
+    <header className="story-hero"><p className="story-kicker">Chronique d’Augurion</p><h2>L’histoire des trois mondes</h2>
       <p>Tout ce qu’il faut savoir pour jouer, raconté comme on raconte une légende au coin du feu.</p>
       <div className="story-races">{Object.entries(ICON_BY_RACE).map(([k, I]) => <span key={k} className={`story-race r-${k}`}><I size={20} /></span>)}</div></header>
     <nav className="story-toc" aria-label="Chapitres">{CHAPTERS.map(c => <a key={c.id} href={`#histoire`} onClick={e => { e.preventDefault(); document.getElementById(`ch-${c.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>{c.title}</a>)}</nav>

@@ -16,6 +16,6 @@ export default function TopBar() {
   const { me, panel } = useSelector(s => s.game), d = useDispatch();
   const nav = (k, I, t, l) => <button key={k} className={'mainico' + (panel === k ? ' on' : '')} title={t} aria-label={t} aria-pressed={panel === k} onClick={() => d(A.setPanel(panel === k ? null : k))}><span className="disc"><I size={30} strokeWidth={1.6} /></span><span className="lbl">{l}</span></button>;
   const a = me?.actor, hero = a?.kind === 'hero', m = hero ? me.mount : null, burning = !!(hero && me.burn_until && new Date(me.burn_until) > new Date());
-  return <><a className="logo" href="/">Angemoniaque</a><header className="hud"><nav className="mainnav">{nav('faith', Handshake, 'Pactes & Fidèles', 'Pactes')}{nav('mounts', PawPrint, 'Invocations', 'Invocations')}{me ? <Wheel /> : <span className="wheel" />}{nav('guild', Shield, 'Guilde', 'Guilde')}{nav('world', MapIcon, 'Carte du monde', 'Carte')}</nav>
+  return <><a className="logo" href="/">Augurion</a><header className="hud"><nav className="mainnav">{nav('faith', Handshake, 'Pactes & Fidèles', 'Pactes')}{nav('mounts', PawPrint, 'Invocations', 'Invocations')}{me ? <Wheel /> : <span className="wheel" />}{nav('guild', Shield, 'Guilde', 'Guilde')}{nav('world', MapIcon, 'Carte du monde', 'Carte')}</nav>
 </header></>;
 }

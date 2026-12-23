@@ -1,5 +1,5 @@
 // Politique de mot de passe (miroir de back/src/lib/security.ts:passwordProblems ; testé dans test/password.test.js) et jauge.
-const COMMON = ['password', 'motdepasse', 'azerty', 'qwerty', 'qwertz', 'abc', 'admin', 'welcome', 'bienvenue', 'soleil', 'bonjour', 'iloveyou', 'jetaime', 'dragon', 'monkey', 'football', 'letmein', 'angemoniaque', 'master', 'secret', 'princesse', 'loulou', 'chouchou'];
+const COMMON = ['password', 'motdepasse', 'azerty', 'qwerty', 'qwertz', 'abc', 'admin', 'welcome', 'bienvenue', 'soleil', 'bonjour', 'iloveyou', 'jetaime', 'dragon', 'monkey', 'football', 'letmein', 'angemoniaque', 'augurion', 'master', 'secret', 'princesse', 'loulou', 'chouchou'];
 const SEQ = '0123456789 abcdefghijklmnopqrstuvwxyz azertyuiop qsdfghjklm wxcvbn qwertyuiop asdfghjkl zxcvbnm';
 export const classes = pw => [/[a-z]/, /[A-Z]/, /[0-9]/, /[^A-Za-z0-9]/].filter(r => r.test(pw)).length;
 export function bits(pw) {

@@ -16,7 +16,7 @@ export default function Admin() {
   const label = SECTIONS.find(x => x[0] === t)[1], Icon = ICONS[t];
   return <div className={`admin shell${navOpen ? ' navopen' : ''}`}>
     <aside>
-      <div className="brand"><span className="logo">Angemoniaque</span><small>Administration</small></div>
+      <div className="brand"><span className="logo">Augurion</span><small>Administration</small></div>
       <nav className={nav.held ? 'reordering' : ''} title="Maintenez une entrée puis glissez-la pour réorganiser le menu">{nav.order.map(k => { const I = ICONS[k], l = SECTIONS.find(x => x[0] === k)[1];
         return <button key={k} {...nav.props(k)} className={`${section === k ? 'on' : ''}${nav.held === k ? ' held' : ''}`} aria-current={section === k ? 'page' : undefined} onClick={() => go(k)}><I size={17} />{l}</button>; })}</nav>
       {nav.custom && <button className="navreset" onClick={nav.reset}>Ordre par défaut</button>}

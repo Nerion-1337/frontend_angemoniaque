@@ -2,7 +2,7 @@
 title: Interface de jeu : barre d accès, messagerie, paramètres, navigation du haut, panneaux, invocations (montées ou non)
 slug: game-ui-chrome
 status: done
-updated: 2026-12-05
+updated: 2026-12-23
 files:
   - src/components/ChatDock.jsx
   - src/components/Account.jsx
@@ -31,7 +31,7 @@ compte, navigation du haut libellée, en-tête des panneaux et boutons harmonis�
 ## Business rules
 - Roue de déplacement (TopBar) : 8 flèches = triangle isocèle SVG (`DirArrow`) à base arrondie creusée vers la pointe ; le bouton entier est tourné de l'angle de la direction (`--a`), la pointe indique donc où mène le déplacement ; rayon 50 px (41 px sous 900 px de large).
 - Fenêtres (.modal) : centrées horizontalement, ancrées en haut (`--modal-top`) : si le contenu change de hauteur, seul le bas bouge ; hauteur bornée à l'écran.
-- Logo « Angemoniaque » (`.logo` en jeu, `.wordmark` accueil / forum / histoire, admin) : UNE règle CSS partagée (dégradé bleu ciel → or → braise, ombres portées) ; boîte ajustée au mot (`width:fit-content`), sinon le dégradé s'étire sur la largeur et le mot reste bleu-blanc.
+- Logo « Augurion » (nom du jeu depuis le 2026-12-24, ex-Angemoniaque) (`.logo` en jeu, `.wordmark` accueil / forum / histoire, admin) : UNE règle CSS partagée (dégradé bleu ciel → or → braise, ombres portées) ; boîte ajustée au mot (`width:fit-content`), sinon le dégradé s'étire sur la largeur et le mot reste bleu-blanc.
 - Barre d'accès en bas à droite : Messages (une pastille par canal non lu, à la couleur du point de son onglet : Vision bleu, Guilde vert, Courrier or), Classement, Paramètres, Signaler. Icônes seules ; au survol (ou focus clavier) le libellé sort de l'icône vers la droite, et reste déplié tant que la fenêtre du bouton est ouverte (transitions de 0,5 s) ; libellés jamais affichés sous 600 px.
 - Couleurs de race (humain or, démon orange, ange bleu clair, néphilim violet ; classe `cap-<race>` / `rc-<race>` d'après la race réelle ; autre race → or par défaut) : roue d'action et flèches de déplacement, pseudos de la messagerie (bulles et courrier).
 - Messagerie : canaux Vision, Guilde, Courrier avec leurs non-lus ; discussion en bulles (les miennes à droite, auteur et heure relative, messages enchaînés du même auteur regroupés sous 5 min) ; envoi par Entrée ou bouton, désactivé si vide ; erreurs en toast.

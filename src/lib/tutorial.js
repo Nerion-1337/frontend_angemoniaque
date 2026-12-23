@@ -4,7 +4,7 @@ export const TUTO_EVENT = 'ange:tutorial';   // « Revoir le tutoriel » (param�
 
 /** Étapes : `target` = sélecteur CSS de l'élément mis en lumière (absent = carte centrée) ; `items` = légende [icône, nom, explication]. */
 export const STEPS = [
-  { title: 'Bienvenue dans Angemoniaque', text: 'Anges, Démons et Hommes se disputent trois mondes. En quelques étapes, découvrez votre interface : chaque icône, et ce que vous pouvez faire.' },
+  { title: 'Bienvenue dans Augurion', text: 'Anges, Démons et Hommes se disputent trois mondes. En quelques étapes, découvrez votre interface : chaque icône, et ce que vous pouvez faire.' },
   { target: '.wheel', title: 'Se déplacer', text: 'Les 8 flèches autour de la boussole déplacent votre personnage d’une case. Chaque pas coûte de l’énergie, selon le terrain : montagne, eau profonde ou forêt coûtent plus qu’une plaine.' },
   { target: '.wheel .core', title: 'Agir autour de vous', text: 'Le centre de la roue ouvre le panneau Actions, pour tout ce qui se fait sur votre case ou à portée :', items: [
     ['swords', 'Combat', 'attaquer un monstre, un joueur ou une structure'], ['sparkles', 'Sorts', 'lancer vos sorts sur une cible à portée'],

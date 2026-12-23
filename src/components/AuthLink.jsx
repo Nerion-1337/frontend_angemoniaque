@@ -28,7 +28,7 @@ function Reset({ token }) {
   </form>;
 }
 export default function AuthLink({ link: [kind, token] }) {
-  return <><Backdrop /><main className="stage"><div className="glass auth"><h1 className="wordmark">Angemoniaque</h1>
+  return <><Backdrop /><main className="stage"><div className="glass auth"><h1 className="wordmark">Augurion</h1>
     <h3>{kind === 'verify' ? 'Activation du compte' : 'Nouveau mot de passe'}</h3>
     {kind === 'verify' ? <Verify token={token} /> : <Reset token={token} />}</div></main></>;
 }
