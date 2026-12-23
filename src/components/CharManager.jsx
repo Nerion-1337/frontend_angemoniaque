@@ -1,7 +1,7 @@
 // Gestion des personnages du compte, partagée par l'écran de choix (après connexion) et les paramètres du jeu : choisir, créer,
 // supprimer, se transformer (changer de race). Races proposées à la création : celles du serveur (une race réservée à la transformation n'y figure pas ; son
 // design n'apparaît que sur un personnage qui l'a atteinte).
-import { useEffect, useState } from 'react'; import { Flame, Feather, User } from 'lucide-react'; import { api } from '../lib/api'; import CharCard from './CharCard'; import { BuySlot, useOnPaid } from './Shop'; import { armTutorial } from '../lib/tutorial.js';
+import { useEffect, useState } from 'react'; import { Flame, Feather, User } from 'lucide-react'; import { api } from '../lib/api'; import CharCard from './CharCard'; import { BuySlot, useOnPaid } from './Shop';
 const PSEUDO_MAX = 20;   // même borne que le serveur (POST /characters)
 const RACES = [['human', 'Humain', User, 'Forgerons et fidèles. Un seul pacte, des Artefacts à conquérir.'], ['demon', 'Démon', Flame, 'Puissance brute, pactes multiples. Gardien des Arcanes.'], ['angel', 'Ange', Feather, 'Porteur des Reliques, il guide les mortels par ses pactes.']];
 export default function CharManager({ play, activeId, onChanged }) {
@@ -13,7 +13,7 @@ export default function CharManager({ play, activeId, onChanged }) {
   const races = info?.races ?? [], allowed = races.filter(r => r.allowed);
   const race = allowed.some(r => r.key === f.race) ? f.race : info?.locked ?? allowed[0]?.key ?? '';
   const cur = races.find(r => r.key === (info?.locked ?? race)), max = info?.admin ? null : cur?.max ?? null;
-  const create = async e => { e.preventDefault(); try { setErr(''); await api('/characters', { pseudo: f.pseudo.trim(), race }); armTutorial(list?.length ?? 1); set({ ...f, pseudo: '' }); changed(); } catch (er) { setErr(er.message); } };
+  const create = async e => { e.preventDefault(); try { setErr(''); await api('/characters', { pseudo: f.pseudo.trim(), race }); set({ ...f, pseudo: '' }); changed(); } catch (er) { setErr(er.message); } };
   const meta = k => RACES.find(r => r[0] === k) ?? [k, races.find(r => r.key === k)?.name ?? k, User, ''];
   return <div className="charmgr">
     <h2>Vos personnages <small>{list?.length ?? 0}{max != null ? ` sur ${max}` : info?.admin ? ' · administrateur, sans limite' : ''}</small></h2>

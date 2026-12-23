@@ -1,11 +1,5 @@
-// Tutoriel de découverte du jeu : montré une fois, à l'entrée en jeu qui suit la création du PREMIER personnage du compte
-// (liste de personnages vide au moment de la création). Rejouable depuis Paramètres › Le jeu. Indicateur gardé dans ce navigateur.
-export const TUTO_KEY = 'ange.tutorial';
-const store = () => { try { return localStorage; } catch { return null; } };
-/** À appeler juste avant la création d'un personnage : `count` = nombre de personnages du compte à cet instant. */
-export const armTutorial = count => { if (count === 0) store()?.setItem(TUTO_KEY, 'pending'); };
-export const tutorialPending = () => store()?.getItem(TUTO_KEY) === 'pending';
-export const closeTutorial = () => store()?.setItem(TUTO_KEY, 'done');
+// Tutoriel de découverte du jeu : montré à la première entrée en jeu d'un compte, tant que le serveur le dit à voir
+// (/auth/me → tutorial, migration 92 du back) ; terminé ou passé : POST /auth/tutorial. Rejouable depuis Paramètres › Le jeu.
 export const TUTO_EVENT = 'ange:tutorial';   // « Revoir le tutoriel » (paramètres) → App le rouvre
 
 /** Étapes : `target` = sélecteur CSS de l'élément mis en lumière (absent = carte centrée) ; `items` = légende [icône, nom, explication]. */

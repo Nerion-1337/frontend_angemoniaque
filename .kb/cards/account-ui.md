@@ -29,7 +29,7 @@ Gérer personnages et compte au même endroit, avant et pendant le jeu ; l'admin
 - Paramètres du jeu : onglets « Personnages » (personnage actif en tête, CharManager ; l'actif marqué « En jeu », non supprimable ; son évolution recharge la fiche) / « Compte » / « Le jeu » (histoire, forum, mentions légales, modération pour l’équipe ; bloc Administration pour l’admin, dans cet onglet seulement) ; puis session.
 - `AccountSettings` : e-mail, mode de connexion ; mot de passe (actuel, nouveau avec jauge, confirmation) seulement si le compte en a un ; sinon note Google.
 - Admin Joueurs : onglets « Personnages » (inchangé) et « Comptes » (tous, même sans personnage) ; un compte cliqué → ses personnages seulement (fiche éditable), retour aux comptes.
-- Onglet Le jeu (en jeu) : ligne « Tutoriel › Revoir » (événement ange:tutorial, card tutorial-ui) ; CharManager arme le tutoriel à la création du premier personnage du compte.
+- Onglet Le jeu (en jeu) : ligne « Tutoriel › Revoir » (événement ange:tutorial, card tutorial-ui) ; « Revoir » rejoue le tutoriel sans changer l'état serveur.
 
 ## Gotchas
 - Champ pseudo : classe `pseudofield` (la classe `.pseudo` existe déjà : nom affiché en serif) ; borne PSEUDO_MAX = 20 comme le serveur, compteur affiché.

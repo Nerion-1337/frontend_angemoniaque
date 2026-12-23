@@ -1,14 +1,6 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { armTutorial, tutorialPending, closeTutorial, STEPS, cardPos } from '../src/lib/tutorial.js';
-const mem = {}; globalThis.localStorage = { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v); } };
+import { describe, it, expect } from 'vitest';
+import { STEPS, cardPos } from '../src/lib/tutorial.js';
 describe('tutoriel', () => {
-  beforeEach(() => { for (const k in mem) delete mem[k]; });
-  it('armé seulement à la création du premier personnage, clos une fois passé', () => {
-    armTutorial(2); expect(tutorialPending()).toBe(false);
-    armTutorial(0); expect(tutorialPending()).toBe(true);
-    closeTutorial(); expect(tutorialPending()).toBe(false);
-    armTutorial(1); expect(tutorialPending()).toBe(false);
-  });
   it('chaque étape a un titre et un texte, chaque légende ses trois champs', () => {
     for (const s of STEPS) { expect(s.title && s.text).toBeTruthy(); for (const it of s.items ?? []) expect(it.every(Boolean) && it.length === 3).toBe(true); }
   });
