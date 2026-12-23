@@ -15,8 +15,9 @@ _Généré par `kb overview` — ne pas éditer ici ; notes manuelles dans `.kb/
 - build : `npm run build`
 - kb : backend d'embedding `hash` (offline) dans `.kb/config.json`
 
-## Features (62)
+## Features (63)
 - **account-ui** [done] (.kb/cards/account-ui.md) Compte : onglets Personnages / Compte (écran de choix et paramètres du jeu) ; admin Joueurs : onglet Comptes — Gérer personnages et compte au même endroit, avant et pendant le jeu ; l'admin retrouve les comptes sans personnage. — files: src/components/GameLinks.jsx, src/components/CharManager.jsx, src/components/AccountSettings.jsx, src/components/CharCard.jsx (+3)
+- **admin-accounts-ui** [done] (.kb/cards/admin-accounts-ui.md) Admin › Joueurs › Comptes : état de l'email et du compte, actions (valider, liens, bloquer) — Gérer un compte joueur depuis l'admin (back card account-admin). — files: src/admin/AccountCard.jsx, src/admin/accounts.js, src/admin/PlayersTab.jsx, src/styles.css
 - **admin-agent** [done] (.kb/cards/admin-agent.md) Admin › Agent IA : retours de l'agent du serveur — Section admin des constats de l'agent de maintenance (back card server-agent-api) : bugs signalés, améliorations, incidents. — files: src/admin/AgentTab.jsx, src/admin/index.jsx
 - **admin-dashboard** [done] (.kb/cards/admin-dashboard.md) Admin dashboard (Étape 2 phase 1) : shell + éditeurs d'entités génériques — Back-office d'administration (`src/admin/`, route `#admin`) : application plein écran à sections (Pilotage, Joueurs, Races & Rangs, Monstres (dont les types montables), Objets, Sorts, Parchemins, Case — files: src/admin/index.jsx, src/admin/Dashboard.jsx, src/admin/StructuresTab.jsx, src/admin/EntityRules.jsx (+7)
 - **admin-login-nav** [done] (.kb/cards/admin-login-nav.md) Connexion admin : redirection vers l'interface admin (#admin) — Après une connexion ou une inscription réussie, un compte admin arrive directement sur `#admin` ; un joueur reste sur la sélection de personnage. — files: src/lib/postAuth.js, src/components/Login.jsx, test/postAuth.test.js
@@ -80,4 +81,4 @@ _Généré par `kb overview` — ne pas éditer ici ; notes manuelles dans `.kb/
 - **world2-angel-demon** [done] (.kb/cards/world2-angel-demon.md) Monde Anges & Démons (UI) : sol par zone, ressources visibles, eau teintée, légende — Rendu du monde 2 (Anges & Démons), copie exacte de la logique du back : ce qui est dessiné sur une case est ce qu'on y récolte. — files: src/lib/world2.js, src/lib/resources2.js, src/lib/angelDemonMap.js, src/lib/relief.js (+3)
 
 ## File map
-- … 235 autres fichiers (utiliser `kb search`)
+- … 238 autres fichiers (utiliser `kb search`)

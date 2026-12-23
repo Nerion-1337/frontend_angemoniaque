@@ -30,6 +30,7 @@ Gérer personnages et compte au même endroit, avant et pendant le jeu ; l'admin
 - `AccountSettings` : e-mail, mode de connexion ; mot de passe (actuel, nouveau avec jauge, confirmation) seulement si le compte en a un ; sinon note Google.
 - Admin Joueurs : onglets « Personnages » (inchangé) et « Comptes » (tous, même sans personnage) ; un compte cliqué → ses personnages seulement (fiche éditable), retour aux comptes.
 - Onglet Le jeu (en jeu) : ligne « Tutoriel › Revoir » (événement ange:tutorial, card tutorial-ui) ; « Revoir » rejoue le tutoriel sans changer l'état serveur.
+- Admin Joueurs › Comptes : état email / blocage et actions du compte (card admin-accounts-ui).
 
 ## Gotchas
 - Champ pseudo : classe `pseudofield` (la classe `.pseudo` existe déjà : nom affiché en serif) ; borne PSEUDO_MAX = 20 comme le serveur, compteur affiché.

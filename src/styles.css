@@ -1130,3 +1130,9 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .tuto-card.wide{width:min(600px,calc(100vw - 16px))}.tuto-items.two{grid-template-columns:1fr 1fr}.tuto-items.two li{grid-template-columns:30px 1fr}.tuto-items.two small{grid-column:2}
 @media (max-width:640px){.tuto-items.two{grid-template-columns:1fr}}
 .tuto-items.two li{row-gap:0}.tuto-card footer{position:sticky;bottom:0;padding:8px 0 14px;background:var(--glass2)}
+/* Admin › Comptes : état (email, blocage) et actions d'un compte (AccountCard) */
+.admin .acccard{display:grid;gap:12px;padding:14px 16px;margin:0 0 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.admin .accstate{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.admin .accstate small{color:var(--mute)}
+.admin .accpill{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:999px;font-size:12px;border:1px solid currentColor;white-space:nowrap}
+.admin .accpill.ok{color:var(--ok)}.admin .accpill.pending{color:var(--en)}.admin .accpill.none,.admin .accpill.expired{color:var(--mute)}.admin .accpill.blocked{color:var(--danger)}
+.admin .accactions{display:flex;flex-wrap:wrap;gap:8px}.admin .accactions button{display:inline-flex;align-items:center;gap:6px}

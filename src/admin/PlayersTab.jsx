@@ -1,5 +1,5 @@
 // Section admin « Joueurs » : onglet Personnages (liste paginée par race : pseudo, rang, position, XP, or) et onglet Comptes
-// (tous les comptes, même sans personnage ; un compte cliqué → ses personnages seulement),
+// (tous les comptes, même sans personnage, état email / blocage ; un compte cliqué → AccountCard (valider l'email, liens, bloquer) et ses personnages),
 // et fiche éditable : caractéristiques, XP, rang ; objets (équipés / sac / coffre-fort), ressources, parchemins et or (sur soi / coffre, PlayerWealth), sorts,
 // bâtiments, objets divins et invocations (caractéristiques, sorts individuels, équipement du type) possédés.
 import { useEffect, useState } from 'react'; import { WORLDS } from '../lib/worlds.js';
@@ -9,6 +9,7 @@ import { api } from '../lib/api.js';
 import { Plus, Trash2, Save, ArrowLeft } from 'lucide-react'; import Pager from '../components/Pager.jsx';
 import Pick from './Pick.jsx'; import PlayerWealth from './PlayerWealth.jsx';
 import { Search, Empty, confirmDel, SubTabs } from './ui.jsx';
+import AccountCard from './AccountCard.jsx'; import { mailState } from './accounts.js';
 import { RACE_LABEL, PLACE_LABEL, STAT_GROUPS, statDiff, posLabel, SUMMON_FIELDS, summonDiff } from './players.js';
 
 const PER = 20;
@@ -22,6 +23,7 @@ export default function PlayersTab() {
     {mode === 'accounts' && (account
       ? <><div className="headrow"><button className="sm" onClick={() => setAccount(null)}><ArrowLeft size={14} /> Comptes</button>
           <b>{account.email}</b><small>{ROLE_LABEL[account.role] ?? account.role} · {account.chars} personnage(s)</small></div>
+        <AccountCard a={account} changed={() => api(`/admin/accounts?q=${encodeURIComponent(account.email)}`).then(r => setAccount(r.rows.find(x => x.id === account.id) ?? account)).catch(() => {})} />
         <Characters account={account} /></>
       : <Accounts open={setAccount} />)}
   </section>;
@@ -33,10 +35,11 @@ function Accounts({ open }) {
     api(`/admin/accounts?${p}`).then(setRes).catch(e => d(Ad.msg(e.message))); }, [page, q]);
   return <>
     <div className="filterrow"><Search value={q} onChange={v => { setQ(v); setPage(1); }} placeholder="E-mail ou pseudo…" /><small>{res ? `${res.total} compte(s)` : 'Chargement…'}</small></div>
-    <div className="tablewrap"><table><thead><tr><th>E-mail</th><th>Rôle</th><th>Connexion</th><th>Personnages</th><th /></tr></thead><tbody>
+    <div className="tablewrap"><table><thead><tr><th>E-mail</th><th>Rôle</th><th>Connexion</th><th>État</th><th>Personnages</th><th /></tr></thead><tbody>
       {res?.rows.map(a => <tr key={a.id} className="clickable" onClick={() => open(a)}>
         <td><b>{a.email}</b></td><td>{ROLE_LABEL[a.role] ?? a.role}</td>
         <td>{[a.has_password && 'mot de passe', a.google && 'Google'].filter(Boolean).join(' + ') || '—'}</td>
+        <td>{(m => <span className={`accpill ${m.key}`} title={m.detail}>{m.key === 'ok' ? 'vérifié' : m.key === 'pending' ? 'activation en attente' : 'non vérifié'}</span>)(mailState(a))}{a.blocked_at && <span className="accpill blocked" title={`depuis le ${new Date(a.blocked_at).toLocaleString('fr-FR')}`}>bloqué</span>}</td>
         <td>{a.chars ? `${a.chars} · ${a.races.map(r => RACE_LABEL[r] ?? r).join(', ')}` : <small>aucun</small>}</td>
         <td><button className="sm">Personnages</button></td></tr>)}</tbody></table></div>
     {res && !res.rows.length && <Empty>Aucun compte.</Empty>}
