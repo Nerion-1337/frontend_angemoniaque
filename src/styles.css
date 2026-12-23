@@ -1106,3 +1106,27 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .admin .agbar{display:grid;grid-template-columns:minmax(120px,220px) 1fr auto auto;gap:10px;align-items:center;margin:6px 0}.admin .agbar .bar{height:10px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden}.admin .agbar .bar i{display:block;height:100%;background:var(--gold,#e0b04a)}.admin .agbar .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .admin .agfind{margin:10px 0}.admin .agfind.done,.admin .agfind.rejected{opacity:.6}.admin .agfind .row{flex-wrap:wrap}.admin .agfind .pre{white-space:pre-wrap;margin:8px 0}.admin .agprompt{white-space:pre-wrap;max-height:320px;overflow:auto;background:rgba(0,0,0,.3);padding:10px;border-radius:8px;font-size:12px}
 @media (max-width:640px){.admin .agbar{grid-template-columns:1fr auto}.admin .agbar .bar,.admin .agbar small{display:none}}
+/* Tutoriel guidé (Tutorial.jsx) : voile + projecteur animé sur la cible, carte en verre à côté */
+.tuto{position:fixed;inset:0;z-index:60}
+.tuto-spot{position:fixed;border-radius:16px;box-shadow:0 0 0 200vmax rgba(6,5,12,.72),0 0 0 2px var(--halo),0 0 28px 4px rgba(240,210,138,.45);transition:left .45s cubic-bezier(.2,.8,.2,1),top .45s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1);animation:tutoPulse 2.2s ease-in-out infinite;pointer-events:none}
+.tuto-spot.none{left:50%;top:50%;width:0;height:0;animation:none;box-shadow:0 0 0 200vmax rgba(6,5,12,.72)}
+@keyframes tutoPulse{50%{box-shadow:0 0 0 200vmax rgba(6,5,12,.72),0 0 0 2px var(--halo),0 0 44px 10px rgba(240,210,138,.3)}}
+.tuto-card{position:fixed;width:min(380px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;padding:16px 18px 0;background:var(--glass2);outline:none;animation:tutoIn .35s cubic-bezier(.2,.8,.2,1);transition:left .4s cubic-bezier(.2,.8,.2,1),top .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes tutoIn{from{opacity:0;transform:translateY(8px) scale(.98)}}
+.tuto-card header,.tuto-card footer{display:flex;align-items:center;gap:8px}
+.tuto-step{font:600 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--halo)}
+.tuto-skip{display:inline-flex;align-items:center;gap:4px;background:none;border:0;padding:4px 6px;color:var(--mute);font-size:13px;cursor:pointer}.tuto-skip:hover{color:var(--ink)}
+.tuto-bar{height:3px;margin:10px 0 12px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}.tuto-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--halo),var(--ember));transition:width .4s ease}
+.tuto-card h3{margin:0 0 6px;font:600 20px/1.2 var(--serif);letter-spacing:.02em}
+.tuto-card p{margin:0 0 10px;color:var(--mute);line-height:1.45}
+.tuto-items{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.tuto-items li{display:grid;grid-template-columns:30px auto 1fr;align-items:center;gap:4px 10px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.035)}
+.tuto-items b{font-size:14px;white-space:nowrap}.tuto-items small{color:var(--mute);font-size:12.5px;line-height:1.3}
+.tuto-ic{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:var(--halo);background:rgba(240,210,138,.1);border:1px solid var(--line)}
+.tuto-dots{display:flex;gap:5px}.tuto-dots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.18);transition:width .3s,background .3s}.tuto-dots i.past{background:rgba(240,210,138,.5)}.tuto-dots i.on{width:18px;background:var(--halo)}
+.tuto-card footer button{display:inline-flex;align-items:center;gap:6px;padding:8px 14px}.tuto-card footer button.ghost{background:none;border-color:transparent;color:var(--mute)}
+@media (max-width:640px){.tuto-card{padding:12px 14px 0}.tuto-items{gap:4px}.tuto-items li,.tuto-items.two li{grid-template-columns:26px auto 1fr;padding:4px 6px}.tuto-items small,.tuto-items.two small{grid-column:auto}.tuto-ic{width:26px;height:26px}.tuto-dots{display:none}}
+@media (prefers-reduced-motion:reduce){.tuto-spot,.tuto-card{animation:none;transition:none}}
+.tuto-card.wide{width:min(600px,calc(100vw - 16px))}.tuto-items.two{grid-template-columns:1fr 1fr}.tuto-items.two li{grid-template-columns:30px 1fr}.tuto-items.two small{grid-column:2}
+@media (max-width:640px){.tuto-items.two{grid-template-columns:1fr}}
+.tuto-items.two li{row-gap:0}.tuto-card footer{position:sticky;bottom:0;padding:8px 0 14px;background:var(--glass2)}

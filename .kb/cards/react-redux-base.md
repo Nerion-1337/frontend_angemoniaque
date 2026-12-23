@@ -2,7 +2,7 @@
 title: React + Redux base: store, app shell, API client, Vite config
 slug: react-redux-base
 status: done
-updated: 2026-12-05
+updated: 2026-12-23
 files:
   - src/main.jsx
   - src/store/index.js
@@ -31,6 +31,7 @@ unique, proxy `/api` vers le back.
 - État partagé dans des slices déclarées dans `store/index.js` (`game`, `admin`) ; pas de `useState` pour de l'état partagé.
 - Navigation : hash + état (`charId`) ; `#admin` est la seule route hash, réservée aux admins.
 - `setPanel` bascule : renvoyer le panneau courant le ferme ; un toast s'efface seul après 3,5 s.
+- App : tutoriel guidé (card tutorial-ui) affiché en jeu si l'indicateur localStorage est « pending » à l'entrée en jeu, ou sur l'événement ange:tutorial.
 
 ## Gotchas
 - Les routes du back s'écrivent SANS `/api` (le préfixe est retiré par le proxy).
