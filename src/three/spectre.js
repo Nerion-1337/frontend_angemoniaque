@@ -1,8 +1,9 @@
 // Spectre (race, 2026-12-10) : silhouette flottante sans jambes, robe en lambeaux, capuche au visage d'ombre et yeux lumineux.
 // Trois apparences (lib/heroLooks.js, champ `gear`) : soldier = épaulières de fer et épée spectrale ; reaper = la faucheuse, grande faux ;
-// death = la Mort (divine) : plus grande, couronne d'épines sur la capuche, faux à lame lumineuse, aura et âmes en orbite. Le rang ajoute
+// death = la Mort (divine) : plus grande, couronne d'épines sur la capuche, faux à lame lumineuse, aura et âmes en orbite ;
+// lantern = lanterne à la main (lumière chaude) ; king = roi fantôme : équipement du soldat, épée dorée, couronne d'or. Le rang ajoute
 // ses ornements comme pour les autres races (métal des épaulières, aura dès 4).
-import * as THREE from 'three';
+import * as THREE from 'three'; import { lantern } from './gear.js';
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0, ...o });
 const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
 const glow = (c, i = 3) => M(c, { emissive: c, emissiveIntensity: i });
@@ -37,12 +38,19 @@ export function spectreHero(L, me, rk, metalOf) {
   const tip = mesh(new THREE.ConeGeometry(0.07, 0.2, 10), robe, 0, 0.08, -0.15); tip.rotation.x = -1.1; head.add(tip);
   for (const s of [-1, 1]) head.add(mesh(new THREE.SphereGeometry(0.017, 8, 8), glow(eyeC, 4), s * 0.042, 0.005, 0.1));
   // équipement
-  let weapon = null;
-  if (gear === 'soldier') {
+  let weapon = null, gearTick = null;
+  if (gear === 'soldier' || gear === 'king') {
+    const king = gear === 'king';
     for (const s of [-1, 1]) { const pad = mesh(new THREE.SphereGeometry(0.085, 12, 8), metal ?? M(0x3a3e46, { roughness: 0.4, metalness: 0.6 }), s * 0.2, 0.9, 0); pad.scale.set(1, 0.55, 1); body.add(pad); }
     weapon = new THREE.Group(); weapon.position.set(0.22, 0.52, 0.06);
-    weapon.add(mesh(new THREE.BoxGeometry(0.035, 0.55, 0.012), glow(0x9fd0ff, 1.6), 0, 0.3, 0), mesh(new THREE.BoxGeometry(0.14, 0.025, 0.03), M(0x3a3e46, { metalness: 0.6 }), 0, 0.03, 0));
+    weapon.add(mesh(new THREE.BoxGeometry(0.035, 0.55, 0.012), glow(king ? 0xffd86a : 0x9fd0ff, 1.6), 0, 0.3, 0), mesh(new THREE.BoxGeometry(0.14, 0.025, 0.03), M(0x3a3e46, { metalness: 0.6 }), 0, 0.03, 0));
     body.add(weapon);
+    if (king) { const crown = new THREE.Group(), au = M(0xe0b54a, { roughness: 0.3, metalness: 0.8, emissive: 0x6a4a10, emissiveIntensity: 0.4 }); crown.position.y = 0.13; head.add(crown);
+      crown.add(mesh(new THREE.CylinderGeometry(0.12, 0.115, 0.05, 20, 1, true), au));
+      for (let j = 0; j < 5; j++) { const a = (j / 5) * Math.PI * 2 + Math.PI / 2; crown.add(mesh(new THREE.ConeGeometry(0.02, 0.08, 5), au, Math.cos(a) * 0.12, 0.06, Math.sin(a) * 0.12)); }
+      crown.add(mesh(new THREE.SphereGeometry(0.018, 8, 6), glow(0xe83a4a, 1.5), 0, 0, 0.12)); }
+  } else if (gear === 'lantern') {
+    const l = lantern(); l.position.set(0, -0.42, 0.03); arms[1].add(l); gearTick = l.userData.tick;
   } else {
     weapon = scythe(k, death ? glow(0xd8c8ff, 1.8) : M(0xb8bec8, { roughness: 0.25, metalness: 0.8 })); weapon.position.set(0.26, 0.05, 0.05); weapon.rotation.z = -0.12; body.add(weapon);
   }
@@ -58,7 +66,7 @@ export function spectreHero(L, me, rk, metalOf) {
   const ph = (L.cloth % 97) / 16;
   g.userData.tick = t => { body.position.y = 0.06 + Math.sin(t * 1.4 + ph) * 0.035;   // flotte
     arms.forEach((a, i) => { a.rotation.x = Math.sin(t * 1.2 + ph + i * Math.PI) * 0.08; });
-    if (aura) aura.material.opacity = 0.25 + Math.sin(t * 2 + ph) * 0.1;
+    if (aura) aura.material.opacity = 0.25 + Math.sin(t * 2 + ph) * 0.1; gearTick?.(t);
     orbs.forEach((o, j) => { const a = t * 1.1 + (j * Math.PI * 2) / 3; o.position.set(Math.cos(a) * 0.5, 0.95 + Math.sin(t * 2 + j) * 0.08, Math.sin(a) * 0.5); }); };
   return g;
 }

@@ -28,6 +28,17 @@ export const HERO_LOOKS = [
   L('spectre_reaper', 'La Faucheuse', 'spectre', 0x0c0c10, 0x2a2a34, 0xd8d0c0, 0x000000, 0x000000, 'reaper'),
   L('spectre_death', 'La Mort (divin)', 'spectre', 0x08060c, 0x4a2a7a, 0xe8e0d0, 0x000000, 0x000000, 'death'),
   L('nephilim_ivory', 'Ivoire et sang', 'nephilim', 0xf4efe4, 0x8a0a1a, 0xe0d0c8, 0xf0e8d8, 0x3a1a1a),
+  // Apparences payantes avec équipement (2026-12-24, migration 96) : `gear` = three/gear.js (Spectre : lantern | king, three/spectre.js)
+  L('human_paladin', 'Paladin doré', 'human', 0xe8e4d8, 0xc8a040, 0xe2b896, 0xc89a50, 0x6a5030, 'paladin'),
+  L('human_archer', 'Archer sylvain', 'human', 0x2e4a24, 0x8a6a3a, 0xd8a880, 0x3a2414, 0x3a2a18, 'bow'),
+  L('angel_valkyrie', 'Valkyrie Céleste', 'angel', 0xdfe6f4, 0x3a6ab8, 0xf6d8c0, 0xf0c040, 0xb8a070, 'spear'),
+  L('angel_star', 'Gardienne des Étoiles', 'angel', 0x1a2050, 0x9ab4ff, 0xf0dccf, 0x26337a, 0x2a2a4a, 'orb'),
+  L('demon_warlord', 'Seigneur de guerre', 'demon', 0x2a1a14, 0x8a1a10, 0xd8402a, 0x120808, 0x140a08, 'axe'),
+  L('demon_frost', 'Démon du Givre', 'demon', 0x1a2a4a, 0x6ad8ff, 0x6a8ac8, 0xeef4ff, 0x101828, 'trident'),
+  L('nephilim_dusk', 'Lame du Crépuscule', 'nephilim', 0x1a1420, 0xd02a6a, 0xc8a8a0, 0x3a1a4a, 0x100c14, 'twinblades'),
+  L('nephilim_oracle', 'Oracle voilée', 'nephilim', 0xf0e8f4, 0x7a2a9a, 0xe8d0d8, 0xcfc4e8, 0x3a2a4a, 'staff'),
+  L('spectre_lantern', 'Lanternier des Âmes', 'spectre', 0x1a1e1c, 0x4a5a50, 0xc8c0b0, 0x000000, 0x000000, 'lantern'),
+  L('spectre_king', 'Roi Fantôme', 'spectre', 0x101420, 0x3a3a6a, 0xe0dccc, 0x000000, 0x000000, 'king'),
 ];
 export const LOOK_BY_KEY = Object.fromEntries(HERO_LOOKS.map(l => [l.key, l]));
 /** Apparence effective : clé connue, sinon l'apparence d'origine de la race. */

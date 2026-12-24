@@ -10,6 +10,7 @@ files:
   - src/admin/HeroLook.jsx
   - src/lib/heroLooks.js
   - src/components/LookPreview.jsx
+  - src/three/gear.js
 symbols:
   - src/components/Shop.jsx:CosmeticPicker
   - src/components/Shop.jsx:usePayReturn
@@ -20,8 +21,12 @@ symbols:
   - src/lib/heroLooks.js:lookFor
   - src/admin/HeroLook.jsx:HeroLookPick
   - src/admin/ShopTab.jsx:ShopTab
+  - src/three/gear.js:addGear
+  - src/three/gear.js:GEAR
+  - src/three/gear.js:lantern
 tests:
   - test/shop.test.js
+  - test/personLook.test.js
 ---
 ## Purpose
 Plus de téléversement d'avatar ni de logo de guilde : le joueur choisit parmi les articles proposés pour sa race (gratuits, acquis
@@ -32,7 +37,9 @@ ou à acheter via Stripe). L'admin gère les articles, les places de personnage 
 - Ouvert depuis le portrait (SidePanel : boutons icônes « Changer d'avatar » et « Apparence » sous le portrait) et la présentation de guilde (« Choisir le blason » : Chef ou droit `manage_crest`, nouveau droit de rang).
 - Retour de Stripe (`?paiement=ok&p=<id>`, `usePayReturn` dans App) : URL nettoyée, sondage de `/shop/payments` toutes les 2 s (60 s max) jusqu'à `paid` → toast + événement window `shop-paid` (SidePanel, Guild, CharManager se rafraîchissent via `useOnPaid`). Annulé → toast.
 - Places : CharManager affiche « Acheter une place de personnage · prix » quand `/characters/races` renvoie `slots.next`.
-- Apparences 3D : `lib/heroLooks.js` = 20 apparences (4 silhouettes × 5 couleurs) ; clé = race → apparence d'origine ; `person(race, me, rank, look)` prend la silhouette ET les couleurs de l'apparence ; l'entité de carte porte `look` (choix du joueur, sinon rang, sinon race) et la clé de scène inclut `look` (changement → maillage reconstruit).
+- Apparences 3D : `lib/heroLooks.js` = 33 apparences (5 silhouettes, couleurs, équipement facultatif) ; clé = race → apparence d'origine ; `person(race, me, rank, look)` prend la silhouette ET les couleurs de l'apparence ; l'entité de carte porte `look` (choix du joueur, sinon rang, sinon race) et la clé de scène inclut `look` (changement → maillage reconstruit).
+- Équipement `gear` (`three/gear.js`, silhouettes communes) : paladin (épée + bouclier à la couleur secondaire), bow (arc + carquois), spear, trident, staff (cristal lumineux qui tourne), axe (hache à lame en demi-lune), twinblades (deux lames lumineuses de la couleur secondaire), orb (orbe flottante) ; arme dans la main du bras x+ (`arms[1]`), bouclier / arc / orbe dans l'autre ; l'animation éventuelle passe par le `tick` du personnage. Spectre : `lantern`, `king` (fiche spectre-look).
+- 10 apparences payantes avec équipement, 2 par race (migration 96 de l'infra, 2,99 €) : Paladin doré, Archer sylvain, Valkyrie Céleste, Gardienne des Étoiles, Seigneur de guerre, Démon du Givre, Lame du Crépuscule, Oracle voilée, Lanternier des Âmes, Roi Fantôme (mêmes noms que les avatars du lot pour former des ensembles).
 - Admin Races & rangs : `HeroLookPick` pour l'apparence de la race et de chaque palier existant (null = automatique).
 - Admin Boutique : statut Stripe (présence des variables, URL du webhook à déclarer, événements), onglets Avatars / Blasons / Apparences 3D (filtre par race, import d'image recadrée 256 px WebP, prix en euros → centimes), Places de personnage (plafond, devise, paliers), Paiements.
 
@@ -41,4 +48,4 @@ ou à acheter via Stripe). L'admin gère les articles, les places de personnage 
 - Ne pas réutiliser les classes `.avatar` ni `.actions` (déjà stylées ailleurs : 52 px, menu déroulant) → `k-<kind>`, `.shop-actions`.
 
 ## Tests
-`test/shop.test.js` (prix, saisie en euros, retour de Stripe, catalogue d'apparences : clés uniques et valides, origine par race, repli ; aucune importation de src/admin/ hors admin).
+`test/personLook.test.js` (équipement : clé connue, pièces ajoutées, animation sans erreur, lanterne éclairée, roi plus orné) ; `test/shop.test.js` (prix, saisie en euros, retour de Stripe, catalogue d'apparences : clés uniques et valides, origine par race, repli ; aucune importation de src/admin/ hors admin).

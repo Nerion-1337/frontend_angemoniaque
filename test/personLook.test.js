@@ -24,3 +24,20 @@ test('Hôtel de ville : architecture propre à chaque race, animée', () => {
   expect(sig(undefined)[2]).toBe(hc);   // sans race : hôtel de ville humain
   for (const c of [h, d, a]) expect(() => c.userData.tick(2.5)).not.toThrow();
 });
+import { HERO_LOOKS } from '../src/lib/heroLooks.js'; import { GEAR } from '../src/three/gear.js';
+test('équipement des apparences (champ gear) : connu, ajoute des pièces, animé', () => {
+  const spectreGear = ['soldier', 'reaper', 'death', 'lantern', 'king'];
+  for (const l of HERO_LOOKS.filter(x => x.gear)) {
+    expect(l.body === 'spectre' ? spectreGear : Object.keys(GEAR), l.key).toContain(l.gear);
+    const p = person(l.body, false, 1, l.key); expect(() => p.userData.tick(1.3), l.key).not.toThrow();
+    if (l.body !== 'spectre') expect(count(p), l.key).toBeGreaterThan(count(person(l.body, false, 1, l.body)));
+  }
+  const lights = g => { let n = 0; g.traverse(o => { if (o.isPointLight) n++; }); return n; };
+  expect(lights(person('spectre', false, 1, 'spectre_lantern'))).toBe(1);
+  expect(count(person('spectre', false, 1, 'spectre_king'))).toBeGreaterThan(count(person('spectre', false, 1, 'spectre')));
+});
+test('orbe : l’animation garde la position dans la main', () => {
+  const p = person('angel', false, 1, 'angel_star'), orb = [];
+  p.traverse(o => { if (o.isPointLight && o.parent?.userData.tick) orb.push(o.parent); });
+  expect(orb).toHaveLength(1); const y = orb[0].position.y; p.userData.tick(0); expect(orb[0].position.y).toBeCloseTo(y, 5); expect(y).toBeLessThan(0);
+});
