@@ -32,7 +32,7 @@ export const fxV2 = e => {
 export const isTp = e => !!(e?.teleport || e?.worldTeleport);
 export const tpOnly = e => isTp(e) && !(e.damage || e.heal || e.instantDamage || e.instantHeal || (e.stats ?? []).length || e.shield || e.summon);
 /** Énergie d'une téléportation (miroir de back game/teleport.ts) : prorata de la distance, arrondi au supérieur. */
-export const tpCost = (t, dist) => (t && dist > 0 ? Math.ceil((t.maxEnergy * dist) / t.maxCells) : 0);
+export const tpCost = (t, energyCost, dist) => (t && dist > 0 ? Math.ceil((energyCost * dist) / t.maxCells) : 0);
 const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 /** Zones accessibles et énergie d'une case, d'après GET /spells/{perso}/teleport/{sort} ; `mapId` : carte affichée. Énergie null = hors de portée. */
 export const tpAreas = (info, mapId) => (mapId === info.from.mapId ? (info.teleport ? [{ x: info.from.x, y: info.from.y, r: info.teleport.maxCells }] : [])
@@ -40,8 +40,8 @@ export const tpAreas = (info, mapId) => (mapId === info.from.mapId ? (info.telep
 export const tpEnergy = (info, mapId, cell) => {
   const areas = tpAreas(info, mapId), near = Math.min(...areas.map(a => cheb(a, cell)));
   if (!areas.length || near > areas[0].r) return null;
-  if (mapId === info.from.mapId) return near ? info.baseEnergy + tpCost(info.teleport, near) : null;
-  return info.baseEnergy + info.energy + tpCost(info.teleport, near - info.doorRadius);
+  if (mapId === info.from.mapId) return near ? tpCost(info.teleport, info.energyCost, near) : null;
+  return info.worldEnergy + tpCost(info.teleport, info.energyCost, near - info.doorRadius);   // zone habituelle des portes : le changement de monde seul
 };
 /** Brouillon depuis spells.effects. */
 export const fxDraft = raw => {
@@ -49,7 +49,7 @@ export const fxDraft = raw => {
   return { target: e.target ?? 'single', range: e.range ?? (Object.keys(e).length ? 4 : 1), radius: e.radius ?? 1, affects: e.affects ?? 'enemies',
     damage: e.damage ?? 0, heal: e.heal ?? 0, instantDamage: e.instantDamage ?? 0, instantHeal: e.instantHeal ?? 0, durationH: e.durationH ?? 0,
     stats: [...(e.stats ?? [])], shOn: !!e.shield, shMax: e.shield?.max ?? 50, shRegen: e.shield?.regen ?? 0, sumOn: !!e.summon, sumKind: e.summon?.kind ?? 'monster', sumRef: e.summon?.refId ?? '', sumQty: e.summon?.qty ?? 1,
-    tpOn: !!e.teleport, tpCells: e.teleport?.maxCells ?? 10, tpEnergy: e.teleport?.maxEnergy ?? 20, wtOn: !!e.worldTeleport, wtMaps: [...(e.worldTeleport?.maps ?? [])], wtEnergy: e.worldTeleport?.energy ?? 50 };
+    tpOn: !!e.teleport, tpCells: e.teleport?.maxCells ?? 10, wtOn: !!e.worldTeleport, wtMaps: [...(e.worldTeleport?.maps ?? [])], wtEnergy: e.worldTeleport?.energy ?? 50 };
 };
 /** Corps `effects` : rayon en zone seulement ; portée 0 = soi-même (touche : tout le monde) ; instantanés seulement avec une durée. */
 export const fxBody = d => {
@@ -59,15 +59,15 @@ export const fxBody = d => {
     stats: (d.stats ?? []).filter(s => s.stat && Number(s.value)).map(s => ({ stat: s.stat, value: int(s.value, -1e6, 1e6) })),
     summon: d.sumOn && d.sumRef !== '' && d.sumRef != null ? { kind: d.sumKind, refId: int(d.sumRef, 0, 1e9), qty: d.sumKind === 'item' ? int(d.sumQty, 1, 99) : 1 } : null,
     shield: d.shOn ? { max: int(d.shMax, 1, 1e6), regen: int(d.shRegen, 0, 1e6) } : null,
-    ...(d.tpOn ? { teleport: { maxCells: int(d.tpCells, 1, 300), maxEnergy: int(d.tpEnergy, 0, 1e6) } } : {}),
-    ...(d.wtOn && d.wtMaps?.length ? { worldTeleport: { maps: [...d.wtMaps].sort(), energy: int(d.wtEnergy, 0, 1e6) } } : {}) };
+    ...(d.tpOn ? { teleport: { maxCells: int(d.tpCells, 1, 300) } } : {}),
+    ...(d.wtOn && d.wtMaps?.length ? { worldTeleport: { maps: [...d.wtMaps].sort(), ...(d.tpOn ? { energy: int(d.wtEnergy, 0, 1e6) } : {}) } } : {}) };
 };
 const statTxt = s => `${s.value > 0 ? '+' : ''}${s.value} ${STAT_LABEL[s.stat]?.split(' (')[0] ?? s.stat}`;
 /** Résumé lisible d'un effet (admin et jeu). */
 export const fxSummary = raw => {
   const e = fxV2(raw);
   if (!e || !Object.keys(e).length) return '';
-  const tp = [e.teleport && `téléportation jusqu'à ${e.teleport.maxCells} cases (jusqu'à ⚡${e.teleport.maxEnergy} selon la distance)`, e.worldTeleport && `téléportation vers : ${e.worldTeleport.maps.map(worldName).join(', ')} (⚡${e.worldTeleport.energy})`].filter(Boolean);
+  const tp = [e.teleport && `téléportation jusqu'à ${e.teleport.maxCells} cases (énergie selon la distance)`, e.worldTeleport && `téléportation vers : ${e.worldTeleport.maps.map(worldName).join(', ')}${e.teleport ? ` (⚡${e.worldTeleport.energy ?? 0})` : ''}`].filter(Boolean);
   if (tpOnly(e)) return tp.join(' · ');
   const self = (e.target ?? 'single') === 'single' && Number(e.range ?? 4) === 0, dur = Number(e.durationH) || 0, p = [self ? 'Soi-même' : TARGET_LABEL[e.target ?? 'single']];
   if (!self) p.push(`portée ${e.range ?? 4}`);

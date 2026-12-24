@@ -32,7 +32,7 @@ Interfaces du lot du 2026-12-24 (back, fiche `death-teleport`).
 - Carte : zone accessible claire et encadrée, le reste assombri ; un clic choisit la case et affiche son énergie totale ; « Se téléporter » confirme. Le serveur revérifie : un refus s'affiche dans la fenêtre, qui reste ouverte.
 - `tpAreas` / `tpEnergy` : miroir du calcul serveur (`game/teleport.ts`).
 - `MiniMap` est partagée jeu / admin : elle vit dans `components/`, car le paquet joueur n'importe rien de `src/admin/`.
-- Admin Sorts : deux options (même carte : distance et énergie maximales ; autre monde : mondes et énergie) ; sans monde coché, l'option n'est pas enregistrée.
+- Admin Sorts : deux options (même carte : distance maximale ; autre monde : mondes) ; l'énergie est le « Coût en énergie » du sort, et « Énergie du changement de monde » n'apparaît que si les deux sont cochées ; sans monde coché, l'option n'est pas enregistrée.
 - Admin Races (`raceFields` seulement) : « Être mort dans un lieu », carte, avec ou sans zone précise choisie sur la mini-carte.
 - Admin Règles générales : une grille par carte, case cochée = ces races peuvent s'attaquer ; le corps n'envoie que les paires interdites.
 

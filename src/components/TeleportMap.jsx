@@ -17,8 +17,8 @@ export default function TeleportMap({ cast }) {
   return <Modal onClose={close} className="inv tpmap" label={`Téléportation : ${info.name}`}>
     <div className="banner"><h3>{info.name}{w ? ` — ${worldName(world)}` : ''}</h3><span className="row">{w && info.worlds.length > 0 && <button onClick={() => { setWorld(null); setCell(null); setErr(''); }}><ArrowLeft size={14} /> Mondes</button>}<button className="x2" onClick={close} aria-label="Fermer"><X size={14} /></button></span></div>
     {!w ? <><p>Dans quel monde souhaitez-vous vous rendre ?</p><div className="tpworlds">
-      {info.teleport && <button onClick={() => setWorld(info.from.mapId)}><b>{worldName(info.from.mapId)}</b><small>où vous êtes · jusqu'à {info.teleport.maxCells} cases · ⚡{info.baseEnergy + info.teleport.maxEnergy} au plus</small></button>}
-      {info.worlds.map(x => <button key={x.id} disabled={!x.doors.length} onClick={() => setWorld(x.id)}><b>{worldName(x.id)}</b><small>{x.doors.length ? `près d'une porte (${x.doors.length}) · à partir de ⚡${info.baseEnergy + info.energy}` : 'aucune porte debout'}</small></button>)}
+      {info.teleport && <button onClick={() => setWorld(info.from.mapId)}><b>{worldName(info.from.mapId)}</b><small>où vous êtes · jusqu'à {info.teleport.maxCells} cases · ⚡{info.energyCost} au plus</small></button>}
+      {info.worlds.map(x => <button key={x.id} disabled={!x.doors.length} onClick={() => setWorld(x.id)}><b>{worldName(x.id)}</b><small>{x.doors.length ? `près d'une porte (${x.doors.length}) · ${info.teleport ? 'à partir de ' : ''}⚡${info.worldEnergy}` : 'aucune porte debout'}</small></button>)}
       {!info.teleport && !info.worlds.length && <p className="empty">Ce sort ne mène à aucun autre monde depuis ici.</p>}</div></>
       : <><MiniMap key={world} game max={560} width={w.width} height={w.height} mapId={world} items={items} areas={areas} start={start} pending={cell} onPick={c => { setCell(c); setErr(''); }} />
         <div className="row"><span className="grow">{!cell ? <small>Cliquez sur la case où vous rendre, dans la zone claire. Molette : zoom · glisser : déplacer.</small>

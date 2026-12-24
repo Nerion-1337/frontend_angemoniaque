@@ -40,7 +40,7 @@ export default function SpellsTab() {
         <div className="cell"><small>Énergie par heure pour le lanceur, en plus du coût (0 = aucune) : pendant la durée des effets ; sans durée, jusqu'à sa mort ; sort d'invocation, jusqu'au rappel ou à la mort de l'invocation</small><input type="number" min="0" placeholder="0" value={f.upkeepPerH} onChange={e => set('upkeepPerH', e.target.value)} /></div>
         <div className="cell span-all"><small>Description</small><input value={f.description} onChange={e => set('description', e.target.value)} /></div>
       </div>
-      <SpellEffects fx={f.fx} set={fx => set('fx', fx)} />
+      <SpellEffects fx={f.fx} set={fx => set('fx', fx)} energyCost={f.energyCost} />
       <Conditions c={f.cond} set={c => set('cond', c)} />
       <p className="note">Un sort s'apprend avec son parchemin (section Parchemins : prix, races et rang qui peuvent l'utiliser).</p>
     </Editor>}

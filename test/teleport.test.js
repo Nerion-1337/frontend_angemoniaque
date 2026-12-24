@@ -2,20 +2,21 @@ import { test, expect } from 'vitest';
 import { fxDraft, fxBody, fxSummary, tpOnly, tpCost, tpAreas, tpEnergy } from '../src/lib/spellFx.js'; import { cellSpells } from '../src/lib/cellSpells.js';
 import { groupDraft, activationBody, groupSummary } from '../src/admin/building.js'; import { rulesBody, togglePair } from '../src/admin/rules.js'; import { terrain, DEAD_CIRCLE } from '../src/lib/terrain.js';
 // Migration 98 : téléportation, mort en un lieu, races qui ne s'attaquent pas.
-const info = { baseEnergy: 3, energy: 80, doorRadius: 20, teleport: { maxCells: 10, maxEnergy: 25 }, from: { mapId: 3, x: 50, y: 50 }, worlds: [{ id: 1, doors: [{ x: 100, y: 100 }] }] };
+const info = { energyCost: 25, worldEnergy: 80, doorRadius: 20, teleport: { maxCells: 10 }, from: { mapId: 3, x: 50, y: 50 }, worlds: [{ id: 1, doors: [{ x: 100, y: 100 }] }] };
 test('effets : aller-retour brouillon / corps ; option sans monde non enregistrée ; résumé', () => {
-  const fx = { teleport: { maxCells: 10, maxEnergy: 25 }, worldTeleport: { maps: [1, 2], energy: 80 } };
+  const fx = { teleport: { maxCells: 10 }, worldTeleport: { maps: [1, 2], energy: 80 } };
   expect(fxBody(fxDraft(fx))).toMatchObject(fx); expect(fxBody({ ...fxDraft({}), wtOn: true })).not.toHaveProperty('worldTeleport'); expect(fxBody(fxDraft({}))).not.toHaveProperty('teleport');
+  expect(fxBody(fxDraft({ worldTeleport: { maps: [1] } })).worldTeleport).toEqual({ maps: [1] });   // seule : pas d'énergie propre, celle du sort
   expect(tpOnly(fx)).toBe(true); expect(tpOnly({ ...fx, heal: 5 })).toBe(false); expect(fxSummary(fx)).toMatch(/jusqu'à 10 cases.*Monde des Hommes, Monde des Anges/);
 });
 test('énergie : prorata supérieur, zone des portes élargie, hors de portée', () => {
-  expect([1, 5, 10].map(n => tpCost(info.teleport, n))).toEqual([3, 13, 25]);
-  expect(tpEnergy(info, 3, { x: 55, y: 48 })).toBe(16); expect(tpEnergy(info, 3, { x: 61, y: 50 })).toBe(null); expect(tpEnergy(info, 3, { x: 50, y: 50 })).toBe(null);
-  expect(tpAreas(info, 1)).toEqual([{ x: 100, y: 100, r: 30 }]); expect(tpEnergy(info, 1, { x: 120, y: 100 })).toBe(83); expect(tpEnergy(info, 1, { x: 126, y: 100 })).toBe(98); expect(tpEnergy(info, 1, { x: 131, y: 100 })).toBe(null);
+  expect([1, 5, 10].map(n => tpCost(info.teleport, 25, n))).toEqual([3, 13, 25]);
+  expect(tpEnergy(info, 3, { x: 55, y: 48 })).toBe(13); expect(tpEnergy(info, 3, { x: 61, y: 50 })).toBe(null); expect(tpEnergy(info, 3, { x: 50, y: 50 })).toBe(null);
+  expect(tpAreas(info, 1)).toEqual([{ x: 100, y: 100, r: 30 }]); expect(tpEnergy(info, 1, { x: 120, y: 100 })).toBe(80); expect(tpEnergy(info, 1, { x: 126, y: 100 })).toBe(95); expect(tpEnergy(info, 1, { x: 131, y: 100 })).toBe(null);
   expect(tpEnergy({ ...info, teleport: null }, 1, { x: 121, y: 100 })).toBe(null); expect(tpEnergy({ ...info, teleport: null }, 3, { x: 51, y: 50 })).toBe(null);
 });
 test('fiche de case : un sort de téléportation se lance depuis sa propre case', () => {
-  const s = { id: 1, effects: { range: 0, teleport: { maxCells: 5, maxEnergy: 5 } } }, far = { id: 2, effects: { range: 4, teleport: { maxCells: 5, maxEnergy: 5 } } };
+  const s = { id: 1, effects: { range: 0, teleport: { maxCells: 5 } } }, far = { id: 2, effects: { range: 4, teleport: { maxCells: 5 } } };
   expect(cellSpells([s, far], { dist: 0, entity: null, self: true })).toHaveLength(2); expect(cellSpells([s, far], { dist: 2, entity: { kind: 'monster' } })).toHaveLength(0);
 });
 test('mort : carte seule ou zone précise ; absente des autres conditions', () => {
