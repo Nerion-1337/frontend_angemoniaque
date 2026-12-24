@@ -2,7 +2,7 @@
 title: 3D map view: procedural terrain/relief mirrors, Three.js scene, tile interactions
 slug: terrain-map-3d
 status: done
-updated: 2026-12-05
+updated: 2026-12-24
 files:
   - src/lib/terrain.js
   - src/lib/humanMap.js
@@ -47,6 +47,7 @@ Rendu client du monde : miroir exact du modèle du back (carte 1 dessinée, mond
 et de l'invocation montée pour les estimations, scène 3D, carte de case, légende et boussole.
 
 ## Business rules
+- Événement `ange:project` {x, y, h} : la scène écrit dans `detail.at` la position à l'écran du point (case x, y ; h mètres au-dessus du sol), absente derrière la caméra ; utilisé par le tutoriel (front card tutorial-ui) pour mettre la capitale en lumière. Écouteur retiré dans dispose().
 - (migration 71) `person(race, me, rank, look)` : silhouette et couleurs de l'apparence (`lib/heroLooks.js`, card `shop-ui`) ; la clé d'entité de la scène inclut `look`.
 - Le miroir `terrain.js` / `humanMap.js` / `resources.js` est identique au back : même type, coût, ressource (nom affiché, id stocké) pour chaque case.
 - Estimation d'énergie (`pathEnergy`) : pas Chebyshev ; monture aérienne = 1 ; aquatique = 1 sur l'eau ; terre ferme impossible si l'invocation montée n'est pas terrestre (`terrestrial`, défaut : un aquatique ne l'est pas) — amphibie = les deux ; à pied = coût admin du type de case du monde (`costOf`), eau profonde impossible.

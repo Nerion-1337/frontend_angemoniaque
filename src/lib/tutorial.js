@@ -2,7 +2,8 @@
 // (/auth/me → tutorial, migration 92 du back) ; terminé ou passé : POST /auth/tutorial. Rejouable depuis Paramètres › Le jeu.
 export const TUTO_EVENT = 'ange:tutorial';   // « Revoir le tutoriel » (paramètres) → App le rouvre
 
-/** Étapes : `target` = sélecteur CSS de l'élément mis en lumière (absent = carte centrée) ; `items` = légende [icône, nom, explication]. */
+/** Étapes : `target` = sélecteur CSS de l'élément mis en lumière, `spot: 'capital'` = la capitale de la race sur la carte 3D (absents ou hors écran
+ *  = carte centrée) ; `items` = légende [icône, nom, explication]. */
 export const STEPS = [
   { title: 'Bienvenue dans Augurion', text: 'Anges, Démons et Hommes se disputent trois mondes. En quelques étapes, découvrez votre interface : chaque icône, et ce que vous pouvez faire.' },
   { target: '.wheel', title: 'Se déplacer', text: 'Les 8 flèches autour de la boussole déplacent votre personnage d’une case. Chaque pas coûte de l’énergie, selon le terrain : montagne, eau profonde ou forêt coûtent plus qu’une plaine.' },
@@ -19,6 +20,17 @@ export const STEPS = [
     ['star', 'Expérience', 'à dépenser pour progresser'], ['coins', 'Or', 'pour la boutique et le marché']] },
   { target: '.sd-place .dockbtn', title: 'Votre position', text: 'Le monde, les coordonnées de votre case, le type de terrain et votre vision.' },
   { target: '.compass', title: 'La boussole', text: 'Elle indique toujours le Nord. Sur la carte, clic droit + glisser fait pivoter la vue et la molette zoome ; un clic sur la boussole remet le Nord en haut.' },
+  { target: 'aside.portrait', title: 'Votre personnage', text: 'Le panneau de droite rassemble tout ce qui concerne votre personnage :', items: [
+    ['user', 'Changer d’avatar', 'le portrait affiché dans le jeu et le classement'], ['palette', 'Apparence', 'le modèle 3D de votre personnage sur la carte'],
+    ['backpack', 'Inventaire', 'le sac ou un clic sur le portrait : équipement, sac à dos, progression'], ['scroll', 'Parchemin d’historique', 'vos 100 derniers événements : actions réalisées et attaques subies'],
+    ['users', 'Personnages', 'passer d’un de vos personnages à un autre']] },
+  { target: 'aside.portrait .tools', title: 'Inventaire et progression', text: 'L’inventaire a deux onglets :', items: [
+    ['package', '1. Équipement & sac', 'cliquez un objet du sac puis un emplacement (ou glissez-le) pour l’équiper'], ['lock', 'Verrou', 'un équipement posé reste en place 12 h avant de pouvoir être retiré'],
+    ['backpack', 'Sac à dos', 'ses emplacements sont limités : un objet « sac » les agrandit'], ['trending', '2. Amélioration', 'dépensez votre expérience pour +1 dans une caractéristique'],
+    ['award', 'Rang', 'quand les conditions sont réunies, faites monter votre personnage de rang']] },
+  { spot: 'capital', title: 'La capitale de votre race', text: 'Vous apparaissez près de la capitale de votre race, votre refuge. Cliquez sur sa case puis « Interagir » : ici, tout coûte 0 énergie.', items: [
+    ['store', 'Boutique', 'objets, armes et parchemins de sorts de votre race'], ['map', 'Carte des ressources', 'en boutique : met en valeur une ressource case par case, pour ce monde'],
+    ['bag', 'Marché', 'acheter et vendre objets et ressources entre joueurs'], ['package', 'Coffre', 'mettre à l’abri objets, ressources et or']] },
   { title: 'La carte en 3D', text: 'Cliquez sur une case pour ouvrir sa fiche : terrain, occupants (joueurs, monstres, structures) et ce qui peut s’y faire. Cliquez sur un personnage ou un monstre pour plus d’informations.' },
   { target: '.dockbar', title: 'La barre d’accès', text: 'En bas à droite :', items: [
     ['message', 'Messages', 'parler aux joueurs proches, à votre guilde, ou envoyer un courrier'], ['trophy', 'Classement', 'les meilleurs joueurs et guildes'],
@@ -37,3 +49,9 @@ export function cardPos(r, w, h, vw, vh, gap = 16) {
   const fits = p => p.left >= 8 && p.top >= 8 && p.left + w <= vw - 8 && p.top + h <= vh - 8;
   return tries.find(fits) ?? { left: midX, top: cy(tries[0].top) };
 }
+
+/** Capitale à mettre en lumière : celle de la race du personnage parmi les entités visibles, sinon la première capitale visible. */
+export const capitalOf = (entities, race) => {
+  const caps = (entities ?? []).filter(e => e.kind === 'building' && e.building_kind === 'capital');
+  return caps.find(e => e.building_race === race) ?? caps[0] ?? null;
+};

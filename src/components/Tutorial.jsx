@@ -1,25 +1,37 @@
 // Tutoriel guidé (voir lib/tutorial.js) : voile sombre avec un projecteur sur l'élément expliqué, carte d'explication à côté.
 // Clavier : → / Entrée = suivant, ← = précédent, Échap = passer. Passer ou terminer : ne se remontre plus (sauf « Revoir »).
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Swords, Sparkles, Pickaxe, Hammer, Hand, Handshake, PawPrint, Shield, Map as MapIcon, Heart, Zap, RefreshCw, Eye, Wind, Crosshair, ShieldHalf, Star, Coins, MessageCircle, Trophy, Settings, AlertTriangle, X, ChevronLeft, ChevronRight, Check } from 'lucide-react';
-import { STEPS, cardPos } from '../lib/tutorial.js';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'; import { useSelector } from 'react-redux';
+import { Swords, Sparkles, Pickaxe, Hammer, Hand, Handshake, PawPrint, Shield, Map as MapIcon, Heart, Zap, RefreshCw, Eye, Wind, Crosshair, ShieldHalf, Star, Coins, MessageCircle, Trophy, Settings, AlertTriangle, X, ChevronLeft, ChevronRight, Check,
+  UserCircle, Palette, Backpack, ScrollText, Users, Package, Lock, TrendingUp, Award, Store, ShoppingBag } from 'lucide-react';
+import { STEPS, cardPos, capitalOf } from '../lib/tutorial.js';
 const ICONS = { swords: Swords, sparkles: Sparkles, pickaxe: Pickaxe, hammer: Hammer, hand: Hand, handshake: Handshake, paw: PawPrint, shield: Shield, map: MapIcon, heart: Heart, zap: Zap,
-  refresh: RefreshCw, eye: Eye, wind: Wind, crosshair: Crosshair, shieldHalf: ShieldHalf, star: Star, coins: Coins, message: MessageCircle, trophy: Trophy, settings: Settings, alert: AlertTriangle };
+  refresh: RefreshCw, eye: Eye, wind: Wind, crosshair: Crosshair, shieldHalf: ShieldHalf, star: Star, coins: Coins, message: MessageCircle, trophy: Trophy, settings: Settings, alert: AlertTriangle,
+  user: UserCircle, palette: Palette, backpack: Backpack, scroll: ScrollText, users: Users, package: Package, lock: Lock, trending: TrendingUp, award: Award, store: Store, bag: ShoppingBag };
 const PAD = 8;   // marge du projecteur autour de la cible
+// Point de la carte 3D → écran (three/scene.js répond à 'ange:project') ; null s'il est derrière la caméra ou hors écran.
+const project = (x, y, h) => { const detail = { x, y, h }; dispatchEvent(new CustomEvent('ange:project', { detail })); return detail.at ?? null; };
+// Projecteur de la capitale : du pied (case) au sommet (~4 m), borné à l'écran ; pied hors écran → null (carte centrée).
+const spotRect = e => { const lo = e && project(e.x, e.y, 0), hi = e && project(e.x, e.y, 4.2);
+  if (!lo || !hi || lo.x < 0 || lo.x > innerWidth || lo.y < 0 || lo.y > innerHeight) return null;
+  const top = Math.max(0, hi.y), hgt = Math.max(60, lo.y - top + Math.max(20, (lo.y - hi.y) * 0.2)), w = Math.max(80, (lo.y - hi.y) * 0.9);
+  return { left: Math.max(0, lo.x - w / 2), top, width: w, height: hgt }; };
 
 export default function Tutorial({ onClose }) {
   const [i, setI] = useState(0), [rect, setRect] = useState(null), [pos, setPos] = useState(null), card = useRef(null);
   const s = STEPS[i], last = i === STEPS.length - 1;
+  const cap = useSelector(st => s.spot === 'capital' ? capitalOf(st.game.entities, st.game.me?.race) : null), capRef = useRef(cap); capRef.current = cap;
   const next = () => (last ? onClose() : setI(i + 1)), prev = () => i > 0 && setI(i - 1);
   // Cible relue à chaque étape et au redimensionnement ; cible absente de l'écran (ex. monture) : carte centrée, sans projecteur.
   useLayoutEffect(() => {
     const measure = () => {
-      const el = s.target && document.querySelector(s.target), r = el?.getBoundingClientRect(), shown = r && r.width > 0 && r.height > 0;
+      const el = s.target && document.querySelector(s.target), r = s.spot === 'capital' ? spotRect(capRef.current) : el?.getBoundingClientRect(), shown = r && r.width > 0 && r.height > 0;
       const box = shown ? { left: r.left - PAD, top: r.top - PAD, width: r.width + 2 * PAD, height: r.height + 2 * PAD } : null;
       setRect(box); const c = card.current?.getBoundingClientRect();
       setPos(cardPos(box, c?.width ?? 360, c?.height ?? 240, innerWidth, innerHeight));
     };
-    measure(); addEventListener('resize', measure); return () => removeEventListener('resize', measure);
+    // La capitale bouge à l'écran (caméra qui suit, rotation) : relue toutes les 500 ms pendant son étape.
+    measure(); addEventListener('resize', measure); const t = s.spot ? setInterval(measure, 500) : 0;
+    return () => { removeEventListener('resize', measure); clearInterval(t); };
   }, [i]);
   useEffect(() => {
     const k = e => { if (e.key === 'Escape') onClose(); else if (e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); next(); } else if (e.key === 'ArrowLeft') prev(); };

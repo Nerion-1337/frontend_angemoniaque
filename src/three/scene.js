@@ -221,6 +221,10 @@ export function createScene(el, { onClick = () => {}, onHover = () => {}, orbit 
   const freeTree = g => g.traverse(o => { o.geometry?.dispose(); for (const m of [].concat(o.material ?? [])) { m.map?.dispose(); m.dispose(); } });
   // ---- caméra, interactions, boucle
   let yaw = 0.35, zoom = 1, dragging = false, raf = 0, lastDraw = 0, t0 = performance.now(); const ray = new THREE.Raycaster(), v2 = new THREE.Vector2(), resetYaw = () => { yaw = 0; }; let lastYaw = NaN; addEventListener('ange:yaw-reset', resetYaw);
+  // Tutoriel (components/Tutorial.jsx) : une case (x, y) et une hauteur h → position à l'écran dans e.detail.at (absente derrière la caméra).
+  const project = e => { const { x, y, h = 1.5 } = e.detail, v = new THREE.Vector3(x, SY(x, y) + h, y).project(cam), b = r.domElement.getBoundingClientRect();
+    if (v.z < 1) e.detail.at = { x: b.left + (v.x + 1) / 2 * b.width, y: b.top + (1 - v.y) / 2 * b.height }; };
+  addEventListener('ange:project', project);
   const pick = e => { const b = r.domElement.getBoundingClientRect(); v2.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(v2, cam);
     const hit = ray.intersectObjects(terr ? [...root.children, terr] : root.children, true)[0]; /* terrain pas encore construit : entités seules */ if (!hit) return null; let o = hit.object; while (o && !o.userData.cell) o = o.parent; const n = hit.face?.normal, inside = n && n.y < 0.5 ? hit.point.clone().addScaledVector(n, -0.01) : hit.point, c = o?.userData.cell ?? { x: Math.round(inside.x), y: Math.round(inside.z) };   // face latérale : case de la colonne
     return Math.max(Math.abs(c.x - cur.x), Math.abs(c.y - cur.y)) <= see ? c : null; };
@@ -248,6 +252,6 @@ export function createScene(el, { onClick = () => {}, onHover = () => {}, orbit 
       if (moved) { cur.x = me.pos.x; cur.y = me.pos.y; if (!last) focus.set(cur.x, SY(cur.x, cur.y), cur.y); last = { s }; buildTerrain(); buildGrid(); placeCardinals(); }
       syncEntities(me, entities); drawZones(entities); buildVegetation(new Set(entities.map(e => e.x + ',' + e.y))); },
     setSelected: c => put2(selc, c),
-    dispose() { cancelAnimationFrame(raf); clearInterval(clock); removeEventListener('resize', resize); removeEventListener('pointerup', stopDrag); removeEventListener('ange:yaw-reset', resetYaw); comp.dispose(); r.dispose(); env?.dispose(); d.remove(); },
+    dispose() { cancelAnimationFrame(raf); clearInterval(clock); removeEventListener('resize', resize); removeEventListener('pointerup', stopDrag); removeEventListener('ange:yaw-reset', resetYaw); removeEventListener('ange:project', project); comp.dispose(); r.dispose(); env?.dispose(); d.remove(); },
   };
 }
