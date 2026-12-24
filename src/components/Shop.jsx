@@ -73,9 +73,11 @@ export function StorageBuy({ me, kind, onPaid }) {
   const o = st?.offers?.[kind];
   if (!o || !o.max_buys || o.price_cents == null) return null;
   const left = Math.max(0, o.max_buys - o.buys);
-  return <span className="storage-buy">
-    <button type="button" className="sm primary" disabled={busy || !o.available || !st.payable} title={!st.payable ? 'Paiement indisponible pour le moment' : !left ? `Maximum atteint (${o.max_buys} achats)` : `${o.label} : +${o.slots} emplacements, achat ${o.buys + 1} sur ${o.max_buys}`}
+  // infos au survol seulement (titre sur le conteneur : un bouton désactivé n'affiche pas toujours le sien)
+  const info = [`${o.label} : +${o.slots} emplacements par achat`, o.paid_slots ? `${o.paid_slots} places payées` : 'Aucune place payée',
+    left ? `${left} achat${left > 1 ? 's' : ''} restant${left > 1 ? 's' : ''} sur ${o.max_buys}` : `Maximum atteint (${o.max_buys} achats)`, !st.payable && 'Paiement indisponible pour le moment'].filter(Boolean).join(' · ');
+  return <span className="storage-buy" title={info}>
+    <button type="button" className="sm primary" disabled={busy || !o.available || !st.payable} aria-label={info}
       onClick={async () => { setBusy(true); try { await buy({ characterId: me.id, storage: kind }, d); } catch (e) { d(A.toast(e.message)); } setBusy(false); }}>
-      +{o.slots} places · {money(o.price_cents, st.currency)}</button>
-    <small>{o.paid_slots ? `${o.paid_slots} places payées · ` : ''}{left ? `${left} achat${left > 1 ? 's' : ''} restant${left > 1 ? 's' : ''}` : 'maximum atteint'}</small></span>;
+      +{o.slots} places · {money(o.price_cents, st.currency)}</button></span>;
 }

@@ -73,10 +73,11 @@ export default function Capital() {
 
     {tab === 'chest' && <section className="cap-pane">
       {ch && <ChestGold ch={ch} onHand={me.gold} move={(amount, then) => act(() => api('/chest/gold', { characterId: me.id, amount, place }), amount > 0 ? 'Or déposé' : 'Or retiré', then)} />}
-      <div className="cap-chesthead"><Package size={18} aria-hidden="true" /><div><b>Emplacements</b><small>{ch?.used ?? ch?.items.length ?? 0} / {ch?.size ?? '…'} occupés{ch?.max ? ` · max ${ch.max} en or` : ''}{ch?.paid ? ` · dont ${ch.paid} payées` : ''}</small></div>
+      <div className="cap-chesthead"><Package size={18} aria-hidden="true" /><div><b>Emplacements</b><small>{ch?.used ?? ch?.items.length ?? 0} / {ch?.size ?? '…'} occupés{ch?.max ? ` · max ${ch.max} en or` : ''}</small></div>
         <span className="cap-meter"><i style={{ '--p': ch ? (100 * (ch.used ?? ch.items.length)) / Math.max(1, ch.size) : 0 }} /></span>
-        <button disabled={!ch || me.gold < ch.nextCost || (ch.max && (ch.base ?? ch.size) >= ch.max)} title={ch && me.gold < ch.nextCost ? 'Or porté insuffisant' : ''} onClick={() => act(() => api('/chest/expand', { characterId: me.id, place }), 'Coffre agrandi')}><PlusCircle size={14} /> +1 emplacement · <Coins size={12} /> {ch?.nextCost ?? '…'}</button>
-        <StorageBuy me={me} kind={place === 'guild' ? 'guild_chest' : 'chest'} onPaid={lc} /></div>
+        <div className="cap-buy"><button disabled={!ch || me.gold < ch.nextCost || (ch.max && (ch.base ?? ch.size) >= ch.max)} title={ch && me.gold < ch.nextCost ? 'Or porté insuffisant' : ''} onClick={() => act(() => api('/chest/expand', { characterId: me.id, place }), 'Coffre agrandi')}><PlusCircle size={14} /> +1 emplacement · <Coins size={12} /> {ch?.nextCost ?? '…'}</button>
+
+        <StorageBuy me={me} kind={place === 'guild' ? 'guild_chest' : 'chest'} onPaid={lc} /></div></div>
       {filters}
       <div className="cap-cols">
         <div className="cap-col"><h4><Package size={14} /> Dans le coffre<small>{(ch?.items.length ?? 0) + (ch?.resources?.length ?? 0)}</small></h4>{ch && !ch.items.length && !ch.resources?.length && <Empty>{guildCap ? 'Votre coffre de guilde est vide.' : 'Votre coffre est vide.'}</Empty>}
