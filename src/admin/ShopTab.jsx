@@ -1,9 +1,9 @@
 // Admin « Boutique » (migration 71) : état de Stripe, avatars / blasons / apparences 3D vendus par race et leur prix,
-// places de personnage par palier et plafond absolu, derniers paiements. Les clés Stripe ne sont jamais renvoyées par le serveur.
+// places de personnage par palier et plafond absolu, places payantes du sac et des coffres (migration 97), derniers paiements. Les clés Stripe ne sont jamais renvoyées par le serveur.
 import { useEffect, useState } from 'react'; import { useDispatch } from 'react-redux'; import { Plus, Trash2, CheckCircle2, AlertTriangle, Copy } from 'lucide-react';
 import { Ad } from '../store/admin.js'; import { api } from '../lib/api.js'; import { Empty, confirmDel } from './ui.jsx';
 import { money, toCents, PAY_STATUS, KIND_LABEL } from '../lib/shop.js'; import { lookFor } from '../lib/heroLooks.js'; import HeroLookPick, { Swatch } from './HeroLook.jsx';
-const TABS = [['avatar', 'Avatars'], ['crest', 'Blasons'], ['look', 'Apparences 3D'], ['slots', 'Places de personnage'], ['payments', 'Paiements']];
+const TABS = [['avatar', 'Avatars'], ['crest', 'Blasons'], ['look', 'Apparences 3D'], ['slots', 'Places de personnage'], ['storage', 'Sac et coffres'], ['payments', 'Paiements']];
 const EVENTS = ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed', 'checkout.session.expired'];
 /** Image importée → carré 256 px WebP (data URL). */
 export const squareImage = file => new Promise((ok, ko) => { const img = new Image(); img.onerror = () => ko(new Error('Image illisible'));
@@ -76,6 +76,28 @@ function Slots({ data, reload }) {
       <span className="grow" /><button type="button" className="primary" onClick={save}>Enregistrer</button></div>
   </div>;
 }
+/** Places payantes (migration 97) : une offre par réserve. Les places payées s'ajoutent aux places gratuites (or, parchemin) et ne
+ *  comptent pas dans les limites des capitales ; celles du coffre de guilde valent pour toute capitale de guilde, même reconstruite. */
+const STORE = [['bag', 'Sac à dos', 'Places ajoutées au sac à dos du personnage.'],
+  ['chest', 'Coffre des capitales de race', 'Places ajoutées au coffre de la capitale de race, en plus de la capacité maximale de la capitale.'],
+  ['guild_chest', 'Coffre des capitales de guilde', 'Places ajoutées au coffre de guilde du personnage, valables dans toute capitale de guilde et conservées si elle est détruite puis reconstruite.']];
+function StorageOffer({ kind, title, note, o, currency, reload }) {
+  const d = useDispatch(), [f, setF] = useState({ price: String((o?.price_cents ?? 199) / 100).replace('.', ','), slots: o?.slots ?? 5, max_buys: o?.max_buys ?? 4, active: o?.active ?? true });
+  const u = (k, v) => setF({ ...f, [k]: v });
+  const save = async () => { const price_cents = toCents(f.price); if (!price_cents) return d(Ad.msg('Prix supérieur à 0 requis'));
+    try { await api(`/admin/shop/storage/${kind}`, { price_cents, slots: Number(f.slots), max_buys: Number(f.max_buys), active: f.active }, 'PUT'); d(Ad.ok(`${title} : offre enregistrée`)); reload(); } catch (e) { d(Ad.msg(e.message)); } };
+  return <div className="apanel"><h4>{title}</h4><p className="note">{note}</p>
+    <div className="form">
+      <div className="cell"><small>Prix d'un achat ({currency.toUpperCase()})</small><input inputMode="decimal" value={f.price} onChange={e => u('price', e.target.value)} /></div>
+      <div className="cell"><small>Places ajoutées par achat</small><input type="number" min="1" max="1000" value={f.slots} onChange={e => u('slots', e.target.value)} /></div>
+      <div className="cell"><small>Achats maximum par personnage (0 = rien à vendre)</small><input type="number" min="0" max="1000" value={f.max_buys} onChange={e => u('max_buys', e.target.value)} /></div>
+      <label className="sm check"><input type="checkbox" checked={f.active} onChange={e => u('active', e.target.checked)} /> En vente</label>
+    </div>
+    <div className="actions"><small className="note">Au plus {(Number(f.slots) || 0) * (Number(f.max_buys) || 0)} places payées par personnage · {o?.sold ?? 0} achat(s) payé(s)</small><span className="grow" /><button type="button" className="primary" onClick={save}>Enregistrer</button></div>
+  </div>;
+}
+const Storage = ({ data, reload }) => <div className="shop-storage">{STORE.map(([k, t, n]) => { const o = data.storage?.find(x => x.kind === k);
+  return <StorageOffer key={k + JSON.stringify(o)} kind={k} title={t} note={n} o={o} currency={data.settings.currency} reload={reload} />; })}</div>;
 function Payments() {
   const [rows, setRows] = useState(null), d = useDispatch();
   useEffect(() => { api('/admin/shop/payments').then(setRows).catch(e => d(Ad.msg(e.message))); }, []);
@@ -91,6 +113,6 @@ export default function ShopTab() {
   if (!data) return <p className="note">Chargement…</p>;
   return <section className="shoptab"><Status s={data} />
     <div className="seg2">{TABS.map(([k, l]) => <button key={k} type="button" className={`chip${tab === k ? ' on' : ''}`} onClick={() => setTab(k)}>{l}</button>)}</div>
-    {tab === 'slots' ? <Slots key={JSON.stringify(data.tiers) + data.settings.max_characters} data={data} reload={load} /> : tab === 'payments' ? <Payments /> : <Cosmetics key={tab} kind={tab} data={data} races={races} reload={load} />}
+    {tab === 'slots' ? <Slots key={JSON.stringify(data.tiers) + data.settings.max_characters} data={data} reload={load} /> : tab === 'storage' ? <Storage data={data} reload={load} /> : tab === 'payments' ? <Payments /> : <Cosmetics key={tab} kind={tab} data={data} races={races} reload={load} />}
   </section>;
 }

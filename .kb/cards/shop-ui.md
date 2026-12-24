@@ -4,6 +4,7 @@ slug: shop-ui
 status: done
 updated: 2026-12-24
 files:
+  - src/components/SidePanel.jsx
   - src/components/Shop.jsx
   - src/lib/shop.js
   - src/admin/ShopTab.jsx
@@ -12,6 +13,7 @@ files:
   - src/components/LookPreview.jsx
   - src/three/gear.js
 symbols:
+  - src/components/Shop.jsx:StorageBuy
   - src/components/Shop.jsx:CosmeticPicker
   - src/components/Shop.jsx:usePayReturn
   - src/components/Shop.jsx:BuySlot
@@ -33,6 +35,7 @@ Plus de téléversement d'avatar ni de logo de guilde : le joueur choisit parmi 
 ou à acheter via Stripe). L'admin gère les articles, les places de personnage et voit les paiements.
 
 ## Business rules
+- (migration 97) `StorageBuy` (Shop.jsx) : bouton « +N places · prix » d'une réserve (`bag` dans l'en-tête du sac, `chest` / `guild_chest` dans l'en-tête des emplacements du coffre de la capitale ouverte) ; caché sans offre (`max_buys` 0) ; désactivé si paiement indisponible ou achats max atteints ; relit l'offre au signal `shop-paid`. Admin Boutique › « Sac et coffres » : trois offres (sac, coffre des capitales de race, coffre des capitales de guilde), prix, places par achat, achats max, en vente.
 - `CosmeticPicker` (kind avatar | crest | look) : « Par défaut » + articles de la race ; acquis/gratuit → « Utiliser » (`/shop/use`) ; sinon « Acheter · prix » → `/shop/checkout` puis redirection vers l'URL Stripe ; bouton désactivé si `payable=false`.
 - Ouvert depuis le portrait (SidePanel : boutons icônes « Changer d'avatar » et « Apparence » sous le portrait) et la présentation de guilde (« Choisir le blason » : Chef ou droit `manage_crest`, nouveau droit de rang).
 - Retour de Stripe (`?paiement=ok&p=<id>`, `usePayReturn` dans App) : URL nettoyée, sondage de `/shop/payments` toutes les 2 s (60 s max) jusqu'à `paid` → toast + événement window `shop-paid` (SidePanel, Guild, CharManager se rafraîchissent via `useOnPaid`). Annulé → toast.

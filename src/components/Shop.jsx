@@ -63,3 +63,19 @@ export function BuySlot({ slots }) {
   return <button type="button" className="primary" disabled={busy} onClick={async () => { setBusy(true); try { await buy({ slot: true }, d); } catch (e) { d(A.toast(e.message)); } setBusy(false); }}>
     Acheter une place de personnage · {money(slots.next.price_cents, slots.currency)}</button>;
 }
+/** Places payantes (migration 97) : sac (`bag`), coffre de capitale de race (`chest`) ou de guilde (`guild_chest`). Hors limites de la
+ *  capitale ; celles du coffre de guilde valent pour toute capitale de guilde, même reconstruite. Rien d'affiché sans offre active. */
+export function StorageBuy({ me, kind, onPaid }) {
+  const d = useDispatch(), [st, setSt] = useState(null), [busy, setBusy] = useState(false);
+  const load = () => api(`/shop/storage/${me.id}`).then(setSt).catch(() => {});
+  useEffect(() => { load(); }, [me.id]);
+  useOnPaid(() => { load(); onPaid?.(); });
+  const o = st?.offers?.[kind];
+  if (!o || !o.max_buys || o.price_cents == null) return null;
+  const left = Math.max(0, o.max_buys - o.buys);
+  return <span className="storage-buy">
+    <button type="button" className="sm primary" disabled={busy || !o.available || !st.payable} title={!st.payable ? 'Paiement indisponible pour le moment' : !left ? `Maximum atteint (${o.max_buys} achats)` : `${o.label} : +${o.slots} emplacements, achat ${o.buys + 1} sur ${o.max_buys}`}
+      onClick={async () => { setBusy(true); try { await buy({ characterId: me.id, storage: kind }, d); } catch (e) { d(A.toast(e.message)); } setBusy(false); }}>
+      +{o.slots} places · {money(o.price_cents, st.currency)}</button>
+    <small>{o.paid_slots ? `${o.paid_slots} places payées · ` : ''}{left ? `${left} achat${left > 1 ? 's' : ''} restant${left > 1 ? 's' : ''}` : 'maximum atteint'}</small></span>;
+}

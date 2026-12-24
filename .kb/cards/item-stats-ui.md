@@ -2,7 +2,7 @@
 title: Objets : caractéristiques offertes (toutes celles du joueur), armure magique dans les fiches
 slug: item-stats-ui
 status: done
-updated: 2026-12-04
+updated: 2026-12-24
 files:
   - src/components/TileCard.jsx
   - src/admin/SpellsTab.jsx
@@ -31,7 +31,7 @@ bâtiment, sort et joueur connaissent l'armure magique.
 - Armure magique éditable : fiche monstre (groupe Combat), bâtiment (bonus de l'occupant), effets de sort, fiche joueur.
 - Admin Objets : types = types de l'inventaire (`ITEM_SLOTS`, plus les parties du corps des monstres) ; option « Deux mains » pour une arme (`two_handed`).
 - Inventaire : plus d'emplacement arc ; une arme à deux mains n'éclaire que la main principale et l'autre main affiche « (nom de l'arme) » ; caractéristiques = valeur finale, détail au survol / focus (`StatDetail` : base, objets, effets, monture ; Force requise en note) ; la ligne passe à la ligne (pas de défilement qui rognerait le détail).
-- Sac : `bagUsed / bagMax` emplacements ; les ressources s'affichent en piles (nom ×quantité / taille de pile) après les objets ; emplacement au-delà de la taille en rouge ; un parchemin de sac sélectionné propose « Utiliser » (+N, jusqu'à M ; grisé au maximum).
+- Sac : `bagUsed / bagMax` emplacements ; les ressources s'affichent en piles (nom ×quantité / taille de pile) après les objets ; emplacement au-delà de la taille en rouge ; un parchemin de sac sélectionné propose « Utiliser » (+N, jusqu'à M ; grisé quand `bagBase`, les places gratuites, atteint M : les places payées ne comptent pas) ; `bagMax` inclut les places payées (migration 97).
 - Admin Objets : parchemin (`scroll`) → champs « Agrandit le sac de » / « jusqu'à » (`data = { kind: 'bag', add, max }`) ; les autres parchemins gardent leur data.
 - Admin « Améliorations » (`StatCostsTab`, `statCosts.js`) : une carte par caractéristique améliorable (base, par palier, ×1/×2/×3, aperçu des coûts) ; ajout parmi les caractéristiques restantes ; retrait confirmé.
 - Paliers : « + Palier » ajoute un multiplicateur (max 20), × sur un palier le retire (au moins 1) ; aperçu = 1er point de chaque palier + XP jusqu'au dernier ; corps envoyé `multis`. Jeu : « Palier n / total », « Dernier palier ». Survol : type de chaque apport (équipement, sort, pacte, foi…).

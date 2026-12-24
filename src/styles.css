@@ -1144,3 +1144,8 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .admin .accdev{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .admin .acclogins button.linkish{display:block;margin:0 0 3px;padding:2px 8px;font-size:12px}
 .admin .acclog-src,.admin .acclog-empty{display:block;color:var(--mute);font-size:12px;margin-top:6px}.admin .acclog-src a{color:inherit}
+/* Places payantes du sac et des coffres (migration 97) */
+.storage-buy{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:8px;font-weight:400;font-size:.85rem}
+.storage-buy small{color:var(--mute)}
+.shop-storage{display:grid;gap:12px}.shop-storage h4{margin:0}
+.ginvites{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}

@@ -1,6 +1,6 @@
 import { nextLevelLabel, canLevel, levelUpBody } from '../lib/entityLevels.js';
 import { Rarity, rarClass, RARITY_LABEL } from './Rarity'; import ItemFilters from './ItemFilters'; import { NO_FILTER, passes, rarKey } from '../lib/shopFilter'; import { hourlyText } from '../lib/hourly.js';
-import CosmeticPicker, { useOnPaid } from './Shop';
+import CosmeticPicker, { useOnPaid, StorageBuy } from './Shop';
 import { useState } from 'react'; import { useSelector, useDispatch } from 'react-redux'; import { Backpack, ScrollText, Lock, UserCircle, Palette, TrendingUp, Package, Coins } from 'lucide-react'; import Info from './Info'; import { worldName } from '../lib/worlds.js';
 import Modal from './Modal'; import { GROUP } from '../lib/equipment'; import { api } from '../lib/api'; import { A } from '../store'; import { useData, useDo } from '../lib/hooks'; import { useRefreshMe } from './GameCanvas';
 const DEFAULT = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#2b2842"/><circle cx="48" cy="38" r="18" fill="#8a85a8"/><rect x="20" y="62" width="56" height="30" rx="14" fill="#8a85a8"/></svg>');
@@ -86,12 +86,12 @@ function Inventory({ close }) {
         <h4>Objets spéciaux <small>({inv?.specialSlots ?? 4} emplacements pour {me.race === 'human' ? 'un Humain' : 'un Ange / Démon'})</small></h4>
         <div className="specials2" style={{ '--n': inv?.specialSlots ?? 4 }}>{Array.from({ length: inv?.specialSlots ?? 4 }, (_, i) => slot({ k: `special_${i + 1}`, label: `Spécial ${i + 1}`, flow: true }))}</div>
         <small className="hint">Cliquez un objet du sac (les emplacements compatibles s'illuminent) puis l'emplacement, ou faites-le glisser sur l'emplacement ; cliquez un emplacement pour déséquiper (si le verrou est écoulé).</small></div>
-        <div><h4>Sac à dos <small>{inv?.bagUsed ?? bag.length}/{bagMax} emplacements</small></h4>
+        <div><h4>Sac à dos <small>{inv?.bagUsed ?? bag.length}/{bagMax} emplacements</small><StorageBuy me={me} kind="bag" onPaid={load} /></h4>
           <p className="goldline" title={hourlyText(me.hourly, 'gold')}><Coins size={14} /> <b>{me.gold}</b> or <small>(+{me.hourly?.gold ?? 0} / h)</small></p>
           {selItem?.next_level && <div className="baguse"><span>{selItem.name} : niveau {selItem.level ?? 1} → {selItem.next_level.level}</span>
             <button className="primary sm" disabled={!canLevel(selItem.next_level, me.xp)} title={canLevel(selItem.next_level, me.xp) ? 'Payé avec votre XP' : `XP insuffisante (${me.xp})`} onClick={() => act(async () => { await api('/levels/up', levelUpBody(me.id, 'item', selItem.id)); setSel(null); })}>{nextLevelLabel(selItem.next_level)}</button></div>}
           {selItem?.data?.kind === 'bag' && <div className="baguse"><span>{selItem.name} : +{selItem.data.add} emplacements (jusqu'à {selItem.data.max})</span>
-            <button className="primary sm" disabled={bagMax >= selItem.data.max} title={bagMax >= selItem.data.max ? `Sac déjà à ${bagMax} emplacements` : ''} onClick={() => act(async () => { await api('/inventory/use', { characterId: me.id, itemId: selItem.id }); setSel(null); })}>Utiliser</button></div>}
+            <button className="primary sm" disabled={(inv?.bagBase ?? bagMax) >= selItem.data.max} title={(inv?.bagBase ?? bagMax) >= selItem.data.max ? `Sac déjà à ${inv?.bagBase ?? bagMax} emplacements hors places payées` : ''} onClick={() => act(async () => { await api('/inventory/use', { characterId: me.id, itemId: selItem.id }); setSel(null); })}>Utiliser</button></div>}
           {selItem?.data?.kind === 'resource_map' && <div className="baguse"><span>{selItem.name} : ouvre la carte des ressources — {worldName(selItem.data.map_id)}</span>
             <button className="primary sm" disabled={(me.map_worlds ?? []).includes(selItem.data.map_id)} title={(me.map_worlds ?? []).includes(selItem.data.map_id) ? 'Carte de ce monde déjà ouverte' : ''} onClick={() => act(async () => { await api('/inventory/use', { characterId: me.id, itemId: selItem.id }); setSel(null); })}>Utiliser</button></div>}
           <ItemFilters f={flt} set={setFlt} />
