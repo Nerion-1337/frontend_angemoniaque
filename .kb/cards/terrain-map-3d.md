@@ -61,6 +61,7 @@ et de l'invocation montée pour les estimations, scène 3D, carte de case, lége
 - Clic sur une face latérale = case de la colonne (point reculé selon la normale). La carte de case affiche « niveau +n ».
 - Estimation d'énergie : la créature contrôlée utilise sa locomotion (`me.actor.loco`) — volante = 1 par case, comme le serveur.
 - Personnages : jambes, torse, bras, tête (cheveux, yeux), tenue par race (cape humaine ; robe, ailes en plumes et auréole d'ange ; cornes, épaulières, queue et yeux luisants de démon), respiration / bras animés. Créatures : modèle généré (museau, yeux luisants, cornes ou oreilles, pattes, queue ; teinte et proportions tirées du nom ; ailes qui battent si volante) ; une invocation non « golem » utilise ce modèle.
+- (98) `DEAD_CIRCLE` (carte 3) : petit dessin de terrain fixe, identique au back.
 - Royaume des Morts : miroir `lib/resources3.js` (3 ressources uniques, rendues comme plante / arbre / minerai) ; légende dédiée.
 
 - Personnage selon la race ET le rang (`person(race, me, rank)`, rang 1-5) : rang 2 épaulières et ceinture de bronze (démon : épaulières à pointe), 3 plastron d'argent et diadème, 4 or et aura au sol, 5 couronne, orbes en orbite, lumière, taille ×1,08 ; ailes et cornes grandissent avec le rang ; ange séraphin (4 ailes) au rang 5 ; ailes de démon dès le rang 3. La clé d'entité inclut le rang (modèle reconstruit au passage de rang).

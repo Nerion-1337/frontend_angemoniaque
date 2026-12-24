@@ -382,10 +382,10 @@ input:-webkit-autofill,input:-webkit-autofill:focus,textarea:-webkit-autofill{-w
 .admin .pickscroll{max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
 .admin .pickscroll button{text-align:left;font-size:12px}
 /* Mini-carte admin (détail de monstre) : cadre + contrôles de zoom + info case */
-.admin .minimapwrap{position:relative;max-width:422px}
-.admin .minimapctl{position:absolute;top:6px;right:6px;z-index:5;display:flex;gap:4px}
-.admin .minimapinfo{position:absolute;bottom:6px;left:6px;z-index:5;background:rgba(0,0,0,.55);border-radius:6px;padding:2px 8px;font-size:11px;color:#fff}
-.admin .minimap{width:100%;max-width:420px;border:1px solid var(--line);border-radius:10px;cursor:crosshair;display:block}
+.minimapwrap{position:relative;max-width:422px}
+.minimapctl{position:absolute;top:6px;right:6px;z-index:5;display:flex;gap:4px}
+.minimapinfo{position:absolute;bottom:6px;left:6px;z-index:5;background:rgba(0,0,0,.55);border-radius:6px;padding:2px 8px;font-size:11px;color:#fff}
+.minimap{width:100%;border:1px solid var(--line);border-radius:10px;cursor:crosshair;display:block}
 /* Détail de monstre : parties équipables */
 .admin .body{position:relative;width:150px;height:150px;border:1px dashed var(--line);border-radius:14px;margin:10px 0}
 .admin .body .chip{position:absolute;transform:translate(-50%,-50%);display:inline-flex;gap:4px;align-items:center;
@@ -1149,3 +1149,14 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .cap-chesthead>.cap-buy{gap:6px;align-items:stretch}.cap-buy .storage-buy{margin:0;font-size:inherit}.cap-buy .storage-buy button{width:100%;justify-content:center}
 .shop-storage{display:grid;gap:12px}.shop-storage h4{margin:0}
 .ginvites{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+/* Carte de téléportation (sorts, migration 98) */
+.inv.tpmap{width:min(604px,94vw)}
+.tpmap .minimapwrap{max-width:560px;margin:8px auto}
+.tpmap .minimapctl button{background:rgba(8,8,16,.85)}
+.tpworlds{display:grid;gap:8px;margin:10px 0}
+.tpworlds button{flex-wrap:wrap}
+/* Races qui s'attaquent, par carte (Règles générales) */
+.pvpgrid{border-collapse:collapse;margin:6px 0 14px}
+.pvpgrid th,.pvpgrid td{padding:5px 10px;text-align:center;font-weight:500;border:1px solid var(--line)}
+.pvpgrid th[scope=row]{text-align:left}
+.scrollx{overflow-x:auto}

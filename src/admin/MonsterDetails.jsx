@@ -2,7 +2,7 @@ import LevelTabs from './LevelTabs';
 import { INST_STATS, instStatsBody } from './monsterDetails.js';
 import { useEffect, useState } from 'react'; import { api } from '../lib/api';
 import { useDispatch } from 'react-redux'; import { Ad } from '../store/admin.js';
-import Pick from './Pick.jsx'; import { confirmDel, Search, matches, Empty, SubTabs } from './ui.jsx'; import MiniMap from './MiniMap.jsx';
+import Pick from './Pick.jsx'; import { confirmDel, Search, matches, Empty, SubTabs } from './ui.jsx'; import MiniMap from '../components/MiniMap.jsx';
 import { Plus, Save, Trash2 } from 'lucide-react';
 import { BodyParts, RespawnPanel, BerserkWhen } from './MonsterParts.jsx'; import { ElementSpells } from './SpellFx.jsx';
 import { FIELDS, jsonOr, jsonText } from './entityFields.js';

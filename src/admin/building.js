@@ -1,4 +1,5 @@
 // Helpers purs des bâtiments (lot 4), testés dans test/building.test.js.
+import { worldName } from '../lib/worlds.js';
 /** Ajoute au corps de l'éditeur générique les champs propres aux bâtiments : attaques possibles contre l'occupant et
  *  production horaire fusionnée dans `data` (les autres clés de `data` sont conservées). */
 export const buildingBody = (body, draft) => {
@@ -24,7 +25,8 @@ export const buildingBody = (body, draft) => {
 export const buildingDraft = det => ({ ...det, production: { ...(det?.data?.production ?? {}) }, repair: (Array.isArray(det?.repair) ? det.repair : det?.repair && Object.keys(det.repair).length ? [det.repair] : []).map(o => ({ ...o })), chestStart: det?.data?.chestStart ?? '', chestMax: det?.data?.chestMax ?? '', goldPerSlot: det?.data?.goldPerSlot ?? '', slotCost: det?.data?.slotCost ?? '', slotStep: det?.data?.slotStep ?? '', slotMultis: [...(det?.data?.slotMultis ?? [1])], race: det?.data?.race ?? '', activationGroups: (det?.activation?.groups ?? []).map(groupDraft), activations: (det?.activations ?? []).map(elementDraft) });
 // Lot E : conditions d'activation (groupes alternatifs ; dans un groupe, tout ce qui est renseigné est exigé). Miroir de game/activation.ts.
 export const groupDraft = g => ({ items: [...(g?.items ?? [])], divineOn: !!g?.divine, divineFamily: g?.divine?.family ?? '', divineCount: g?.divine?.count ?? 1,
-  spellId: g?.spellId ?? '', resources: { ...(g?.resources ?? {}) }, gold: g?.gold ?? 0, minRank: g?.minRank ?? 0, ranks: [...(g?.ranks ?? [])], races: [...(g?.races ?? [])], minXp: g?.minXp ?? 0, consume: !!g?.consume });
+  spellId: g?.spellId ?? '', resources: { ...(g?.resources ?? {}) }, gold: g?.gold ?? 0, minRank: g?.minRank ?? 0, ranks: [...(g?.ranks ?? [])], races: [...(g?.races ?? [])], minXp: g?.minXp ?? 0, consume: !!g?.consume,
+  deathOn: !!g?.death, deathMap: g?.death?.mapId ?? 3, deathAt: g?.death?.x != null, deathX: g?.death?.x ?? '', deathY: g?.death?.y ?? '', deathR: g?.death?.radius ?? 2 });
 const int = (v, min, max) => Math.min(max, Math.max(min, Math.trunc(Number(v) || 0)));
 export const activationBody = groups => ({ groups: groups.map(g => ({
   items: g.items.map(i => ({ itemId: int(i.itemId, 0, 1e9), qty: int(i.qty, 1, 999) })).filter(i => i.itemId),
@@ -32,7 +34,8 @@ export const activationBody = groups => ({ groups: groups.map(g => ({
   spellId: g.spellId === '' || g.spellId == null ? null : int(g.spellId, 0, 1e9),
   resources: Object.fromEntries(Object.entries(g.resources).map(([k, q]) => [k, int(q, 1, 1e6)])),
   gold: int(g.gold, 0, 1e9), minRank: int(g.minRank, 0, 50), ranks: g.ranks.map(r => int(r, 0, 1e9)),
-  races: [...(g.races ?? [])], minXp: int(g.minXp, 0, 1e12), consume: !!g.consume })) });
+  races: [...(g.races ?? [])], minXp: int(g.minXp, 0, 1e12), consume: !!g.consume,
+  ...(g.deathOn ? { death: { mapId: int(g.deathMap, 1, 1e9), ...(g.deathAt && g.deathX !== '' && g.deathY !== '' ? { x: int(g.deathX, 0, 1e6), y: int(g.deathY, 0, 1e6), radius: int(g.deathR, 0, 50) } : { x: null, y: null, radius: 0 }) } } : {}) })) });
 /** « 2 objet(s), 3 objet(s) divin(s), sort, 10 or, rang ≥ 2 (consommés) » ; groupe vide = « sans condition ». */
 export const groupSummary = g => {
   const p = [];
@@ -44,6 +47,7 @@ export const groupSummary = g => {
   if (g.minRank) p.push(`rang ≥ ${g.minRank}`);
   if (g.ranks?.length) p.push(`${g.ranks.length} rang(s) précis`);
   if (g.races?.length) p.push(`race : ${g.races.join(' ou ')}`);
+  if (g.death) p.push(`mourir : ${worldName(g.death.mapId)}${g.death.x != null ? ` en (${g.death.x}, ${g.death.y}) ± ${g.death.radius}` : ''}`);
   if (Number(g.minXp)) p.push(`${g.minXp} XP au total`);
   return p.length ? `${p.join(', ')}${g.consume ? ' (consommés)' : ''}` : 'sans condition';
 };

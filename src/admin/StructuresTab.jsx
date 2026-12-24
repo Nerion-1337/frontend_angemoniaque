@@ -8,7 +8,7 @@ import { Plus, Save, Trash2 } from 'lucide-react';
 import { FIELDS, jsonOr, jsonText } from './entityFields.js';
 import { BuildingExtras, BuildingSpells, ActivationEditor, ActivationElements, linkPending } from './BuildingExtras.jsx';
 import { buildingBody, buildingDraft, isTypeRow, changedOnly, structKind, SCOPES } from './building.js'; import { STRUCT } from '../lib/structureCatalog.js'; import { RARITIES, RARITY_LABEL } from './rarity.js'; import Pick from './Pick.jsx';
-import { Search, matches, Empty, confirmDel, SubTabs } from './ui.jsx'; import { RespawnPanel } from './MonsterParts.jsx'; import MiniMap from './MiniMap.jsx';
+import { Search, matches, Empty, confirmDel, SubTabs } from './ui.jsx'; import { RespawnPanel } from './MonsterParts.jsx'; import MiniMap from '../components/MiniMap.jsx';
 import StructureLook from './StructureLook.jsx'; import StructureIcon from '../components/StructureIcon.jsx';
 const F = FIELDS.building;
 /** Portée de la structure : bénéficiaires par défaut de ses sorts liés et de l'interaction ; choix laissés au propriétaire (jeu). */

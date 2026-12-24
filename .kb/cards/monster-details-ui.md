@@ -2,7 +2,7 @@
 title: Onglet Monstres : liste des types + fiche (caractéristiques groupées, capacités, équipement, réapparition, instances sur les cartes)
 slug: monster-details-ui
 status: done
-updated: 2026-12-11
+updated: 2026-12-24
 files:
   - src/components/Panels.jsx
   - src/admin/MonsterDetails.jsx
@@ -10,7 +10,7 @@ files:
   - src/admin/entityFields.js
   - src/admin/monsterDetails.js
   - src/admin/Pick.jsx
-  - src/admin/MiniMap.jsx
+  - src/components/MiniMap.jsx
   - src/admin/index.jsx
   - src/styles.css
   - src/admin/Appearance.jsx

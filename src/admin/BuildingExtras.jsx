@@ -7,7 +7,7 @@ import { api } from '../lib/api.js';
 import { Plus } from 'lucide-react';
 import Pick from './Pick.jsx';
 import { Empty, confirmDel } from './ui.jsx';
-import { fxSummary } from '../lib/spellFx.js'; import { groupDraft, ELEMENT_KIND, elementDraft, slotTierPrices, AFFECTS } from './building.js';
+import { fxSummary } from '../lib/spellFx.js'; import MiniMap from '../components/MiniMap.jsx'; import { worldName } from '../lib/worlds.js'; import { groupDraft, ELEMENT_KIND, elementDraft, slotTierPrices, AFFECTS } from './building.js';
 
 /** Bloc contrôlé : `draft.occupant_attack` et `draft.production` (fusionnés au corps par `buildingBody`). */
 export function BuildingExtras({ draft, set, resources }) {
@@ -97,6 +97,19 @@ export const linkPending = (id, pending) => Promise.all((pending ?? []).map(r =>
 /** Conditions d'activation (lot E) : options alternatives ; dans une option, tout ce qui est renseigné est exigé. */
 const ACT_NOTE = <>Portail : conditions pour le franchir (remplacent l'objet divin historique). Autre structure : conditions pour déclencher ses sorts « à activer »
   au profit de l'activateur. Il suffit de remplir UNE option ; dans une option, tout ce qui est renseigné est exigé. Aucune option : comportement historique.</>;
+/** Condition « mourir » d'une transformation de race (migration 98) : une carte, avec ou sans la zone précise (point choisi sur la carte et rayon). */
+function DeathPlace({ x, up, maps }) {
+  const m = (maps ?? []).find(o => o.id === Number(x.deathMap)), at = x.deathX !== '' && x.deathY !== '' ? { x: Number(x.deathX), y: Number(x.deathY) } : null;
+  return <div className="cell span-all"><label className="check"><input type="checkbox" checked={!!x.deathOn} onChange={e => up({ deathOn: e.target.checked })} /> Être mort dans un lieu</label>
+    {x.deathOn && <div className="row wrap"><select aria-label="Carte de la mort" value={x.deathMap} onChange={e => up({ deathMap: Number(e.target.value), deathX: '', deathY: '' })}>{(maps ?? []).map(o => <option key={o.id} value={o.id}>{worldName(o.id)}</option>)}</select>
+      <label className="check"><input type="checkbox" checked={!!x.deathAt} onChange={e => up({ deathAt: e.target.checked })} /> Seulement dans une zone précise</label>
+      {x.deathAt && <><small>X</small><input type="number" min="0" className="nb" aria-label="X" value={x.deathX} onChange={e => up({ deathX: e.target.value })} /><small>Y</small><input type="number" min="0" className="nb" aria-label="Y" value={x.deathY} onChange={e => up({ deathY: e.target.value })} />
+        <small>Rayon (cases)</small><input type="number" min="0" max="50" className="nb" aria-label="Rayon" value={x.deathR} onChange={e => up({ deathR: e.target.value })} /></>}</div>}
+    {x.deathOn && x.deathAt && m && <MiniMap width={m.width} height={m.height} mapId={m.id} pending={at} areas={at ? [{ ...at, r: Number(x.deathR) || 0 }] : null} onPick={c => up({ deathX: c.x, deathY: c.y })} />}
+    {x.deathOn && x.deathAt && !at && <p className="err">Choisissez la zone sur la carte, sinon toute la carte compte.</p>}
+    {x.deathOn && <p className="note">Le personnage doit y être mort dans sa race actuelle ; la transformation s'ouvre ensuite sur l'écran des personnages. Le joueur voit la carte, jamais la position exacte.</p>}</div>;
+}
+
 /** Groupes de conditions alternatifs (bâtiments ; aussi conditions de récolte des ressources, avec `title` / `note` / `itemHint`). */
 export function ActivationEditor({ groups, set, cat, title = 'Activation de la capacité', note = ACT_NOTE, itemHint = '— Objet (sac) —', consumeLabel = "Consommés à l'activation (objets, ressources, or ; objets divins rendus)", raceFields = false }) {
   const [pick, setPick] = useState({});   // sélections en cours par option : { [i]: { item, qty, res, rq } }
@@ -128,6 +141,7 @@ export function ActivationEditor({ groups, set, cat, title = 'Activation de la c
           <div className="row">{(cat.races ?? []).map(r => <label key={r.key} className="check"><input type="checkbox" checked={(x.races ?? []).includes(r.key)}
             onChange={e => up(i, { races: e.target.checked ? [...(x.races ?? []), r.key] : (x.races ?? []).filter(k => k !== r.key) })} /> {r.name}</label>)}</div></div>}
         {raceFields && <div className="cell"><small>XP totale minimale (0 = aucune)</small><input type="number" min="0" value={x.minXp ?? 0} onChange={e => up(i, { minXp: e.target.value })} /></div>}
+        {raceFields && <DeathPlace x={x} up={v => up(i, v)} maps={cat.maps} />}
         <div className="cell"><small>Or</small><input type="number" min="0" value={x.gold} onChange={e => up(i, { gold: e.target.value })} /></div>
         <div className="cell"><small>Rang minimum (palier, 0 = aucun)</small><input type="number" min="0" value={x.minRank} onChange={e => up(i, { minRank: e.target.value })} /></div>
         <div className="cell span2"><small>Ou l'un de ces rangs</small><Pick options={(cat.ranks ?? []).filter(r => !x.ranks.includes(r.id))} value="" onPick={v => up(i, { ranks: [...x.ranks, Number(v)] })} labelOf={rankLabel} placeholder="— Ajouter un rang —" />
