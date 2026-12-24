@@ -21,7 +21,7 @@ export const STEPS = [
   { target: '.sd-place .dockbtn', title: 'Votre position', text: 'Le monde, les coordonnées de votre case, le type de terrain et votre vision.' },
   { target: '.compass', title: 'La boussole', text: 'Elle indique toujours le Nord. Sur la carte, clic droit + glisser fait pivoter la vue et la molette zoome ; un clic sur la boussole remet le Nord en haut.' },
   { target: 'aside.portrait', title: 'Votre personnage', text: 'Le panneau de droite rassemble tout ce qui concerne votre personnage :', items: [
-    ['user', 'Changer d’avatar', 'le portrait affiché dans le jeu et le classement'], ['palette', 'Apparence', 'le modèle 3D de votre personnage sur la carte'],
+    ['user', 'Changer d’avatar', 'sous le portrait : l’image affichée dans le jeu et le classement'], ['palette', 'Apparence', 'à côté : le modèle 3D de votre personnage sur la carte'],
     ['backpack', 'Inventaire', 'le sac ou un clic sur le portrait : équipement, sac à dos, progression'], ['scroll', 'Parchemin d’historique', 'vos 100 derniers événements : actions réalisées et attaques subies'],
     ['users', 'Personnages', 'passer d’un de vos personnages à un autre']] },
   { target: 'aside.portrait .tools', title: 'Inventaire et progression', text: 'L’inventaire a deux onglets :', items: [
