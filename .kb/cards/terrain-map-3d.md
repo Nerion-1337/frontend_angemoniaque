@@ -2,7 +2,7 @@
 title: 3D map view: procedural terrain/relief mirrors, Three.js scene, tile interactions
 slug: terrain-map-3d
 status: done
-updated: 2026-12-02
+updated: 2026-12-25
 files:
   - src/lib/terrain.js
   - src/lib/humanMap.js
@@ -47,6 +47,8 @@ Rendu client du monde : miroir exact du modèle du back (carte 1 dessinée, mond
 et de l'invocation montée pour les estimations, scène 3D, carte de case, légende et boussole.
 
 ## Business rules
+- Événement `ange:project` {x, y, h} : la scène écrit dans `detail.at` la position à l'écran du point (case x, y ; h mètres au-dessus du sol), absente derrière la caméra ; utilisé par le tutoriel (front card tutorial-ui) pour mettre la capitale en lumière. Écouteur retiré dans dispose().
+- (migration 71) `person(race, me, rank, look)` : silhouette, couleurs et équipement (`gear`, three/gear.js) de l'apparence (`lib/heroLooks.js`, card `shop-ui`) ; la clé d'entité de la scène inclut `look`.
 - Le miroir `terrain.js` / `humanMap.js` / `resources.js` est identique au back : même type, coût, ressource (nom affiché, id stocké) pour chaque case.
 - Estimation d'énergie (`pathEnergy`) : pas Chebyshev ; monture aérienne = 1 ; aquatique = 1 sur l'eau ; terre ferme impossible si l'invocation montée n'est pas terrestre (`terrestrial`, défaut : un aquatique ne l'est pas) — amphibie = les deux ; à pied = coût admin du type de case du monde (`costOf`), eau profonde impossible.
 - `pathEnergy` calcule toujours sur le monde COURANT (`setWorld`, appelé à chaque rafraîchissement du personnage).
@@ -59,6 +61,7 @@ et de l'invocation montée pour les estimations, scène 3D, carte de case, lége
 - Clic sur une face latérale = case de la colonne (point reculé selon la normale). La carte de case affiche « niveau +n ».
 - Estimation d'énergie : la créature contrôlée utilise sa locomotion (`me.actor.loco`) — volante = 1 par case, comme le serveur.
 - Personnages : jambes, torse, bras, tête (cheveux, yeux), tenue par race (cape humaine ; robe, ailes en plumes et auréole d'ange ; cornes, épaulières, queue et yeux luisants de démon), respiration / bras animés. Créatures : modèle généré (museau, yeux luisants, cornes ou oreilles, pattes, queue ; teinte et proportions tirées du nom ; ailes qui battent si volante) ; une invocation non « golem » utilise ce modèle.
+- (98) `DEAD_CIRCLE` (carte 3) : petit dessin de terrain fixe, identique au back.
 - Royaume des Morts : miroir `lib/resources3.js` (3 ressources uniques, rendues comme plante / arbre / minerai) ; légende dédiée.
 
 - Personnage selon la race ET le rang (`person(race, me, rank)`, rang 1-5) : rang 2 épaulières et ceinture de bronze (démon : épaulières à pointe), 3 plastron d'argent et diadème, 4 or et aura au sol, 5 couronne, orbes en orbite, lumière, taille ×1,08 ; ailes et cornes grandissent avec le rang ; ange séraphin (4 ailes) au rang 5 ; ailes de démon dès le rang 3. La clé d'entité inclut le rang (modèle reconstruit au passage de rang).

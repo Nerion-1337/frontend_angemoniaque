@@ -1,9 +1,11 @@
+import { nextLevelLabel, canLevel, levelUpBody } from '../lib/entityLevels.js';
 import { Rarity, rarClass, RARITY_LABEL } from './Rarity'; import ItemFilters from './ItemFilters'; import { NO_FILTER, passes, rarKey } from '../lib/shopFilter'; import { hourlyText } from '../lib/hourly.js';
-import { useState } from 'react'; import { useSelector, useDispatch } from 'react-redux'; import { Backpack, ScrollText, Lock, TrendingUp, Package, Coins } from 'lucide-react'; import Info from './Info'; import { worldName } from '../lib/worlds.js';
+import CosmeticPicker, { useOnPaid, StorageBuy } from './Shop';
+import { useState } from 'react'; import { useSelector, useDispatch } from 'react-redux'; import { Backpack, ScrollText, Lock, UserCircle, Palette, TrendingUp, Package, Coins } from 'lucide-react'; import Info from './Info'; import { worldName } from '../lib/worlds.js';
 import Modal from './Modal'; import { GROUP } from '../lib/equipment'; import { api } from '../lib/api'; import { A } from '../store'; import { useData, useDo } from '../lib/hooks'; import { useRefreshMe } from './GameCanvas';
 const DEFAULT = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#2b2842"/><circle cx="48" cy="38" r="18" fill="#8a85a8"/><rect x="20" y="62" width="56" height="30" rx="14" fill="#8a85a8"/></svg>');
 const LABEL = { hp_max: 'Vie max', energy_max: 'Énergie max', divine_energy_max: 'Énergie divine max', recovery: 'Régénération (Vie, Énergie & Énergie divine /h)', see: 'Vision (cases)', range: 'Portée à distance (armes à distance)', agility: 'Agilité (toucher / esquive)', strength: 'Force', armor: 'Armure physique', magic_armor: 'Armure magique' };
-const RACES = { human: 'Humain', demon: 'Démon', angel: 'Ange' };
+import { RACE_NAME as RACES } from '../lib/raceColors';
 const kindOf = a => (/PV|Attaque|Attaqué|ratée/.test(a) ? 'combat' : /Déplacement|Franchit|approche/.test(a) ? 'move' : 'other'), FILTERS = [['all', 'Tout'], ['combat', 'Combats & attaques'], ['move', 'Déplacements'], ['other', 'Pactes, sorts & bâtiments']];
 function History({ id, close }) {
   const [h] = useData(`/characters/${id}/history`), [f, setF] = useState('all'), list = (h ?? []).filter(x => f === 'all' || kindOf(x.action) === f);
@@ -84,10 +86,12 @@ function Inventory({ close }) {
         <h4>Objets spéciaux <small>({inv?.specialSlots ?? 4} emplacements pour {me.race === 'human' ? 'un Humain' : 'un Ange / Démon'})</small></h4>
         <div className="specials2" style={{ '--n': inv?.specialSlots ?? 4 }}>{Array.from({ length: inv?.specialSlots ?? 4 }, (_, i) => slot({ k: `special_${i + 1}`, label: `Spécial ${i + 1}`, flow: true }))}</div>
         <small className="hint">Cliquez un objet du sac (les emplacements compatibles s'illuminent) puis l'emplacement, ou faites-le glisser sur l'emplacement ; cliquez un emplacement pour déséquiper (si le verrou est écoulé).</small></div>
-        <div><h4>Sac à dos <small>{inv?.bagUsed ?? bag.length}/{bagMax} emplacements</small></h4>
+        <div><h4>Sac à dos <small>{inv?.bagUsed ?? bag.length}/{bagMax} emplacements</small><StorageBuy me={me} kind="bag" onPaid={load} /></h4>
           <p className="goldline" title={hourlyText(me.hourly, 'gold')}><Coins size={14} /> <b>{me.gold}</b> or <small>(+{me.hourly?.gold ?? 0} / h)</small></p>
+          {selItem?.next_level && <div className="baguse"><span>{selItem.name} : niveau {selItem.level ?? 1} → {selItem.next_level.level}</span>
+            <button className="primary sm" disabled={!canLevel(selItem.next_level, me.xp)} title={canLevel(selItem.next_level, me.xp) ? 'Payé avec votre XP' : `XP insuffisante (${me.xp})`} onClick={() => act(async () => { await api('/levels/up', levelUpBody(me.id, 'item', selItem.id)); setSel(null); })}>{nextLevelLabel(selItem.next_level)}</button></div>}
           {selItem?.data?.kind === 'bag' && <div className="baguse"><span>{selItem.name} : +{selItem.data.add} emplacements (jusqu'à {selItem.data.max})</span>
-            <button className="primary sm" disabled={bagMax >= selItem.data.max} title={bagMax >= selItem.data.max ? `Sac déjà à ${bagMax} emplacements` : ''} onClick={() => act(async () => { await api('/inventory/use', { characterId: me.id, itemId: selItem.id }); setSel(null); })}>Utiliser</button></div>}
+            <button className="primary sm" disabled={(inv?.bagBase ?? bagMax) >= selItem.data.max} title={(inv?.bagBase ?? bagMax) >= selItem.data.max ? `Sac déjà à ${inv?.bagBase ?? bagMax} emplacements hors places payées` : ''} onClick={() => act(async () => { await api('/inventory/use', { characterId: me.id, itemId: selItem.id }); setSel(null); })}>Utiliser</button></div>}
           {selItem?.data?.kind === 'resource_map' && <div className="baguse"><span>{selItem.name} : ouvre la carte des ressources — {worldName(selItem.data.map_id)}</span>
             <button className="primary sm" disabled={(me.map_worlds ?? []).includes(selItem.data.map_id)} title={(me.map_worlds ?? []).includes(selItem.data.map_id) ? 'Carte de ce monde déjà ouverte' : ''} onClick={() => act(async () => { await api('/inventory/use', { characterId: me.id, itemId: selItem.id }); setSel(null); })}>Utiliser</button></div>}
           <ItemFilters f={flt} set={setFlt} />
@@ -102,12 +106,11 @@ function Inventory({ close }) {
         <button className="primary" disabled={me.xp < u.nextCost} onClick={() => act(() => api(`/characters/${me.id}/upgrade/${u.stat}`, undefined, 'POST'))}>+1 ({u.nextCost} XP)</button></div>)}</div>}</Modal>;
 }
 export default function SidePanel() {
-  const { me } = useSelector(s => s.game), d = useDispatch(), refresh = useRefreshMe(), [modal, setModal] = useState(null), [chars] = useData('/characters', [me?.id]), [hist] = useData(me?.id ? `/characters/${me.id}/history` : null, [me?.id, me?.xp, me?.energy_current]); if (!me) return null;
-  const pick = e => { const f = e.target.files[0]; if (!f) return; const img = new Image(); img.onload = async () => { const c = document.createElement('canvas'); c.width = c.height = 128; c.getContext('2d').drawImage(img, 0, 0, 128, 128); await api(`/characters/${me.id}/portrait`, { data: c.toDataURL('image/jpeg', .8) }); refresh(); }; img.src = URL.createObjectURL(f); };
+  const { me } = useSelector(s => s.game), d = useDispatch(), refresh = useRefreshMe(), [modal, setModal] = useState(null), [chars] = useData('/characters', [me?.id]), [hist] = useData(me?.id ? `/characters/${me.id}/history` : null, [me?.id, me?.xp, me?.energy_current]); useOnPaid(refresh); if (!me) return null;
   return <aside className={`glass portrait race-${me.race}`}><button className="ring" aria-label="Ouvrir l'inventaire" onClick={() => setModal('inv')}><img alt="" src={me.portrait ?? `/api/ranking/portrait/${encodeURIComponent(me.pseudo)}`} onError={e => { e.currentTarget.src = DEFAULT; }} /></button>
-    <label className="chg">Changer l'image<small>(2 Mo max)</small><input type="file" accept="image/*" hidden onChange={pick} /></label>
+    <div className="tools looks"><button type="button" className="ico sm" title="Changer d'avatar" aria-label="Changer d'avatar" onClick={() => setModal('avatar')}><UserCircle size={18} /></button><button type="button" className="ico sm" title="Apparence" aria-label="Apparence" onClick={() => setModal('look')}><Palette size={18} /></button></div>
     <div className="pseudo" title="Le pseudo ne peut pas être modifié">{me.pseudo} <Lock size={12} /></div><div className="rank">{RACES[me.race]} · {me.rank.rank_name}</div><small>{me.actor.kind === 'summon' ? `Contrôle : ${me.actor.name}` : 'Héros principal'}</small>
     <div className="tools"><button className="ico sm" title="Inventaire en étoile" onClick={() => setModal('inv')}><Backpack size={18} /></button><button className="ico sm histbtn" title="Parchemin d'historique" onClick={() => setModal('hist')}><ScrollText size={18} /><i className="badge">{hist?.length ?? 0}</i></button></div>
-    <div className="chars-mini"><small>Personnages ({chars?.length ?? 0}/3)</small>{chars?.map(c => <button key={c.id} className={c.id === me.id ? 'on' : ''} onClick={() => { d(A.setMe(null)); d(A.setChar(c.id)); }}><span>{c.pseudo}</span><small>({c.x},{c.y})</small></button>)}</div>
-    {modal === 'hist' && <History id={me.id} close={() => setModal(null)} />}{modal === 'inv' && <Inventory close={() => setModal(null)} />}</aside>;
+    <div className="chars-mini"><small>Personnages ({chars?.length ?? 0})</small>{chars?.map(c => <button key={c.id} className={c.id === me.id ? 'on' : ''} onClick={() => { d(A.setMe(null)); d(A.setChar(c.id)); }}><span>{c.pseudo}</span><small>({c.x},{c.y})</small></button>)}</div>
+    {modal === 'hist' && <History id={me.id} close={() => setModal(null)} />}{modal === 'inv' && <Inventory close={() => setModal(null)} />}{(modal === 'avatar' || modal === 'look') && <CosmeticPicker kind={modal} me={me} onClose={() => setModal(null)} onDone={refresh} />}</aside>;
 }

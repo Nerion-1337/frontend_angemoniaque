@@ -4,7 +4,7 @@ import { Rarity, rarClass } from './Rarity'; import { CATS, NO_FILTER, passes, s
 import { useState } from 'react'; import { useSelector, useDispatch } from 'react-redux';
 import { Store, ShoppingBag, Package, PlusCircle, Sparkles, X, Coins, ArrowRight, ArrowLeft, Check, Tag, Map as MapIco, Landmark, Flame, Feather } from 'lucide-react';
 import { A } from '../store'; import { useData, useDo } from '../lib/hooks'; import Modal from './Modal'; import { api } from '../lib/api'; import { useRefreshMe } from './GameCanvas';
-import { Tabs, useTab } from './Tabs'; import ChestGold from './ChestGold'; import { worldName } from '../lib/worlds.js';
+import { Tabs, useTab } from './Tabs'; import ChestGold from './ChestGold'; import { StorageBuy } from './Shop.jsx'; import { worldName } from '../lib/worlds.js';
 /** Thème de chaque capitale (nom, devise, emblème) ; couleurs : classes CSS .cap-<race>. Race inconnue → thème humain. */
 const THEME = {
   human: { name: 'Hôtel de Ville', people: 'Humains', motto: 'Par le fer et la foi, la cité tient bon.', Icon: Landmark },
@@ -31,7 +31,7 @@ export default function Capital() {
   return <Modal onClose={() => d(A.setPanel(null))} className={`inv capital cap-${th.key}`} label="Capitale de faction">
     <header className="cap-head">
       <span className="cap-emblem" aria-hidden="true"><Emblem size={26} /></span>
-      <div><h3>{guildCap ? 'Capitale de guilde' : th.name}</h3>{!guildCap && <em className="cap-motto">{th.motto}</em>}<small>{guildCap ? 'Réservée aux membres de votre guilde · coffre propre à cette capitale' : `Capitale des ${th.people}`} · toutes les interactions ici coûtent 0 énergie.</small></div><span className="grow" />
+      <div><h3>{guildCap ? 'Capitale de guilde' : th.name}</h3>{!guildCap && <em className="cap-motto">{th.motto}</em>}<small>{guildCap ? 'Réservée aux membres de votre guilde · coffre commun à toutes les capitales de la guilde, perdu si la dernière est détruite' : `Capitale des ${th.people}`} · toutes les interactions ici coûtent 0 énergie.</small></div><span className="grow" />
       <span className="cap-gold"><Coins size={16} /> {me.gold} <small>or</small></span>
       <button className="x" aria-label="Fermer" onClick={() => d(A.setPanel(null))}><X size={14} /></button>
     </header>
@@ -73,9 +73,11 @@ export default function Capital() {
 
     {tab === 'chest' && <section className="cap-pane">
       {ch && <ChestGold ch={ch} onHand={me.gold} move={(amount, then) => act(() => api('/chest/gold', { characterId: me.id, amount, place }), amount > 0 ? 'Or déposé' : 'Or retiré', then)} />}
-      <div className="cap-chesthead"><Package size={18} aria-hidden="true" /><div><b>Emplacements</b><small>{ch?.used ?? ch?.items.length ?? 0} / {ch?.size ?? '…'} occupés{ch?.max ? ` · max ${ch.max}` : ''}</small></div>
+      <div className="cap-chesthead"><Package size={18} aria-hidden="true" /><div><b>Emplacements</b><small>{ch?.used ?? ch?.items.length ?? 0} / {ch?.size ?? '…'} occupés{ch?.max ? ` · max ${ch.max} en or` : ''}</small></div>
         <span className="cap-meter"><i style={{ '--p': ch ? (100 * (ch.used ?? ch.items.length)) / Math.max(1, ch.size) : 0 }} /></span>
-        <button disabled={!ch || me.gold < ch.nextCost || (ch.max && ch.size >= ch.max)} title={ch && me.gold < ch.nextCost ? 'Or porté insuffisant' : ''} onClick={() => act(() => api('/chest/expand', { characterId: me.id, place }), 'Coffre agrandi')}><PlusCircle size={14} /> +1 emplacement · <Coins size={12} /> {ch?.nextCost ?? '…'}</button></div>
+        <div className="cap-buy"><button disabled={!ch || me.gold < ch.nextCost || (ch.max && (ch.base ?? ch.size) >= ch.max)} title={ch && me.gold < ch.nextCost ? 'Or porté insuffisant' : ''} onClick={() => act(() => api('/chest/expand', { characterId: me.id, place }), 'Coffre agrandi')}><PlusCircle size={14} /> +1 emplacement · <Coins size={12} /> {ch?.nextCost ?? '…'}</button>
+
+        <StorageBuy me={me} kind={place === 'guild' ? 'guild_chest' : 'chest'} onPaid={lc} /></div></div>
       {filters}
       <div className="cap-cols">
         <div className="cap-col"><h4><Package size={14} /> Dans le coffre<small>{(ch?.items.length ?? 0) + (ch?.resources?.length ?? 0)}</small></h4>{ch && !ch.items.length && !ch.resources?.length && <Empty>{guildCap ? 'Votre coffre de guilde est vide.' : 'Votre coffre est vide.'}</Empty>}

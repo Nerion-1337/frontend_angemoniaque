@@ -1,7 +1,7 @@
 // Section admin « Règles générales » (migration 48) : perte à la mort, bonus des portes ouvertes par camp ; races qui voient les autres
 // joueurs sur leur carte du monde (migration 56) ; délais de changement d'équipement (personnage, monstre ; migration 62) ; alliés de chaque race (races, guilde ; migration 63) ; niveaux de rareté et leur couleur (migration 59, Rarities.jsx).
 import { useEffect, useState } from 'react'; import { useDispatch } from 'react-redux'; import { Save } from 'lucide-react';
-import Rarities from './Rarities.jsx'; import { api } from '../lib/api.js'; import { Ad } from '../store/admin.js'; import { STAT_LABEL } from './faithPact.js'; import { FACTION_FR, rulesBody } from './rules.js';
+import Rarities from './Rarities.jsx'; import { api } from '../lib/api.js'; import { Ad } from '../store/admin.js'; import { STAT_LABEL } from './faithPact.js'; import { FACTION_FR, rulesBody, pairKey, togglePair } from './rules.js'; import { worldName } from '../lib/worlds.js';
 export default function RulesTab() {
   const d = useDispatch(), [r, setR] = useState(null);
   useEffect(() => { api('/admin/content/rules').then(setR).catch(e => d(Ad.msg(e.message))); }, []);   // corps de bloc
@@ -20,6 +20,12 @@ export default function RulesTab() {
         return <div key={x.key} className="row wrap"><b style={{ minWidth: 110 }}>{x.name}</b>{r.races.map(o => <label key={o.key} className="check"><input type="checkbox" checked={al.races.includes(o.key)}
           onChange={() => put({ races: al.races.includes(o.key) ? al.races.filter(k => k !== o.key) : [...al.races, o.key] })} /> {o.name}</label>)}
           <label className="check"><input type="checkbox" checked={!!al.guild} onChange={e => put({ guild: e.target.checked })} /> Même guilde</label></div>; })}</div>
+    <div className="apanel"><h4>Races qui peuvent s'attaquer</h4>
+      <p className="note">Par carte : case cochée = les joueurs de ces deux races peuvent s'attaquer (dans les deux sens, invocations comprises ; attaques et sorts). La diagonale concerne les joueurs d'une même race. Les monstres et les structures ne sont pas concernés.</p>
+      {(r.maps ?? []).map(m => <div key={m} className="scrollx"><table className="pvpgrid"><caption style={{ textAlign: 'left' }}><b>{worldName(m)}</b></caption>
+        <thead><tr><td />{r.races.map(x => <th key={x.key} scope="col">{x.name}</th>)}</tr></thead>
+        <tbody>{r.races.map((a, i) => <tr key={a.key}><th scope="row">{a.name}</th>{r.races.map((b, j) => <td key={b.key}>{j <= i && <input type="checkbox" aria-label={`${worldName(m)} : ${a.name} et ${b.name}`} checked={!(r.race_pvp?.[m] ?? []).includes(pairKey(a.key, b.key))}
+          onChange={() => setR({ ...r, race_pvp: togglePair(r.race_pvp ?? {}, m, a.key, b.key) })} />}</td>)}</tr>)}</tbody></table></div>)}</div>
     <div className="apanel"><h4>Équipement</h4>
       <div className="form">
         <div className="cell"><small>Délai avant de changer un équipement posé — personnage (heures ; 0 = aucun)</small>

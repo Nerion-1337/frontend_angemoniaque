@@ -7,7 +7,7 @@ import { api } from '../lib/api.js';
 import { Plus, Trash2 } from 'lucide-react';
 import Pick from './Pick.jsx';
 import { Empty, confirmDel } from './ui.jsx';
-import { STAT_LABEL, TARGET_LABEL, AFFECTS_LABEL, SUMMON_LABEL, LINK_MODES, modeLabel, fxSummary, fxBody } from '../lib/spellFx.js';
+import { WORLDS } from '../lib/worlds.js'; import { STAT_LABEL, TARGET_LABEL, AFFECTS_LABEL, SUMMON_LABEL, LINK_MODES, modeLabel, fxSummary, fxBody, tpCost } from '../lib/spellFx.js';
 
 /** Catalogues des éléments invocables (chargés une fois par éditeur). */
 function useSummonables() {
@@ -18,7 +18,8 @@ function useSummonables() {
 }
 
 /** Éditeur contrôlé des effets (v2) : `fx` = brouillon (fxDraft), `set` = setter du parent. */
-export function SpellEffects({ fx, set }) {
+export function SpellEffects({ fx, set, energyCost = 0 }) {
+  const cells = Math.max(1, Number(fx.tpCells) || 1), half = Math.ceil(cells / 2);
   const u = (k, v) => set({ ...fx, [k]: v }), cat = useSummonables(), dur = Number(fx.durationH) > 0, self = fx.target === 'single' && Number(fx.range) === 0;
   const setStat = (i, k, v) => set({ ...fx, stats: fx.stats.map((s, j) => (j === i ? { ...s, [k]: v } : s)) });
   return <div className="spellfx">
@@ -53,6 +54,16 @@ export function SpellEffects({ fx, set }) {
       <Pick options={cat[fx.sumKind] ?? []} value={fx.sumRef} onPick={v => u('sumRef', v)} labelOf={o => o.name} placeholder="— Choisir —" />
       {fx.sumKind === 'item' && <label className="inlabel"><small>×</small><input type="number" min="1" max="99" className="nb" value={fx.sumQty} onChange={e => u('sumQty', e.target.value)} /></label>}</div>}
     {fx.sumOn && <p className="note">Monstre : invoqué sur la case choisie (portée du sort, au moins voisine) ; {dur ? `rappelé (en réserve) après ${fx.durationH} h` : 'sans durée : reste'}. Objet : dans le sac{dur ? ', retiré à l\'échéance' : ''}. Structure : réglages de son type, à lui{dur ? ', retirée à l\'échéance' : ''}.</p>}
+    <h5>Téléportation</h5>
+    <label className="check"><input type="checkbox" checked={!!fx.tpOn} onChange={e => u('tpOn', e.target.checked)} /> Sur la même carte</label>
+    {fx.tpOn && <div className="form"><div className="cell"><small>Distance maximale (cases)</small><input type="number" min="1" max="300" value={fx.tpCells} onChange={e => u('tpCells', e.target.value)} /></div></div>}
+    {fx.tpOn && <p className="note">Le « Coût en énergie » du sort est payé à la distance maximale, au prorata en dessous (arrondi au supérieur) : {half} case(s) = {tpCost({ maxCells: cells }, Number(energyCost) || 0, half)} énergie.</p>}
+    <label className="check"><input type="checkbox" checked={!!fx.wtOn} onChange={e => u('wtOn', e.target.checked)} /> Vers un autre monde</label>
+    {fx.wtOn && <><small>Mondes où le sort permet d'aller</small><div className="row wrap">{Object.entries(WORLDS).map(([k, l]) => { const id = Number(k), on = fx.wtMaps.includes(id);
+      return <label key={k} className="check"><input type="checkbox" checked={on} onChange={() => u('wtMaps', on ? fx.wtMaps.filter(m => m !== id) : [...fx.wtMaps, id])} /> {l}</label>; })}</div></>}
+    {fx.wtOn && !fx.wtMaps.length && <p className="err">Cochez au moins un monde, sinon cette option n'est pas enregistrée.</p>}
+    {fx.wtOn && fx.tpOn && <div className="form"><div className="cell"><small>Énergie du changement de monde</small><input type="number" min="0" value={fx.wtEnergy} onChange={e => u('wtEnergy', e.target.value)} /></div></div>}
+    {fx.wtOn && <p className="note">Le joueur choisit le monde, puis une case à 20 cases au plus d'une porte. {fx.tpOn ? `Dans cette zone, seule l'énergie du changement de monde est payée. Il peut aller jusqu'à ${20 + cells} cases d'une porte : les cases au-delà de 20 s'ajoutent alors, au tarif de la téléportation sur la même carte.` : 'Il paie le « Coût en énergie » du sort.'}</p>}
     <p className="note">Aperçu : {fxSummary(fxBody(fx)) || '—'}</p>
   </div>;
 }

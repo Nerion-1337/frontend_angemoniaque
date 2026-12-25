@@ -62,8 +62,9 @@ export const CHAPTERS = [
     game: 'Objets divins en nombre limité par famille, portés, échangés ou gardés par des monstres ; ils servent notamment à activer les portes entre les mondes.' },
   { id: 'portes', I: DoorOpen, title: 'XIV. Les Portes et le Royaume des Morts', tone: 'red',
     text: ['Chaque peuple garde ses Portes. Un Démon qui active la sienne n’en profite pas lui-même : il ouvre le passage aux Hommes ; un Homme qui active une porte de son monde laisse entrer Anges ou Démons. Quand deux portes se répondent, les alliés de part et d’autre en tirent une force nouvelle ; quand elles tombent, les pactes de leur camp se taisent jusqu’à ce qu’on les relève.',
-      'Et quand on tombe soi-même, on s’éveille au Royaume des Morts, un peu plus pauvre et un peu moins sage : une part de l’expérience non dépensée et de l’or porté reste derrière. Au centre de ce monde gris, la Porte des Âmes ramène chacun chez lui.'],
-    game: 'Portes activées avec des objets divins (durée selon la quantité) ; franchissement seulement si la porte d’en face est ouverte, avec choix de la porte d’arrivée s’il y en a plusieurs. Portes détruites : bonus de pacte suspendus jusqu’à la reconstruction. Mort : Royaume des Morts, perte d’une part de l’XP libre et de l’or porté (pas de l’or du coffre) ; la Porte des Âmes ramène dans son monde.' },
+      'Et quand on tombe soi-même, on s’éveille au Royaume des Morts, un peu plus pauvre et un peu moins sage : une part de l’expérience non dépensée et de l’or porté reste derrière. Au centre de ce monde gris, la Porte des Âmes ramène chacun chez lui.',
+      'Chacun, ou presque. Les passeurs parlent d’Humains tombés une seconde fois, là où même les arbres semblent monter la garde, et qui n’en sont jamais tout à fait revenus.'],
+    game: 'Portes activées avec des objets divins (durée selon la quantité) ; franchissement seulement si la porte d’en face est ouverte, avec choix de la porte d’arrivée s’il y en a plusieurs. Portes détruites : bonus de pacte suspendus jusqu’à la reconstruction. Mort : Royaume des Morts, perte d’une part de l’XP libre et de l’or porté (pas de l’or du coffre) ; la Porte des Âmes ramène dans son monde. Certaines transformations demandent d’être mort en un lieu. Des sorts téléportent sur la carte ou près d’une porte d’un autre monde. Selon la carte, certaines races ne peuvent pas s’attaquer.' },
   { id: 'guildes', I: Shield, title: 'XV. Les confréries', tone: 'neutral',
     text: ['Les héros se regroupent en guildes, avec leurs rangs, leurs règles, leurs conseils secrets et leurs salles de discussion. Une guilde bien tenue vaut mieux qu’une armée désordonnée.'],
     game: 'Guildes avec rangs, permissions et forum interne.' },
@@ -77,7 +78,7 @@ export const CHAPTERS = [
 const ICON_BY_RACE = { human: User, angel: Feather, demon: Flame };
 export default function Story() {
   return <article className="story">
-    <header className="story-hero"><p className="story-kicker">Chronique d’Angemoniaque</p><h2>L’histoire des trois mondes</h2>
+    <header className="story-hero"><p className="story-kicker">Chronique d’Augurion</p><h2>L’histoire des trois mondes</h2>
       <p>Tout ce qu’il faut savoir pour jouer, raconté comme on raconte une légende au coin du feu.</p>
       <div className="story-races">{Object.entries(ICON_BY_RACE).map(([k, I]) => <span key={k} className={`story-race r-${k}`}><I size={20} /></span>)}</div></header>
     <nav className="story-toc" aria-label="Chapitres">{CHAPTERS.map(c => <a key={c.id} href={`#histoire`} onClick={e => { e.preventDefault(); document.getElementById(`ch-${c.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>{c.title}</a>)}</nav>

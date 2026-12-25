@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { Plus, Save, Trash2 } from 'lucide-react';
-import { Ad } from '../store/admin.js'; import { api } from '../lib/api.js'; import { confirmDel, Empty } from './ui.jsx';
+import { Ad } from '../store/admin.js'; import { api } from '../lib/api.js'; import { confirmDel, Empty, SubTabs } from './ui.jsx';
 import { RACE_LABEL } from './players.js';
 import { STAT_LABEL, tierBody, tierExample } from './faithPact.js';
 const FIELDS = [['name', 'Nom (vu par l\'Humain)', 'text'], ['xp_hour', 'XP / h (Ange·Démon)'], ['gold_hour', 'Or / h (Ange·Démon)'], ['percent', '% transféré'], ['duration_h', 'Durée du bonus (h)'], ['cooldown_h', 'Délai avant réactivation (h, après la fin du bonus)'], ['max_assign', 'Attributions max par Ange·Démon (vide = illimité)']];
@@ -36,7 +36,7 @@ export default function PactTab() {
       <input type="checkbox" checked={p.stats.includes(s)} onChange={() => toggle(s)} /> {STAT_LABEL[s] ?? s}</label>)}</div>
       <div className="actions"><span className="grow" /><button className="primary sm" onClick={saveStats}><Save size={13} /> Enregistrer</button></div></div>
     <div className="apanel"><h4>Compositions</h4>
-      <div className="tabs">{[['ethereal', 'Anges · Démons'], ['demigod', 'Demi-dieux']].map(([k, l]) => <button key={k} className={realm === k ? 'on' : ''} onClick={() => setRealm(k)}>{l}</button>)}</div>
+      <SubTabs items={[['ethereal', 'Anges · Démons'], ['demigod', 'Demi-dieux']]} value={realm} onChange={setRealm} />
       <div className="tablewrap"><table><thead><tr>{FIELDS.map(([k, l]) => <th key={k}>{l}</th>)}<th>Exemple</th><th /></tr></thead><tbody>
         {tiers.filter(t => (t.realm ?? 'ethereal') === realm).map(t => <tr key={t.id}>{FIELDS.map(([k, , ty]) => <td key={k}>{input(t, k, ty, (kk, v) => ut(t.id, kk, v))}</td>)}<td><small>{tierExample(t)}</small></td>
           <td className="row"><button className="sm primary" title="Enregistrer" onClick={() => saveTier(t)}><Save size={13} /></button><button className="sm danger" title="Supprimer" onClick={() => delTier(t)}><Trash2 size={13} /></button></td></tr>)}

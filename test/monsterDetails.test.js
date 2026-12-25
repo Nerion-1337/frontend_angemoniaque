@@ -59,7 +59,7 @@ test('guardes : useEffect en corps de bloc + thead/tbody dans MonsterDetails (pa
   expect(heads).toBe(tables); expect(bodies).toBe(tables);
 });
 test('guardes : MiniMap = terrain du jeu + zoom (molette/boutons) + pan + clic sur case', () => {
-  const s = fs.readFileSync('src/admin/MiniMap.jsx', 'utf8');
+  const s = fs.readFileSync('src/components/MiniMap.jsx', 'utf8');
   expect(s.includes("import { terrain } from '../lib/terrain'")).toBe(true);
   expect(s.includes("addEventListener('wheel'")).toBe(true);        // zoom molette (écouteur non-passif)
   expect(s.includes('minimapctl')).toBe(true);                       // boutons + / − / vue complète

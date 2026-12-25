@@ -2,7 +2,7 @@
 title: Écran des personnages (transformation, supprimer, déconnexion) ; admin races (onglets, couleur, création, accès par transformation) ; forum invisible
 slug: char-select-races-ui
 status: done
-updated: 2026-12-03
+updated: 2026-12-05
 files:
   - src/components/CharCard.jsx
   - src/components/Login.jsx
@@ -26,6 +26,7 @@ tests:
 Gérer ses personnages depuis l'écran de choix ; régler en admin l'accès aux races ; cacher une catégorie de forum.
 
 ## Business rules
+- (migration 71) Admin Races & rangs : apparence 3D de la race et de chaque palier existant (`HeroLookPick`).
 - Changer de race s'appelle « Transformation » (pas forcément une évolution).
 - Carte personnage : Jouer ; « Transformation » (seulement si au moins une race est proposée : le serveur ne propose que les options visant la race actuelle) : options avec ce qui manque, « Devenir X » (confirmation) ; corbeille : suppression après avoir retapé le pseudo.
 - « Se déconnecter » sur l'écran ; « Créer le personnage » centré, espacé du champ pseudo.

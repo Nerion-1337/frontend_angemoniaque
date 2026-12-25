@@ -59,3 +59,22 @@ export function RespawnPanel({ monster, cats, onSaved, kind = 'monster', onDraft
     {!onDraft && <div className="actions"><span className="grow" /><button className="primary" onClick={save}><Save size={14} /> Enregistrer la réapparition</button></div>}
   </div>;
 }
+
+/** Berserker automatique (migration 87) : le monstre passe en IA berserker quand TOUTES ces conditions sont remplies
+ *  (au moins N exemplaires chez les joueurs ; même comptage que les conditions de réapparition). */
+export function BerserkWhen({ value, cats, onChange }) {
+  const [nl, setNl] = useState({ kind: 'item', ref: '', min: 1 }), lists = { item: cats?.items ?? [], spell: cats?.spells ?? [], resource: cats?.resources ?? [] };
+  const nameOf = l => lists[l.kind].find(o => String(o.id) === String(l.ref))?.name ?? `n°${l.ref}`;
+  return <div className="cell span-all respawn">
+    <h5>Berserker automatique</h5>
+    <p className="note">Le monstre combat en berserker dès que toutes ces conditions sont remplies (exemplaires chez les joueurs : sac, coffre, équipés ; sorts appris ; ressources), revérifié à chaque action. Ex. : à partir de 3 « Arcane ».</p>
+    <div className="row add">
+      <select value={nl.kind} onChange={e => setNl({ ...nl, kind: e.target.value, ref: '' })}>{Object.entries(LIMIT_KIND).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+      <Pick options={lists[nl.kind]} value={nl.ref} onPick={v => setNl({ ...nl, ref: v })} labelOf={o => o.name} placeholder={`— ${LIMIT_KIND[nl.kind]} —`} />
+      <label className="inlabel"><small>à partir de</small><input type="number" min="1" className="nb" value={nl.min} onChange={e => setNl({ ...nl, min: e.target.value })} /></label>
+      <button className="sm" disabled={!nl.ref} onClick={() => { onChange([...(value ?? []).filter(l => !(l.kind === nl.kind && String(l.ref) === String(nl.ref))), { ...nl }]); setNl({ ...nl, ref: '' }); }}><Plus size={14} /> Ajouter</button>
+    </div>
+    {value?.length ? <div className="chips">{value.map(l => <span key={`${l.kind}:${l.ref}`} className="chip on">{LIMIT_KIND[l.kind]} « {nameOf(l)} » : à partir de {l.min}
+      <button className="x-in" onClick={() => onChange(value.filter(x => x !== l))}>×</button></span>)}</div> : <Empty>Jamais automatiquement.</Empty>}
+  </div>;
+}

@@ -1,6 +1,6 @@
 // Sorts proposés sur une case choisie (fiche de case de la carte) : selon la case (vide ou occupée), la distance et la portée.
 // Mêmes règles que le moteur serveur v2 (game/spellEffects.ts : cible unique, portée 4 par défaut, portée 0 = soi-même). Pur.
-import { fxV2 } from './spellFx.js';
+import { fxV2, tpOnly } from './spellFx.js';
 /**
  * `dist` : distance (Chebyshev) du personnage à la case ; `entity` : ce qui l'occupe (null = vide) ; `self` : sa propre case
  * (sorts sur soi-même, de zone, et à cible unique touchant les alliés ou tous ; 2026-12-04).
@@ -12,6 +12,7 @@ export function cellSpells(spells, { dist, entity, self = false }) {
     const e = fxV2(s.effects ?? {}); if (!Object.keys(e).length) continue;
     const range = e.range ?? 4, target = e.target ?? 'single', acts = e.damage || e.heal || e.instantDamage || e.instantHeal || (e.stats ?? []).length;
     const shield = !!e.shield;
+    if (tpOnly(e)) { if (self) out.push({ spell: s, ...(s.cooldown_left_s > 0 ? { why: 'en recharge' } : {}) }); continue; }   // téléportation : depuis sa case, la destination se choisit sur la carte
     if (target === 'single' && range === 0) { if (self) out.push({ spell: s, ...(s.cooldown_left_s > 0 ? { why: 'en recharge' } : {}) }); continue; }   // soi-même : sur sa propre case
     let max;
     if (e.summon && !acts && !shield) { if (e.summon.kind === 'item' || entity || self) continue; max = Math.max(1, range); }   // invocation : case vide

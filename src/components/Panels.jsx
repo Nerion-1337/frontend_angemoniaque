@@ -1,11 +1,12 @@
+import { nextLevelLabel, canLevel, levelUpBody } from '../lib/entityLevels.js';
 import { RACE_COLOR } from '../lib/raceColors';
 import { useEffect, useMemo, useRef, useState } from 'react'; import { useSelector, useDispatch } from 'react-redux'; import { Dumbbell, X, Hammer, Sparkles, Castle, Swords, Pickaxe, Dices, ZoomIn, ZoomOut, Maximize, Handshake, Inbox, Flame, Crown, PawPrint, Ghost, Crosshair, DoorOpen } from 'lucide-react'; import CreatureIcon from './CreatureIcon'; import SummonGear from './SummonGear.jsx'; import { RankingTable, PlayerCard, RACE_NAME } from './Ranking';
-import { Tabs, useTab } from './Tabs'; import { fmtWait } from '../lib/time';
-import { fxSummary } from '../lib/spellFx.js';
+import SummonUpgrades from './SummonUpgrades'; import { Tabs, useTab } from './Tabs'; import { fmtWait } from '../lib/time';
+import { fxSummary, isTp, tpOnly } from '../lib/spellFx.js';
 import Modal from './Modal'; import StructureModal from './StructureModal'; import { peaceBlock, harmfulFx } from '../lib/peace'; import usePeaceZones from '../lib/usePeaceZones'; import { Rarity } from './Rarity'; import Confirm from './Confirm'; import { api } from '../lib/api'; import { A } from '../store'; import { useData, useDo } from '../lib/hooks'; import { useRefreshMe } from './GameCanvas'; import { terrain } from '../lib/terrain'; import { COLORS, worldMapColor } from '../lib/energy'; import MapLegend from './MapLegend'; import { RESOURCES } from '../lib/resources'; import { RESOURCES2 } from '../lib/resources2'; import { RESOURCES3 } from '../lib/resources3';
 /** Fenêtre de jeu centrée (comme l'Hôtel de ville ou l'inventaire) : Échap ou clic hors de la fenêtre pour fermer. */
-export const Panel = ({ title, wide, children }) => { const d = useDispatch(), close = () => d(A.setPanel(null));
-  return <Modal onClose={close} className={'panel' + (wide ? ' wide' : '')} label={title}><header className="phead"><h3>{title}</h3><button className="x" aria-label="Fermer" onClick={close}><X size={14} /></button></header><div className="pbody">{children}</div></Modal>; };
+export const Panel = ({ title, wide, cls, children }) => { const d = useDispatch(), close = () => d(A.setPanel(null));
+  return <Modal onClose={close} className={'panel' + (wide ? ' wide' : '') + (cls ? ` ${cls}` : '')} label={title}><header className="phead"><h3>{title}</h3><button className="x" aria-label="Fermer" onClick={close}><X size={14} /></button></header><div className="pbody">{children}</div></Modal>; };
 const KV = ({ items }) => <div className="kv">{items.map(([k, v]) => <span key={k}>{k} <b>{v}</b></span>)}</div>;
 
 export const STAT_FR = { strength: 'Force', agility: 'Agilité', armor: 'Armure', magic_armor: 'Armure magique', see: 'Vision', range: 'Portée à distance', recovery: 'Régénération', hp_max: 'PV max', energy_max: 'Énergie max', divine_energy_max: 'Énergie divine max' };
@@ -79,6 +80,8 @@ export function FaithPanel() {
   </Panel>;
 }
 
+/** Vol combiné à un autre déplacement : la créature décolle / se pose (migration 78). */
+const canToggleAir = l => !!l?.includes('air') && l.some(x => x !== 'air');
 const LOCO_FR = { land: 'terrestre', air: 'volante', water: 'aquatique' };
 /** Délai restant lisible (secondes → « 1 h 05 » / « 12 min »). */
 export { fmtWait };   // lib/time.js
@@ -90,16 +93,17 @@ export function MountsPanel() {
   const hp = me.pos, near = s => s.x != null && Math.max(Math.abs(s.x - hp.x), Math.abs(s.y - hp.y)) <= 1;   // monter dessus : case voisine
   const hero = me.actor.kind === 'hero', ctlOf = id => me.actor.kind === 'summon' && me.actor.id === id, riding = me.summons.some(s => s.ridden);
   const control = id => act(() => api('/summons/control', { characterId: me.id, summonId: ctlOf(id) ? null : id }));
-  const [gear, setGear] = useState(null);
+  const [gear, setGear] = useState(null), [upg, setUpg] = useState(null);
   return <Panel title="Invocations" wide>
     {gear && <SummonGear id={gear} me={me} close={() => setGear(null)} after={refresh} />}
+    {upg && <SummonUpgrades s={upg} me={me} close={() => setUpg(null)} after={refresh} />}
     <div className="crhead"><p className="note">Une créature s'invoque par un sort, à côté de vous. Vous pouvez la contrôler (elle se déplace et lance ses capacités avec sa propre énergie). Si son type est montable, vous pouvez monter dessus (depuis une case voisine, ou dès le lancer du sort) : vos déplacements et ses capacités consomment alors son énergie. Volante : 1 énergie par case, au niveau +6.</p>
       <span className="pill">Invoquées : {me.summons.length} / {me.maxSummons}{me.summons.some(s => s.reserve) && ` (dont ${me.summons.filter(s => s.reserve).length} en réserve)`}</span></div>
     {!me.summons.length && <p className="empty">Aucune créature invoquée. Les sorts d'invocation se lancent depuis « Actions › Sorts ».</p>}
     {me.summons.map(s => { const ctl = ctlOf(s.id), loco = (s.locomotion ?? []).map(l => LOCO_FR[l] ?? l).join(' · ') || 'terrestre', fly = (s.locomotion ?? []).includes('air');
       return <div key={s.id} className={`item mount${s.ridden ? ' riding' : ' called'}`}>
-      <div className="head"><span className="row"><CreatureIcon c={s} size={34} /><b>{s.name}</b></span><span className="pill">{s.reserve ? 'En réserve' : s.ridden ? 'Montée' : ctl ? 'Invoquée · contrôlée' : 'Invoquée'}</span></div>
-      <small>{loco} · {s.mountable ? 'peut être montée' : 'ne se monte pas'}{s.x != null && ` · (${s.x}, ${s.y})`}</small>
+      <div className="head"><span className="row"><CreatureIcon c={s} size={34} /><b>{s.name}</b>{s.level > 1 && <span className="pill">niv. {s.level}</span>}</span><span className="pill">{s.reserve ? 'En réserve' : s.ridden ? 'Montée' : ctl ? 'Invoquée · contrôlée' : 'Invoquée'}</span></div>
+      <small>{loco}{canToggleAir(s.locomotion) && (s.airborne !== false ? ' · en vol' : ' · au sol')} · {s.mountable ? 'peut être montée' : 'ne se monte pas'}{s.x != null && ` · (${s.x}, ${s.y})`}</small>
       <KV items={[['Vie', `${s.hp_current}/${s.hp_max}`], ['Énergie', `${s.energy_current}/${s.energy_max}`], ['Régén.', `+${s.recovery}/h`], ...(s.mountable ? [['Taille', `${s.size ?? 1} (+${fly ? 6 : s.size ?? 1} vue / portée montée)`]] : []), ['Force', s.strength], ['Agilité', s.agility], ['Dégâts', s.damage], ['Armure', `${s.armor}/${s.magic_armor ?? 0}`]]} />
       <div className="row">
         {s.reserve ? <><button className="primary" onClick={() => act(() => api(`/summons/${s.id}/return`, { characterId: me.id }))}>Faire revenir</button>
@@ -108,6 +112,10 @@ export function MountsPanel() {
           : <>{s.mountable && hero && !riding && <button className="primary" disabled={!near(s)} title={near(s) ? '' : 'Approchez-vous (case voisine)'} onClick={() => act(() => api('/summons/ride', { characterId: me.id, summonId: s.id }))}>Monter dessus</button>}
             <button className={s.mountable ? '' : 'primary'} onClick={() => control(s.id)}>{ctl ? `Revenir sur ${me.pseudo}` : 'Contrôler'}</button>
             <button onClick={() => act(() => api(`/summons/${s.id}/recall`, { characterId: me.id }))} title="Elle quitte la carte et garde sa vie, son énergie et ses sorts ; elle se régénère en attendant. Relancer son sort la ramène telle quelle.">Rappeler</button></>}
+        {canToggleAir(s.locomotion) && !s.reserve && <button onClick={() => act(() => api(`/summons/${s.id}/air`, { characterId: me.id, air: s.airborne === false }))}
+          title={`En vol : 1 énergie par case, insensible aux cases, ni corps à corps donné ni reçu. Au sol : coûts et dégâts des cases.${s.air_toggle_cost ? ` Coût : ${s.air_toggle_cost} énergie.` : ''}`}>{s.airborne === false ? 'Décoller' : 'Se poser'}</button>}
+        {s.next_level && <button disabled={!canLevel(s.next_level, me.xp)} title="Ses caractéristiques passent à celles du niveau suivant de son type, payé avec votre XP" onClick={() => act(() => api('/levels/up', levelUpBody(me.id, 'summon', s.id)))}>{nextLevelLabel(s.next_level)}</button>}
+        {s.xp_enabled && <button onClick={() => setUpg(s)} title="Dépenser l'expérience de la créature pour l'améliorer">Amélioration ({s.xp ?? 0} XP)</button>}
         {s.equipable && !s.reserve && <button onClick={() => setGear(s.id)} disabled={!s.ridden && !near(s)} title={s.ridden || near(s) ? 'Équiper depuis votre sac' : 'Approchez-vous (case voisine) pour l\'équiper'}>Équipement</button>}
       </div>{s.reserve && <small className="note">En réserve : elle reviendra (bouton ou en relançant son sort) avec sa vie et son énergie, plus sa régénération par heure écoulée. Sans équipement, elle est oubliée une fois revenue au maximum.</small>}{s.mountable && !s.reserve && !s.ridden && hero && !riding && !near(s) && <small className="note">Pour monter dessus, rejoignez une case voisine de la créature.</small>}</div>; })}
   </Panel>;
@@ -153,14 +161,14 @@ export function ActionsPanel() {
     {tab === 'spells' && <>
     <h4><Sparkles size={14} /> Sorts & invocations <span className="pill">{sp?.active ?? 0}/{sp?.maxSummons ?? 1} invoc.</span></h4>
     {sp && !sp.spells.length && <p className="empty">Aucun sort appris. Les sorts de base s'apprennent à la boutique de la capitale.</p>}
-    {sp?.spells.map(s => { const wait = s.cooldown_left_s > 0, calm = harmfulFx(s) ? peaceBlock(zones, P, sel) : null, off = wait || !!calm || (!!s.effects?.summon && (!!blk || own || (sp.active >= sp.maxSummons && !kept(s)))) || (s.effects?.target !== 'area' && Number(s.effects?.range ?? 4) > 0 && !s.effects?.summon && !occ(sel.x, sel.y));   // cible unique à distance : un occupant
-      const cast = ride => run(() => api('/spells/cast', { characterId: me.id, spellId: s.id, x: sel.x, y: sel.y, ...(ride ? { ride: true } : {}) }), after), cost = <>⚡{s.energy_cost}{s.divine_energy_cost > 0 && ` ✦${s.divine_energy_cost}`}</>;
+    {sp?.spells.map(s => { const wait = s.cooldown_left_s > 0, calm = harmfulFx(s) ? peaceBlock(zones, P, sel) : null, off = wait || !!calm || (!!s.effects?.summon && (!!blk || own || (sp.active >= sp.maxSummons && !kept(s)))) || (s.effects?.target !== 'area' && Number(s.effects?.range ?? 4) > 0 && !s.effects?.summon && !tpOnly(s.effects) && !occ(sel.x, sel.y));   // cible unique à distance : un occupant
+      const cast = ride => (isTp(s.effects) ? d(A.setTeleport({ spellId: s.id, x: tpOnly(s.effects) ? undefined : sel.x, y: tpOnly(s.effects) ? undefined : sel.y, ride })) : run(() => api('/spells/cast', { characterId: me.id, spellId: s.id, x: sel.x, y: sel.y, ...(ride ? { ride: true } : {}) }), after)), cost = <>⚡{s.effects?.teleport ? ' selon la distance' : s.energy_cost}{s.divine_energy_cost > 0 && ` ✦${s.divine_energy_cost}`}</>;
       const canRide = s.summon_mountable && me.actor.kind === 'hero' && !me.mount;   // invocation montable : monter dessus dès le lancer
-      return <div key={s.id} className="item row2"><div><b>{s.name}</b><Rarity r={s.rarity} />{s.source && s.source !== 'appris' && <small> · {s.source}</small>}<br /><small>{fxSummary(s.effects) || s.description}</small>
+      return <div key={s.id} className="item row2"><div><b>{s.name}</b>{s.level > 1 && <span className="pill">niv. {s.level}</span>}<Rarity r={s.rarity} />{s.source && s.source !== 'appris' && <small> · {s.source}</small>}<br /><small>{fxSummary(s.effects) || s.description}</small>
         {Number(s.cooldown_h) > 0 && <><br /><small className={wait ? 'err' : 'note'}>{wait ? `Recharge : encore ${fmtWait(s.cooldown_left_s)}` : `Délai de relance : ${fmtWait(Number(s.cooldown_h) * 3600)}`}</small></>}
         {wait && !(Number(s.cooldown_h) > 0) && <><br /><small className="err">Invocation morte : encore {fmtWait(s.cooldown_left_s)}</small></>}
         {calm && <><br /><small className="peacenote">🕊 {calm}</small></>}</div>
-        <span className="row"><button disabled={off} title={calm ?? undefined} onClick={() => cast(false)}>Lancer {cost}</button>{canRide && <button className="primary" disabled={off} onClick={() => cast(true)}>Lancer et monter {cost}</button>}</span></div>; })}
+        <span className="row">{s.learned && s.next_level && <button disabled={!canLevel(s.next_level, me.xp)} title="Passer ce sort au niveau suivant, payé avec votre XP" onClick={() => run(() => api('/levels/up', levelUpBody(me.id, 'spell', s.id)), after)}>{nextLevelLabel(s.next_level)}</button>}<button disabled={off} title={calm ?? undefined} onClick={() => cast(false)}>Lancer {cost}</button>{canRide && <button className="primary" disabled={off} onClick={() => cast(true)}>Lancer et monter {cost}</button>}</span></div>; })}
     </>}
     {tab === 'interact' && <>
     <h4><DoorOpen size={14} /> Structures adjacentes</h4>{!bldgs.length && <p className="empty">Aucune structure sur une case voisine.</p>}
@@ -185,7 +193,7 @@ export function ActionsPanel() {
 /** Ressources présentes sur la carte : { id: nombre de cases } (carte des ressources, amélioration de l'Hôtel de ville). */
 export const mapResources = (mapId, w, h) => { const n = {}; for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { const id = terrain(i, j, mapId).resourceId; if (id) n[id] = (n[id] ?? 0) + 1; } return n; };
 /** Couleur des autres joueurs sur la carte du monde : celle de leur race (comme les pseudos de la messagerie). */
-const RACE_DOT = RACE_COLOR, RACE_FR = { human: 'Humains', demon: 'Démons', angel: 'Anges', nephilim: 'Néphilims' };
+const RACE_DOT = RACE_COLOR, RACE_FR = { human: 'Humains', demon: 'Démons', angel: 'Anges', nephilim: 'Néphilims', spectre: 'Spectres' };
 const RES_INFO = Object.fromEntries([...RESOURCES, ...RESOURCES2, ...RESOURCES3].map(r => [r.id, r]));
 export function WorldPanel() {
   const { me } = useSelector(s => s.game), d = useDispatch(), P = me.actor.pos, zones = usePeaceZones(P.map_id), [lm] = useData(`/map/${P.map_id}/landmarks`), cv = useRef(), base = useRef(), hl = useRef(), [view, setView] = useState({ z: 1, x: 0, y: 0 }), drag = useRef(null), S = 720;
@@ -231,4 +239,4 @@ export function WorldPanel() {
 }
 
 /** Classement en jeu (bouton de la barre d'accès) : s'ouvre sur la page du joueur. */
-export function RankingPanel() { const { me } = useSelector(s => s.game); return <Panel title="Classement" wide><RankingTable me={me.pseudo} /></Panel>; }
+export function RankingPanel() { const { me } = useSelector(s => s.game); return <Panel title="Classement" wide cls="rankpanel"><RankingTable me={me.pseudo} /></Panel>; }

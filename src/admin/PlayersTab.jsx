@@ -1,5 +1,5 @@
 // Section admin « Joueurs » : onglet Personnages (liste paginée par race : pseudo, rang, position, XP, or) et onglet Comptes
-// (tous les comptes, même sans personnage ; un compte cliqué → ses personnages seulement),
+// (tous les comptes, même sans personnage, état email / blocage ; un compte cliqué → AccountCard (valider l'email, liens, bloquer) et ses personnages),
 // et fiche éditable : caractéristiques, XP, rang ; objets (équipés / sac / coffre-fort), ressources, parchemins et or (sur soi / coffre, PlayerWealth), sorts,
 // bâtiments, objets divins et invocations (caractéristiques, sorts individuels, équipement du type) possédés.
 import { useEffect, useState } from 'react'; import { WORLDS } from '../lib/worlds.js';
@@ -8,13 +8,16 @@ import { Ad } from '../store/admin.js';
 import { api } from '../lib/api.js';
 import { Plus, Trash2, Save, ArrowLeft } from 'lucide-react'; import Pager from '../components/Pager.jsx';
 import Pick from './Pick.jsx'; import PlayerWealth from './PlayerWealth.jsx';
-import { Search, Empty, confirmDel } from './ui.jsx';
+import { Search, Empty, confirmDel, SubTabs } from './ui.jsx';
+import AccountCard from './AccountCard.jsx'; import { mailState } from './accounts.js';
 import { RACE_LABEL, PLACE_LABEL, STAT_GROUPS, statDiff, posLabel, SUMMON_FIELDS, summonDiff } from './players.js';
 
 const PER = 20;
 const ROLE_LABEL = { player: 'Joueur', mod: 'Modérateur', admin: 'Administrateur' };
 export default function PlayersTab() {
   const [mode, setMode] = useState('chars'), [account, setAccount] = useState(null);
+  // Compte ouvert par son email (relu après une action, ou autre compte vu sur la même IP)
+  const openAccount = email => api(`/admin/accounts?q=${encodeURIComponent(email)}`).then(r => { const x = r.rows.find(y => y.email === email); if (x) setAccount(x); }).catch(() => {});
   return <section>
     <div className="tabs big"><button className={mode === 'chars' ? 'on' : ''} onClick={() => { setMode('chars'); setAccount(null); }}>Personnages</button>
       <button className={mode === 'accounts' ? 'on' : ''} onClick={() => setMode('accounts')}>Comptes</button></div>
@@ -22,21 +25,23 @@ export default function PlayersTab() {
     {mode === 'accounts' && (account
       ? <><div className="headrow"><button className="sm" onClick={() => setAccount(null)}><ArrowLeft size={14} /> Comptes</button>
           <b>{account.email}</b><small>{ROLE_LABEL[account.role] ?? account.role} · {account.chars} personnage(s)</small></div>
+        <AccountCard a={account} changed={() => openAccount(account.email)} openAccount={openAccount} />
         <Characters account={account} /></>
       : <Accounts open={setAccount} />)}
   </section>;
 }
 /** Tous les comptes, même sans personnage : email, rôle, connexion, personnages. */
 function Accounts({ open }) {
-  const d = useDispatch(), [q, setQ] = useState(''), [page, setPage] = useState(1), [res, setRes] = useState(null);
-  useEffect(() => { const p = new URLSearchParams({ page: String(page), per: String(PER) }); if (q.trim()) p.set('q', q.trim());
-    api(`/admin/accounts?${p}`).then(setRes).catch(e => d(Ad.msg(e.message))); }, [page, q]);
+  const d = useDispatch(), [q, setQ] = useState(''), [page, setPage] = useState(1), [res, setRes] = useState(null), [shared, setShared] = useState(false);
+  useEffect(() => { const p = new URLSearchParams({ page: String(page), per: String(PER) }); if (q.trim()) p.set('q', q.trim()); if (shared) p.set('shared', '1');
+    api(`/admin/accounts?${p}`).then(setRes).catch(e => d(Ad.msg(e.message))); }, [page, q, shared]);
   return <>
-    <div className="filterrow"><Search value={q} onChange={v => { setQ(v); setPage(1); }} placeholder="E-mail ou pseudo…" /><small>{res ? `${res.total} compte(s)` : 'Chargement…'}</small></div>
-    <div className="tablewrap"><table><thead><tr><th>E-mail</th><th>Rôle</th><th>Connexion</th><th>Personnages</th><th /></tr></thead><tbody>
-      {res?.rows.map(a => <tr key={a.id} className="clickable" onClick={() => open(a)}>
+    <div className="filterrow"><Search value={q} onChange={v => { setQ(v); setPage(1); }} placeholder="E-mail ou pseudo…" /><label className="chk"><input type="checkbox" checked={shared} onChange={e => { setShared(e.target.checked); setPage(1); }} /> IP partagée avec un autre compte</label><small>{res ? `${res.total} compte(s)` : 'Chargement…'}</small></div>
+    <div className="tablewrap"><table><thead><tr><th>E-mail</th><th>Rôle</th><th>Connexion</th><th>État</th><th>Personnages</th><th /></tr></thead><tbody>
+      {res?.rows.map(a => <tr key={a.id} className={`clickable${a.shared_ip ? ' sharedip' : ''}`} onClick={() => open(a)}>
         <td><b>{a.email}</b></td><td>{ROLE_LABEL[a.role] ?? a.role}</td>
         <td>{[a.has_password && 'mot de passe', a.google && 'Google'].filter(Boolean).join(' + ') || '—'}</td>
+        <td>{(m => <span className={`accpill ${m.key}`} title={m.detail}>{m.key === 'ok' ? 'vérifié' : m.key === 'pending' ? 'activation en attente' : 'non vérifié'}</span>)(mailState(a))}{a.shared_ip && <span className="accpill blocked" title="Au moins une IP de connexion est aussi utilisée par un autre compte">IP partagée</span>}{a.blocked_at && <span className="accpill blocked" title={`depuis le ${new Date(a.blocked_at).toLocaleString('fr-FR')}`}>bloqué</span>}</td>
         <td>{a.chars ? `${a.chars} · ${a.races.map(r => RACE_LABEL[r] ?? r).join(', ')}` : <small>aucun</small>}</td>
         <td><button className="sm">Personnages</button></td></tr>)}</tbody></table></div>
     {res && !res.rows.length && <Empty>Aucun compte.</Empty>}
@@ -117,7 +122,7 @@ function PlayerSheet({ id, close, onSaved }) {
     <div className="headrow"><h3>{ch.pseudo}</h3><small>{RACE_LABEL[ch.race] ?? ch.race} · {ch.rank_name ?? 'sans rang'} · {posLabel(ch)} · {ch.email}</small><span className="grow" />
       <button className={`sm${ch.blocked ? '' : ' danger'}`} onClick={block}>{ch.blocked ? 'Débloquer' : 'Bloquer'}</button>
       <button className="sm ghost" onClick={close}>Fermer</button></div>
-    <div className="tabs">{TABS.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}{Array.isArray(p[k]) && ` (${p[k].length})`}</button>)}</div>
+    <SubTabs items={TABS.map(([k, l]) => [k, Array.isArray(p[k]) ? `${l} (${p[k].length})` : l])} value={tab} onChange={setTab} />
 
     {tab === 'stats' && <>
       <div className="form">

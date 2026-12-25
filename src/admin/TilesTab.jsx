@@ -7,7 +7,7 @@ import { Ad } from '../store/admin.js';
 import { api } from '../lib/api.js';
 import { COLORS } from '../lib/energy.js';
 import Pick from './Pick.jsx';
-import { Empty } from './ui.jsx';
+import { Empty, SubTabs, Editor } from './ui.jsx';
 import { WORLD_LABEL, tileBody, hpPerHour, spellSummary } from './tiles.js';
 
 const hex = c => `#${(c ?? 0x888888).toString(16).padStart(6, '0')}`;
@@ -30,11 +30,10 @@ export default function TilesTab() {
   return <section>
     <p className="note">Chaque monde a ses propres types de case. Le coût d'énergie s'applique à chaque pas (à pied ou sur une invocation montée terrestre ;
       une invocation montée volante paie toujours 1, l'eau profonde reste infranchissable à pied). Un sort passif agit à chaque tick horaire sur les personnages présents sur la case.</p>
-    <div className="tabs">{worlds.map(([id, file]) =>
-      <button key={id} className={world === id ? 'on' : ''} onClick={() => { setWorld(id); setEdit(null); }}>{WORLD_LABEL[id] ?? file}</button>)}</div>
+    <SubTabs items={worlds.map(([id, file]) => [id, WORLD_LABEL[id] ?? file])} value={world} onChange={id => { setWorld(id); setEdit(null); }} />
     {rows && !rows.length && <Empty>Aucun type de case en base : appliquer la migration 15_types_de_case.sql.</Empty>}
 
-    {edit && f && <div className="editor apanel">
+    {edit && f && <Editor onSave={save} onCancel={() => setEdit(null)}>
       <div className="headrow"><span className="swatch lg" style={{ background: hex(COLORS[edit]) }} /><h3>{f.name || edit}</h3><small>{WORLD_LABEL[world]} · type <code>{edit}</code></small></div>
       <div className="form">
         <div className="cell"><small>Nom affiché</small><input value={f.name} maxLength={80} onChange={e => setF({ ...f, name: e.target.value })} /></div>
@@ -52,8 +51,7 @@ export default function TilesTab() {
       </div>
       {f.spellId !== '' && <p className="note">Par heure passée sur la case : <b className={f.spellMode}>{hpPerHour(f.spellMode, sp?.damage) > 0 ? '+' : ''}{hpPerHour(f.spellMode, sp?.damage)} PV</b>
         {' '}(dégâts / effet du sort{sp && !sp.damage ? ' = 0 : sans effet, renseigner « Dégâts / effet » dans l’onglet Sorts' : ''}). Les PV restent entre 1 et le maximum.</p>}
-      <div className="actions"><button className="ghost" onClick={() => setEdit(null)}>Annuler</button><button className="primary" onClick={save}>Enregistrer</button></div>
-    </div>}
+    </Editor>}
 
     {view.length > 0 && <div className="tablewrap"><table><thead><tr>
       <th /><th>Nom</th><th>Type</th><th>Énergie / case</th><th>Description</th><th>Sort en continu</th><th />

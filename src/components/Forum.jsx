@@ -117,7 +117,7 @@ export default function Forum({ hash }) {
   useEffect(() => { api('/forum').then(d => setMe(d.me)).catch(() => {}); }, [hash]);
   useEffect(() => { document.querySelector('.fo-scroll')?.scrollTo(0, 0); }, [hash]);
   return <><Backdrop /><main className="stage fo-stage"><div className="glass fo">
-    <header className="fo-top"><h1 className="wordmark fo-mark">Angemoniaque</h1><nav className="fo-nav"><div className="fo-tabbar" role="tablist" aria-label="Rubriques">
+    <header className="fo-top"><h1 className="wordmark fo-mark">Augurion</h1><nav className="fo-nav"><div className="fo-tabbar" role="tablist" aria-label="Rubriques">
       <button className={r.view === 'story' ? 'on' : ''} onClick={() => go('#histoire')}aria-label="L’histoire" title="L’histoire"><BookOpen size={18} /><span>L’histoire</span></button>
       <button className={!['legal', 'mod', 'story', 'ranking'].includes(r.view) ? 'on' : ''} onClick={() => go('#forum')}aria-label="Annonces & forum" title="Annonces & forum"><MessagesSquare size={18} /><span>Annonces & forum</span></button>
       <button className={r.view === 'ranking' ? 'on' : ''} onClick={() => go('#classement')}aria-label="Classement" title="Classement"><Trophy size={18} /><span>Classement</span></button>

@@ -1,3 +1,4 @@
+import { nextLevelLabel, canLevel, levelUpBody } from '../lib/entityLevels.js';
 // Fenêtre d'une structure (migrations 48-49, 53) : points de structure, régénération, réparation au prorata contre des ressources ; état d'activation, éléments d'activation (chacun sa durée ; un élément consommé peut
 // être payé plusieurs fois), conditions supplémentaires ; porte : portes en face, franchissement et choix de la porte d'arrivée.
 import { leftLabel } from '../lib/dots.js'; import { Shield } from 'lucide-react'; import { useEffect, useState } from 'react'; import Modal from './Modal'; import { api } from '../lib/api'; import { doorLines, activeLine } from '../lib/doors'; import StructureIcon from './StructureIcon.jsx'; import { fxSummary } from '../lib/spellFx.js'; import { RARITY_LABEL } from '../lib/rarities.js';
@@ -11,6 +12,7 @@ export default function StructureModal({ id, me, close, done, toast }) {
     toast(`${st.name} activée${r.results?.length ? ` : ${r.results.map(y => `${y.spell} → ${y.effect}`).join(' ; ')}` : ''}`); load(); } catch (e) { toast(e.message); } };
   const setScope = async scope => { try { await api(`/buildings/${id}/scope`, { characterId: me.id, scope }, 'PUT'); toast(`Portée : ${SCOPE[scope]}`); load(); } catch (e) { toast(e.message); } };
   const portal = async () => { try { const r = await api(`/buildings/${id}/cross`, { characterId: me.id }); toast(`Vous arrivez près de ${r.to}`); done(); } catch (e) { toast(e.message); } };
+  const levelUp = async () => { try { const r = await api('/levels/up', levelUpBody(me.id, 'building', id)); toast(`${st.name} : niveau ${r.level}`); load(); } catch (e) { toast(e.message); } };
   const collect = async resource => { try { const r = await api(`/buildings/${id}/collect`, { characterId: me.id, ...(resource ? { resource } : {}) }); toast(`Récupéré : ${r.taken.join(', ')}`); load(); } catch (e) { toast(e.message); } };
   const repair = async option => { try { const r = await api(`/buildings/${id}/repair`, { characterId: me.id, option }); toast(r.partial ? `${st.name} : +${r.points} points de structure` : `${st.name} réparée`); load(); } catch (e) { toast(e.message); } };
   return <Modal onClose={close} className="inv small" label={st?.name ?? 'Structure'}>
@@ -33,6 +35,7 @@ export default function StructureModal({ id, me, close, done, toast }) {
           <button className="primary" onClick={() => collect()}>Tout récupérer</button></div> : <p className="note">Stock vide.</p>}</>}
       {st.spells?.length > 0 && <><h4>Effets</h4>{st.spells.map(s => <div key={`${s.id}${s.mode}`} className="item"><b>{s.name}</b> <small>· {s.mode === 'passive' ? 'en continu dans la zone' : 'à chaque activation'} · touche {s.affects_label}</small>
         {fxSummary(s.effects) && <><br /><small>{fxSummary(s.effects)}</small></>}</div>)}</>}
+      {st.next_level && <div className="row"><small>Niveau {st.level ?? 1}</small><button className="primary" disabled={!canLevel(st.next_level, me.xp)} title="Ses réglages passent à ceux du niveau suivant de son type, payé avec votre XP" onClick={levelUp}>{nextLevelLabel(st.next_level)}</button></div>}
       {st.is_owner && st.scope_choices?.length > 0 && <><h4>Qui en profite (effets et interaction)</h4><div className="row wrap">{st.scope_choices.map(k =>
         <button key={k} className={st.scope === k ? 'primary' : ''} onClick={() => st.scope !== k && setScope(k)}>{SCOPE[k]}</button>)}</div></>}
       {!st.can_interact && <p className="note err">Réservée par son propriétaire ({st.scope_label}).</p>}

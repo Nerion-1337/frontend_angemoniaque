@@ -1,7 +1,7 @@
 import * as THREE from 'three'; import { zoneEdges } from '../lib/zoneOutline.js'; import { RACE_COLOR } from '../lib/raceColors';
 import { Sky } from 'three/examples/jsm/objects/Sky.js'; import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'; import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'; import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'; import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
-import { noiseAt, terrain, setWorld, FEATURES } from '../lib/terrain'; import { groundColor, hash } from '../lib/relief'; import { levelAt, LEVEL_H, WATER_Y, FLY_Y, standY } from '../lib/levels'; import { makeEntity } from './entities'; import { RESOURCES2 } from '../lib/resources2'; import { RESOURCES3 } from '../lib/resources3'; import { waterTint } from '../lib/world2'; import { nextDraw } from '../lib/perf';
+import { noiseAt, terrain, setWorld, FEATURES } from '../lib/terrain'; import { groundColor, hash } from '../lib/relief'; import { levelAt, LEVEL_H, WATER_Y, FLY_Y, standY } from '../lib/levels'; import { makeEntity } from './entities'; import { RESOURCES2 } from '../lib/resources2'; import { RESOURCES3 } from '../lib/resources3'; import { waterTint } from '../lib/world2'; import { nextDraw } from '../lib/perf'; import { freeTree, withHD } from './hd.js'; import { gfx } from '../lib/graphics.js'; import { loadNature, groundShader, SOL } from './nature.js';
 /** Bruit doux et tuilable (nuages) : somme d'octaves d'un bruit de valeurs lissé. */
 const cloudTex = () => { const n = 128, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), im = g.createImageData(n, n), rnd = (x, y, p) => { const h = Math.sin(((x % p) + p) % p * 127.1 + (((y % p) + p) % p) * 311.7) * 43758.5453; return h - Math.floor(h); };
   const vn = (x, y, p) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), a = rnd(xi, yi, p), b = rnd(xi + 1, yi, p), cc = rnd(xi, yi + 1, p), d = rnd(xi + 1, yi + 1, p); return a + (b - a) * u + (cc - a) * v + (a - b - cc + d) * u * v; };
@@ -53,10 +53,12 @@ export function createScene(el, { onClick = () => {}, onHover = () => {}, orbit 
   let R = 0, geo, terr, last = null; const tex = noiseTex(), tmat = new THREE.MeshStandardMaterial({ vertexColors: true, map: tex, roughness: 0.95, metalness: 0 });
   // Ombres de nuages qui défilent sur le sol (texture de bruit projetée en coordonnées monde, assombrit la couleur diffuse).
   const cloudU = { cloudMap: { value: cloudTex() }, cloudT: { value: 0 }, cloudK: { value: 0.26 } };
+  let nat = null;   // décor HD (three/nature.js) une fois téléchargé ; null = décor léger
   tmat.onBeforeCompile = sh => { Object.assign(sh.uniforms, cloudU);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; uniform sampler2D cloudMap; uniform float cloudT, cloudK;')
-      .replace('#include <map_fragment>', '#include <map_fragment>\nfloat cl = texture2D(cloudMap, vWp.xz * 0.022 + vec2(cloudT * 0.006, cloudT * 0.0035)).r; diffuseColor.rgb *= 1.0 - cloudK * smoothstep(0.45, 0.8, cl);'); };
+      .replace('#include <map_fragment>', '#include <map_fragment>\nfloat cl = texture2D(cloudMap, vWp.xz * 0.022 + vec2(cloudT * 0.006, cloudT * 0.0035)).r; diffuseColor.rgb *= 1.0 - cloudK * smoothstep(0.45, 0.8, cl);');
+    if (nat) groundShader(sh, nat); };
   const wgeo = new THREE.PlaneGeometry(1, 1, 56, 56).rotateX(-Math.PI / 2), water = new THREE.Mesh(wgeo, new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.6, clearcoat: 1, envMapIntensity: 1.3 })); water.receiveShadow = true; wgeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(wgeo.attributes.position.count * 3).fill(1), 3)); scene.add(water);
   const IM = (g, m, n) => { const o = new THREE.InstancedMesh(g, m, n); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.count = 0; scene.add(o); return o; };      // frustumCulled=false : la sphère englobante initiale devient fausse dès qu'on se déplace
   const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, ...o });
@@ -71,20 +73,20 @@ export function createScene(el, { onClick = () => {}, onHover = () => {}, orbit 
   for (const k in ORE_FX) ores[k] = IM(oreGeo, std(ORE_FX[k][0], { emissive: ORE_FX[k][1], emissiveIntensity: 1.7, roughness: 0.25 }), 1500);
   const FLORA_FX = { pissenlit_tempete: [0xf2e04a, 0], tresle_six_feuilles: [0x5fd06a, 1], lavande_crepusculaire: [0x8a63d8, 2], chardon_sang: [0xc02a3a, 2], rose_sables: [0xe8c9a0, 1], nenuphar_spectres: [0x7fe0c0, 1], gingembre_marees: [0xe0a050, 2] };
   for (const r of [...RESOURCES2, ...RESOURCES3]) if (r.look?.k === 'plant') FLORA_FX[r.id] = [r.look.c, r.look.shape];
-  const FGEO = [new THREE.SphereGeometry(0.07, 8, 6).translate(0, 0.22, 0), new THREE.CylinderGeometry(0.16, 0.16, 0.02, 8).translate(0, 0.02, 0), new THREE.ConeGeometry(0.05, 0.3, 5).translate(0, 0.15, 0)], flora = {};
+  const FLORA_HD = {}, FGEO = [new THREE.SphereGeometry(0.07, 8, 6).translate(0, 0.22, 0), new THREE.CylinderGeometry(0.16, 0.16, 0.02, 8).translate(0, 0.02, 0), new THREE.ConeGeometry(0.05, 0.3, 5).translate(0, 0.15, 0)], flora = {};
   // plantes : émission faible et clarté plafonnée à 0,45 (sinon, vues d'en haut au soleil, ex. pissenlits jaunes, elles virent au blanc sans relief)
   const soft = c => { const x = new THREE.Color(c), l = x.getHSL({}, THREE.SRGBColorSpace).l; return l > 0.45 ? x.setHSL(x.getHSL({}, THREE.SRGBColorSpace).h, x.getHSL({}, THREE.SRGBColorSpace).s, 0.45, THREE.SRGBColorSpace) : x; };   // clarté perçue (sRGB) plafonnée
   for (const k in FLORA_FX) { const c = soft(FLORA_FX[k][0]); flora[k] = IM(FGEO[FLORA_FX[k][1]], std(c, { emissive: c, emissiveIntensity: 0.08 }), 6000); }
   [trunk, pine1, pine2, oak, spires, boulders, grass].forEach(m => m.material.color.set(0xffffff));      // teintes appliquées par instance
   const ALL = [trunk, pine1, pine2, oak, grass, boulders, spires, ...Object.values(ores), ...Object.values(flora)];
   // Yggdrasil : l'arbre unique de 8 cases (4x2), dessiné une seule fois
-  const ygg = new THREE.Group(); {
-    const bark = std(0x5a4128), leaf = std(0x4fae3a, { emissive: 0x1d5a18, emissiveIntensity: 0.5 }), part = (g, m, x, y, z) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; ygg.add(o); };
+  const ygg = new THREE.Group(), lightYgg = () => { const arbre = new THREE.Group();
+    const bark = std(0x5a4128), leaf = std(0x4fae3a, { emissive: 0x1d5a18, emissiveIntensity: 0.5 }), part = (g, m, x, y, z) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; arbre.add(o); };
     part(new THREE.CylinderGeometry(0.9, 1.5, 7, 14), bark, 0, 3.5, 0);
     for (const [x, y, z, r] of [[0, 8.4, 0, 3.6], [-2.2, 7.4, 0.6, 2.6], [2.4, 7.6, -0.4, 2.8], [0.4, 10.3, 0.2, 2.4]]) part(new THREE.IcosahedronGeometry(r, 1), leaf, x, y, z);
-    ygg.visible = false; scene.add(ygg);
-  }
-  let curFly = false; const cur = { x: 0, y: 0 }, focus = new THREE.Vector3(), tmpC = new THREE.Color(), dum = new THREE.Object3D(); let see = 5;
+    return arbre; };
+  ygg.visible = false; scene.add(ygg);
+  let gone = false, curFly = false; const cur = { x: 0, y: 0 }, focus = new THREE.Vector3(), tmpC = new THREE.Color(), dum = new THREE.Object3D(); let see = 5;
   function allocate(s) { see = s; R = Math.min(s + 3, 22); if (!terr) { geo = new THREE.BufferGeometry(); terr = new THREE.Mesh(geo, tmat); terr.receiveShadow = true; terr.castShadow = true; scene.add(terr); } water.scale.set(R * 2 + 8, 1, R * 2 + 8); }
   const TOP = (x, y) => levelAt(x, y, world) * LEVEL_H, SY = (x, y) => standY(x, y, world);   // dessus de colonne ; position au sol (surface de l'eau)
   const ss = (a, b, x) => THREE.MathUtils.smoothstep(x, a, b);
@@ -92,10 +94,11 @@ export function createScene(el, { onClick = () => {}, onHover = () => {}, orbit 
   /** Terrain en cubes : dessus de chaque colonne + faces latérales découpées par niveau (un cube visible par niveau) là où le voisin est plus bas. */
   const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]], topC = new THREE.Color(), sideC = new THREE.Color(), bevC = new THREE.Color();
   function buildTerrain() {
-    const P = [], Nn = [], Cc = [], U = [];
-    const quad = (a, b, c, d, n, col) => { for (const v of [a, b, c, a, c, d]) { P.push(v[0], v[1], v[2]); Nn.push(n[0], n[1], n[2]); Cc.push(col.r, col.g, col.b); U.push((v[0] + v[1]) * 0.35, (v[2] + v[1] * 0.6) * 0.35); } };
+    const P = [], Nn = [], Cc = [], U = [], So = []; let sol = 0;
+    const quad = (a, b, c, d, n, col) => { for (const v of [a, b, c, a, c, d]) { P.push(v[0], v[1], v[2]); So.push(sol); Nn.push(n[0], n[1], n[2]); Cc.push(col.r, col.g, col.b); U.push((v[0] + v[1]) * 0.35, (v[2] + v[1] * 0.6) * 0.35); } };
     for (let dx = -R; dx <= R; dx++) for (let dy = -R; dy <= R; dy++) {
       const x = cur.x + dx, z = cur.y + dy, l = levelAt(x, z, world), h = l * LEVEL_H, fade = ss(see + 0.4, see + 2.4, Math.max(Math.abs(dx), Math.abs(dy)));
+      const kind = terrain(x, z).kind; sol = SOL[kind] ?? 0;
       groundColor(x, z, l * 0.6, topC); topC.multiplyScalar(0.965 + hash(x * 7, z * 13) * 0.07).lerp(fog.color, fade);   // léger damier naturel
       // Dessus biseauté : plateau central + quatre biseaux légèrement plus sombres (remplace un quadrillage marqué)
       const b = 0.06, e = 0.5, i = e - b, hb = h - 0.035; bevC.copy(topC).multiplyScalar(0.8);
@@ -104,6 +107,7 @@ export function createScene(el, { onClick = () => {}, onHover = () => {}, orbit 
       quad([x + e, hb, z - e], [x - e, hb, z - e], [x - i, h, z - i], [x + i, h, z - i], [0, 0.85, -0.53], bevC);
       quad([x + e, hb, z + e], [x + e, hb, z - e], [x + i, h, z - i], [x + i, h, z + i], [0.53, 0.85, 0], bevC);
       quad([x - e, hb, z - e], [x - e, hb, z + e], [x - i, h, z + i], [x - i, h, z - i], [-0.53, 0.85, 0], bevC);
+      if (sol < 3) sol = SOL.side;   // parois : terre, ou la roche / neige de la case
       for (const [sx, sz] of SIDES) {
         const nl = levelAt(x + sx, z + sz, world); if (nl >= l) continue;
         const fx = x + sx * 0.5, fz = z + sz * 0.5, tx = sz * 0.5, tz = -sx * 0.5;
@@ -115,41 +119,53 @@ export function createScene(el, { onClick = () => {}, onHover = () => {}, orbit 
     }
     geo.dispose(); geo = new THREE.BufferGeometry(); terr.geometry = geo;
     geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3));
-    geo.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); geo.setAttribute('sol', new THREE.Float32BufferAttribute(So, 1));
     geo.computeBoundingSphere(); geo.computeBoundingBox(); water.position.set(cur.x, WATER_Y, cur.y); tintWater();
   }
   const WOOD = { lorien: [0xe0b93d, 0x7a5a30], shinju: [0xf2a0c0, 0x4a2f28], adam: [0xa84a2a, 0x3a2418], weirwood: [0xb3262e, 0xf0ece4] }, GREEN = [0x2f6d2a, 0x4a3322], ROCK = { mountain: 0x77736d, snow: 0xeef4fb, ether: 0x3a3448, volcano: 0x241512 };
   for (const r of [...RESOURCES2, ...RESOURCES3]) if (r.look?.k === 'tree') WOOD[r.id] = [r.look.leaf, r.look.bark, !!r.look.bare];
+  // Décor HD : une instance par pièce de nature.glb, créée à la première utilisation (cristaux : une par minerai, chacun sa lueur).
+  const parts = {}, part = (name, mat = /feuilles|herbe|petale|tige/.test(name) ? nat.leaf : nat.mat, key = name, n = 4000) => { if (!parts[key]) { ALL.push(parts[key] = IM(nat.parts[name], mat, n)); if (/herbe|petale|tige/.test(name)) parts[key].castShadow = false; } return parts[key]; };
+  let occNow = new Set();
   function buildVegetation(occ) {
+    occNow = occ;
     const cnt = new Map(), put = (m, x, y, z, sx, ry, sy = sx, c) => { const i = cnt.get(m) ?? 0; if (i >= m.instanceMatrix.count) return; cnt.set(m, i + 1); dum.position.set(x, y, z); dum.rotation.set(0, ry, 0); dum.scale.set(sx, sy, sx); dum.updateMatrix(); m.setMatrixAt(i, dum.matrix); if (c !== undefined) m.setColorAt(i, tmpC.set(c)); };
+    const rocks = x => (nat ? part(`rocher${hash(x, 3) < 0.5 ? 0 : 1}`) : boulders);
+    const tree = (k, x, y, z, s, leaf, bark) => { const n = k === 'nu' ? k : k + (hash(z, x) < 0.5 ? 0 : 1), ry = hash(x, z) * 6, sy = s * (0.9 + hash(x * 3, z) * 0.25); put(part(`${n}_tronc`), x, y, z, s, ry, sy, bark); put(part(`${n}_feuilles`), x, y, z, s, ry, sy, leaf); };
+    const plant = (n, x, y, z, s, ry, id) => { put(part(`${n}_tige`), x, y, z, s, ry, s, 0xffffff); put(part(`${n}_petale`), x, y, z, s, ry, s, FLORA_HD[id] ??= soft(FLORA_FX[id][0]).multiplyScalar(1.15)); };
+    const crystal = (id, x, y, z, fade, rock) => { const [c, e] = ORE_FX[id], s = (0.9 + hash(x, z) * 0.6) * fade, ry = hash(z, x) * 6; parts[id] ?? part('cristal', Object.assign(nat.mat.clone(), { color: new THREE.Color(c), emissive: new THREE.Color(e), emissiveIntensity: 0.55, emissiveMap: nat.mat.map, roughness: 0.18 }), id, 1500);
+      put(parts[id], x, y, z, s, ry); put(part('cristal_socle'), x, y, z, s, ry, s, rock); };
     for (let dx = -see - 1; dx <= see + 1; dx++) for (let dy = -see - 1; dy <= see + 1; dy++) {
       const cx = cur.x + dx, cy = cur.y + dy; if (occ.has(cx + ',' + cy)) continue;       // une case occupée : ce qui l'occupe prime
       const fade = 1 - ss(see - 0.5, see + 1.2, Math.max(Math.abs(dx), Math.abs(dy))); if (fade <= 0.05) continue;
       const t = terrain(cx, cy), k = t.kind, id = t.resourceId, fl = flora[id], jit = (i, j) => (hash(cx * 3 + i, cy * 5 + j) - 0.5) * 0.86, top = TOP(cx, cy);   // tout pousse sur le dessus de la colonne
       if (k === 'deep') continue;
-      if (k === 'shallow') { if (fl && hash(cx, cy * 3) < 0.7) { const x = cx + jit(1, 1), z = cy + jit(2, 2); put(fl, x, WATER_Y + 0.03, z, fade, hash(x, z) * 6); } continue; }
-      if (fl) for (let i = 0; i < 2; i++) { const x = cx + jit(i, 6), z = cy + jit(i, 7); put(fl, x, top, z, (0.8 + hash(x, z) * 0.6) * fade, hash(z, x) * 6); }   // plante récoltable visible sur la case
+      if (k === 'shallow') { if (fl && hash(cx, cy * 3) < 0.7) { const x = cx + jit(1, 1), z = cy + jit(2, 2); if (nat) plant('nenuphar', x, WATER_Y + 0.03, z, fade, hash(x, z) * 6, id); else put(fl, x, WATER_Y + 0.03, z, fade, hash(x, z) * 6); } continue; }
+      if (fl) for (let i = 0; i < 2; i++) { const x = cx + jit(i, 6), z = cy + jit(i, 7); const s = (0.8 + hash(x, z) * 0.6) * fade; if (nat) plant(`fleur${FLORA_FX[id][1]}`, x, top, z, s, hash(z, x) * 6, id); else put(fl, x, top, z, s, hash(z, x) * 6); }   // plante récoltable visible sur la case
       if (k === 'forest') { if (id === 'yggdrasil') continue;       // l'arbre unique est dessiné à part
         const [leaf, bark, bare] = WOOD[id] ?? GREEN;
         for (let i = 0; i < 3; i++) { const x = cx + jit(i, 1), z = cy + jit(i, 2), h = top, sc = (0.45 + hash(cx + i, cy * 7) * 0.5) * fade;   // arbres : de +1 à +3 niveaux
+          if (nat) { tree(bare ? 'nu' : hash(cx + i * 9, cy) < 0.7 ? 'pin' : 'feuillu', x, h, z, sc * (bare ? 1.3 : 1.15), leaf, bark); continue; }
           put(trunk, x, h, z, sc, hash(x, z) * 6, sc, bark); if (bare) put(pine2, x, h - 0.25 * sc, z, sc * 0.5, 0, sc * 0.8, leaf); else if (hash(cx + i * 9, cy) < 0.7) { put(pine1, x, h, z, sc, 0, sc, leaf); put(pine2, x, h, z, sc, 0, sc, leaf); } else put(oak, x, h, z, sc * 1.1, hash(z, x) * 6, sc * 1.1, leaf); }
         continue; }
-      if (k === 'plain') { if (t.grass !== false) for (let i = 0; i < 3; i++) { const x = cx + jit(i, 3), z = cy + jit(i, 4); put(grass, x, top, z, (0.7 + hash(x, z) * 0.8) * fade, hash(z, x) * 6, (0.8 + hash(x, z * 2)) * fade, t.grass ?? 0x5f9a35); }
-        if (t.lone !== false && hash(cx, cy) < 0.07) { const [ll, lb] = t.lone ?? GREEN; const x = cx + jit(0, 1), z = cy + jit(0, 2), h = top, sc = (0.7 + hash(cx, cy * 7) * 0.8) * fade; put(trunk, x, h, z, sc, hash(x, z) * 6, sc, lb); put(pine1, x, h, z, sc, 0, sc, ll); put(pine2, x, h, z, sc, 0, sc, ll); }
+      if (k === 'plain') { if (t.grass !== false) for (let i = 0; i < (nat ? 5 : 3); i++) { const x = cx + jit(i, 3), z = cy + jit(i, 4); put(nat ? part(`herbe${i % 2}`) : grass, x, top, z, (0.7 + hash(x, z) * 0.8) * fade, hash(z, x) * 6, (0.8 + hash(x, z * 2)) * fade, t.grass ?? 0x5f9a35); }
+        if (t.lone !== false && hash(cx, cy) < 0.07) { const [ll, lb] = t.lone ?? GREEN; const x = cx + jit(0, 1), z = cy + jit(0, 2), h = top, sc = (0.7 + hash(cx, cy * 7) * 0.8) * fade; if (nat) tree(hash(cy, cx) < 0.5 ? 'pin' : 'feuillu', x, h, z, sc, ll, lb); else { put(trunk, x, h, z, sc, hash(x, z) * 6, sc, lb); put(pine1, x, h, z, sc, 0, sc, ll); put(pine2, x, h, z, sc, 0, sc, ll); } }
         continue; }
-      if (k === 'arid') { if (hash(cx + 4, cy) < 0.08) { const x = cx + jit(0, 7), z = cy + jit(1, 8); put(boulders, x, top + 0.08, z, (0.4 + hash(x, z) * 0.5) * fade, hash(z, x) * 6, undefined, t.rock ?? 0xa08a62); }
-        const ao = ores[id]; if (ao && hash(cx, cy * 2) < 0.6) { const x = cx + jit(1, 9) * 0.6, z = cy + jit(2, 9) * 0.6, h = top; for (let i = 0; i < 3; i++) put(ao, x + (i - 1) * 0.1, h, z + (i % 2 ? 0.08 : -0.08), (0.8 + hash(i, cx) * 0.8) * fade, i); }
+      if (k === 'arid') { if (hash(cx + 4, cy) < 0.08) { const x = cx + jit(0, 7), z = cy + jit(1, 8); put(rocks(x), x, top + 0.08, z, (0.4 + hash(x, z) * 0.5) * fade, hash(z, x) * 6, undefined, t.rock ?? 0xa08a62); }
+        const ao = ores[id]; if (ao && hash(cx, cy * 2) < 0.6) { const x = cx + jit(1, 9) * 0.6, z = cy + jit(2, 9) * 0.6, h = top; if (nat) crystal(id, x, h, z, fade, t.rock ?? 0xa08a62); else for (let i = 0; i < 3; i++) put(ao, x + (i - 1) * 0.1, h, z + (i % 2 ? 0.08 : -0.08), (0.8 + hash(i, cx) * 0.8) * fade, i); }
         continue; }
       // massifs, glaces, pics d'éther, volcan : aiguilles + rochers teintés, et cristaux du minerai de la case
       const rock = t.rock ?? ROCK[k], hk = 0.8;   // le relief vient des cubes : aiguilles discrètes
-      if (!t.flat && hash(cx + 5, cy) < 0.35) for (let i = 0; i < 1; i++) { const x = cx + jit(i, 5) * 0.8, z = cy + jit(i, 6) * 0.8, sc = (0.35 + hash(cx + i, cy + 3) * 0.3) * fade; put(spires, x, top - 0.1, z, sc, hash(x, z) * 6, sc * (1.1 + hash(z, x) * 1.3) * hk, rock); }
-      if (hash(cx, cy + 9) < 0.5) { const x = cx + jit(0, 7), z = cy + jit(0, 8); put(boulders, x, top + 0.05, z, (0.3 + hash(x, z) * 0.4) * fade, hash(z, x) * 6, undefined, rock); }
-      const ore = ores[id]; if (ore && hash(cx, cy * 2) < (k === 'volcano' ? 0.95 : 0.6)) { const x = cx + jit(1, 9) * 0.6, z = cy + jit(2, 9) * 0.6, h = top; for (let i = 0; i < 3; i++) put(ore, x + (i - 1) * 0.1, h, z + (i % 2 ? 0.08 : -0.08), (0.8 + hash(i, cx) * 0.8) * fade, i); }
+      if (!t.flat && hash(cx + 5, cy) < 0.35) for (let i = 0; i < 1; i++) { const x = cx + jit(i, 5) * 0.8, z = cy + jit(i, 6) * 0.8, sc = (0.35 + hash(cx + i, cy + 3) * 0.3) * fade; put(nat ? part('aiguille') : spires, x, top - 0.1, z, sc, hash(x, z) * 6, sc * (1.1 + hash(z, x) * 1.3) * hk, rock); }
+      if (hash(cx, cy + 9) < 0.5) { const x = cx + jit(0, 7), z = cy + jit(0, 8); put(rocks(x), x, top + 0.05, z, (0.3 + hash(x, z) * 0.4) * fade, hash(z, x) * 6, undefined, rock); }
+      const ore = ores[id]; if (ore && hash(cx, cy * 2) < (k === 'volcano' ? 0.95 : 0.6)) { const x = cx + jit(1, 9) * 0.6, z = cy + jit(2, 9) * 0.6, h = top; if (nat) crystal(id, x, h, z, fade, rock); else for (let i = 0; i < 3; i++) put(ore, x + (i - 1) * 0.1, h, z + (i % 2 ? 0.08 : -0.08), (0.8 + hash(i, cx) * 0.8) * fade, i); }
     }
     for (const m of ALL) { m.count = cnt.get(m) ?? 0; m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
     const g = FEATURES.ygg, gx = g.x + (g.w - 1) / 2, gz = g.y + (g.h - 1) / 2;
-    ygg.visible = world === 1 && Math.max(Math.abs(gx - cur.x), Math.abs(gz - cur.y)) <= see + 5; if (ygg.visible) ygg.position.set(gx, SY(Math.round(gx), Math.round(gz)), gz);
+    ygg.visible = world === 1 && Math.max(Math.abs(gx - cur.x), Math.abs(gz - cur.y)) <= see + 5; if (ygg.visible && !ygg.children.length) ygg.add(withHD('yggdrasil', lightYgg)); if (ygg.visible) ygg.position.set(gx, SY(Math.round(gx), Math.round(gz)), gz);
   }
+  if (gfx() === 'hd') loadNature().then(n => { if (gone) return; nat = n; tmat.map = null; tmat.needsUpdate = true; Object.assign(water.material, { normalMap: n.eau, normalScale: new THREE.Vector2(0.35, 0.35), opacity: 0.72 }); water.material.needsUpdate = true;
+    if (last) { buildTerrain(); buildVegetation(occNow); } }).catch(() => { /* réseau : le décor léger reste */ });
   // ---- quadrillage léger au sol (suit le relief, s'estompe aux limites de la vision)
   const grid = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); grid.frustumCulled = false; grid.renderOrder = 2; scene.add(grid);
   function buildGrid() {   // contour du dessus de chaque case visible, à sa hauteur
@@ -190,7 +206,7 @@ export function createScene(el, { onClick = () => {}, onHover = () => {}, orbit 
   function syncEntities(me, list0) {
     const keep = new Set(), tops = new Map();   // case d'une structure occupable → hauteur de son sommet (l'occupant s'y tient)
     const list = [...list0].sort((a, b) => (b.kind === 'building') - (a.kind === 'building'));   // structures d'abord
-    for (const e of list) { if (Math.max(Math.abs(e.x - me.pos.x), Math.abs(e.y - me.pos.y)) > see) continue; const key = `${e.kind}:${e.char_id ?? e.monster_id ?? e.summon_id ?? e.building_id ?? e.x + ',' + e.y}:${e.mount_name ?? ''}:${e.rank ?? ''}`; keep.add(key);
+    for (const e of list) { if (Math.max(Math.abs(e.x - me.pos.x), Math.abs(e.y - me.pos.y)) > see) continue; const key = `${e.kind}:${e.char_id ?? e.monster_id ?? e.summon_id ?? e.building_id ?? e.x + ',' + e.y}:${e.mount_name ?? ''}:${e.rank ?? ''}:${e.look ?? ''}`; keep.add(key);
       const top = e.kind !== 'building' && !e.flying ? tops.get(`${e.x},${e.y}`) ?? 0 : 0, y = e.flying ? FLY_Y : SY(e.x, e.y) + top; let o = ents.get(key); if (!o) { o = { g: makeEntity(e, e.char_id === me.id), t: new THREE.Vector3(e.x, y, e.y) }; o.g.position.copy(o.t); root.add(o.g); ents.set(key, o); }
       o.t.set(e.x, y, e.y); o.g.userData.cell = { x: e.x, y: e.y };
       // bouclier (sort) : halo translucide bleuté autour de l'entité, plus pâle quand il s'use
@@ -218,9 +234,12 @@ export function createScene(el, { onClick = () => {}, onHover = () => {}, orbit 
       line.renderOrder = 3; line.frustumCulled = false; zones.add(line);
     }
   }
-  const freeTree = g => g.traverse(o => { o.geometry?.dispose(); for (const m of [].concat(o.material ?? [])) { m.map?.dispose(); m.dispose(); } });
   // ---- caméra, interactions, boucle
   let yaw = 0.35, zoom = 1, dragging = false, raf = 0, lastDraw = 0, t0 = performance.now(); const ray = new THREE.Raycaster(), v2 = new THREE.Vector2(), resetYaw = () => { yaw = 0; }; let lastYaw = NaN; addEventListener('ange:yaw-reset', resetYaw);
+  // Tutoriel (components/Tutorial.jsx) : une case (x, y) et une hauteur h → position à l'écran dans e.detail.at (absente derrière la caméra).
+  const project = e => { const { x, y, h = 1.5 } = e.detail, v = new THREE.Vector3(x, SY(x, y) + h, y).project(cam), b = r.domElement.getBoundingClientRect();
+    if (v.z < 1) e.detail.at = { x: b.left + (v.x + 1) / 2 * b.width, y: b.top + (1 - v.y) / 2 * b.height }; };
+  addEventListener('ange:project', project);
   const pick = e => { const b = r.domElement.getBoundingClientRect(); v2.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(v2, cam);
     const hit = ray.intersectObjects(terr ? [...root.children, terr] : root.children, true)[0]; /* terrain pas encore construit : entités seules */ if (!hit) return null; let o = hit.object; while (o && !o.userData.cell) o = o.parent; const n = hit.face?.normal, inside = n && n.y < 0.5 ? hit.point.clone().addScaledVector(n, -0.01) : hit.point, c = o?.userData.cell ?? { x: Math.round(inside.x), y: Math.round(inside.z) };   // face latérale : case de la colonne
     return Math.max(Math.abs(c.x - cur.x), Math.abs(c.y - cur.y)) <= see ? c : null; };
@@ -239,7 +258,7 @@ export function createScene(el, { onClick = () => {}, onHover = () => {}, orbit 
     cam.position.set(focus.x + Math.sin(yaw) * Math.cos(pit) * dist, focus.y + Math.sin(pit) * dist, focus.z + Math.cos(yaw) * Math.cos(pit) * dist); cam.lookAt(focus);
     sun.position.copy(focus).addScaledVector(sun.userData.dir ?? new THREE.Vector3(0.5, 1, 0.3), 30); sun.target.position.copy(focus); const sc = see + 4; Object.assign(sun.shadow.camera, { left: -sc, right: sc, top: sc, bottom: -sc, near: 1, far: 80 }); sun.shadow.camera.updateProjectionMatrix();
     const wp = wgeo.attributes.position, S = R * 2 + 8; for (let i = 0; i < wp.count; i++) { const x = wp.getX(i) * S + cur.x, z = wp.getZ(i) * S + cur.y; wp.setY(i, Math.sin(x * 1.3 + tt * 1.1) * 0.018 + Math.cos(z * 1.7 + tt * 0.9) * 0.014); } wp.needsUpdate = true; wgeo.computeVertexNormals();
-    cloudU.cloudT.value = tt; animMotes(tt); for (const c of [hov, selc]) if (c.visible) c.children[0].material.opacity = c.userData.op * (0.75 + Math.sin(tt * 3.2) * 0.25);
+    cloudU.cloudT.value = tt; if (nat) { nat.wind.value = tt; nat.eau.repeat.set(S / 4, S / 4); nat.eau.offset.set((cur.x - S / 2) / 4 + tt * 0.012, -(cur.y + S / 2) / 4 + tt * 0.008); } animMotes(tt); for (const c of [hov, selc]) if (c.visible) c.children[0].material.opacity = c.userData.op * (0.75 + Math.sin(tt * 3.2) * 0.25);
     comp.render();
   }
   applyTime(); const clock = setInterval(applyTime, 60000); raf = requestAnimationFrame(frame);
@@ -248,6 +267,6 @@ export function createScene(el, { onClick = () => {}, onHover = () => {}, orbit 
       if (moved) { cur.x = me.pos.x; cur.y = me.pos.y; if (!last) focus.set(cur.x, SY(cur.x, cur.y), cur.y); last = { s }; buildTerrain(); buildGrid(); placeCardinals(); }
       syncEntities(me, entities); drawZones(entities); buildVegetation(new Set(entities.map(e => e.x + ',' + e.y))); },
     setSelected: c => put2(selc, c),
-    dispose() { cancelAnimationFrame(raf); clearInterval(clock); removeEventListener('resize', resize); removeEventListener('pointerup', stopDrag); removeEventListener('ange:yaw-reset', resetYaw); comp.dispose(); r.dispose(); env?.dispose(); d.remove(); },
+    dispose() { gone = true; cancelAnimationFrame(raf); clearInterval(clock); removeEventListener('resize', resize); removeEventListener('pointerup', stopDrag); removeEventListener('ange:yaw-reset', resetYaw); removeEventListener('ange:project', project); comp.dispose(); r.dispose(); env?.dispose(); d.remove(); },
   };
 }
