@@ -1160,3 +1160,9 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .pvpgrid th,.pvpgrid td{padding:5px 10px;text-align:center;font-weight:500;border:1px solid var(--line)}
 .pvpgrid th[scope=row]{text-align:left}
 .scrollx{overflow-x:auto}
+
+/* Qualité graphique : choix Rapide / HD, avancement des téléchargements HD */
+.gfx{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:6px 0 12px}
+.gfx-opt{display:flex;align-items:flex-start;gap:10px;text-align:left;padding:12px 14px;border-radius:14px}.gfx-opt svg{flex:none;color:var(--mute);margin-top:2px}.gfx-opt span{display:flex;flex-direction:column;gap:2px}
+.gfx-opt.on{border-color:var(--halo);background:rgba(240,210,138,.12)}.gfx-opt.on svg{color:var(--halo)}
+.hdload{position:fixed;left:50%;top:72px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:var(--glass2);border:1px solid var(--line);color:var(--mute);font-size:.85em;pointer-events:none}.hdload progress{width:90px;height:6px;accent-color:var(--halo)}

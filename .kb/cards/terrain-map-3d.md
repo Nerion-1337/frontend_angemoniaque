@@ -2,7 +2,7 @@
 title: 3D map view: procedural terrain/relief mirrors, Three.js scene, tile interactions
 slug: terrain-map-3d
 status: done
-updated: 2026-12-24
+updated: 2026-12-25
 files:
   - src/lib/terrain.js
   - src/lib/humanMap.js

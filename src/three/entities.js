@@ -1,4 +1,4 @@
-import * as THREE from 'three'; import { buildCreature } from './creatures.js'; import { designFor } from '../lib/creatureCatalog.js'; import { hash } from '../lib/relief'; import { STRUCT } from '../lib/structureCatalog.js'; import { buildStructure } from './structures.js'; import { lookFor } from '../lib/heroLooks.js'; import { spectreHero } from './spectre.js'; import { addGear } from './gear.js';
+import * as THREE from 'three'; import { buildCreature } from './creatures.js'; import { designFor } from '../lib/creatureCatalog.js'; import { hash } from '../lib/relief'; import { STRUCT, structureFor } from '../lib/structureCatalog.js'; import { buildStructure } from './structures.js'; import { lookFor } from '../lib/heroLooks.js'; import { spectreHero } from './spectre.js'; import { addGear } from './gear.js'; import { withHD } from './hd.js';
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0, ...o });
 const stone = () => M(0x8a867f, { roughness: 0.95 }), mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
 function label(text, color = '#fff') { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.font = '600 30px "Alegreya Sans", system-ui, sans-serif'; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = 'rgba(8,8,16,.85)'; g.strokeText(text, 128, 40); g.fillStyle = color; g.fillText(text, 128, 40);
@@ -132,8 +132,13 @@ function capital(race) {
   }
   g.userData.race = race ?? 'human'; g.userData.tick = tick; return g;
 }
+/** Rendus classiques (sans design choisi) → design du catalogue qui les représente en HD. */
+const HD_CLASSIC = { capital_human: 'capitale_human_1', capital_demon: 'capitale_demon_1', capital_angel: 'capitale_angel_1', door: 'porte_human_1', tower: 'tour_human_1', wall: 'mur_human_1', factory: 'usine_human_minerai_1', totem: 'obelisque_human_2' };
 function building(e) {
-  const D = STRUCT[e.building_model]; if (D && !D.legacy) return buildStructure(D);   // design du catalogue (three/structures.js)
+  const D = STRUCT[e.building_model]; if (D && !D.legacy) return withHD(D.key, () => buildStructure(D));   // design du catalogue (three/structures.js)
+  return withHD(HD_CLASSIC[structureFor({ model: e.building_model, kind: e.building_kind, race: e.building_race }).key], () => classic(e));
+}
+function classic(e) {
   const g = new THREE.Group(), m = e.building_model, k = m ? m.split('_')[0] : e.building_kind;   // apparence choisie en admin (migration 50), sinon le type de construction
   if (k === 'capital') { const c = capital(m?.split('_')[1] ?? e.building_race); g.add(c); g.userData.tick = c.userData.tick; g.scale.setScalar(1.1); }
   else if (k === 'door') { for (const s of [-1, 1]) g.add(mesh(new THREE.BoxGeometry(0.28, 2.2, 0.4), stone(), s * 0.5, 1.1, 0)); g.add(mesh(new THREE.BoxGeometry(1.3, 0.3, 0.45), stone(), 0, 2.25, 0));
@@ -164,6 +169,6 @@ const RACE_COL = { human: '#e8c89a', demon: '#ff8a70', angel: '#cfeaff', nephili
 export function makeEntity(e, me) {
   let g = e.kind === 'monster' || e.kind === 'summon' ? creature(e) : e.kind === 'building' ? building(e) : person(e.race, me, e.rank, e.look);
   if (e.kind === 'character' && e.mount_name) g = mounted(creature({ mount: true, model: e.mount_model, name: e.mount_name, flying: e.mount_flying, locomotion: e.mount_loco, size: e.mount_size }), g);
-  const h = g.userData.height ? g.userData.height + 0.4 : e.mount_name ? 2.2 : e.kind === 'summon' ? 1.9 : e.kind === 'monster' ? 3.3 : e.kind === 'building' ? (e.building_kind === 'capital' ? 3.9 : 2.9) : 1.75;
-  const wrap = new THREE.Group(); wrap.add(g); wrap.userData.tick = g.userData.tick; const l = label(e.name ?? '', e.kind === 'character' ? RACE_COL[e.race] ?? '#fff' : e.kind === 'monster' ? '#ff9a8a' : e.kind === 'summon' ? '#8fe9ff' : '#f0d28a'); l.position.y = h; wrap.add(l); return wrap;
+  const top = () => g.userData.height ? g.userData.height + 0.4 : e.mount_name ? 2.2 : e.kind === 'summon' ? 1.9 : e.kind === 'monster' ? 3.3 : e.kind === 'building' ? (e.building_kind === 'capital' ? 3.9 : 2.9) : 1.75;
+  const wrap = new THREE.Group(); wrap.add(g); wrap.userData.tick = g.userData.tick; const l = label(e.name ?? '', e.kind === 'character' ? RACE_COL[e.race] ?? '#fff' : e.kind === 'monster' ? '#ff9a8a' : e.kind === 'summon' ? '#8fe9ff' : '#f0d28a'); l.position.y = top(); g.userData.onSwap = () => { l.position.y = top(); }; wrap.add(l); return wrap;
 }

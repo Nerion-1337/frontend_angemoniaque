@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'; import { GameLinks, AdminLink, Logout } from './GameLinks'; import CharManager from './CharManager'; import AccountSettings from './AccountSettings'; import { Tabs, useTab } from './Tabs'; import { Users, UserCog } from 'lucide-react'; import { useDispatch } from 'react-redux'; import { Flame, Feather, User, Lock, Megaphone, MessagesSquare, Eye, EyeOff, Check, X as XIcon, ShieldCheck, Loader, BookOpen } from 'lucide-react'; import { checklist, strength, passwordOk } from '../lib/password.js'; import { solve } from '../lib/pow.js'; import { api } from '../lib/api'; import { postAuth } from '../lib/postAuth'; import { A } from '../store'; import Backdrop from './Backdrop';
+import GfxChoice from './GfxChoice'; import { useEffect, useRef, useState } from 'react'; import { GameLinks, AdminLink, Logout } from './GameLinks'; import CharManager from './CharManager'; import AccountSettings from './AccountSettings'; import { Tabs, useTab } from './Tabs'; import { Users, UserCog } from 'lucide-react'; import { useDispatch } from 'react-redux'; import { Flame, Feather, User, Lock, Megaphone, MessagesSquare, Eye, EyeOff, Check, X as XIcon, ShieldCheck, Loader, BookOpen } from 'lucide-react'; import { checklist, strength, passwordOk } from '../lib/password.js'; import { solve } from '../lib/pow.js'; import { api } from '../lib/api'; import { postAuth } from '../lib/postAuth'; import { A } from '../store'; import Backdrop from './Backdrop';
 /** Jauge de solidité du mot de passe : barre animée (largeur et couleur), niveau, critères cochés au fil de la saisie. */
 export function PasswordMeter({ pw, email }) {
   const s = strength(pw, email), list = checklist(pw, email);
@@ -84,7 +84,7 @@ export function CharSelect({ admin, mod }) {
   const d = useDispatch(), [tab, setTab] = useTab('charselect', ['chars', 'account', 'game']);
   return <><Backdrop /><main className="stage"><div className="glass auth wide"><Logo />
     <Tabs tabs={[['chars', 'Personnages', Users], ['account', 'Mon compte', UserCog], ['game', 'Le jeu', BookOpen]]} value={tab} onChange={setTab} label="Compte" />
-    {tab === 'chars' && <CharManager play={c => d(A.setChar(c.id))} />}
+    {tab === 'chars' && <><CharManager play={c => d(A.setChar(c.id))} /><h4>Graphismes</h4><GfxChoice /></>}
     {tab === 'account' && <><AccountSettings /><h4>Session</h4><Logout /></>}
     {tab === 'game' && <GameLinks mod={admin || mod}>{admin && <AdminLink />}</GameLinks>}
   </div></main></>;

@@ -2,7 +2,7 @@
 // (histoire, forum, mentions légales, modération ; administration pour l'admin) ; déconnexion dans l'onglet Compte seulement.
 import { useSelector, useDispatch } from 'react-redux'; import CharManager from './CharManager'; import AccountSettings from './AccountSettings'; import { Tabs, useTab } from './Tabs';
 import { Lock, Clock, Shield, MapPin, Users, UserCog, BookOpen, GraduationCap } from 'lucide-react'; import { TUTO_EVENT } from '../lib/tutorial.js'; import { GameLinks, AdminLink, Logout } from './GameLinks';
-import { api } from '../lib/api'; import { A } from '../store'; import { useDo } from '../lib/hooks'; import { Panel } from './Panels'; import { useRefreshMe } from './GameCanvas';
+import { api } from '../lib/api'; import { A } from '../store'; import { useDo } from '../lib/hooks'; import { Panel } from './Panels'; import GfxChoice from './GfxChoice'; import { useRefreshMe } from './GameCanvas';
 import { RACE_NAME as RACE } from '../lib/raceColors';
 export const raceName = k => RACE[k] ?? k;
 export default function Account() {
@@ -26,13 +26,13 @@ export default function Account() {
 
     {tab === 'account' && <><h4>Session</h4><Logout /></>}
 
-    {tab === 'game' && <GameLinks mod={auth?.admin || auth?.role === 'mod'}>
+    {tab === 'game' && <><h4>Graphismes</h4><GfxChoice /><h4>Le jeu</h4><GameLinks mod={auth?.admin || auth?.role === 'mod'}>
       <div className="acc-card"><GraduationCap size={18} /><div className="grow"><b>Tutoriel</b><small>Revoir la présentation de l’interface et des actions.</small></div>
         <button onClick={() => dispatchEvent(new Event(TUTO_EVENT))}>Revoir</button></div>
       {auth?.admin && <><h4><Shield size={15} /> Administration</h4>
         <div className="acc-card"><div className="grow"><b>Simuler l'heure suivante</b><small>Régénération, gains par heure, effets horaires.</small></div>
           <button onClick={() => run(() => api('/admin/tick', undefined, 'POST'), () => d(A.toast('+1 heure appliquée')))}><Clock size={14} /> +1 h</button></div>
         <AdminLink /></>}
-    </GameLinks>}
+    </GameLinks></>}
   </Panel>;
 }
