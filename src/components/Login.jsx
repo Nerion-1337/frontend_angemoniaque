@@ -79,13 +79,13 @@ export function Login() {
     {err && <p className="err" role="alert">{err}</p>}{unverified && <button type="button" className="linkbtn" onClick={resend}>Renvoyer le lien d’activation</button>}
     {!forgot && <GoogleLogin done={done} />}<HomeLinks /></form><LatestNews /></main></>;
 }
-/** Écran après connexion : onglets Personnages, Mon compte (e-mail, mot de passe, déconnexion) et Le jeu (liens, espace admin). */
+/** Écran après connexion : onglets Personnages, Mon compte (e-mail, mot de passe, déconnexion) et Le jeu (graphismes, liens, espace admin). */
 export function CharSelect({ admin, mod }) {
   const d = useDispatch(), [tab, setTab] = useTab('charselect', ['chars', 'account', 'game']);
   return <><Backdrop /><main className="stage"><div className="glass auth wide"><Logo />
     <Tabs tabs={[['chars', 'Personnages', Users], ['account', 'Mon compte', UserCog], ['game', 'Le jeu', BookOpen]]} value={tab} onChange={setTab} label="Compte" />
-    {tab === 'chars' && <><CharManager play={c => d(A.setChar(c.id))} /><h4>Graphismes</h4><GfxChoice /></>}
+    {tab === 'chars' && <CharManager play={c => d(A.setChar(c.id))} />}
     {tab === 'account' && <><AccountSettings /><h4>Session</h4><Logout /></>}
-    {tab === 'game' && <GameLinks mod={admin || mod}>{admin && <AdminLink />}</GameLinks>}
+    {tab === 'game' && <><h4>Graphismes</h4><GfxChoice /><GameLinks mod={admin || mod}>{admin && <AdminLink />}</GameLinks></>}
   </div></main></>;
 }

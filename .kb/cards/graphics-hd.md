@@ -38,7 +38,7 @@ tests:
 Deux qualités au choix du joueur : Rapide (formes construites par le code, aucun modèle téléchargé) et HD (modèles Blender compressés).
 
 ## Business rules
-- Choix gardé sur l'appareil (localStorage `gfx`), Rapide par défaut ; réglable à l'écran des personnages et dans Compte & paramètres › Le jeu ; appliqué sans recharger la page (scène reconstruite).
+- Choix gardé sur l'appareil (localStorage `gfx`), Rapide par défaut ; réglable dans l'onglet « Le jeu » (écran des personnages et Compte & paramètres) ; appliqué sans recharger la page (scène reconstruite).
 - En HD, un modèle n'est téléchargé que lorsqu'il est visible, une seule fois ; le modèle léger s'affiche en attendant et reste en cas d'échec réseau ou si le design n'a pas de modèle HD. Avancement affiché en haut (`HdProgress`).
 - La clé d'un fichier HD est la clé du design (structureCatalog, creatureCatalog ; `heros_<look>`), index `hdModels.json` généré par `modeles/publier.py` ; l'empreinte dans le nom permet un cache d'un an (nginx.conf). Chaque fichier < 1 Mo.
 - `capitale_human_1` (Citadelle des Hommes) est VALIDÉE par l'humain (2026-12-25) : ne pas la modifier sans demande. Elle est la référence de style.

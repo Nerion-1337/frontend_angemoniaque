@@ -1162,6 +1162,8 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .scrollx{overflow-x:auto}
 
 /* Qualité graphique : choix Rapide / HD, avancement des téléchargements HD */
+.auth h4{margin:6px 0 0}.auth .gtabs{justify-content:safe center}.acc-card .grow{flex:1}
+@media (max-width:480px){.stage:has(> .auth.wide){padding:12px}.auth.wide{padding:24px 14px 20px}.auth.wide .gtabs button{padding-inline:7px;gap:5px;font-size:.92em}}
 .gfx{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:6px 0 12px}
 .gfx-opt{display:flex;align-items:flex-start;gap:10px;text-align:left;padding:12px 14px;border-radius:14px}.gfx-opt svg{flex:none;color:var(--mute);margin-top:2px}.gfx-opt span{display:flex;flex-direction:column;gap:2px}
 .gfx-opt.on{border-color:var(--halo);background:rgba(240,210,138,.12)}.gfx-opt.on svg{color:var(--halo)}
