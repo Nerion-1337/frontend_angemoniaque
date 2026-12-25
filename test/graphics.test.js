@@ -18,3 +18,21 @@ test('index HD : chaque fichier existe avec sa taille, pèse moins de 1 Mo, et s
   expect(fs.readdirSync(dir).filter(f => f !== 'draco_decoder.js').sort()).toEqual(Object.values(MODELS).map(m => m.f).sort());
 });
 test('en Rapide, une structure garde son modèle léger', () => { const g = building({ building_model: 'capitale_human_1' }); expect(g.userData.design).toBe('capitale_human_1'); expect(g.userData.height).toBeGreaterThan(1); });
+/** Contenu JSON d'un GLB (premier bloc). */
+const glb = f => { const b = fs.readFileSync(new URL(`../public/hd/${f}`, import.meta.url)); expect(b.toString('latin1', 0, 4)).toBe('glTF'); return JSON.parse(b.toString('utf8', 20, 20 + b.readUInt32LE(12))); };
+test('êtres vivants HD : squelette, mouvements sur des os existants, assise des créatures, pièces de rang des héros ; aucune animation ni extension inconnue', () => {
+  for (const [k, m] of Object.entries(MODELS)) { if (!m.f.endsWith('.glb')) continue; const j = glb(m.f), names = new Set(j.nodes.map(n => n.name));
+    expect((j.extensionsRequired ?? []).filter(x => !['KHR_draco_mesh_compression', 'EXT_texture_webp'].includes(x)), k).toEqual([]);
+    const hero = k.startsWith('heros_'); if (!hero && !(k in CREATURE)) continue;
+    const x = j.nodes.find(n => n.name === 'squelette')?.extras; expect(x, k).toBeTruthy(); expect(j.skins.length, k).toBeGreaterThan(0);
+    for (const l of ['mouv', 'marche', 'assis']) for (const [os, axe, ...v] of JSON.parse(x[l] ?? '[]')) { expect(names.has(os), `${k} ${l} ${os}`).toBe(true); expect(['x', 'y', 'z', 'py', 'sx', 'sy', 'sz', 'tour'], k).toContain(axe); expect(v.every(Number.isFinite), k).toBe(true); }
+    if (hero) for (const r of ['rang_2_5', 'rang_3_5', 'rang_3_4', 'rang_5_5']) expect(names.has(r), `${k} ${r}`).toBe(true);
+    else expect(JSON.parse(x.selle), k).toHaveLength(3); }
+});
+test('catalogue des scripts Blender (modeles/catalogue.json) identique à celui du jeu', async () => {
+  const cat = JSON.parse(fs.readFileSync(new URL('../modeles/catalogue.json', import.meta.url))), { CREATURES } = await import('../src/lib/creatureCatalog.js'), { HERO_LOOKS } = await import('../src/lib/heroLooks.js');
+  expect(cat.creatures).toEqual(CREATURES.map(({ key, hab, plan, c, p }) => ({ key, hab, plan, c, p }))); expect(cat.heros).toEqual(HERO_LOOKS);
+});
+test('chaque design du jeu a son modèle HD', () => {
+  expect(Object.values(STRUCT).filter(d => !d.legacy && !MODELS[d.key]).map(d => d.key)).toEqual([]); expect(Object.keys(CREATURE).filter(k => !MODELS[k])).toEqual([]); expect(Object.keys(LOOK_BY_KEY).filter(k => !MODELS[`heros_${k}`])).toEqual([]);
+});

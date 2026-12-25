@@ -7,7 +7,7 @@ button{cursor:pointer}button:hover:not(:disabled){background:rgba(240,210,138,.1
 :focus-visible{outline:2px solid var(--halo);outline-offset:2px}input:focus,select:focus{border-color:var(--halo);outline:none;box-shadow:0 0 0 3px rgba(240,210,138,.2)}
 .canvas{position:fixed;inset:0}.canvas canvas{display:block}.row{display:flex;gap:10px;align-items:center}.err{color:#ff8e8a;margin:0}a{color:var(--halo)}
 /* ---- connexion / personnages ---- */
-.stage{position:fixed;inset:0;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(ellipse at center,transparent 35%,rgba(5,4,12,.55))}
+.stage{position:fixed;inset:0;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);padding:20px;overflow:auto;background:radial-gradient(ellipse at center,transparent 35%,rgba(5,4,12,.55))}
 .auth{width:min(420px,100%);padding:30px 30px 26px;display:flex;flex-direction:column;gap:14px;background:var(--glass2)}.auth.wide{width:min(720px,100%)}
 /* logo : même rendu partout que sur la carte (dégradé bleu ciel → or → braise étalé sur le MOT seul, ombres portées) */
 .wordmark,.logo{font-family:var(--serif);font-weight:700;letter-spacing:.06em;background:linear-gradient(95deg,var(--angel),var(--halo) 48%,var(--ember));-webkit-background-clip:text;background-clip:text;color:transparent;text-decoration:none;width:fit-content;text-shadow:0 2px 14px rgba(0,0,0,.6);filter:drop-shadow(0 2px 8px rgba(0,0,0,.75))}

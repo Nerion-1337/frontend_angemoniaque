@@ -1,4 +1,4 @@
-import * as THREE from 'three'; import { buildCreature } from './creatures.js'; import { designFor } from '../lib/creatureCatalog.js'; import { hash } from '../lib/relief'; import { STRUCT, structureFor } from '../lib/structureCatalog.js'; import { buildStructure } from './structures.js'; import { lookFor } from '../lib/heroLooks.js'; import { spectreHero } from './spectre.js'; import { addGear } from './gear.js'; import { withHD } from './hd.js';
+import * as THREE from 'three'; import { buildCreature } from './creatures.js'; import { designFor } from '../lib/creatureCatalog.js'; import { hash } from '../lib/relief'; import { STRUCT, structureFor } from '../lib/structureCatalog.js'; import { buildStructure } from './structures.js'; import { lookFor } from '../lib/heroLooks.js'; import { spectreHero } from './spectre.js'; import { addGear } from './gear.js'; import { withHD, animated } from './hd.js';
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0, ...o });
 const stone = () => M(0x8a867f, { roughness: 0.95 }), mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
 function label(text, color = '#fff') { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.font = '600 30px "Alegreya Sans", system-ui, sans-serif'; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = 'rgba(8,8,16,.85)'; g.strokeText(text, 128, 40); g.fillStyle = color; g.fillText(text, 128, 40);
@@ -23,8 +23,27 @@ const batWing = (s, k, col = 0x2a0a10) => { const w = new THREE.Group(), mat = M
     bone.rotation.z = Math.atan2(y, x) - Math.PI / 2; w.add(bone); }
   w.scale.set(s * k * 1.1, k * 1.1, k); return w; };
 const horn = (s, k) => { const h = mesh(new THREE.ConeGeometry(0.035 * k, 0.24 * k, 10), M(0x1a0c0c, { roughness: 0.4 }), s * 0.085, 0.13 + 0.03 * k, 0); h.rotation.z = -s * 0.55; return h; };
+/** Personnage : modèle léger ci-dessous, ou modèle HD « heros_<apparence> » (modeles/heros.py). */
 function person(raceIn, me, rankIn, lookKey) {
-  const look = lookFor(lookKey, raceIn), race = look.body, L = look, rk = rankOf(rankIn);
+  const L = lookFor(lookKey, raceIn), rk = rankOf(rankIn); return withHD(`heros_${L.key}`, () => lightPerson(L, me, rk), src => hdPerson(src, L, me, rk));
+}
+/** Héros HD : les pièces `rang_<min>_<max>` (teintées du métal du rang) et `vol_<min>_<max>` (ailes) ne se voient qu'à ces rangs. */
+function hdPerson(src, L, me, rk) {
+  const g = animated(src), [mc, mi] = RANK_METAL[rk] ?? [], death = L.gear === 'death', grow = 0.85 + rk * 0.12, anim = g.userData.tick; let metal = null;
+  g.traverse(o => { const [, kind, a, b] = /^(rang|vol)_(\d)_(\d)/.exec(o.name) ?? []; if (kind && o.isMesh) { o.visible = rk >= a && rk <= b;
+      if (kind === 'rang' && o.visible) { if (!metal) { metal = o.material.clone(); metal.color.set(mc); metal.metalness = 0.45; metal.roughness = 0.38; metal.emissive.set(mc); metal.emissiveIntensity = mi * 0.35; } o.material = metal; } }
+    if (o.isBone && /^(aile2?_[gd]|cornes)$/.test(o.name)) o.scale.setScalar(grow); });
+  const c = death ? 0xb08aff : mc ?? 0x9fb4c8, own = (m, x = 0, y = 0, z = 0) => { m.position.set(x, y, z); m.castShadow = false; g.add(m); return m; };
+  const aura = death || rk >= 4 ? own(new THREE.Mesh(new THREE.RingGeometry(0.28, 0.46, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.35, depthWrite: false })), 0, 0.02) : null;
+  const orbs = death || rk >= 5 ? [0, 1, 2].map(() => own(new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), M(c, { emissive: c, emissiveIntensity: 2.5 })))) : [];
+  if (orbs.length) g.add(new THREE.PointLight(c, 1.4, 3).translateY(1.1));
+  if (me) own(new THREE.Mesh(new THREE.RingGeometry(0.34, 0.4, 36).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf0d28a, transparent: true, opacity: 0.9 })), 0, 0.03);
+  g.scale.setScalar((death ? 1.18 : 1) * (rk >= 5 ? 1.08 : 1));
+  g.userData = { rank: rk, tick: t => { anim(t); if (aura) aura.material.opacity = 0.25 + Math.sin(t * 2) * 0.1;
+    orbs.forEach((o, j) => { const a = t * 1.2 + (j * Math.PI * 2) / 3; o.position.set(Math.cos(a) * 0.47, 0.92 + Math.sin(t * 2 + j) * 0.08, Math.sin(a) * 0.47); }); } }; return g;
+}
+function lightPerson(L, me, rk) {
+  const race = L.body;
   if (race === 'spectre') return spectreHero(L, me, rk, RANK_METAL[rk]);   // silhouette à part (three/spectre.js)
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
   const neph = race === 'nephilim', grow = 0.85 + rk * 0.12;   // ailes et cornes : ×0,97 au rang 1 → ×1,45 au rang 5
@@ -153,17 +172,24 @@ function classic(e) {
 /** Créature d'un monstre / d'une invocation / d'une monture : design choisi en admin (`model`), sinon trouvé par le nom ou tiré
  *  dans son milieu (lib/creatureCatalog.designFor), ramené à une emprise d'environ une case (×1,3 pour les grandes créatures). */
 export function creature(e) {
-  const D = designFor({ model: e.model, name: e.name, loco: e.locomotion, flying: e.flying }), inner = buildCreature(D), box = new THREE.Box3().setFromObject(inner), sz = box.getSize(new THREE.Vector3());
+  const D = designFor({ model: e.model, name: e.name, loco: e.locomotion, flying: e.flying });
+  return withHD(D.key, () => fitCreature(e, D, buildCreature(D)), src => fitCreature(e, D, animated(src)));
+}
+function fitCreature(e, D, inner) {
+  const u = inner.userData, box = u.box ?? new THREE.Box3().setFromObject(inner), sz = box.getSize(new THREE.Vector3());
   // Emprise : longueur / hauteur (l'envergure des ailes peut déborder) ; monture : selle à hauteur de cavalier (~0,62).
-  const fit = e.mount ? 0.62 / Math.max(0.2, inner.userData.saddle?.y ?? 0.6) : (Number(e.size) >= 2 ? 1.6 : 1.25) / Math.max(sz.z, sz.y * 0.8, 0.01);
+  const sy = Math.max(0.2, u.saddle?.y ?? 0.6);   // monture HD courte (cheval, loup) : agrandie jusqu'à 1,5 case de long
+  const fit = e.mount ? (u.long ? Math.min(0.82 / sy, Math.max(0.62 / sy, 1.5 / u.long)) : 0.62 / sy) : (Number(e.size) >= 2 ? 1.6 : 1.25) / Math.max(u.long ?? sz.z, sz.y * 0.8, 0.01);
   const k = Math.min(e.mount ? 2.5 : 1.6, fit), g = new THREE.Group(); inner.scale.multiplyScalar(k); g.add(inner);
-  g.userData = { tick: inner.userData.tick, height: inner.userData.height * k, saddle: (inner.userData.saddle ?? new THREE.Vector3(0, 0.6, 0)).clone().multiplyScalar(k), design: D.key }; return g;
+  g.userData = { tick: u.tick, height: u.height * k, saddle: (u.saddle ?? new THREE.Vector3(0, 0.6, 0)).clone().multiplyScalar(k), design: D.key }; return g;
 }
 /** Cavalier sur sa monture : posé sur la selle du design, hors de l'échelle de la créature ; chacun garde sa propre animation
- *  (les battements d'ailes de la monture ne font jamais pivoter le cavalier). */
+ *  (les battements d'ailes de la monture ne font jamais pivoter le cavalier). Recalé quand un modèle HD remplace le léger. */
 export function mounted(mount, rider) {
-  const g = new THREE.Group(), mt = mount.userData.tick, rt = rider.userData.tick; g.add(mount); rider.position.copy(mount.userData.saddle).add(new THREE.Vector3(0, -0.36, 0)); g.add(rider);
-  g.userData = { tick: t => { mt?.(t); rt?.(t); }, height: Math.max(mount.userData.height, mount.userData.saddle.y + 1.2), rider }; return g;
+  const g = new THREE.Group(), m = mount.userData, r = rider.userData; g.add(mount, rider); r.monte = true;
+  const u = g.userData = { tick: t => { m.tick?.(t); r.tick?.(t); }, rider };
+  const seat = () => { rider.position.set(m.saddle.x, m.saddle.y - 0.36, m.saddle.z); u.height = Math.max(m.height, m.saddle.y + 1.2); };
+  seat(); m.onSwap = r.onSwap = () => { seat(); u.onSwap?.(); }; return g;
 }
 const RACE_COL = { human: '#e8c89a', demon: '#ff8a70', angel: '#cfeaff', nephilim: '#e2b8ff', spectre: '#c9d6e2' };
 export function makeEntity(e, me) {
