@@ -4,7 +4,7 @@
 import { useState } from 'react'; import { useDispatch } from 'react-redux'; import { Trash2, X } from 'lucide-react';
 import { Ad } from '../store/admin.js'; import { api } from '../lib/api.js'; import { confirmDel } from './ui.jsx'; import { deleteAll, bulkLabel } from './bulkDelete.js';
 
-/** `view` : lignes affichées ; `url` : collection ; `name(row)` ; `unit` : « objet(s) » ; `note` : précision ; `after(lignes supprimées)` : recharger. */
+/** `view` : lignes affichées ; `url` : collection ; `name(row)` ; `unit` : « objet(s) » ; `note` : précision (texte, ou fonction des lignes cochées) ; `after(lignes supprimées)` : recharger. */
 export function useBulk({ view, url, name = r => r.name, unit, note, after }) {
   const d = useDispatch(), [ids, setIds] = useState(() => new Set()), [step, setStep] = useState(null), [failed, setFailed] = useState([]);
   const picked = view.filter(r => ids.has(r.id)), all = view.length > 0 && picked.length === view.length;   // une ligne masquée par un filtre n'est jamais supprimée
@@ -12,7 +12,7 @@ export function useBulk({ view, url, name = r => r.name, unit, note, after }) {
   const toggleAll = () => setIds(all ? new Set() : new Set(view.map(r => r.id)));
   const clear = () => { setIds(new Set()); setFailed([]); };
   const run = async () => {
-    if (!confirmDel(bulkLabel(picked.map(name), unit, note))) return;
+    if (!confirmDel(bulkLabel(picked.map(name), unit, typeof note === 'function' ? note(picked) : note))) return;
     setFailed([]); setStep(0);
     const r = await deleteAll(picked, row => api(`${url}/${row.id}`, undefined, 'DELETE'), setStep);
     setStep(null); setFailed(r.failed.map(f => ({ id: f.row.id, name: name(f.row), error: f.error }))); setIds(new Set(r.failed.map(f => f.row.id)));

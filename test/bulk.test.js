@@ -9,6 +9,6 @@ test('bulkLabel : nombre, noms (12 au plus), précision', () => {
   expect(bulkLabel(['A', 'B'], 'objet(s)', 'note')).toBe('2 objet(s) (note) :\n• A\n• B\n\nConfirmer');
   expect(bulkLabel(Array.from({ length: 15 }, (_, i) => `n${i}`), 'sort(s)')).toMatch(/… et 3 de plus/);
 });
-test('Objets, Sorts, Parchemins, Structures : sélection multiple', () => {
-  for (const f of ['ItemsTab', 'SpellsTab', 'ScrollsTab', 'StructuresTab']) { const s = fs.readFileSync(`src/admin/${f}.jsx`, 'utf8'); for (const k of ['useBulk(', '<BulkBar', '<BulkAll', '<BulkBox']) expect(s.includes(k), `${f} ${k}`).toBe(true); }
+test('Objets, Sorts, Parchemins, Structures, Monstres : sélection multiple', () => {
+  for (const f of ['ItemsTab', 'SpellsTab', 'ScrollsTab', 'StructuresTab', 'MonsterDetails']) { const s = fs.readFileSync(`src/admin/${f}.jsx`, 'utf8'); for (const k of ['useBulk(', '<BulkBar', '<BulkAll', '<BulkBox']) expect(s.includes(k), `${f} ${k}`).toBe(true); }
 });

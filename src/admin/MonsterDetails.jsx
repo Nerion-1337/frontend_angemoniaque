@@ -3,7 +3,7 @@ import { INST_STATS, instStatsBody } from './monsterDetails.js';
 import { useEffect, useState } from 'react'; import { api } from '../lib/api';
 import { useDispatch } from 'react-redux'; import { Ad } from '../store/admin.js';
 import Pick from './Pick.jsx'; import { confirmDel, Search, matches, Empty, SubTabs } from './ui.jsx'; import MiniMap from '../components/MiniMap.jsx';
-import { Plus, Save, Trash2 } from 'lucide-react';
+import { Plus, Save, Trash2 } from 'lucide-react'; import { useBulk, BulkBar, BulkAll, BulkBox } from './bulk.jsx';
 import { BodyParts, RespawnPanel, BerserkWhen } from './MonsterParts.jsx'; import { ElementSpells } from './SpellFx.jsx';
 import { FIELDS, jsonOr, jsonText } from './entityFields.js';
 import { RARITIES, RARITY_LABEL } from './rarity.js';
@@ -194,13 +194,21 @@ export default function MonsterDetails() {
   /** Groupe « Invocation et monte » : la taille ne sert qu'à un type montable. */
   const groupKeys = (title, keys) => (title === 'Invocation et monte' && !draft?.mountable ? keys.filter(k => k !== 'size') : keys);
   const view = monsters.filter(m => matches(q, m.name, m.id));
-  const onMap = m => (status?.instances ?? []).some(i => i.prototype === m.id || i.id === m.id);
+  const placed = m => (status?.instances ?? []).filter(i => i.prototype === m.id || i.id === m.id).length;
+  // Sélection multiple : types (liste de gauche) et monstres posés (onglet « Sur les cartes » ; retirés par leur position)
+  // La liste contient aussi les monstres posés : pas de case pour eux tant que leur type existe (ils se retirent dans « Sur les cartes »)
+  const ids = new Set(monsters.map(m => m.id)), isType = m => !ids.has(Number(m.data?.prototype)), types = view.filter(isType);
+  const bulk = useBulk({ view: types, url: '/admin/content/monsters', name: m => `${m.name}${placed(m) ? ` — ${placed(m)} sur les cartes` : ''}`, unit: 'type(s) de monstre', note: l => (l.some(placed) ? 'attention : les monstres déjà sur les cartes y restent, sans type ; pour les enlever, retirez-les d’abord dans « Sur les cartes »' : ''),
+    after: done => { if (done.some(m => String(m.id) === String(sel))) { setSel(''); setDraft(null); setDirty(false); setInstSel(null); setLMode(''); } load(); } });
+  const bulkInst = useBulk({ view: mine.filter(i => i.pos_id != null).map(i => ({ ...i, id: i.pos_id })), url: '/admin/bestiary/place', name: i => `${i.name} — monde ${i.map_id} (${i.x}, ${i.y})`, unit: 'monstre(s)', note: 'retirés de la carte',
+    after: () => { setInstSel(null); setLMode(''); load(); } });
   return <><MonsterAi value={gen} onSaved={setGen} /><section className="split">
     <div className="listpane apanel">
       <div className="headrow"><Search value={q} onChange={setQ} /><button className="sm" onClick={newOne}><Plus size={14} /> Nouveau type</button></div>
       <small className="count">{view.length} / {monsters.length}</small>
-      <div className="list">{view.map(m => <button key={m.id} className={`item row2${String(sel) === String(m.id) ? ' on' : ''}`} onClick={() => open(m.id)}><b>{m.name}</b>
-        <small>{RARITY_LABEL[m.rarity] ?? 'Commun'}{m.mountable ? ` · montable (${locoLabel(m.locomotion)})` : ''} · PV {m.hp_max}{m.xp_reward ? ` · ${m.xp_reward} XP` : ''}{onMap(m) ? ' · sur carte(s)' : ''} · n°{m.id}</small></button>)}
+      {types.length > 0 && <label className="bulkall"><BulkAll b={bulk} /> Tout sélectionner</label>}<BulkBar b={bulk} />
+      <div className="list">{view.map(m => <div key={m.id} className="bulkitem">{isType(m) ? <BulkBox b={bulk} id={m.id} label={m.name} /> : <span className="bulkbox" />}<button className={`item row2${String(sel) === String(m.id) ? ' on' : ''}`} onClick={() => open(m.id)}><b>{m.name}</b>
+        <small>{RARITY_LABEL[m.rarity] ?? 'Commun'}{m.mountable ? ` · montable (${locoLabel(m.locomotion)})` : ''} · PV {m.hp_max}{m.xp_reward ? ` · ${m.xp_reward} XP` : ''}{placed(m) ? ` · ${placed(m)} sur carte(s)` : ''} · n°{m.id}</small></button></div>)}
         {!view.length && <Empty>Aucun type de monstre.</Empty>}</div>
     </div>
     <div className="detailpane">
@@ -258,9 +266,11 @@ export default function MonsterDetails() {
       {tab === 'list' && <div>
         <div className="actions"><button className="sm" onClick={() => { setNw({ type: sel, mapId: '', x: 1, y: 1 }); setLMode('new'); }}>+ Ajouter</button></div>
         {mine.length === 0 && <p className="note">Aucun monstre de ce type sur les maps.</p>}
+        <BulkBar b={bulkInst} />
         {mine.length > 0 && <div className="tablewrap"><table>
-          <thead><tr><th>Monstre</th><th>Type</th><th>Carte</th><th>Position</th><th>PV</th><th>IA (ancrage)</th><th>Liaison</th><th>Réapparition</th><th></th></tr></thead>
+          <thead><tr><th className="bulkcol"><BulkAll b={bulkInst} /></th><th>Monstre</th><th>Type</th><th>Carte</th><th>Position</th><th>PV</th><th>IA (ancrage)</th><th>Liaison</th><th>Réapparition</th><th></th></tr></thead>
           <tbody>{mine.map(i => <tr key={i.id}>
+            <td className="bulkcol">{i.pos_id != null && <BulkBox b={bulkInst} id={i.pos_id} label={i.name} />}</td>
             <td>{i.name}</td><td>{typeOf(i)}</td><td>{i.map_id}</td><td>{i.x},{i.y}</td>
             <td>{i.hp_current}/{i.hp_max}</td>
             <td>{i.ai_enabled ? `oui (${i.ai_home_x},${i.ai_home_y})${i.ai_mode === 'learned' ? ' · apprise' : i.ai_mode === 'berserker' ? ' · berserker' : ''}${i.ai_mode !== 'berserker' && i.ai_berserk_when?.length ? ' · berserker auto' : ''}` : 'non'}</td>
