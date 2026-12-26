@@ -5,10 +5,11 @@ import fs from 'node:fs';
 
 test('rarity.js : raretés réglables (lib/rarities.js), 5 kinds miroir du back (plus de « monture ») + badge vide = tout le monde', () => {
   const s = fs.readFileSync('src/admin/rarity.js', 'utf8');
-  const m = fs.readFileSync('../back/src/routes/admin/common.ts', 'utf8');
+  // Dépôt back cloné à côté (« back » ou « backend ») ; absent en CI : la comparaison croisée est sautée.
+  const back = ['../back', '../backend'].map(d => `${d}/src/routes/admin/common.ts`).find(p => fs.existsSync(p));
   expect(s.includes("export { RARITIES, RARITY_LABEL } from '../lib/rarities.js'")).toBe(true);
   expect(s.includes("'humain', 'ange', 'demon', 'monstre', 'structure']")).toBe(true);
-  expect(m.includes("'humain', 'ange', 'demon', 'monstre', 'structure']")).toBe(true);
+  if (back) expect(fs.readFileSync(back, 'utf8').includes("'humain', 'ange', 'demon', 'monstre', 'structure']")).toBe(true);
   expect(s.includes('Tout le monde')).toBe(true);
 });
 

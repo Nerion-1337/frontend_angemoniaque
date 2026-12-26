@@ -1168,3 +1168,15 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .gfx-opt{display:flex;align-items:flex-start;gap:10px;text-align:left;padding:12px 14px;border-radius:14px}.gfx-opt svg{flex:none;color:var(--mute);margin-top:2px}.gfx-opt span{display:flex;flex-direction:column;gap:2px}
 .gfx-opt.on{border-color:var(--halo);background:rgba(240,210,138,.12)}.gfx-opt.on svg{color:var(--halo)}
 .hdload{position:fixed;left:50%;top:72px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:var(--glass2);border:1px solid var(--line);color:var(--mute);font-size:.85em;pointer-events:none}.hdload progress{width:90px;height:6px;accent-color:var(--halo)}
+/* Admin › Emails */
+.admin .maillist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.admin .mailrow{display:flex;gap:12px;align-items:center;width:100%;padding:10px 14px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--panel);color:var(--mute);text-align:left}
+.admin .mailrow:last-child{border-bottom:0}.admin .mailrow:hover{background:var(--panel2)}.admin .mailrow.unread,.admin .mailrow.unread b{color:var(--ink);font-weight:700}
+.admin .mailrow .who{flex:0 0 200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.admin .mailrow .what{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin .mailrow b{font-weight:500}.admin .mailtag{padding:1px 8px;border:1px solid var(--line);border-radius:999px}.admin .mailtag.ko{color:var(--hp);border-color:var(--hp)}
+.admin .mailframe{display:block;width:100%;height:min(60vh,560px);border:1px solid var(--line);border-radius:10px;background:#fff}
+.admin .mailhead{display:grid;gap:4px;margin:0 0 14px;overflow-wrap:anywhere}.admin .mailfiles{margin-top:12px}
+.admin .mailgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.admin .mailgrid label{display:flex;flex-direction:column;gap:4px;min-width:0}.admin .mailgrid input{width:100%;box-sizing:border-box}
+.admin .mailfrom{display:flex;align-items:center;gap:6px}.admin .mailfrom input{flex:1;min-width:0}
+.admin .mailcode{width:100%;box-sizing:border-box;min-height:320px;font-family:ui-monospace,monospace;font-size:13px;resize:vertical}
+@media (max-width:900px){.admin .mailgrid{grid-template-columns:1fr}.admin .mailrow{flex-wrap:wrap}.admin .mailrow .who{flex-basis:100%}.admin .mailrow .what{flex-basis:100%}}
