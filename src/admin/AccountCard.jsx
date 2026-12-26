@@ -2,7 +2,7 @@
 // d'activation, envoyer un lien de mot de passe, bloquer / débloquer (back card account-admin, migration 93) ; tutoriel (suivi ou non,
 // relancé à la prochaine entrée en jeu) ; connexions : appareil, navigateur, IP, localisation, autres comptes sur la même IP.
 import { useEffect, useState } from 'react'; import { useDispatch } from 'react-redux';
-import { MailCheck, Mail, KeyRound, Ban, ShieldCheck, BadgeCheck, Clock, GraduationCap, RotateCcw, Monitor, Smartphone, Tablet, Users } from 'lucide-react';
+import { MailCheck, Mail, KeyRound, Send, Ban, ShieldCheck, BadgeCheck, Clock, GraduationCap, RotateCcw, Monitor, Smartphone, Tablet, Users } from 'lucide-react';
 import { Ad } from '../store/admin.js'; import { api } from '../lib/api.js'; import { mailState, tutoState, flag, placeOf } from './accounts.js';
 export default function AccountCard({ a, changed, openAccount }) {
   const d = useDispatch(), [busy, setBusy] = useState(false), m = mailState(a), t = tutoState(a);
@@ -17,6 +17,7 @@ export default function AccountCard({ a, changed, openAccount }) {
       <span className={`accpill ${t.done ? 'ok' : 'pending'}`}><GraduationCap size={14} />{t.label}</span><small>{t.detail}</small>
     </div>
     <div className="accactions">
+      <button onClick={() => d(Ad.compose({ to: a.email }))}><Send size={14} /> Écrire un email</button>
       {!a.verified_at && <button disabled={busy} onClick={() => run('verify', {}, 'Email validé')}><MailCheck size={14} /> Valider l’email</button>}
       {!a.verified_at && <button disabled={busy} onClick={() => run('mail', { kind: 'verify' }, 'Lien d’activation envoyé')}><Mail size={14} /> Renvoyer le lien d’activation</button>}
       <button disabled={busy} onClick={() => run('mail', { kind: 'reset' }, 'Lien de mot de passe envoyé')}><KeyRound size={14} /> Envoyer un lien de mot de passe</button>

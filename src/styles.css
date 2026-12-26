@@ -1180,3 +1180,7 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .admin .mailfrom{display:flex;align-items:center;gap:6px}.admin .mailfrom input{flex:1;min-width:0}
 .admin .mailcode{width:100%;box-sizing:border-box;min-height:320px;font-family:ui-monospace,monospace;font-size:13px;resize:vertical}
 @media (max-width:900px){.admin .mailgrid{grid-template-columns:1fr}.admin .mailrow{flex-wrap:wrap}.admin .mailrow .who{flex-basis:100%}.admin .mailrow .what{flex-basis:100%}}
+.admin .addr{position:relative;display:flex;flex-direction:column;gap:4px;min-width:0}
+.admin .addrlist{position:absolute;top:100%;left:0;right:0;z-index:30;margin:4px 0 0;padding:4px;list-style:none;background:#1b1826;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.admin .addrlist li{display:flex;flex-direction:column;padding:7px 10px;border-radius:7px;cursor:pointer;overflow-wrap:anywhere}.admin .addrlist li:hover,.admin .addrlist li.on{background:rgba(240,210,138,.16)}
+.admin .accbtns{white-space:nowrap;text-align:right}.admin .accbtns button{vertical-align:middle}.admin .mailsend label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.admin .mailsend input{width:auto;color-scheme:dark}

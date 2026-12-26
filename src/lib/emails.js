@@ -18,13 +18,16 @@ export function replyDraft(m, domain) {
   const quote = `<blockquote style="border-left:3px solid #ccc;margin:16px 0;padding-left:12px;color:#555">${esc(m.body ?? '').replace(/\n/g, '<br>')}</blockquote>`;
   return { ...(mine ? { local: mine.split('@')[0].toLowerCase() } : {}), to: bareAddr(m.reply_to || m.from_addr), subject: replySubject(m.subject), html: `<p></p>\n<p>Le ${new Date(m.created_at).toLocaleString('fr-FR')}, ${esc(m.from_addr)} a écrit :</p>\n${quote}`, replyToId: m.id };
 }
-/** Modèle de départ aux couleurs du jeu (styles en ligne : les messageries ignorent les feuilles de style). */
-export const TEMPLATE = `<div style="background:#14121f;padding:32px 12px;font-family:Georgia,serif">
-  <div style="max-width:560px;margin:0 auto;background:#1f1c2e;border:1px solid #4a4260;border-radius:14px;padding:28px;color:#ece6f5">
-    <h1 style="margin:0 0 18px;color:#f0d28a;font-size:26px;text-align:center">Augurion</h1>
-    <p style="font-size:16px;line-height:1.6">Bonjour,</p>
-    <p style="font-size:16px;line-height:1.6">Votre message ici.</p>
-    <p style="text-align:center;margin:28px 0"><a href="https://augurion.eu" style="background:#f0d28a;color:#14121f;padding:12px 26px;border-radius:999px;text-decoration:none;font-weight:bold">Rejoindre le jeu</a></p>
-    <p style="font-size:13px;color:#a79fbd;text-align:center;margin:24px 0 0">L’équipe Augurion</p>
-  </div>
-</div>`;
+/** Champ d'adresses séparées par des virgules : texte en cours de frappe (après le dernier séparateur) et adresses déjà saisies. */
+export const typing = s => { const m = /^([\s\S]*[,;\s])?([^,;\s]*)$/.exec(s ?? ''); return { word: m[2], done: splitAddrs(m[1]) }; };
+/** Remplace le texte en cours par l'adresse choisie, prêt pour la suivante. */
+export const pickAddr = (s, email) => `${[...typing(s).done, email].join(', ')}, `;
+/** Modèle appliqué au brouillon : l'objet n'est rempli que s'il est vide ; dans une réponse, le message cité est gardé dessous. */
+export const applyTemplate = (f, t) => ({ ...f, subject: f.subject.trim() ? f.subject : t.subject, html: f.replyToId ? `${t.html}\n${f.html}` : t.html });
+/** Date ISO → valeur d'un champ datetime-local (heure du navigateur). */
+export const toLocalInput = iso => { const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+/** Envoi programmé rouvert dans l'éditeur. */
+export function plannedDraft(m) {
+  const addr = bareAddr(m.from_addr), name = /^(.*?)\s*<[^<>]+>\s*$/.exec(m.from_addr)?.[1] ?? '', join = l => (l ?? []).join(', ');
+  return { local: addr.split('@')[0], name, to: join(m.to_addrs), cc: join(m.cc_addrs), bcc: join(m.bcc_addrs), subject: m.subject, html: m.html ?? '', at: toLocalInput(m.scheduled_at), replaceId: m.id };
+}

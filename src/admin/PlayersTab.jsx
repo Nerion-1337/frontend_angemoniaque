@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'; import { WORLDS } from '../lib/worl
 import { useDispatch } from 'react-redux';
 import { Ad } from '../store/admin.js';
 import { api } from '../lib/api.js';
-import { Plus, Trash2, Save, ArrowLeft } from 'lucide-react'; import Pager from '../components/Pager.jsx';
+import { Plus, Trash2, Save, ArrowLeft, Mail } from 'lucide-react'; import Pager from '../components/Pager.jsx';
 import Pick from './Pick.jsx'; import PlayerWealth from './PlayerWealth.jsx';
 import { Search, Empty, confirmDel, SubTabs } from './ui.jsx';
 import AccountCard from './AccountCard.jsx'; import { mailState } from './accounts.js';
@@ -43,7 +43,7 @@ function Accounts({ open }) {
         <td>{[a.has_password && 'mot de passe', a.google && 'Google'].filter(Boolean).join(' + ') || '—'}</td>
         <td>{(m => <span className={`accpill ${m.key}`} title={m.detail}>{m.key === 'ok' ? 'vérifié' : m.key === 'pending' ? 'activation en attente' : 'non vérifié'}</span>)(mailState(a))}{a.shared_ip && <span className="accpill blocked" title="Au moins une IP de connexion est aussi utilisée par un autre compte">IP partagée</span>}{a.blocked_at && <span className="accpill blocked" title={`depuis le ${new Date(a.blocked_at).toLocaleString('fr-FR')}`}>bloqué</span>}</td>
         <td>{a.chars ? `${a.chars} · ${a.races.map(r => RACE_LABEL[r] ?? r).join(', ')}` : <small>aucun</small>}</td>
-        <td><button className="sm">Personnages</button></td></tr>)}</tbody></table></div>
+        <td className="accbtns"><button className="sm" title={`Écrire à ${a.email}`} onClick={e => { e.stopPropagation(); d(Ad.compose({ to: a.email })); }}><Mail size={13} /> Email</button> <button className="sm">Personnages</button></td></tr>)}</tbody></table></div>
     {res && !res.rows.length && <Empty>Aucun compte.</Empty>}
     {res && <Pager page={page} pages={res.pages} onPage={setPage} />}
   </>;
