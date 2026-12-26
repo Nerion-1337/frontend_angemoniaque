@@ -5,12 +5,13 @@ import { useDispatch } from 'react-redux';
 import { Ad } from '../store/admin.js';
 import { api } from '../lib/api.js';
 import { Plus } from 'lucide-react';
-import Pick from './Pick.jsx';
+import Pick from './Pick.jsx'; import { useRaces } from './useRaces.js';
 import { Empty, confirmDel } from './ui.jsx';
 import { fxSummary } from '../lib/spellFx.js'; import MiniMap from '../components/MiniMap.jsx'; import { worldName } from '../lib/worlds.js'; import { groupDraft, ELEMENT_KIND, elementDraft, slotTierPrices, AFFECTS } from './building.js';
 
 /** Bloc contrôlé : `draft.occupant_attack` et `draft.production` (fusionnés au corps par `buildingBody`). */
 export function BuildingExtras({ draft, set, resources }) {
+  const races = useRaces();
   const oa = draft.occupant_attack ?? { melee: true, ranged: true, spell: true }, prod = draft.production ?? {};
   return <div className="bldextras">
     {draft.kind === 'capital' && <><h5>Coffre des joueurs de cette capitale</h5>
@@ -28,7 +29,7 @@ export function BuildingExtras({ draft, set, resources }) {
         Or stockable = emplacements × or par emplacement (10 × 1000 = 10 000 au départ). Un emplacement acheté coûte la base × le multiplicateur de son palier
         (un palier = N emplacements achetés ; le dernier palier vaut pour la suite), comme les Améliorations.</p>
       {!draft.is_type && <div className="row"><label className="inlabel">Race rattachée <select value={draft.race ?? ''} onChange={e => set('race', e.target.value)}>
-        <option value="">—</option>{[['human', 'Hommes'], ['demon', 'Démons'], ['angel', 'Anges']].map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label></div>}</>}
+        <option value="">—</option>{races([draft.race]).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label></div>}</>}
     {draft.occupiable && <><h5>Occupant de la case — peut attaquer et être attaqué</h5>
       <div className="row">{[['melee', 'Au corps à corps'], ['ranged', 'À distance'], ['spell', 'Par sort']].map(([k, l]) =>
         <label key={k} className="check"><input type="checkbox" checked={oa[k] !== false} onChange={e => set('occupant_attack', { ...oa, [k]: e.target.checked })} /> {l}</label>)}</div>

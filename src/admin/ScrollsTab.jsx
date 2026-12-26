@@ -7,10 +7,10 @@ import { Plus, Trash2 } from 'lucide-react';
 import Pick from './Pick.jsx';
 import { Empty, matches, ListBar, Editor, EditToggle } from './ui.jsx'; import { useCrud } from './crud.js';
 import { recipeBody, recipeDraft, TARGET_LABEL, resLabel } from './scrolls.js';
-const RACES = [['human', 'Humains'], ['angel', 'Anges'], ['demon', 'Démons'], ['nephilim', 'Néphilims']], RACE_FR = Object.fromEntries(RACES);
+import { useRaces } from './useRaces.js'; import { RACE_PLURAL as RACE_FR } from '../lib/raceColors.js';
 
 export default function ScrollsTab() {
-  const [cat, setCat] = useState({}), [bld, setBld] = useState([]), [q, setQ] = useState(''), [res, setRes] = useState({ id: '', qty: 1 });
+  const [cat, setCat] = useState({}), [bld, setBld] = useState([]), [q, setQ] = useState(''), [res, setRes] = useState({ id: '', qty: 1 }), races = useRaces();
   const { rows, edit, close, f, setF, open, save, del } = useCrud({ url: '/admin/content/recipes', draft: recipeDraft, toBody: recipeBody,
     what: r => `la recette du parchemin « ${r.scroll_name} »`, saved: ['Parchemin enregistré', 'Parchemin enregistré'] });
   useEffect(() => { api('/admin/catalog').then(setCat).catch(() => {}); api('/admin/content/buildings').then(setBld).catch(() => {}); }, []);
@@ -33,7 +33,7 @@ export default function ScrollsTab() {
         <div className="cell"><small>Coût en énergie</small><input type="number" min="0" value={f.energyCost} onChange={e => setF({ ...f, energyCost: e.target.value })} /></div>
         <div className="cell"><small title="0 = aucune (par défaut) ; toujours payée par le personnage">Coût en énergie divine (0 = aucune)</small><input type="number" min="0" value={f.divineEnergyCost} onChange={e => setF({ ...f, divineEnergyCost: e.target.value })} /></div>
         <div className="cell span2"><small>Qui peut l'utiliser (rien de coché = toutes les races)</small>
-          <div className="ux">{RACES.map(([k, l]) => <button key={k} type="button" className={`chip${(f.races ?? []).includes(k) ? ' on' : ''}`} onClick={() => setF({ ...f, races: (f.races ?? []).includes(k) ? f.races.filter(x => x !== k) : [...(f.races ?? []), k] })}>{l}</button>)}</div></div>
+          <div className="ux">{races(f.races ?? []).map(([k, l]) => <button key={k} type="button" className={`chip${(f.races ?? []).includes(k) ? ' on' : ''}`} onClick={() => setF({ ...f, races: (f.races ?? []).includes(k) ? f.races.filter(x => x !== k) : [...(f.races ?? []), k] })}>{l}</button>)}</div></div>
         <div className="cell"><small>Rang minimum (palier ; vide = aucun)</small><input type="number" min="0" max="50" value={f.minRank} onChange={e => setF({ ...f, minRank: e.target.value })} /></div>
         <div className="cell span-all">
           <label className="check"><input type="checkbox" checked={f.consumeScroll} onChange={e => setF({ ...f, consumeScroll: e.target.checked })} /> Parchemin consommé à la fabrication</label>

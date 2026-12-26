@@ -13,7 +13,7 @@ export function forumRoute(hash) {
   return { view: 'home' };
 }
 export const isForumHash = hash => forumRoute(hash) != null;
-const RACE = { human: 'Hommes', demon: 'Démons', angel: 'Anges', nephilim: 'Néphilims', spectre: 'Spectres' };
+import { RACE_PLURAL as RACE } from './raceColors.js';
 /** Badges d'accès d'une catégorie : [texte, ton] (ton : open | lock | staff). */
 export function accessBadges(k) {
   const out = [];

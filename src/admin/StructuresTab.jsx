@@ -9,7 +9,7 @@ import { FIELDS, jsonOr, jsonText } from './entityFields.js';
 import { BuildingExtras, BuildingSpells, ActivationEditor, ActivationElements, linkPending } from './BuildingExtras.jsx';
 import { buildingBody, buildingDraft, isTypeRow, changedOnly, structKind, SCOPES } from './building.js'; import { STRUCT } from '../lib/structureCatalog.js'; import { RARITIES, RARITY_LABEL } from './rarity.js'; import Pick from './Pick.jsx';
 import { Search, matches, Empty, confirmDel, SubTabs } from './ui.jsx'; import { RespawnPanel } from './MonsterParts.jsx'; import MiniMap from '../components/MiniMap.jsx';
-import StructureLook from './StructureLook.jsx'; import StructureIcon from '../components/StructureIcon.jsx';
+import { useRaces } from './useRaces.js'; import StructureLook from './StructureLook.jsx'; import StructureIcon from '../components/StructureIcon.jsx';
 const F = FIELDS.building;
 /** Portée de la structure : bénéficiaires par défaut de ses sorts liés et de l'interaction ; choix laissés au propriétaire (jeu). */
 function ScopeEditor({ draft, set, hint }) {
@@ -29,13 +29,12 @@ function PortalLink({ det, draft, set }) {
     <p className="note">Depuis une case voisine, un joueur de la portée traverse ce portail et arrive à côté du portail relié (s'il s'active : seulement pendant son activation). Le lien vaut dans les deux sens.</p></div>;
 }
 const TABS = [['data', 'Caractéristiques'], ['list', 'Sur les cartes']];
-const RACES = [['human', 'Hommes'], ['demon', 'Démons'], ['angel', 'Anges']];
 const blank = () => { const o = { is_type: true, activationGroups: [], activations: [], rarity: 'commun', scope: 'race', scope_choices: [] }; for (const [k, , t] of F) o[k] = t === 'check' ? k === 'visible' : ''; return o; };
 
 /** Fiche d'une structure : un type (réglages globaux) ou une structure posée (`det.type_id` : seules les valeurs changées partent et
  *  deviennent individuelles ; « individuel ↺ » remet la valeur du type). */
 function StructForm({ det, cat, onSaved, onDeleted }) {
-  const d = useDispatch(), [draft, setDraft] = useState(() => (det ? { ...buildingDraft(det), capital: det.kind === 'capital' && !det.data?.guildCapital, guildCap: !!det.data?.guildCapital, capRace: det.data?.race ?? 'human' } : blank())), [dirty, setDirty] = useState(false);
+  const d = useDispatch(), races = useRaces(), [draft, setDraft] = useState(() => (det ? { ...buildingDraft(det), capital: det.kind === 'capital' && !det.data?.guildCapital, guildCap: !!det.data?.guildCapital, capRace: det.data?.race ?? 'human' } : blank())), [dirty, setDirty] = useState(false);
   const [pendingSpells, setPendingSpells] = useState([]), [respawnNew, setRespawnNew] = useState(null);   // création : sorts et réapparition choisis avant le premier enregistrement
   const inst = !!det?.type_id && !det?.is_type, set = (k, v) => { setDraft({ ...draft, [k]: v }); setDirty(true); };
   const err = e => d(Ad.msg(e.message));
@@ -82,7 +81,7 @@ function StructForm({ det, cat, onSaved, onDeleted }) {
       <div className="row wrap"><label className="sm check"><input type="checkbox" checked={!!draft.guildCap} onChange={e => setDraft({ ...draft, guildCap: e.target.checked, capital: e.target.checked ? false : draft.capital })} /> Capitale de guilde</label></div>
       {draft.guildCap && <p className="note">Même interface que la capitale de race (boutique, marché, coffre), réservée aux membres de la guilde de son propriétaire (celui qui la construit ou à qui elle est attribuée). S'il quitte sa guilde ou en est exclu, elle revient au Chef, avec le contenu de son coffre (ce qui dépasse les capacités du Chef est supprimé).</p>}
       <div className="row wrap"><label className="sm check"><input type="checkbox" checked={!!draft.capital} onChange={e => setDraft({ ...draft, capital: e.target.checked, guildCap: e.target.checked ? false : draft.guildCap })} /> C'est la capitale d'une race</label>
-        {draft.capital && <select value={draft.capRace ?? 'human'} onChange={e => set('capRace', e.target.value)}>{RACES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>}</div>
+        {draft.capital && <select value={draft.capRace ?? 'human'} onChange={e => set('capRace', e.target.value)}>{races([draft.capRace]).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>}</div>
       <p className="note">Le genre de la structure suit son design (Apparence) ; seule la capitale de race se précise ici (boutique, coffre, apparition de sa race).</p></div>
     <ScopeEditor draft={draft} set={set} hint={hint} />
     {det?.id && !det.is_type && <PortalLink det={det} draft={draft} set={set} />}
@@ -102,7 +101,7 @@ function StructForm({ det, cat, onSaved, onDeleted }) {
 
 /** Onglet « Sur les cartes » d'un type : ses structures posées, ajout (mini-carte), puis édition individuelle d'une structure. */
 function Placed({ type, rows, cat, reload }) {
-  const d = useDispatch(), [mode, setMode] = useState(''), [inst, setInst] = useState(null), [pos, setPos] = useState({ mapId: '', x: '', y: '', name: '', race: '' });
+  const d = useDispatch(), races = useRaces(), [mode, setMode] = useState(''), [inst, setInst] = useState(null), [pos, setPos] = useState({ mapId: '', x: '', y: '', name: '', race: '' });
   const err = e => d(Ad.msg(e.message));
   const openInst = async id => { try { const det = await api(`/admin/content/buildings/${id}`); setInst(det); setPos({ mapId: det.position?.map_id ?? det.home?.map ?? '', x: det.position?.coord_x ?? det.home?.x ?? '', y: det.position?.coord_y ?? det.home?.y ?? '', name: '', race: '' }); setMode('edit'); } catch (e) { err(e); } };
   const add = async () => { try { const r = await api('/admin/structures/place', { typeId: type.id, mapId: Number(pos.mapId), x: Number(pos.x), y: Number(pos.y), ...(pos.name.trim() ? { name: pos.name.trim() } : {}), ...(pos.race ? { race: pos.race } : {}) }, 'POST');
@@ -127,7 +126,7 @@ function Placed({ type, rows, cat, reload }) {
         <div className="cell"><small>x</small><input type="number" min="0" value={pos.x} onChange={e => setPos({ ...pos, x: e.target.value })} /></div>
         <div className="cell"><small>y</small><input type="number" min="0" value={pos.y} onChange={e => setPos({ ...pos, y: e.target.value })} /></div>
         {mode === 'new' && <div className="cell"><small>Nom (défaut : {type?.name})</small><input value={pos.name} onChange={e => setPos({ ...pos, name: e.target.value })} /></div>}
-        {mode === 'new' && type?.kind === 'capital' && <div className="cell"><small>Race rattachée</small><select value={pos.race} onChange={e => setPos({ ...pos, race: e.target.value })}><option value="">—</option>{RACES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>}
+        {mode === 'new' && type?.kind === 'capital' && <div className="cell"><small>Race rattachée</small><select value={pos.race} onChange={e => setPos({ ...pos, race: e.target.value })}><option value="">—</option>{races().map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>}
         {mode === 'new' ? <button className="sm primary" disabled={!pos.mapId || pos.x === '' || pos.y === ''} onClick={add}><Plus size={14} /> Ajouter</button>
           : <button className="sm" disabled={!pos.mapId || pos.x === '' || pos.y === ''} onClick={move}>{inst?.position ? 'Déplacer' : 'Reposer'} en {pos.x},{pos.y}</button>}
       </div>

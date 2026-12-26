@@ -1,5 +1,5 @@
 // Helpers purs de la section admin « Joueurs » (testés dans test/adminPlayers.test.js).
-export const RACE_LABEL = { human: 'Humains', angel: 'Anges', demon: 'Démons', nephilim: 'Néphilims' };
+export { RACE_PLURAL as RACE_LABEL } from '../lib/raceColors.js';   // noms des races de la base
 export const PLACE_LABEL = { equipped: 'Équipé', bag: 'Sac', chest: 'Coffre-fort' };
 /** Caractéristiques éditables (même liste que le back EDITABLE), groupées pour le formulaire. */
 export const STAT_GROUPS = [

@@ -3,10 +3,10 @@
 import { useEffect, useState } from 'react';
 import { Plus, Save, Trash2, ScrollText, FolderTree } from 'lucide-react';
 import { api } from '../lib/api';
-const RACES = [['human', 'Hommes'], ['demon', 'Démons'], ['angel', 'Anges'], ['nephilim', 'Néphilims']];
+import { useRaces } from './useRaces.js';
 const BLANK = { name: '', description: '', kind: 'forum', position: 0, read_access: 'public', post_access: 'members', races: [], min_rank: 1, locked: false, hidden: false, races_hidden: false };
 function CatRow({ k, onSaved }) {
-  const [f, set] = useState({ ...BLANK, ...k }), [msg, setMsg] = useState(''), isNew = !k.id;
+  const [f, set] = useState({ ...BLANK, ...k }), [msg, setMsg] = useState(''), isNew = !k.id, races = useRaces();
   const v = (key, val) => set({ ...f, [key]: val }), race = r => v('races', f.races.includes(r) ? f.races.filter(x => x !== r) : [...f.races, r]);
   const body = () => { const { id, created_at, topics, posts, ...b } = f; return { ...b, position: Number(b.position) || 0, min_rank: Math.max(1, Number(b.min_rank) || 1) }; };
   const save = () => (isNew ? api('/admin/forum/categories', body()) : api(`/admin/forum/categories/${k.id}`, body(), 'PUT')).then(() => { setMsg('Enregistré'); onSaved(); if (isNew) set(BLANK); }).catch(e => setMsg(e.message));
@@ -18,7 +18,7 @@ function CatRow({ k, onSaved }) {
       <label>Lecture<select value={f.read_access} onChange={e => v('read_access', e.target.value)}><option value="public">Tout le monde (sans compte)</option><option value="members">Membres connectés</option><option value="staff">Équipe seulement</option></select></label>
       <label>Écriture<select value={f.post_access} onChange={e => v('post_access', e.target.value)}><option value="members">Membres</option><option value="staff">Équipe seulement</option></select></label>
       <label>Rang minimal<input type="number" min="1" max="10" value={f.min_rank} onChange={e => v('min_rank', e.target.value)} /></label></div>
-    <div className="fo-row"><small>Races :</small>{RACES.map(([r, l]) => <label key={r} className="chk"><input type="checkbox" checked={f.races.includes(r)} onChange={() => race(r)} /> {l}</label>)}<small>(aucune = toutes)</small>
+    <div className="fo-row"><small>Races :</small>{races(f.races).map(([r, l]) => <label key={r} className="chk"><input type="checkbox" checked={f.races.includes(r)} onChange={() => race(r)} /> {l}</label>)}<small>(aucune = toutes)</small>
       {f.races.length > 0 && <label className="chk" title="Les autres races ne voient pas du tout cette catégorie (sinon elle apparaît verrouillée)"><input type="checkbox" checked={!!f.races_hidden} onChange={e => v('races_hidden', e.target.checked)} /> Invisible pour les autres races</label>}
       <span className="grow" /><label className="chk"><input type="checkbox" checked={f.locked} onChange={e => v('locked', e.target.checked)} /> Verrouillée</label>
       <label className="chk"><input type="checkbox" checked={f.hidden} onChange={e => v('hidden', e.target.checked)} /> Masquée</label>
