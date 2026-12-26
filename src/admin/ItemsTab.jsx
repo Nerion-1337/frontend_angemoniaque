@@ -5,6 +5,7 @@ import LevelTabs from './LevelTabs';
 // (relique / arcane / artefact ou famille créée ici, avec son plafond) et les exemplaires uniques (Divine.jsx).
 import { ElementSpells, Conditions } from './SpellFx.jsx'; import { condDraft } from '../lib/spellFx.js'; import { WORLDS } from '../lib/worlds.js';
 import { useEffect, useState } from 'react';
+import { useBulk, BulkBar, BulkAll, BulkBox } from './bulk.jsx';
 import { api } from '../lib/api.js'; import { useCrud } from './crud.js';
 import { ITEM_SLOTS as SLOT_OPTS, ITEM_SLOT_LABEL as SLOT_LABEL } from './divine.js';
 import { Search, matches, Empty, RarityTabs, Editor, EditToggle } from './ui.jsx';
@@ -43,6 +44,7 @@ export default function ItemsTab() {
   const divine = rar === 'divin';
 
   const view = (rows ?? []).filter(r => matches(q, r.name, r.slot, r.family_name));
+  const bulk = useBulk({ view, url: '/admin/content/items', unit: 'objet(s)', after: () => { close(); loadFams(); return load(); } });
   return <section>
     <RarityTabs value={rar} onChange={setRar} />
     {divine && <Families fams={fams} reload={() => { loadFams(); load(); }} />}
@@ -107,10 +109,12 @@ export default function ItemsTab() {
       {f.rarity === 'divin' && edit !== 'new' && <Divine itemId={edit} onChange={load} />}
       {f.rarity === 'divin' && edit === 'new' && <p className="note">Les exemplaires uniques se créent une fois l’objet enregistré.</p>}
     </Editor>}
+    <BulkBar b={bulk} />
     <div className="tablewrap"><table><thead><tr>
-      <th>Nom</th><th>Type</th><th>Rareté</th>{divine && <th>Famille · exemplaires</th>}<th>Équipable par</th><th>Détenu par</th><th>Prix</th><th>Boutique</th><th />
+      <th className="bulkcol"><BulkAll b={bulk} /></th><th>Nom</th><th>Type</th><th>Rareté</th>{divine && <th>Famille · exemplaires</th>}<th>Équipable par</th><th>Détenu par</th><th>Prix</th><th>Boutique</th><th />
     </tr></thead><tbody>
       {view.map(r => <tr key={r.id} className={edit === r.id ? 'sel' : ''}>
+        <td className="bulkcol"><BulkBox b={bulk} id={r.id} label={r.name} /></td>
         <td><b>{r.name}</b>{statsLine(r) && <><br /><small>{statsLine(r)}</small></>} <EditToggle open={edit === r.id} onClick={() => (edit === r.id ? close() : open(r))} /></td>
         <td>{r.slot ? SLOT_LABEL[r.slot] ?? r.slot : '—'}</td>
         <td><span className={`rar ${r.rarity_n ?? r.rarity ?? 'commun'}`}>{RARITY_LABEL[r.rarity_n ?? r.rarity ?? 'commun'] ?? r.rarity}</span></td>

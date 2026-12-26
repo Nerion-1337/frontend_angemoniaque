@@ -5,17 +5,19 @@ import { useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
 import { Plus, Trash2 } from 'lucide-react';
 import Pick from './Pick.jsx';
+import { useBulk, BulkBar, BulkAll, BulkBox } from './bulk.jsx';
 import { Empty, matches, ListBar, Editor, EditToggle } from './ui.jsx'; import { useCrud } from './crud.js';
 import { recipeBody, recipeDraft, TARGET_LABEL, resLabel } from './scrolls.js';
 import { useRaces } from './useRaces.js'; import { RACE_PLURAL as RACE_FR } from '../lib/raceColors.js';
 
 export default function ScrollsTab() {
   const [cat, setCat] = useState({}), [bld, setBld] = useState([]), [q, setQ] = useState(''), [res, setRes] = useState({ id: '', qty: 1 }), races = useRaces();
-  const { rows, edit, close, f, setF, open, save, del } = useCrud({ url: '/admin/content/recipes', draft: recipeDraft, toBody: recipeBody,
+  const { rows, load, edit, close, f, setF, open, save, del } = useCrud({ url: '/admin/content/recipes', draft: recipeDraft, toBody: recipeBody,
     what: r => `la recette du parchemin « ${r.scroll_name} »`, saved: ['Parchemin enregistré', 'Parchemin enregistré'] });
   useEffect(() => { api('/admin/catalog').then(setCat).catch(() => {}); api('/admin/content/buildings').then(setBld).catch(() => {}); }, []);
   const targets = { item: cat.items ?? [], spell: cat.spells ?? [], building: bld };
   const view = (rows ?? []).filter(r => matches(q, r.scroll_name, r.target_name));
+  const bulk = useBulk({ view, url: '/admin/content/recipes', name: r => r.scroll_name, unit: 'recette(s) de parchemin', after: () => { close(); return load(); } });
   return <section>
     <p className="note">Un parchemin dans le sac + les ressources de sa recette permettent au joueur de fabriquer l'objet, d'apprendre le sort ou de bâtir la structure liée
       (panneau « Actions », section Fabrication). Pour rendre un objet ou un sort obtenable SEULEMENT ainsi, retire-le de la boutique dans son onglet.</p>
@@ -50,8 +52,10 @@ export default function ScrollsTab() {
     </Editor>}
 
     {rows && !rows.length && <Empty>Aucun parchemin de fabrication.</Empty>}
-    {view.length > 0 && <div className="tablewrap"><table><thead><tr><th>Parchemin</th><th>Fabrique</th><th>Ressources</th><th>Énergie</th><th>Règles</th><th /></tr></thead><tbody>
+    <BulkBar b={bulk} />
+    {view.length > 0 && <div className="tablewrap"><table><thead><tr><th className="bulkcol"><BulkAll b={bulk} /></th><th>Parchemin</th><th>Fabrique</th><th>Ressources</th><th>Énergie</th><th>Règles</th><th /></tr></thead><tbody>
       {view.map(r => <tr key={r.id} className={edit === r.id ? 'sel' : ''}>
+        <td className="bulkcol"><BulkBox b={bulk} id={r.id} label={r.scroll_name} /></td>
         <td><b>{r.scroll_name}</b> <EditToggle open={edit === r.id} onClick={() => (edit === r.id ? close() : open(r))} /></td>
         <td>{TARGET_LABEL[r.target_kind]} : <b>{r.target_name ?? `n°${r.target_id} (supprimé)`}</b>{r.qty_out > 1 ? ` ×${r.qty_out}` : ''}</td>
         <td>{Object.entries(r.resources ?? {}).map(([id, q]) => `${resLabel(cat.resources, id)} ×${q}`).join(', ') || '—'}</td>

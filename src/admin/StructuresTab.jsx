@@ -9,7 +9,8 @@ import { FIELDS, jsonOr, jsonText } from './entityFields.js';
 import { BuildingExtras, BuildingSpells, ActivationEditor, ActivationElements, linkPending } from './BuildingExtras.jsx';
 import { buildingBody, buildingDraft, isTypeRow, changedOnly, structKind, SCOPES } from './building.js'; import { STRUCT } from '../lib/structureCatalog.js'; import { RARITIES, RARITY_LABEL } from './rarity.js'; import Pick from './Pick.jsx';
 import { Search, matches, Empty, confirmDel, SubTabs } from './ui.jsx'; import { RespawnPanel } from './MonsterParts.jsx'; import MiniMap from '../components/MiniMap.jsx';
-import { useRaces } from './useRaces.js'; import StructureLook from './StructureLook.jsx'; import StructureIcon from '../components/StructureIcon.jsx';
+import { useRaces } from './useRaces.js'; import { useBulk, BulkBar, BulkAll, BulkBox } from './bulk.jsx';
+import StructureLook from './StructureLook.jsx'; import StructureIcon from '../components/StructureIcon.jsx';
 const F = FIELDS.building;
 /** Portée de la structure : bénéficiaires par défaut de ses sorts liés et de l'interaction ; choix laissés au propriétaire (jeu). */
 function ScopeEditor({ draft, set, hint }) {
@@ -109,12 +110,15 @@ function Placed({ type, rows, cat, reload }) {
   const move = async () => { try { await api(`/admin/structures/${inst.id}/position`, { mapId: Number(pos.mapId), x: Number(pos.x), y: Number(pos.y) }, 'PUT'); d(Ad.ok('Structure déplacée')); await reload(); openInst(inst.id); } catch (e) { err(e); } };
   const removeInst = async () => { if (!confirmDel(`la structure « ${inst.name} » de la carte`)) return;
     try { await api(`/admin/structures/${inst.id}`, undefined, 'DELETE'); d(Ad.ok('Structure retirée')); setInst(null); setMode(''); reload(); } catch (e) { err(e); } };
+  const bulk = useBulk({ view: rows, url: '/admin/structures', name: r => `${r.name}${r.map_id != null ? ` — monde ${r.map_id} (${r.coord_x}, ${r.coord_y})` : ''}${r.owner ? `, à ${r.owner}` : ''}`,
+    unit: 'structure(s)', note: 'retirées de la carte', after: () => { setInst(null); setMode(''); return reload(); } });
   const mapDim = (cat.maps ?? []).find(m => m.id === Number(pos.mapId));
   return <div>
     {type && <div className="actions"><button className="sm" onClick={() => { setInst(null); setPos({ mapId: '', x: '', y: '', name: '', race: '' }); setMode('new'); }}><Plus size={14} /> Ajouter</button></div>}
     {!rows.length && <Empty>{type ? 'Aucune structure de ce type sur les cartes.' : 'Aucune construction de joueur.'}</Empty>}
-    {rows.length > 0 && <div className="tablewrap"><table><thead><tr><th>Structure</th><th>Carte</th><th>Position</th><th>Structure (points)</th><th>Propriétaire</th><th /></tr></thead>
-      <tbody>{rows.map(r => <tr key={r.id}><td>{r.name}{r.overrides?.length ? <small className="fromtype"> · {r.overrides.length} individuel(s)</small> : null}</td>
+    <BulkBar b={bulk} />
+    {rows.length > 0 && <div className="tablewrap"><table><thead><tr><th className="bulkcol"><BulkAll b={bulk} /></th><th>Structure</th><th>Carte</th><th>Position</th><th>Structure (points)</th><th>Propriétaire</th><th /></tr></thead>
+      <tbody>{rows.map(r => <tr key={r.id}><td className="bulkcol"><BulkBox b={bulk} id={r.id} label={r.name} /></td><td>{r.name}{r.overrides?.length ? <small className="fromtype"> · {r.overrides.length} individuel(s)</small> : null}</td>
         <td>{r.map_id ?? '—'}</td><td>{r.map_id != null ? `${r.coord_x},${r.coord_y}` : 'détruite'}</td>
         <td>{r.invulnerable ? 'invulnérable' : `${r.structure_current ?? r.structure}/${r.structure}`}</td><td>{r.owner ?? '—'}</td>
         <td><button className={`sm${inst?.id === r.id ? ' on' : ''}`} onClick={() => openInst(r.id)}>Sélectionner</button></td></tr>)}</tbody></table></div>}
@@ -148,11 +152,14 @@ export default function StructuresTab() {
     try { setDet(await api(`/admin/content/buildings/${id}`)); } catch (e) { d(Ad.msg(e.message)); } };
   const types = (rows ?? []).filter(isTypeRow), free = (rows ?? []).filter(r => !isTypeRow(r) && !r.type_id);
   const view = types.filter(r => matches(q, r.name, r.kind, r.id)), count = id => (rows ?? []).filter(r => r.type_id === id).length;
+  const bulk = useBulk({ view, url: '/admin/content/buildings', unit: 'type(s) de structure', note: 'les structures posées gardent leurs valeurs, sans type',
+    after: done => { if (done.some(r => r.id === sel)) { setSel(null); setDet(null); } return list(); } });
   return <section className="split">
     <div className="listpane apanel">
       <div className="headrow"><Search value={q} onChange={setQ} /><button className="sm" onClick={() => open('new')}><Plus size={14} /> Nouveau type</button></div>
       <small className="count">{rows ? `${view.length} type(s)` : 'Chargement…'}</small>
-      <div className="list">{view.map(r => <button key={r.id} className={`item row2${sel === r.id ? ' on' : ''}`} onClick={() => open(r.id)}><b><StructureIcon b={{ ...r, race: r.data?.race }} size={22} /> {r.name}</b><small>{r.kind ?? ''} · {r.is_type ? `${count(r.id)} sur les cartes` : 'modèle (parchemin)'} · n°{r.id}</small></button>)}
+      {view.length > 0 && <label className="bulkall"><BulkAll b={bulk} /> Tout sélectionner</label>}<BulkBar b={bulk} />
+      <div className="list">{view.map(r => <div key={r.id} className="bulkitem"><BulkBox b={bulk} id={r.id} label={r.name} /><button className={`item row2${sel === r.id ? ' on' : ''}`} onClick={() => open(r.id)}><b><StructureIcon b={{ ...r, race: r.data?.race }} size={22} /> {r.name}</b><small>{r.kind ?? ''} · {r.is_type ? `${count(r.id)} sur les cartes` : 'modèle (parchemin)'} · n°{r.id}</small></button></div>)}
         {free.length > 0 && <button className={`item row2${sel === 'free' ? ' on' : ''}`} onClick={() => open('free')}><b>Constructions des joueurs</b><small>sans type · {free.length}</small></button>}
         {rows && !view.length && <Empty>Aucun type.</Empty>}</div>
     </div>

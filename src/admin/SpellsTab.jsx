@@ -4,6 +4,7 @@ import LevelTabs from './LevelTabs';
 // durée, caractéristiques, invocation) et conditions (prix du lanceur). Un sort s'apprend par son parchemin (section Parchemins :
 // prix, races et rang qui peuvent l'utiliser). Sous-onglets par rareté ; décompte « appris par N ».
 import { useState } from 'react';
+import { useBulk, BulkBar, BulkAll, BulkBox } from './bulk.jsx';
 import { matches, Empty, RarityTabs, ListBar, Editor, EditToggle } from './ui.jsx'; import { useCrud } from './crud.js'; import { api } from '../lib/api.js';
 import { SpellEffects, Conditions } from './SpellFx.jsx'; import { fxDraft, fxBody, fxSummary, condDraft, condBody, condSummary, capBody, capLabel } from '../lib/spellFx.js';
 import { RARITIES, RARITY_LABEL } from './rarity.js';
@@ -19,9 +20,10 @@ const toBody = f => { const cap = capBody(f.capMode, f.capValue);
 
 export default function SpellsTab() {
   const [rar, setRar] = useState(''), [q, setQ] = useState('');   // rar '' = toutes raretés
-  const { rows, edit, close, f, set, open, save, del } = useCrud({ url: '/admin/content/spells', query: rar ? `rarity=${rar}` : '', draft, toBody,
+  const { rows, load, edit, close, f, set, open, save, del } = useCrud({ url: '/admin/content/spells', query: rar ? `rarity=${rar}` : '', draft, toBody,
     what: r => `le sort « ${r.name} »`, saved: ['Sort créé', 'Sort mis à jour'] });
   const view = (rows ?? []).filter(r => matches(q, r.name, r.description));
+  const bulk = useBulk({ view, url: '/admin/content/spells', unit: 'sort(s)', after: () => { close(); return load(); } });
   return <section>
     <RarityTabs value={rar} onChange={setRar} />
     <ListBar q={q} setQ={setQ} count={`${view.length} sort(s)`} onNew={() => open(null, { ...blank(), rarity: rar || 'commun' })} newLabel="+ Nouveau sort" />
@@ -44,8 +46,10 @@ export default function SpellsTab() {
       <Conditions c={f.cond} set={c => set('cond', c)} />
       <p className="note">Un sort s'apprend avec son parchemin (section Parchemins : prix, races et rang qui peuvent l'utiliser).</p>
     </Editor>}
-    <div className="tablewrap"><table><thead><tr><th>Nom</th><th>Rareté</th><th>Coûts</th><th>Effets</th><th>Conditions</th><th>Plafond</th><th>Appris par</th><th /></tr></thead><tbody>
+    <BulkBar b={bulk} />
+    <div className="tablewrap"><table><thead><tr><th className="bulkcol"><BulkAll b={bulk} /></th><th>Nom</th><th>Rareté</th><th>Coûts</th><th>Effets</th><th>Conditions</th><th>Plafond</th><th>Appris par</th><th /></tr></thead><tbody>
       {view.map(r => <tr key={r.id} className={edit === r.id ? 'sel' : ''}>
+        <td className="bulkcol"><BulkBox b={bulk} id={r.id} label={r.name} /></td>
         <td><b>{r.name}</b> <EditToggle open={edit === r.id} onClick={() => (edit === r.id ? close() : open(r))} />{r.description && <><br /><small>{r.description}</small></>}</td>
         <td><span className={`rar ${r.rarity ?? 'commun'}`}>{RARITY_LABEL[r.rarity ?? 'commun']}</span></td>
         <td>⚡{r.energy_cost ?? 0}{r.divine_energy_cost > 0 && <small className="divcost"> · ✦{r.divine_energy_cost}</small>}{Number(r.cooldown_h) > 0 && <small> · {Number(r.cooldown_h)} h</small>}{r.upkeep_per_h > 0 && <small> · ⚡{r.upkeep_per_h}/h</small>}</td>
