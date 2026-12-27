@@ -1,5 +1,6 @@
 import { test, expect } from 'vitest';
 import { person, rankOf } from '../src/three/entities.js';
+import { setGfx } from '../src/lib/graphics.js'; setGfx('light');   // ces tests décrivent les modèles légers (HD par défaut dans le jeu)
 // Allure des personnages : Néphilim hybride (une aile de plumes, une membraneuse) ; ornements et ailes selon le rang.
 const count = g => { let n = 0; g.traverse(() => { n++; }); return n; };
 test('Néphilim : deux ailes de nature différente, distinct d’un humain', () => {
