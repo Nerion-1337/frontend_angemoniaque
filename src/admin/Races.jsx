@@ -88,7 +88,7 @@ export default function Races() {
         <span className="rankbtns"><button className={`sm${reqFor === s.id ? ' on' : ''}`} title="Conditions pour passer à ce rang" onClick={() => setReqFor(reqFor === s.id ? null : s.id)}>Passage</button>
         <button className="sm" onClick={() => openRank(r, s)}>✎</button>
         <button className="sm danger" onClick={() => delRank(s)}>×</button></span>
-      </div>{reqFor === s.id && <RankReq rank={s} catalog={cat} onSaved={load} />}</Fragment>)}
+      </div>{reqFor === s.id && <RankReq rank={s} previous={r.ranks.filter(x => x.current_rank < s.current_rank).at(-1)?.name} catalog={cat} onSaved={load} />}</Fragment>)}
         <button className="sm" onClick={() => openRank(r, null)}>+ Palier</button>
       </div>
     </div>)}
