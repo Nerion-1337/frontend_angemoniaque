@@ -28,6 +28,7 @@ export function FaithPanel() {
   const reload = () => { lp(); lf(); lg(); };
   const human = me.race === 'human', isGod = me.rank.current_rank >= 5;
   const [tab, setTab] = useTab('faith', ['pacts', 'requests', 'faith', ...(isGod ? ['altar'] : [])]);
+  const noPact = !!pacts && !human && !pacts.patron;   // rang qui ne propose pas de pactes (admin › Pacte)
   const nReq = (pacts?.incoming.length ?? 0) + (pacts?.outgoing.length ?? 0), pr = f?.prayers, bl = f?.blessings ?? {};
   const [ask, setAsk] = useState(null);   // composition à confirmer avant attribution (verrouillée ensuite 48 h)
   return <Panel title="Pactes & Fidèles" wide>
@@ -36,8 +37,8 @@ export function FaithPanel() {
     <Tabs label="Pactes et fidèles" value={tab} onChange={setTab} tabs={[['pacts', 'Pactes', Handshake, pacts?.active.length], ['requests', 'Demandes', Inbox, pacts?.incoming.length || null], ['faith', 'Foi', Flame], ...(isGod ? [['altar', 'Autel', Crown, f?.asGod.filter(x => x.status === 'pending' || x.request_choice).length || null]] : [])]} />
     {tab === 'requests' && <>
     <h4>Demander un pacte {pacts && <small>({pacts.limit.used} / {pacts.limit.max} pacte{pacts.limit.max > 1 ? 's' : ''} selon votre rang)</small>}</h4>
-    <small>{human ? `Nommez l'Ange, le Démon${pacts?.patron ? '' : ' ou le demi-dieu'} avec qui vous voulez vous lier${pacts?.patron ? ' — ou, demi-dieu, un Humain de rang inférieur' : ''}` : 'Nommez l\'Humain avec qui vous voulez vous lier'} : l'autre partie doit accepter pour que le pacte soit conclu.</small>
-    <div className="row"><input placeholder={human ? 'Nom du personnage' : 'Nom de l\'Humain'} value={q} onChange={e => setQ(e.target.value)} /><button className="primary" disabled={!q.trim()} onClick={() => run(() => api('/pacts/request', { characterId: me.id, targetPseudo: q.trim() }), () => { setQ(''); reload(); })}>Demander</button></div>
+    <small>{noPact ? 'Votre rang ne permet pas de proposer des pactes.' : <>{human ? `Nommez l'Ange, le Démon ou tout autre être qui propose des pactes et avec qui vous voulez vous lier${pacts?.patron ? ' — ou, votre rang le permet, un Humain de rang inférieur' : ''}` : 'Nommez l\'Humain avec qui vous voulez vous lier'} : l'autre partie doit accepter pour que le pacte soit conclu.</>}</small>
+    <div className="row"><input placeholder={human ? 'Nom du personnage' : 'Nom de l\'Humain'} value={q} onChange={e => setQ(e.target.value)} /><button className="primary" disabled={!q.trim() || noPact} onClick={() => run(() => api('/pacts/request', { characterId: me.id, targetPseudo: q.trim() }), () => { setQ(''); reload(); })}>Demander</button></div>
     {nReq === 0 && <p className="empty">Aucune demande en cours.</p>}
     {pacts?.incoming.length > 0 && <h4>Demandes reçues ({pacts.incoming.length})</h4>}
     {pacts?.incoming.map(p => <div key={p.id} className="item row2"><span className="row"><PlayerCard p={p} /><small>souhaite conclure un pacte avec vous</small></span><span className="row"><button className="primary" onClick={() => run(() => api(`/pacts/${p.id}/answer`, { characterId: me.id, accept: true }), () => { reload(); d(A.toast('Pacte conclu')); })}>Accepter</button><button onClick={() => run(() => api(`/pacts/${p.id}/answer`, { characterId: me.id, accept: false }), reload)}>Refuser</button></span></div>)}
@@ -48,7 +49,7 @@ export function FaithPanel() {
     <h4>Pactes conclus ({pacts?.active.length ?? 0})</h4>
     <small>{human ? 'Activer un pacte vous transfère, pour une durée limitée, une part des caractéristiques de l\'être lié (selon la force du pacte qu\'il a choisie) ; il les perd pendant ce temps.' : 'Choisissez pour chaque pacte sa composition (survolez pour le détail) : plus elle vous rapporte, plus elle transfère de vos caractéristiques à l\'Humain quand il l\'active. Une composition ne change qu\'une fois toutes les 48 h par pacte.'}</small>
     {!pacts?.active.length && <p className="empty">Aucun pacte conclu. Envoyez une demande depuis l'onglet « Demandes ».</p>}
-    {pacts?.patron && human && <small> Demi-dieu : vous choisissez la composition des pactes que vous proposez ; leurs bonus ne valent que tant que les portes du monde des Hommes sont toutes détruites.</small>}
+    {pacts?.patron && human && <small> Votre rang propose des pactes : vous choisissez la composition des pactes que vous proposez ; leurs bonus ne valent que tant que les portes du monde des Hommes sont toutes détruites.</small>}
     {pacts?.active.map(p => { const cur = pacts.tiers.find(t => t.id === p.tier_id), mine = p.i_propose; return <div key={p.id} className="item row2"><PlayerCard p={p} /><span className="row">
       <span className="pactinfo">{p.tier_id && <small title="Le délai de réactivation commence à la fin du bonus">Bonus {Number(p.duration_h)} h · réactivable {Number(p.cooldown_h)} h après la fin</small>}
         {p.bonus_left_s > 0 ? <small className="note">Bonus actif : encore {fmtWait(p.bonus_left_s)}{Number(p.cooldown_h) > 0 ? `, puis ${Number(p.cooldown_h)} h de recharge` : ''}</small> : p.ready_in_s > 0 ? <small className="err">Recharge : encore {fmtWait(p.ready_in_s)}</small> : null}
@@ -57,7 +58,7 @@ export function FaithPanel() {
       {!mine ? <><span className="pill">Pacte {p.tier_name ?? '— (à choisir par l\'être lié)'}</span>
           <button disabled={!p.tier_id || p.bonus_left_s > 0 || p.ready_in_s > 0 || !!p.suspended} onClick={() => run(() => api(`/pacts/${p.id}/activate`, { characterId: me.id }), r => { reload(); d(A.toast(`Bonus de pacte actif (${r?.hours ?? ''} h)`)); })}>Activer le bonus</button></>
         : <><select title={cur ? tierInfo(cur) : 'Choisir une composition'} disabled={p.tier_change_in_s > 0} value={p.tier_id ?? ''} onChange={e => { const t = pacts.tiers.find(x => x.id === Number(e.target.value)); if (t) setAsk({ p, t }); }}>
-            {!p.tier_id && <option value="">— Composition —</option>}{pacts.tiers.map(t => <option key={t.id} value={t.id} title={tierInfo(t)} disabled={t.full && t.id !== p.tier_id}>{t.name} · {t.xp_hour} XP / {t.gold_hour} or · {t.percent} %{t.max_assign ? ` · ${t.used}/${t.max_assign}` : ''}</option>)}</select>
+            {!p.tier_id ? <option value="">— Composition —</option> : !cur && <option value={p.tier_id} disabled>{p.tier_name}</option>}{pacts.tiers.map(t => <option key={t.id} value={t.id} title={tierInfo(t)} disabled={t.full && t.id !== p.tier_id}>{t.name} · {t.xp_hour} XP / {t.gold_hour} or · {t.percent} %{t.max_assign ? ` · ${t.used}/${t.max_assign}` : ''}</option>)}</select>
 </>}
       <button className="danger" onClick={() => run(() => api(`/pacts/${p.id}/${me.id}`, undefined, 'DELETE'), reload)}>Résilier</button></span></div>; })}
     </>}

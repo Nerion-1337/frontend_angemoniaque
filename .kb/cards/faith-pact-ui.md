@@ -34,5 +34,7 @@ Classement des joueurs et interfaces de la foi et des pactes réglés en admin (
 - Pactes : l'Ange / le Démon choisit la composition dans une liste (détail gain / % / durée / délai au survol) ; l'Humain voit « Pacte <nom> », bonus actif ou recharge restante, bouton grisé sinon ; limite « n / max pactes selon votre rang ».
 - Admin « Foi » : tranche de fidèles, XP / or par heure, prières et période ; tableau des caractéristiques (cocher, valeur max, durée max, coût au max, exemple). Admin « Pacte » : caractéristiques transférées, compositions (édition, ajout, suppression, exemple « N pour 20 »), pactes max par rang (vide = défaut).
 
+- Migration 9C : `PactTab` range les compositions par onglets libres (créer, renommer, supprimer) ; `PactRanks.jsx` : pour chaque rang de chaque race, pactes max, « Propose des pactes », onglet de compositions.
+
 ## Tests
 `test/faithPact.test.js` (corps des formulaires, coût proportionnel, exemple de composition, route `#classement`) ; parcours navigateur (classement public + page 2 + mobile sans débordement, bouton en jeu, autel, onglets admin).

@@ -1,5 +1,5 @@
 // Helpers purs des sections admin « Foi » et « Pacte » (testés dans test/faithPact.test.js). Miroir de back/game/faithPact.ts.
-export const STAT_LABEL = { strength: 'Force', agility: 'Agilité', armor: 'Armure', magic_armor: 'Armure magique', see: 'Vision', range: 'Portée', recovery: 'Régénération', hp_max: 'PV max (et PV)', energy_max: 'Énergie max (et énergie)', divine_energy_max: 'Énergie divine max (et ÉD)' };
+export const STAT_LABEL = { strength: 'Force', agility: 'Agilité', armor: 'Armure', magic_armor: 'Armure magique', see: 'Vision', range: 'Portée', recovery: 'Régénération', hp_max: 'PV max (et PV)', energy_max: 'Énergie max (et énergie)', divine_energy_max: 'Énergie divine max (et ÉD)', summon_cap: 'Invocations max', pact_cap: 'Pactes max' };
 const int = (v, min = 0) => Math.max(min, Math.trunc(Number(v)) || 0);
 /** Corps du PUT /admin/content/faith : entiers ≥ bornes, bénédictions des caractéristiques cochées seulement. */
 export const faithBody = f => ({
@@ -14,3 +14,7 @@ export const tierBody = t => ({ name: String(t.name ?? '').trim(), xp_hour: int(
   max_assign: t.max_assign === '' || t.max_assign == null ? null : Math.max(1, Math.trunc(Number(t.max_assign)) || 1) });   // vide = illimité
 /** Exemple lisible d'une composition : ce que l'Humain reçoit pour une caractéristique de 20 (arrondi au supérieur). */
 export const tierExample = t => `${Math.ceil(20 * (Number(t.percent) || 0) / 100)} pour 20`;
+/** Corps du PUT /admin/content/pact-limits/{id} : pactes max (vide = défaut), « propose des pactes », onglet de compositions. */
+export const limitBody = r => ({ maxPacts: r.max_pacts === '' || r.max_pacts == null ? null : int(r.max_pacts), pactPatron: !!r.pact_patron, pactGroupId: r.pact_group_id ?? null });
+/** Nombre de pactes par défaut affiché : un rang humain qui propose garde aussi ses pactes reçus. */
+export const limitDefault = r => (!r.pact_patron ? String(r.default_max) : r.race === 'human' ? `${r.default_gives} proposés · ${r.default_max} reçu` : String(r.default_gives));
