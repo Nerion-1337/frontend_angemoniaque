@@ -354,6 +354,7 @@ input:-webkit-autofill,input:-webkit-autofill:focus,textarea:-webkit-autofill{-w
 .admin .editor{border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px;background:var(--panel)}
 .admin .divine{border:1px solid var(--line);border-radius:14px;padding:16px;margin:10px 0;background:var(--panel)}
 .admin .race{margin:0 0 14px;align-items:stretch;border-top:1px solid var(--line);border-left:3px solid var(--gold)}
+.admin .rankeditor{scroll-margin-top:96px}
 .admin .ranks{display:grid;gap:4px;margin-top:6px}
 .admin .rank{display:grid;grid-template-columns:auto auto 1fr auto auto;gap:10px;align-items:center;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.18);text-align:left;color:var(--ink);font-size:inherit}
 .admin .actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:4px 0 10px}

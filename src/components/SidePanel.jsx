@@ -1,4 +1,4 @@
-import { rankRows, condText } from '../lib/rankUp.js';
+import { rankRows, condText, PLACE_TEXT } from '../lib/rankUp.js';
 import { nextLevelLabel, canLevel, levelUpBody } from '../lib/entityLevels.js';
 import { Rarity, rarClass, RARITY_LABEL } from './Rarity'; import ItemFilters from './ItemFilters'; import { NO_FILTER, passes, rarKey } from '../lib/shopFilter'; import { hourlyText } from '../lib/hourly.js';
 import CosmeticPicker, { useOnPaid, StorageBuy } from './Shop';
@@ -32,10 +32,11 @@ function RankUp({ me, after }) {
   return <div className="item rankup"><div><b>Rang : {me.rank?.rank_name ?? '—'}</b> <span className="pill" title={hourlyText(me.hourly, 'xp')}>+{me.hourly?.xp ?? 0} XP / h</span>
     {r.temp && <><br /><small>Rang temporaire jusqu'au {new Date(r.temp.until).toLocaleString()}</small></>}
     {!r.next ? <><br /><small>Rang maximal.</small></> : !rows.length ? <><br /><small>Prochain : {r.next.name} — passage non disponible par conditions.</small></>
-      : rows.map(({ next, mode, label, c, miss }) =>
+      : rows.map(({ next, mode, label, c, miss, place }) =>
         <div key={next.id + mode} className="rankpath"><small>Vers <b>{next.name}</b> ({label}{mode === 'temporary' ? ` ${c.durationH} h` : ''}) — {condText(c, next.prereq_xp, r.names)}{c.consume === false ? ' · non consommés' : ''}</small>
           {miss.length > 0 && <><br /><small className="err">Manque : {miss.join(', ')}</small></>}
-          <br /><button className="primary sm" disabled={!!r.temp || miss.length > 0} onClick={() => run(() => api(`/characters/${me.id}/rank-up`, { mode, rankId: next.id }), () => { load(); after(); })}>Passer {next.name} ({label})</button></div>)}</div></div>;
+          {PLACE_TEXT[place] && <><br /><small className={place === 'full' ? 'err' : ''}>{PLACE_TEXT[place]}</small></>}
+          <br /><button className="primary sm" disabled={!!r.temp || miss.length > 0 || place === 'full'} onClick={() => run(() => api(`/characters/${me.id}/rank-up`, { mode, rankId: next.id }), () => { load(); after(); })}>Passer {next.name} ({label})</button></div>)}</div></div>;
 }
 const DLABEL = { hp_max: 'Vie max', energy_max: 'Énergie max', divine_energy_max: 'Énergie divine max', recovery: 'Régénération', see: 'Vision', range: 'Portée à distance', strength: 'Force', agility: 'Agilité', armor: 'Armure physique', magic_armor: 'Armure magique' };
 const sg = v => (v > 0 ? `+${v}` : `${v}`);

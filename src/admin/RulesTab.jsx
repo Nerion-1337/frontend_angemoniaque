@@ -14,6 +14,10 @@ export default function RulesTab() {
       <div className="form"><div className="cell"><small>Perte à la mort : % de l'XP non dépensée et de l'or porté</small>
         <input type="number" min="0" max="100" value={r.death_loss_pct} onChange={e => setR({ ...r, death_loss_pct: e.target.value })} /></div></div>
       <p className="note">Le joueur mort arrive au Royaume des Morts, autour de la porte centrale qui le ramène dans son monde.</p></div>
+    <div className="apanel"><h4>Rang complet</h4>
+      <label className="check"><input type="checkbox" checked={r.rank_dethrone !== false} onChange={e => setR({ ...r, rank_dethrone: e.target.checked })} /> Prendre la place d'un joueur qui est au Monde des Morts</label>
+      <p className="note">Quand toutes les places d'un rang sont prises, un joueur qui remplit les conditions peut quand même y passer si un détenteur de ce rang est au Monde des Morts. Celui qui y est depuis le plus longtemps perd son rang :
+        si le passage exige le rang précédent, il prend la place laissée par l'autre joueur ; sinon il descend au premier rang inférieur où une place est libre, au pire au rang minimum. Décoché : un rang complet reste fermé.</p></div>
     <div className="apanel"><h4>Alliés et ennemis</h4>
       <p className="note">Pour chaque race : qui est son allié (sorts « Alliés » / « Ennemis »). Le reste est ennemi ; le lanceur et ses invocations sont toujours alliés.</p>
       {(r.races ?? []).map(x => { const al = x.allies ?? { races: [x.key], guild: false }, put = v => setR({ ...r, races: r.races.map(y => (y.key === x.key ? { ...y, allies: { ...al, ...v } } : y)) });

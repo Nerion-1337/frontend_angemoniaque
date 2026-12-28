@@ -6,6 +6,7 @@ export const togglePair = (pvp, map, a, b) => { const l = pvp?.[map] ?? [], k = 
 /** Corps du PUT /admin/content/rules : pourcentage borné 0–100, bonus entiers non nuls seulement. */
 export const rulesBody = r => ({
   death_loss_pct: Math.min(100, Math.max(0, Number(r.death_loss_pct) || 0)),
+  ...(r.rank_dethrone !== undefined ? { rank_dethrone: !!r.rank_dethrone } : {}),   // rang complet : place prise à un détenteur au Monde des Morts (migration 9E)
   map_players: [...new Set((r.map_players ?? []).filter(Boolean))],   // races qui voient les autres joueurs sur la carte (migration 56)
   // délais de changement d'équipement (heures, décimales permises, 0 = aucun) : personnage, monstre (invocation équipée)
   ...Object.fromEntries(['equip_lock_h', 'summon_equip_lock_h'].filter(k => r[k] !== undefined && r[k] !== '').map(k => [k, Math.min(720, Math.max(0, Number(r[k]) || 0))])),

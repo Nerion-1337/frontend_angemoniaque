@@ -45,7 +45,7 @@ export const FIELDS = {
   ],
   rank: [
     ['name', 'Nom du rang'], ['current_rank', 'Palier (niveau)', 'number'],
-    ['max_population_percent', 'Cap population %', 'number'], ['gain_xp_hour', 'XP/h', 'number'],
+    ['cap', 'Capacité de population', 'cap'], ['gain_xp_hour', 'XP/h', 'number'],
     ['hp_max', 'PV max', 'number'], ['recovery', 'Régén/h', 'number'], ['see', 'Portée vue', 'number'],
     ['strength', 'Force', 'number'], ['agility', 'Agilité', 'number'],
     ['energy_max', 'Énergie max', 'number'], ['divine_energy_max', 'Énergie divine max', 'number'],

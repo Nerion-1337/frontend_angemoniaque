@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from 'react'; import { api } from '../l
 import XpRank from './XpRank.jsx'; import CombatXp from './CombatXp.jsx'; import { COMBAT_KEYS, rankCombatValue } from './combatXp.js';
 import { useDispatch } from 'react-redux'; import { Ad } from '../store/admin.js';
 import { FIELDS, jsonOr, jsonText } from './entityFields.js';
-import { confirmDel } from './ui.jsx'; import { ActivationEditor } from './BuildingExtras.jsx'; import { groupDraft, activationBody, groupSummary } from './building.js'; import { RaceRules, rulesDraft, rulesBody, rulesLabel } from './raceRules.jsx'; import StartKit from './StartKit.jsx'; import HeroLookPick from './HeroLook.jsx'; import RankReq from './RankReq.jsx'; import { reqSummary } from './rankReq.js'; import { kitSummary, kitDraft } from './startKit.js';
+import { confirmDel } from './ui.jsx'; import { ActivationEditor } from './BuildingExtras.jsx'; import { groupDraft, activationBody, groupSummary } from './building.js'; import { RaceRules, rulesDraft, rulesBody, rulesLabel } from './raceRules.jsx'; import StartKit from './StartKit.jsx'; import HeroLookPick from './HeroLook.jsx'; import { capDraft, capBody, capLabel } from './rankCap.js'; import RankReq from './RankReq.jsx'; import { reqSummary } from './rankReq.js'; import { kitSummary, kitDraft } from './startKit.js';
 /** Couleur de la race (appliquée partout en jeu) : sélecteur + code #rrggbb. */
 /** Avatar par défaut de la race (personnages sans image) : aperçu, envoi d'une image (128 px), retour à l'avatar dessiné du jeu. */
 function RaceAvatar({ race, done }) {
@@ -36,12 +36,14 @@ export default function Races() {
     try { await api(raceDraft.id ? `/admin/content/races/${raceDraft.id}` : '/admin/content/races', body, raceDraft.id ? 'PUT' : 'POST');
       d(Ad.ok('Enregistré')); setRaceDraft(null); load(); loadRaceColors(); } catch (e) { d(Ad.msg(e.message)); }
   };
-  const openRank = (r, s) => setRank({ id: s?.id ?? null, values: { race: s?.race ?? r.key, name: s?.name ?? '', current_rank: s?.current_rank ?? 1, max_population_percent: s?.max_population_percent ?? 100, gain_xp_hour: s?.gain_xp_hour ?? 1, hp_max: s?.hp_max, recovery: s?.recovery, see: s?.see, strength: s?.strength, agility: s?.agility, energy_max: s?.energy_max, divine_energy_max: s?.divine_energy_max, prereq_xp: s?.prereq_xp, xp_hit_player: s?.xp_hit_player ?? '', xp_dodge: s?.xp_dodge ?? '', train_energy: s?.train_energy ?? '', train_xp: s?.train_xp ?? '', multipliers: jsonText(s?.multipliers ?? null), evolution: s?.evolution ?? '', look: s?.look ?? null } });
+  const openRank = (r, s) => { const m = s ?? r.ranks.at(-1); setRank({ open: Date.now(), id: s?.id ?? null, values: { race: s?.race ?? r.key, name: s?.name ?? '', current_rank: s?.current_rank ?? Math.max(0, ...r.ranks.map(x => x.current_rank)) + 1, cap: capDraft(s), gain_xp_hour: m?.gain_xp_hour ?? 1, hp_max: m?.hp_max, recovery: m?.recovery, see: m?.see, strength: m?.strength, agility: m?.agility, energy_max: m?.energy_max, divine_energy_max: m?.divine_energy_max, prereq_xp: m?.prereq_xp, xp_hit_player: s?.xp_hit_player ?? '', xp_dodge: s?.xp_dodge ?? '', train_energy: s?.train_energy ?? '', train_xp: s?.train_xp ?? '', multipliers: jsonText(s?.multipliers ?? null), evolution: s?.evolution ?? '', look: s?.look ?? null } }); };   // nouveau palier : caractéristiques reprises du palier le plus haut de la race, à ajuster
+  useEffect(() => { if (rank?.open) document.querySelector('.rankeditor')?.scrollIntoView({ block: 'start' }); }, [rank?.open]);
   const saveRank = async () => {
-    const v = rank.values, body = {};
+    const v = rank.values, body = { race: v.race, ...capBody(v.cap) };   // race : hors de FIELDS.rank, exigée à la création
+    if (!String(v.name ?? '').trim()) { d(Ad.msg('Donnez un nom au rang')); return; }
     for (const [k, , t] of FIELDS.rank) {
       if (COMBAT_KEYS.includes(k)) { if (rank.id || v[k] !== '') body[k] = rankCombatValue(v[k]); continue; }   // vide = valeur générale (null)
-      if (v[k] === undefined || v[k] === '') continue;
+      if (k === 'cap' || v[k] == null || v[k] === '') continue;
       if (k === 'multipliers') { const m = jsonOr(v[k], undefined); if (m === undefined && v[k]) { d(Ad.msg('JSON invalide : multipliers')); return; } if (v[k]) body.multipliers = m; continue; }
       body[k] = t === 'number' ? Number(v[k]) : v[k];
     }
@@ -84,7 +86,7 @@ export default function Races() {
       </div>}
       <div className="ranks">{r.ranks.map(s => <Fragment key={s.id}><div className="rank">
         <small>Palier {s.current_rank}</small><b>{s.name}</b>
-        <small>{s.hp_max} PV · {s.strength} F · {s.agility} A{s.prereq_xp != null ? ` · prérequis ${s.prereq_xp} XP` : ''}{s.multipliers && Object.keys(s.multipliers).length ? ` · ×${JSON.stringify(s.multipliers)}` : ''}{reqSummary(s.requirements) ? ` · passage : ${reqSummary(s.requirements)}` : ''}</small>
+        <small>{capLabel(s)} · {s.hp_max} PV · {s.strength} F · {s.agility} A{s.prereq_xp != null ? ` · prérequis ${s.prereq_xp} XP` : ''}{s.multipliers && Object.keys(s.multipliers).length ? ` · ×${JSON.stringify(s.multipliers)}` : ''}{reqSummary(s.requirements) ? ` · passage : ${reqSummary(s.requirements)}` : ''}</small>
         <span className="rankbtns"><button className={`sm${reqFor === s.id ? ' on' : ''}`} title="Conditions pour passer à ce rang" onClick={() => setReqFor(reqFor === s.id ? null : s.id)}>Passage</button>
         <button className="sm" onClick={() => openRank(r, s)}>✎</button>
         <button className="sm danger" onClick={() => delRank(s)}>×</button></span>
@@ -109,12 +111,14 @@ export default function Races() {
           <button className="sm" onClick={() => setRaceDraft(null)}>Annuler</button></div>
       </div>
     </div>}
-    {rank && <div className="editor">
+    {rank && <div className="editor rankeditor">
       <h3>{rank.id ? `Rang « ${rank.values.name} »` : `Nouveau palier (${rank.values.race})`}</h3>
       <div className="form">{FIELDS.rank.map(([k, label, t]) =>
         t === 'json' ? <div key={k} className="cell span-all"><small>{label}</small><textarea rows="4" className="mono" value={rank.values[k] ?? ''} onChange={e => setRank({ ...rank, values: { ...rank.values, [k]: e.target.value } })} /></div>
-          : k === 'race'
-            ? <div key={k} className="cell"><small>{label}</small><select value={rank.values[k] ?? ''} onChange={e => setRank({ ...rank, values: { ...rank.values, [k]: e.target.value } })}>{races.map(x => <option key={x.key} value={x.key}>{x.key}</option>)}</select></div>
+          : t === 'cap'
+            ? <div key={k} className="cell"><small title="Le % porte sur tous les personnages du jeu, arrondi au supérieur">{label}</small><span className="row">
+              <input type="number" min="0" step={rank.values.cap.unit === 'count' ? 1 : 'any'} aria-label={label} value={rank.values.cap.value} onChange={e => setRank({ ...rank, values: { ...rank.values, cap: { ...rank.values.cap, value: e.target.value } } })} />
+              <select aria-label="Unité de la capacité" value={rank.values.cap.unit} onChange={e => setRank({ ...rank, values: { ...rank.values, cap: { ...rank.values.cap, unit: e.target.value } } })}><option value="percent">% des joueurs</option><option value="count">places (quantité fixe)</option></select></span></div>
             : <div key={k} className="cell"><small>{label}</small><input type={t === 'number' ? 'number' : 'text'} placeholder={COMBAT_KEYS.includes(k) && gen ? `générale : ${gen[k]}` : undefined} value={rank.values[k] ?? ''} onChange={e => setRank({ ...rank, values: { ...rank.values, [k]: e.target.value } })} disabled={!rank.id && false} /></div>)}
         {rank.id ? <><h5 className="looksub span-all">Apparence 3D du rang</h5>
           <HeroLookPick value={rank.values.look} set={v => setRank({ ...rank, values: { ...rank.values, look: v } })} race={rank.values.race} rank={Number(rank.values.current_rank) || 1} autoLabel="Apparence de la race" /></>

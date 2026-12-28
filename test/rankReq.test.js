@@ -1,6 +1,7 @@
 // Conditions de passage de rang (admin) : deux voies indépendantes, définitive et temporaire.
 import { test, expect } from 'vitest';
 import { rankRows, condText } from '../src/lib/rankUp.js';
+import { capDraft, capBody, capLabel } from '../src/admin/rankCap.js';
 import { reqDraft, reqBody, reqSummary } from '../src/admin/rankReq.js';
 test('voies décochées → null ; cochées → entiers bornés, objets sans id retirés ; les deux à la fois', () => {
   expect(reqBody(reqDraft({}))).toEqual({ permanent: null, temporary: null });
@@ -32,4 +33,11 @@ test('en jeu : une ligne par rang et par voie, conditions avec les noms', () => 
     { next: { id: 1, name: 'A' }, requirements: { permanent: c, temporary: c }, missing: { permanent: ['x'], temporary: [] } }, { next: { id: 2, name: 'B' }, requirements: { permanent: null, temporary: c }, missing: { temporary: [] } }, { next: { id: 3 }, requirements: null }] };
   expect(rankRows(r).map(x => [x.next.id, x.mode, x.miss.length])).toEqual([[1, 'permanent', 1], [1, 'temporary', 0], [2, 'temporary', 0]]);
   expect(condText(c, 0, r.names)).toBe('Relique ×2, Bois ×3, ⚡5, posséder Faux ×1, lancer « Trépas » juste avant');
+});
+test('capacité d\'un rang : % ou quantité fixe', () => {
+  expect(capDraft({ max_population_percent: '0.1' })).toEqual({ unit: 'percent', value: 0.1 });
+  expect(capDraft({ max_population_percent: '50', max_population_count: 3 })).toEqual({ unit: 'count', value: 3 });
+  expect(capBody({ unit: 'count', value: '2.7' })).toEqual({ max_population_count: 2 });
+  expect(capBody({ unit: 'percent', value: '140' })).toEqual({ max_population_count: null, max_population_percent: 100 });
+  expect([capLabel({ max_population_percent: '0.1' }), capLabel({ max_population_count: 1 }), capLabel({ max_population_count: 4 })]).toEqual(['0.1 % des joueurs', '1 place', '4 places']);
 });
