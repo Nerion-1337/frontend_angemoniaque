@@ -6,13 +6,13 @@ import { useDispatch } from 'react-redux';
 import { Ad } from '../store/admin.js';
 import { api } from '../lib/api.js';
 import { terrain } from '../lib/terrain';
-import { Plus, Trash2, Move, SquareDashed, X, Lock } from 'lucide-react';
+import { Plus, Trash2, Move, SquareDashed, X, Lock, ListChecks } from 'lucide-react';
 import { ActivationEditor } from './BuildingExtras.jsx'; import { groupDraft, activationBody, activationSummary } from './building.js';
 import Pick from './Pick.jsx';
 import { Empty, confirmDel } from './ui.jsx';
 import ResourceMap, { RES_COLOR } from './ResourceMap.jsx';
 import { KINDS, KIND_NAME, sectorDraft, sectorBody, zoneLabel, shareTotals, overLimit, newShare, naturalScan, cellResource, sortSectors, cellBody, cellLabel } from './deposits.js';
-import { WORLD_LABEL } from './tiles.js'; import { useDraft, useSave, leave } from './saveHook.js';
+import { WORLD_LABEL } from './tiles.js'; import { useDraft, useSave, leave } from './saveHook.js'; import ResourceBulk from './ResourceBulk.jsx';
 
 const Dot = ({ id }) => <i className="resdot" style={{ background: RES_COLOR[id] ?? '#ccc' }} />;
 
@@ -20,7 +20,7 @@ export default function ResourcesTab() {
   const d = useDispatch();
   const [cat, setCat] = useState({}), [rules, setRules] = useState([]), ru = useDraft(null), rule = ru.v, setRule = ru.set;
   const [maps, setMaps] = useState([]), [res, setRes] = useState([]), [world, setWorld] = useState(1), [rows, setRows] = useState(null);
-  const [edit, setEdit] = useState(null), fd = useDraft(() => sectorDraft()), f = fd.v, setF = fd.set, [tool, setTool] = useState('select'), [showRes, setShowRes] = useState(true), [focus, setFocus] = useState(null), [hover, setHover] = useState(null);
+  const [edit, setEdit] = useState(null), fd = useDraft(() => sectorDraft()), f = fd.v, setF = fd.set, [tool, setTool] = useState('select'), [showRes, setShowRes] = useState(true), [focus, setFocus] = useState(null), [hover, setHover] = useState(null), [multi, setMulti] = useState(false);
   const load = () => api(`/admin/content/deposits?mapId=${world}`).then(setRows).catch(e => d(Ad.msg(e.message)));
   useEffect(() => { load(); setEdit(null); setFocus(null); }, [world]);   // corps de bloc
   const loadRules = () => api('/admin/content/resource-rules').then(setRules).catch(e => d(Ad.msg(e.message)));
@@ -57,8 +57,8 @@ export default function ResourcesTab() {
     check: () => (!f.resources.length ? 'ajoutez au moins une ressource' : over.length ? 'le total des parts dépasse 100 %' : null), send: async () => { await api(`/admin/content/deposits/${edit}`, body, 'PUT'); fd.keep(); } });
   const del = async r => { if (!confirmDel(`le secteur ${r.name || zoneLabel(r)}`)) return; try { await api(`/admin/content/deposits/${r.id}`, undefined, 'DELETE'); d(Ad.ok('Secteur supprimé')); setEdit(null); load(); } catch (e) { d(Ad.msg(e.message)); } };
   const covering = t => sortSectors(rows).find(r => t.x >= r.x_min && t.x <= r.x_max && t.y >= r.y_min && t.y <= r.y_max) ?? rows?.find(r => t.x >= r.x_min && t.x <= r.x_max && t.y >= r.y_min && t.y <= r.y_max);
-  const onCell = t => { if (edit) return; const r = covering(t); if (r) open(r); else if (tool === 'select') open(null, { xMin: t.x, yMin: t.y, xMax: t.x, yMax: t.y }); };
-  const onZone = z => (edit ? setF({ ...f, ...z }) : open(null, z));
+  const onCell = t => { if (edit || multi) return; const r = covering(t); if (r) open(r); else if (tool === 'select') open(null, { xMin: t.x, yMin: t.y, xMax: t.x, yMax: t.y }); };
+  const onZone = z => (multi ? null : edit ? setF({ ...f, ...z }) : open(null, z));
   const ht = hover && terrain(hover.x, hover.y, world), hr = hover && cellResource(hover.x, hover.y, ht, sortSectors(preview));
   const totals = edit ? shareTotals(f.resources) : {};
 
@@ -96,7 +96,7 @@ export default function ResourcesTab() {
             consumeLabel="Consommés à chaque récolte (objets, ressources, or)"
             note="Valent partout : terrain naturel et secteurs. Il suffit de remplir UNE option ; dans une option, tout ce qui est renseigné est exigé (ex. une hache OU le sort « Sève »). Un objet compte s'il est équipé ou dans le sac. Aucune option : récolte libre." />
           <div className="actions"><span className="grow" /><button className="ghost" onClick={() => leave('res') && ru.load(null)}>Fermer</button></div>
-        </div> : edit ? <div className="editor apanel">
+        </div> : multi ? <ResourceBulk res={res} ruleRow={ruleRow} cat={cat} reload={loadRules} close={() => leave('res') && setMulti(false)} /> : edit ? <div className="editor apanel">
           <h3>{edit === 'new' ? 'Nouveau secteur' : 'Secteur'} — {WORLD_LABEL[world] ?? `monde ${world}`}</h3>
           <div className="form">
             <div className="cell span2"><small>Nom</small><input value={f.name} maxLength={60} placeholder="ex. Forêt des Brumes" onChange={e => u('name', e.target.value)} /></div>
@@ -143,6 +143,7 @@ export default function ResourcesTab() {
           <small className="note">Prix : celui du parchemin de carte des ressources du monde (catalogue Objets) ; il suit ses changements.</small>
           <small className="note">Le joueur qui l'achète peut, sur sa carte du monde, choisir une ressource pour la mettre en valeur (comme cette carte). Accordable aussi depuis la fiche du joueur.</small>
           <h4>Réglages des ressources <small>quantité par emplacement · stock par case · conditions de récolte</small></h4>
+          <button className="sm" onClick={() => setMulti(true)}><ListChecks size={14} /> Régler plusieurs ressources à la fois</button>
           {tuned.length > 0 && <div className="sectorlist">{tuned.map(r => <button key={r.resource} className="sector" onClick={() => openRule(r.resource)}>
             <span className="shareline sm"><Dot id={r.resource} /><b>{r.resource_name}</b><span className="grow" /><small>{r.stack_max ?? 20} / emplacement</small></span>
             <small>{cellLabel(r)} · {r.harvest?.groups?.length ? `Récolte : ${r.needs || activationSummary(r.harvest)}` : 'Récolte libre'}</small></button>)}</div>}

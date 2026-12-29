@@ -2,11 +2,13 @@
 title: Section admin Ressources (carte, ressources naturelles, secteurs) ; ressource de secteur dans la carte de case
 slug: resources-ui
 status: done
-updated: 2026-12-05
+updated: 2026-12-29
 files:
   - src/admin/ResourcesTab.jsx
   - src/admin/ResourceMap.jsx
   - src/admin/deposits.js
+  - src/admin/ResourceBulk.jsx
+  - src/admin/bulkEdit.js
   - src/components/TileCard.jsx
   - src/admin/BuildingExtras.jsx
 symbols:
@@ -20,6 +22,7 @@ symbols:
   - src/admin/ResourceMap.jsx:ResourceMap
 tests:
   - test/deposits.test.js
+  - test/bulkEdit.test.js
 ---
 ## Purpose
 Section admin « Ressources » : carte de chaque monde (terrain + ressource de chaque case), ressources naturelles déjà présentes,
@@ -39,6 +42,8 @@ secteurs tracés sur la carte avec plusieurs ressources (part %, type de case, s
 - Carte de case en jeu : ligne « Récolte : nécessite … » (`harvestNeeds`).
 - Prix de l'amélioration « Carte des ressources » réglable dans l'onglet (vendue à l'Hôtel de ville).
 - « Réglages des ressources » : quantité par emplacement (sac et coffre) + conditions de récolte dans le même éditeur ; liste des ressources réglées (taille de pile ≠ 20 ou conditions).
+
+- « Régler plusieurs ressources à la fois » (2026-12-29, `ResourceBulk.jsx`, `bulkEdit.js`) : recherche, groupe, cases à cocher (la sélection survit aux filtres) ; trois parties à activer (par emplacement, stock par case, conditions) : seules les parties activées partent (`PUT /admin/content/resources-bulk`, tout ou rien). Les secteurs gardent leur propre stock.
 
 ## Gotchas
 - `deposits.js` duplique le tirage du back (`game/deposits.ts`) : valeurs figées identiques dans les deux tests.

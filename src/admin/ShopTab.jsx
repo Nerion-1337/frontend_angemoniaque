@@ -2,7 +2,7 @@
 // places de personnage par palier et plafond absolu, places payantes du sac et des coffres (migration 97), derniers paiements. Les clés Stripe ne sont jamais renvoyées par le serveur.
 import { useEffect, useState } from 'react'; import { useDispatch } from 'react-redux'; import { Plus, Trash2, CheckCircle2, AlertTriangle, Copy } from 'lucide-react';
 import { Ad } from '../store/admin.js'; import { api } from '../lib/api.js'; import { Empty, confirmDel } from './ui.jsx';
-import { money, toCents, PAY_STATUS, KIND_LABEL } from '../lib/shop.js'; import { lookFor } from '../lib/heroLooks.js'; import HeroLookPick, { Swatch } from './HeroLook.jsx'; import { useDraft, useSave, leave } from './saveHook.js';
+import { money, toCents, PAY_STATUS, KIND_LABEL } from '../lib/shop.js'; import { lookFor } from '../lib/heroLooks.js'; import HeroLookPick, { Swatch } from './HeroLook.jsx'; import { useDraft, useSave, leave } from './saveHook.js'; import { usePicks } from './picks.jsx'; import { BulkBox, BulkAll } from './bulk.jsx'; import ShopPrices from './ShopPrices.jsx';
 const TABS = [['avatar', 'Avatars'], ['crest', 'Blasons'], ['look', 'Apparences 3D'], ['slots', 'Places de personnage'], ['storage', 'Sac et coffres'], ['payments', 'Paiements']];
 const EVENTS = ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed', 'checkout.session.expired'];
 /** Image importée → carré 256 px WebP (data URL). */
@@ -22,13 +22,15 @@ function Status({ s }) {
 function Cosmetics({ kind, data, races, reload }) {
   const d = useDispatch(), dr = useDraft(null), f = dr.v, setF = dr.set, [race, setRace] = useState('all');
   const raceName = k => (k ? races.find(r => r.key === k)?.name ?? k : 'Toutes les races');
-  const list = data.cosmetics.filter(c => c.kind === kind && (race === 'all' || (c.race ?? '') === race));
+  const mine = data.cosmetics.filter(c => c.kind === kind), list = mine.filter(c => race === 'all' || (c.race ?? '') === race), p = usePicks(mine, list);
   const u = (k, v) => setF({ ...f, [k]: v }), ranksOf = k => races.find(r => r.key === k)?.ranks ?? [];
-  const open = x => { if (leave('shop')) dr.load(x); };
+  const open = x => { if (leave('shop')) { dr.load(x); p.clear(); } };
+  const pickOne = f => () => { if (!dr.v?.id) f(); else if (leave('shop/item')) { dr.load(null); f(); } };   // fiche ouverte OU sélection : jamais deux prix en cours pour un article
+  const b = { ...p, toggle: id => pickOne(() => p.toggle(id))(), toggleAll: pickOne(p.toggleAll) };
   const bodyOf = () => ({ race: f.race || null, name: f.name.trim(), price_cents: toCents(f.price), active: f.active, sort_order: Number(f.sort_order) || 0, specialization_id: Number(f.spec) || null, ...(kind === 'look' ? { model: f.model } : { image: f.image }) });
   const wrong = () => (toCents(f.price) == null ? 'prix invalide' : !f.name.trim() ? 'donnez un nom' : (kind === 'look' ? !f.model : !f.image) ? 'choisissez l’image ou l’apparence' : null);
   const create = async () => { if (wrong()) return d(Ad.msg(wrong())); try { await api('/admin/shop/cosmetics', { kind, ...bodyOf() }, 'POST'); d(Ad.ok('Article créé')); dr.load(null); reload(); } catch (e) { d(Ad.msg(e.message)); } };
-  useSave(`article « ${f?.name} »`, { on: !!f?.id, dirty: dr.dirty, reset: dr.reset, scope: 'shop', check: wrong, after: () => { dr.load(null); return reload(); }, send: async () => { await api(`/admin/shop/cosmetics/${f.id}`, bodyOf(), 'PUT'); dr.keep(); } });
+  useSave(`article « ${f?.name} »`, { on: !!f?.id, dirty: dr.dirty, reset: dr.reset, scope: 'shop/item', check: wrong, after: () => { dr.load(null); return reload(); }, send: async () => { await api(`/admin/shop/cosmetics/${f.id}`, bodyOf(), 'PUT'); dr.keep(); } });
   const del = async () => { if (!confirmDel(`« ${f.name} » (ses acquéreurs le perdent ; « inactif » le retire seulement de la vente)`)) return;
     try { await api(`/admin/shop/cosmetics/${f.id}`, undefined, 'DELETE'); d(Ad.ok('Article supprimé')); dr.load(null); reload(); } catch (e) { d(Ad.msg(e.message)); } };
   const pick = async e => { const file = e.target.files?.[0]; if (!file) return; try { u('image', await squareImage(file)); } catch (er) { d(Ad.msg(er.message)); } };
@@ -38,9 +40,11 @@ function Cosmetics({ kind, data, races, reload }) {
       {races.map(r => <button key={r.key} type="button" className={`chip${race === r.key ? ' on' : ''}`} onClick={() => setRace(r.key)}>{r.name}</button>)}
       <span className="grow" /><button type="button" className="sm" onClick={() => open({ ...draftOf(kind), race: race === 'all' ? '' : race })}><Plus size={14} /> Ajouter</button></div>
     {!list.length && <Empty>Aucun article {KIND_LABEL[kind].toLowerCase()} ici.</Empty>}
-    <div className="shop-grid">{list.map(c => <button key={c.id} type="button" className={`shop-card${c.active ? '' : ' off'}${f?.id === c.id ? ' on' : ''}`} onClick={() => open(draftOf(kind, c))}>
+    {list.length > 0 && <label className="bulkall"><BulkAll b={b} /> Tout sélectionner ({list.length} affiché{list.length > 1 ? 's' : ''}) pour changer le prix</label>}
+    <ShopPrices p={p} currency={data.settings.currency} reload={reload} />
+    <div className="shop-grid">{list.map(c => <div key={c.id} className={`shop-pick${p.has(c.id) ? ' on' : ''}`}><BulkBox b={b} id={c.id} label={c.name} /><button type="button" className={`shop-card${c.active ? '' : ' off'}${f?.id === c.id ? ' on' : ''}`} onClick={() => open(draftOf(kind, c))}>
       {c.image ? <img alt="" src={c.image} /> : <Swatch look={lookFor(c.model, c.race)} />}<b>{c.name}</b>
-      <small>{money(c.price_cents, data.settings.currency)} · {raceName(c.race)}{c.specialization_id ? ` · ${ranksOf(c.race).find(s => s.id === c.specialization_id)?.name ?? 'rang'}` : ''}</small><small>{c.active ? `${c.sold} acquis` : 'Inactif'}</small></button>)}</div>
+      <small>{money(c.price_cents, data.settings.currency)} · {raceName(c.race)}{c.specialization_id ? ` · ${ranksOf(c.race).find(s => s.id === c.specialization_id)?.name ?? 'rang'}` : ''}</small><small>{c.active ? `${c.sold} acquis` : 'Inactif'}</small></button></div>)}</div>
     {f && <div className="editor apanel"><h3>{f.id ? `Modifier « ${f.name} »` : `Nouvel article — ${KIND_LABEL[kind]}`}</h3>
       <div className="form">
         <div className="cell"><small>Nom</small><input maxLength={60} value={f.name} onChange={e => u('name', e.target.value)} /></div>

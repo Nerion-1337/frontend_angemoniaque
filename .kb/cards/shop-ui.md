@@ -8,6 +8,8 @@ files:
   - src/components/Shop.jsx
   - src/lib/shop.js
   - src/admin/ShopTab.jsx
+  - src/admin/ShopPrices.jsx
+  - src/admin/picks.jsx
   - src/admin/HeroLook.jsx
   - src/lib/heroLooks.js
   - src/components/LookPreview.jsx
@@ -48,6 +50,8 @@ ou à acheter via Stripe). L'admin gère les articles, les places de personnage 
 - Article réservé à un rang (`specialization_id`, avatar ou apparence) : admin « Réservé au rang » (rangs de la race choisie, vidé si la race change) ; en jeu, le nom du rang s'affiche sur l'article, invisible aux autres rangs sauf s'il est déjà acheté.
 - Admin Races & rangs : `HeroLookPick` pour l'apparence de la race et de chaque palier existant (null = automatique).
 - Admin Boutique : statut Stripe (présence des variables, URL du webhook à déclarer, événements), onglets Avatars / Blasons / Apparences 3D (filtre par race, import d'image recadrée 256 px WebP, prix en euros → centimes), Places de personnage (plafond, devise, paliers), Paiements.
+
+- Prix groupé (2026-12-29, `ShopPrices.jsx`, `picks.jsx`) : cases à cocher sur les articles, « tout sélectionner » (affichés), la sélection survit au filtre de race et montre les noms ; prix commun envoyé par la barre unique (`PUT /admin/shop/prices`, tout ou rien). Ouvrir une fiche vide la sélection, cocher ferme la fiche : jamais deux prix en cours pour un article.
 
 ## Gotchas
 - Le paquet joueur ne doit RIEN importer de `src/admin/` (servi aux seuls admins par Nginx : 403 sinon, page blanche) → aperçu 3D partagé dans `components/LookPreview.jsx` ; test dédié dans `test/shop.test.js`.

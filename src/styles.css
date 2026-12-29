@@ -1186,6 +1186,10 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .admin .addrlist li{display:flex;flex-direction:column;padding:7px 10px;border-radius:7px;cursor:pointer;overflow-wrap:anywhere}.admin .addrlist li:hover,.admin .addrlist li.on{background:rgba(240,210,138,.16)}
 .admin .accbtns{white-space:nowrap;text-align:right}.admin .accbtns button{vertical-align:middle}.admin .mailsend label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.admin .mailsend input{width:auto;color-scheme:dark}
 /* Sélection multiple des listes de l'admin (admin/bulk.jsx) */
+.admin .shop-admin>.bulkall{margin-top:12px}.admin .shop-pick{position:relative;display:flex}.admin .shop-pick>.shop-card{flex:1;min-width:0}.admin .shop-pick>input.bulkbox{position:absolute;top:8px;left:8px;z-index:1;width:20px;height:20px}
+.admin .shop-pick.on>.shop-card{border-color:var(--gold)}.admin .bulkbar .row+.row,.admin .bulkbar .picknames+.row{margin-top:8px}.admin .picknames{display:block;color:var(--mute);margin-top:4px}.admin input.bulkprice{width:110px;margin-left:6px}
+.admin .respicks{display:flex;flex-direction:column;gap:4px;max-height:340px;overflow:auto;margin:0 0 10px}.admin .respicks label{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:9px;cursor:pointer}
+.admin .respicks label.on{border-color:var(--gold)}.admin .respicks label span{min-width:0}.admin .respicks label small{display:block;color:var(--mute)}.admin .resbulk .filterrow input{flex:1;min-width:0}.admin .bulkpart{padding:8px 0;border-top:1px solid var(--line)}
 .admin input.bulkbox{width:17px;height:17px;flex:none;margin:0;accent-color:var(--gold);cursor:pointer}.admin .bulkcol{width:34px;padding-right:0}
 .admin .bulkbar{position:sticky;top:0;z-index:3;margin:0 0 12px;padding:10px 12px;border:1px solid rgba(240,210,138,.4);border-radius:12px;background:rgba(32,27,46,.97)}
 .admin .bulkbar .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.admin .bulkbar ul{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--mute);max-height:180px;overflow:auto}
