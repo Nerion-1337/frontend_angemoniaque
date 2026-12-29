@@ -3,7 +3,7 @@
 // death = la Mort (divine) : plus grande, couronne d'épines sur la capuche, faux à lame lumineuse, aura et âmes en orbite ;
 // lantern = lanterne à la main (lumière chaude) ; king = roi fantôme : équipement du soldat, épée dorée, couronne d'or. Le rang ajoute
 // ses ornements comme pour les autres races (métal des épaulières, aura dès 4).
-import * as THREE from 'three'; import { lantern } from './gear.js';
+import * as THREE from 'three'; import { lantern } from './gear.js'; import { GEAR2 } from './gear2.js';
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0, ...o });
 const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
 const glow = (c, i = 3) => M(c, { emissive: c, emissiveIntensity: i });
@@ -51,7 +51,8 @@ export function spectreHero(L, me, rk, metalOf) {
       crown.add(mesh(new THREE.SphereGeometry(0.018, 8, 6), glow(0xe83a4a, 1.5), 0, 0, 0.12)); }
   } else if (gear === 'lantern') {
     const l = lantern(); l.position.set(0, -0.42, 0.03); arms[1].add(l); gearTick = l.userData.tick;
-  } else {
+  } else if (GEAR2[gear]) gearTick = GEAR2[gear](arms, body, L.cloth2) ?? null;   // lot 4 : gear2.js
+  else {
     weapon = scythe(k, death ? glow(0xd8c8ff, 1.8) : M(0xb8bec8, { roughness: 0.25, metalness: 0.8 })); weapon.position.set(0.26, 0.05, 0.05); weapon.rotation.z = -0.12; body.add(weapon);
   }
   let aura = null, orbs = [];

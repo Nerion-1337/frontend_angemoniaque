@@ -39,6 +39,22 @@ export const HERO_LOOKS = [
   L('nephilim_oracle', 'Oracle voilée', 'nephilim', 0xf0e8f4, 0x7a2a9a, 0xe8d0d8, 0xcfc4e8, 0x3a2a4a, 'staff'),
   L('spectre_lantern', 'Lanternier des Âmes', 'spectre', 0x1a1e1c, 0x4a5a50, 0xc8c0b0, 0x000000, 0x000000, 'lantern'),
   L('spectre_king', 'Roi Fantôme', 'spectre', 0x101420, 0x3a3a6a, 0xe0dccc, 0x000000, 0x000000, 'king'),
+  // Lot 4 (2026-12-29, migration 9F) : trois par race, avec coiffe et arme propres (modeles/heros_lot4.py ; version légère : three/gear2.js)
+  L('human_ronin', 'Rônin au Croissant', 'human', 0x2a1c24, 0xb02030, 0xe0b48c, 0x14100e, 0x1c1216, 'katana'),
+  L('human_corsair', 'Capitaine corsaire', 'human', 0x1e3a5a, 0xc8a040, 0xc89068, 0x3a1e10, 0x2a1a10, 'sabre'),
+  L('human_druid', 'Druide des Racines', 'human', 0x3e5224, 0x8a6a34, 0xd8ac84, 0xc8b088, 0x3a2a18, 'seve'),
+  L('angel_justice', 'Main de la Justice', 'angel', 0xf2ecdc, 0xd8a838, 0xf0d0b0, 0x7a4a2c, 0xb89850, 'marteau'),
+  L('angel_phoenix', 'Séraphin Phénix', 'angel', 0x7a1c14, 0xff9a2a, 0xf0c49c, 0xff7a1e, 0x5a2010, 'flamme'),
+  L('angel_lyre', 'Chantre des Sphères', 'angel', 0xd4f0ea, 0x2aa89a, 0xf2d8c4, 0x8a4a2a, 0x9ac8c0, 'lyre'),
+  L('demon_magma', 'Titan de Magma', 'demon', 0x1a1210, 0xff6a1a, 0x4a3632, 0x120a08, 0x140c0a, 'braise'),
+  L('demon_nocturne', 'Impératrice nocturne', 'demon', 0x2a1448, 0xa04ae0, 0xb89ac8, 0x120a1c, 0x160c24, 'sceptre'),
+  L('demon_bone', 'Seigneur d’Ossements', 'demon', 0x2a241c, 0x7a9a3a, 0x7a6658, 0x1a1610, 0x1c1812, 'crane'),
+  L('nephilim_chaos', 'Voix du Chaos', 'nephilim', 0x2a1030, 0xff5a2a, 0xd0bcc8, 0xf0e8f4, 0x1a0c1e, 'dualite'),
+  L('nephilim_inquisitor', 'Inquisiteur écarlate', 'nephilim', 0x1e1c22, 0x9a1420, 0xc8b0a4, 0x8a8a92, 0x141216, 'croix'),
+  L('nephilim_entropy', 'Héraut de l’Entropie', 'nephilim', 0x10141e, 0x2ad0b8, 0xa8b0bc, 0xd8f4f0, 0x0c1016, 'eclats'),
+  L('spectre_plague', 'Médecin de la Peste', 'spectre', 0x1e1a14, 0x7a8a2a, 0xd0c4a4, 0x000000, 0x000000, 'peste'),
+  L('spectre_banshee', 'Dame blanche', 'spectre', 0xc8d8e4, 0x5ab8d8, 0xe4eef4, 0xf0f8ff, 0x000000, 'feux'),
+  L('spectre_drowned', 'Capitaine noyé', 'spectre', 0x123c44, 0x2aa08a, 0x9ac0b0, 0x000000, 0x000000, 'ancre'),
 ];
 export const LOOK_BY_KEY = Object.fromEntries(HERO_LOOKS.map(l => [l.key, l]));
 /** Apparence effective : clé connue, sinon l'apparence d'origine de la race. */

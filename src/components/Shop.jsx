@@ -1,6 +1,6 @@
 // Boutique en jeu (migration 71) : choisir un avatar, un blason de guilde ou une apparence 3D parmi ceux proposés pour la race ;
 // un article payant ouvre Stripe Checkout. L'achat n'est accordé qu'après confirmation du paiement par le serveur (webhook).
-import { useEffect, useState } from 'react'; import { useDispatch } from 'react-redux'; import { X, Lock, Check } from 'lucide-react';
+import { useEffect, useState } from 'react'; import { useDispatch } from 'react-redux'; import { X, Lock, Check, Crown } from 'lucide-react';
 import Modal from './Modal'; import { api } from '../lib/api'; import { A } from '../store'; import { money, payReturn } from '../lib/shop'; import { lookFor } from '../lib/heroLooks';
 import { Preview } from './LookPreview.jsx'; import { person } from '../three/entities.js';
 const TITLE = { avatar: 'Choisir un avatar', crest: 'Choisir le blason de la guilde', look: 'Apparence du personnage' };
@@ -28,7 +28,7 @@ export default function CosmeticPicker({ kind, me, onClose, onDone }) {
           <button type="button" className={`shop-card${sel == null ? ' on' : ''}`} onClick={() => setSel(null)}><span className="shop-def">Défaut</span><b>Par défaut</b><small>{kind === 'crest' ? 'Sans blason' : kind === 'look' ? 'Selon la race et le rang' : 'Avatar de la race'}</small></button>
           {items.map(i => <button type="button" key={i.id} className={`shop-card${sel?.id === i.id ? ' on' : ''}${i.current ? ' cur' : ''}`} onClick={() => setSel(i)}>
             {i.image ? <img alt="" src={i.image} /> : <span className="shop-sw" style={{ '--a': `#${(lookFor(i.model, me.race).cloth).toString(16).padStart(6, '0')}`, '--b': `#${(lookFor(i.model, me.race).cloth2).toString(16).padStart(6, '0')}` }} />}
-            <b>{i.name}</b><small>{i.current ? <><Check size={11} /> Actuel</> : i.owned ? (i.price_cents ? 'Acquis' : 'Gratuit') : <><Lock size={11} /> {money(i.price_cents, data.currency)}</>}</small></button>)}
+            <b>{i.name}</b>{i.rank_name && <small className="shop-rank"><Crown size={11} /> {i.rank_name}</small>}<small>{i.current ? <><Check size={11} /> Actuel</> : i.owned ? (i.price_cents ? 'Acquis' : 'Gratuit') : <><Lock size={11} /> {money(i.price_cents, data.currency)}</>}</small></button>)}
         </div>
         <div className="shop-actions"><span className="grow" /><button className="ghost" onClick={onClose}>Fermer</button>
           {sel == null ? <button className="primary" disabled={busy} onClick={() => use(null)}>Utiliser le défaut</button>

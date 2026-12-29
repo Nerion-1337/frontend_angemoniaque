@@ -1,7 +1,7 @@
 // Équipement des apparences du catalogue (lib/heroLooks.js, champ `gear`) pour les silhouettes communes (humain, ange, démon,
 // néphilim) : arme dans la main du bras x+ (arms[1]), bouclier / arc / orbe dans l'autre. Repère d'une pièce : la main, y vers le haut.
 // `accent` = couleur secondaire de la tenue (face du bouclier, cristal, orbe). Le Spectre réutilise lantern() (three/spectre.js).
-import * as THREE from 'three';
+import * as THREE from 'three'; import { GEAR2 } from './gear2.js';
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0, ...o });
 const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
 const glow = (c, i = 3) => M(c, { emissive: c, emissiveIntensity: i });
@@ -73,4 +73,4 @@ export const GEAR = {
   twinblades: (arms, body, accent) => { for (const a of arms) inHand(a, sword(0.75, glow(accent, 0.9))); },
   orb: (arms, body, accent) => inHand(arms[0], orb(accent), 0).userData.tick,
 };
-export function addGear(gear, arms, body, accent) { return GEAR[gear]?.(arms, body, accent) ?? null; }
+export function addGear(gear, arms, body, accent) { return (GEAR[gear] ?? GEAR2[gear])?.(arms, body, accent) ?? null; }

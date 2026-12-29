@@ -9,7 +9,7 @@ const EVENTS = ['checkout.session.completed', 'checkout.session.async_payment_su
 export const squareImage = file => new Promise((ok, ko) => { const img = new Image(); img.onerror = () => ko(new Error('Image illisible'));
   img.onload = () => { const c = document.createElement('canvas'), n = 256, k = Math.max(n / img.width, n / img.height), w = img.width * k, h = img.height * k; c.width = c.height = n;
     c.getContext('2d').drawImage(img, (n - w) / 2, (n - h) / 2, w, h); ok(c.toDataURL('image/webp', 0.9)); }; img.src = URL.createObjectURL(file); });
-const draftOf = (kind, c) => ({ id: c?.id ?? null, kind, race: c?.race ?? '', name: c?.name ?? '', image: c?.image ?? null, model: c?.model ?? null, price: c ? String(c.price_cents / 100).replace('.', ',') : '1,99', active: c?.active ?? true, sort_order: c?.sort_order ?? 0 });
+const draftOf = (kind, c) => ({ id: c?.id ?? null, kind, race: c?.race ?? '', name: c?.name ?? '', image: c?.image ?? null, model: c?.model ?? null, price: c ? String(c.price_cents / 100).replace('.', ',') : '1,99', active: c?.active ?? true, sort_order: c?.sort_order ?? 0, spec: c?.specialization_id ?? '' });
 function Status({ s }) {
   const d = useDispatch(), ok = s.stripe.ready;
   return <div className={`apanel shop-status${ok ? '' : ' warn'}`}>
@@ -23,9 +23,9 @@ function Cosmetics({ kind, data, races, reload }) {
   const d = useDispatch(), [f, setF] = useState(null), [race, setRace] = useState('all');
   const raceName = k => (k ? races.find(r => r.key === k)?.name ?? k : 'Toutes les races');
   const list = data.cosmetics.filter(c => c.kind === kind && (race === 'all' || (c.race ?? '') === race));
-  const u = (k, v) => setF({ ...f, [k]: v });
+  const u = (k, v) => setF({ ...f, [k]: v }), ranksOf = k => races.find(r => r.key === k)?.ranks ?? [];
   const save = async () => { const price_cents = toCents(f.price); if (price_cents == null) return d(Ad.msg('Prix invalide'));
-    const body = { race: f.race || null, name: f.name.trim(), price_cents, active: f.active, sort_order: Number(f.sort_order) || 0, ...(kind === 'look' ? { model: f.model } : { image: f.image }) };
+    const body = { race: f.race || null, name: f.name.trim(), price_cents, active: f.active, sort_order: Number(f.sort_order) || 0, specialization_id: Number(f.spec) || null, ...(kind === 'look' ? { model: f.model } : { image: f.image }) };
     try { await api(f.id ? `/admin/shop/cosmetics/${f.id}` : '/admin/shop/cosmetics', f.id ? body : { kind, ...body }, f.id ? 'PUT' : 'POST'); d(Ad.ok('Article enregistré')); setF(null); reload(); } catch (e) { d(Ad.msg(e.message)); } };
   const del = async () => { if (!confirmDel(`« ${f.name} » (ses acquéreurs le perdent ; « inactif » le retire seulement de la vente)`)) return;
     try { await api(`/admin/shop/cosmetics/${f.id}`, undefined, 'DELETE'); d(Ad.ok('Article supprimé')); setF(null); reload(); } catch (e) { d(Ad.msg(e.message)); } };
@@ -38,11 +38,12 @@ function Cosmetics({ kind, data, races, reload }) {
     {!list.length && <Empty>Aucun article {KIND_LABEL[kind].toLowerCase()} ici.</Empty>}
     <div className="shop-grid">{list.map(c => <button key={c.id} type="button" className={`shop-card${c.active ? '' : ' off'}${f?.id === c.id ? ' on' : ''}`} onClick={() => setF(draftOf(kind, c))}>
       {c.image ? <img alt="" src={c.image} /> : <Swatch look={lookFor(c.model, c.race)} />}<b>{c.name}</b>
-      <small>{money(c.price_cents, data.settings.currency)} · {raceName(c.race)}</small><small>{c.active ? `${c.sold} acquis` : 'Inactif'}</small></button>)}</div>
+      <small>{money(c.price_cents, data.settings.currency)} · {raceName(c.race)}{c.specialization_id ? ` · ${ranksOf(c.race).find(s => s.id === c.specialization_id)?.name ?? 'rang'}` : ''}</small><small>{c.active ? `${c.sold} acquis` : 'Inactif'}</small></button>)}</div>
     {f && <div className="editor apanel"><h3>{f.id ? `Modifier « ${f.name} »` : `Nouvel article — ${KIND_LABEL[kind]}`}</h3>
       <div className="form">
         <div className="cell"><small>Nom</small><input maxLength={60} value={f.name} onChange={e => u('name', e.target.value)} /></div>
-        <div className="cell"><small>Race</small><select value={f.race} onChange={e => u('race', e.target.value)}><option value="">Toutes les races</option>{races.map(r => <option key={r.key} value={r.key}>{r.name}</option>)}</select></div>
+        <div className="cell"><small>Race</small><select value={f.race} onChange={e => setF({ ...f, race: e.target.value, spec: '' })}><option value="">Toutes les races</option>{races.map(r => <option key={r.key} value={r.key}>{r.name}</option>)}</select></div>
+        {kind !== 'crest' && f.race && <div className="cell"><small>Réservé au rang</small><select value={f.spec} onChange={e => u('spec', e.target.value)}><option value="">Tous les rangs</option>{ranksOf(f.race).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>}
         <div className="cell"><small>Prix ({data.settings.currency.toUpperCase()} ; 0 = gratuit)</small><input inputMode="decimal" value={f.price} onChange={e => u('price', e.target.value)} /></div>
         <div className="cell"><small>Ordre d'affichage</small><input type="number" value={f.sort_order} onChange={e => u('sort_order', e.target.value)} /></div>
         <label className="sm check"><input type="checkbox" checked={f.active} onChange={e => u('active', e.target.checked)} /> En vente</label>
@@ -109,7 +110,7 @@ function Payments() {
 export default function ShopTab() {
   const d = useDispatch(), [data, setData] = useState(null), [races, setRaces] = useState([]), [tab, setTab] = useState('avatar');
   const load = () => api('/admin/shop').then(setData).catch(e => d(Ad.msg(e.message)));
-  useEffect(() => { load(); api('/admin/content/races').then(r => setRaces(r.map(x => ({ key: x.key, name: x.name })))).catch(() => {}); }, []);
+  useEffect(() => { load(); api('/admin/content/races').then(r => setRaces(r.map(x => ({ key: x.key, name: x.name, ranks: x.ranks ?? [] })))).catch(() => {}); }, []);
   if (!data) return <p className="note">Chargement…</p>;
   return <section className="shoptab"><Status s={data} />
     <div className="seg2">{TABS.map(([k, l]) => <button key={k} type="button" className={`chip${tab === k ? ' on' : ''}`} onClick={() => setTab(k)}>{l}</button>)}</div>
