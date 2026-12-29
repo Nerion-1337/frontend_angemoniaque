@@ -13,7 +13,7 @@ import { useRaces } from './useRaces.js'; import { RACE_PLURAL as RACE_FR } from
 export default function ScrollsTab() {
   const [cat, setCat] = useState({}), [bld, setBld] = useState([]), [q, setQ] = useState(''), [res, setRes] = useState({ id: '', qty: 1 }), races = useRaces();
   const { rows, load, edit, close, f, setF, open, save, del } = useCrud({ url: '/admin/content/recipes', draft: recipeDraft, toBody: recipeBody,
-    what: r => `la recette du parchemin « ${r.scroll_name} »`, saved: ['Parchemin enregistré', 'Parchemin enregistré'] });
+    what: r => `la recette du parchemin « ${r.scroll_name} »`, saved: ['Parchemin créé'] });
   useEffect(() => { api('/admin/catalog').then(setCat).catch(() => {}); api('/admin/content/buildings').then(setBld).catch(() => {}); }, []);
   const targets = { item: cat.items ?? [], spell: cat.spells ?? [], building: bld };
   const view = (rows ?? []).filter(r => matches(q, r.scroll_name, r.target_name));
@@ -23,7 +23,7 @@ export default function ScrollsTab() {
       (panneau « Actions », section Fabrication). Pour rendre un objet ou un sort obtenable SEULEMENT ainsi, retire-le de la boutique dans son onglet.</p>
     <ListBar q={q} setQ={setQ} count={`${view.length} parchemin(s)`} onNew={() => open(null)} newLabel={<><Plus size={14} /> Nouveau parchemin</>} />
 
-    {edit && <Editor title={edit === 'new' ? 'Nouveau parchemin' : `Parchemin — ${rows?.find(r => r.id === edit)?.scroll_name ?? ''}`} onSave={save} onCancel={close}>
+    {edit && <Editor title={edit === 'new' ? 'Nouveau parchemin' : `Parchemin — ${rows?.find(r => r.id === edit)?.scroll_name ?? ''}`} onSave={save} onCancel={close} saveLabel="Créer">
       <div className="form">
         {edit === 'new' && <div className="cell span2"><small>Nom du parchemin (créé avec la recette)</small>
           <input placeholder="ex. Parchemin de la lame runique" value={f.newScrollName} onChange={e => setF({ ...f, newScrollName: e.target.value })} /></div>}

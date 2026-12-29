@@ -5,7 +5,7 @@ import LevelTabs from './LevelTabs';
 // prix, races et rang qui peuvent l'utiliser). Sous-onglets par rareté ; décompte « appris par N ».
 import { useState } from 'react';
 import { useBulk, BulkBar, BulkAll, BulkBox } from './bulk.jsx';
-import { matches, Empty, RarityTabs, ListBar, Editor, EditToggle } from './ui.jsx'; import { useCrud } from './crud.js'; import { api } from '../lib/api.js';
+import { matches, Empty, RarityTabs, ListBar, Editor, EditToggle } from './ui.jsx'; import { useCrud } from './crud.js'; import { leave } from './saveHook.js'; import { api } from '../lib/api.js';
 import { SpellEffects, Conditions } from './SpellFx.jsx'; import { fxDraft, fxBody, fxSummary, condDraft, condBody, condSummary, capBody, capLabel } from '../lib/spellFx.js';
 import { RARITIES, RARITY_LABEL } from './rarity.js';
 
@@ -21,14 +21,14 @@ const toBody = f => { const cap = capBody(f.capMode, f.capValue);
 export default function SpellsTab() {
   const [rar, setRar] = useState(''), [q, setQ] = useState('');   // rar '' = toutes raretés
   const { rows, load, edit, close, f, set, open, save, del } = useCrud({ url: '/admin/content/spells', query: rar ? `rarity=${rar}` : '', draft, toBody,
-    what: r => `le sort « ${r.name} »`, saved: ['Sort créé', 'Sort mis à jour'] });
+    what: r => `le sort « ${r.name} »`, saved: ['Sort créé'] });
   const view = (rows ?? []).filter(r => matches(q, r.name, r.description));
   const bulk = useBulk({ view, url: '/admin/content/spells', unit: 'sort(s)', after: () => { close(); return load(); } });
   return <section>
-    <RarityTabs value={rar} onChange={setRar} />
+    <RarityTabs value={rar} onChange={v => leave('/admin/content/spells') && setRar(v)} />
     <ListBar q={q} setQ={setQ} count={`${view.length} sort(s)`} onNew={() => open(null, { ...blank(), rarity: rar || 'commun' })} newLabel="+ Nouveau sort" />
-    {edit && <Editor title={edit === 'new' ? 'Nouveau sort' : 'Édition du sort'} onSave={save} onCancel={close} saveLabel={edit === 'new' ? 'Créer le sort' : 'Enregistrer'}>
-      {edit !== 'new' && <LevelTabs kind="spell" id={edit} onOpen={async id => open(await api(`/admin/content/spells/${id}`))} />}
+    {edit && <Editor title={edit === 'new' ? 'Nouveau sort' : 'Édition du sort'} onSave={save} onCancel={close} saveLabel="Créer le sort">
+      {edit !== 'new' && <LevelTabs scope="/admin/content/spells" kind="spell" id={edit} onOpen={async id => open(await api(`/admin/content/spells/${id}`))} />}
       <div className="form">
         <div className="cell"><small>Nom</small><input value={f.name} onChange={e => set('name', e.target.value)} /></div>
         <div className="cell"><small>Rareté</small><select value={f.rarity} onChange={e => set('rarity', e.target.value)}>{RARITIES.map(r => <option key={r} value={r}>{RARITY_LABEL[r]}</option>)}</select></div>

@@ -3,7 +3,7 @@ import LevelTabs from './LevelTabs';
 // décompte « détenu par N », paramètre « qui peut s'en équiper » (usable_by).
 // Rareté « Divin » : MÊME tableau et MÊME formulaire que les autres objets, plus la famille divine
 // (relique / arcane / artefact ou famille créée ici, avec son plafond) et les exemplaires uniques (Divine.jsx).
-import { ElementSpells, Conditions } from './SpellFx.jsx'; import { condDraft } from '../lib/spellFx.js'; import { WORLDS } from '../lib/worlds.js';
+import { ElementSpells, Conditions } from './SpellFx.jsx'; import { condDraft } from '../lib/spellFx.js'; import { WORLDS } from '../lib/worlds.js'; import { leave } from './saveHook.js';
 import { useEffect, useState } from 'react';
 import { useBulk, BulkBar, BulkAll, BulkBox } from './bulk.jsx';
 import { api } from '../lib/api.js'; import { useCrud } from './crud.js';
@@ -37,7 +37,7 @@ export default function ItemsTab() {
   const [races, setRaces] = useState([]);        // races (boutique)
   const loadFams = () => api('/admin/content/divine-families').then(setFams).catch(() => setFams([]));
   const { rows, load, edit, close, f, setF, open, save, del } = useCrud({ url: '/admin/content/items', query: new URLSearchParams({ ...(rar && { rarity: rar }), ...(slot && { slot }) }).toString(),
-    draft, toBody: itemBody, what: r => `l’objet « ${r.name} »`, saved: ['Objet créé', 'Objet mis à jour'], onSaved: loadFams });
+    draft, toBody: itemBody, what: r => `l’objet « ${r.name} »`, saved: ['Objet créé'], onSaved: loadFams });
   useEffect(() => { loadFams(); api('/admin/content/races').then(setRaces).catch(() => {}); }, []);
   const setU = k => setF(v => ({ ...v, usable_by: v.usable_by.includes(k) ? v.usable_by.filter(x => x !== k) : [...v.usable_by, k] }));
   const num = (k, v) => setF(x => ({ ...x, [k]: v === '' ? '' : Number(v) }));
@@ -46,11 +46,11 @@ export default function ItemsTab() {
   const view = (rows ?? []).filter(r => matches(q, r.name, r.slot, r.family_name));
   const bulk = useBulk({ view, url: '/admin/content/items', unit: 'objet(s)', after: () => { close(); loadFams(); return load(); } });
   return <section>
-    <RarityTabs value={rar} onChange={setRar} />
+    <RarityTabs value={rar} onChange={v => leave('/admin/content/items') && setRar(v)} />
     {divine && <Families fams={fams} reload={() => { loadFams(); load(); }} />}
     <div className="filterrow">
       <small>Type d'équipement</small>
-      <select value={slot} onChange={e => setSlot(e.target.value)}>
+      <select value={slot} onChange={e => leave('/admin/content/items') && setSlot(e.target.value)}>
         <option value="">Tous</option>
         {SLOT_OPTS.map(([s, l]) => <option key={s} value={s}>{l}</option>)}
         <option value="none">Sans type (ressource, consommable…)</option>
@@ -59,8 +59,8 @@ export default function ItemsTab() {
       <small>{view.length} objet(s)</small><span className="grow" />
       <button className="sm" onClick={() => open(null, { ...blank, rarity: rar || 'commun', divine_family: divine ? fams[0]?.key ?? '' : '' })}>+ Nouvel objet</button>
     </div>
-    {edit && <Editor title={edit === 'new' ? 'Nouvel objet' : `Édition — ${f.name}`} onSave={save} onCancel={close} saveLabel={edit === 'new' ? 'Créer le nouvel objet' : 'Enregistrer'}>
-      {edit !== 'new' && <LevelTabs kind="item" id={edit} onOpen={async id => open(await api(`/admin/content/items/${id}`))} />}
+    {edit && <Editor title={edit === 'new' ? 'Nouvel objet' : `Édition — ${f.name}`} onSave={save} onCancel={close} saveLabel="Créer le nouvel objet">
+      {edit !== 'new' && <LevelTabs scope="/admin/content/items" kind="item" id={edit} onOpen={async id => open(await api(`/admin/content/items/${id}`))} />}
       <div className="form">
         <div className="cell"><small>Nom</small><input value={f.name} onChange={e => setF(x => ({ ...x, name: e.target.value }))} /></div>
         <div className="cell"><small>Type (slot)</small>

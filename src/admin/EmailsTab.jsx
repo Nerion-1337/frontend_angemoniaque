@@ -1,6 +1,6 @@
 // Admin › Emails (back routes/admin/emails.ts, migrations 9A et 9B) : reçus, envoyés (automatiques compris), programmés, rédaction en HTML, modèles.
 import { useEffect, useState } from 'react'; import { useDispatch, useSelector } from 'react-redux'; import { RefreshCw, Paperclip, Clock } from 'lucide-react';
-import { api } from '../lib/api.js'; import { Ad } from '../store/admin.js'; import { replyDraft, plannedDraft } from '../lib/emails.js'; import { SubTabs, Empty, Search } from './ui.jsx'; import EmailView from './EmailView.jsx'; import EmailCompose from './EmailCompose.jsx'; import EmailTemplates from './EmailTemplates.jsx';
+import { api } from '../lib/api.js'; import { Ad } from '../store/admin.js'; import { replyDraft, plannedDraft } from '../lib/emails.js'; import { SubTabs, Empty, Search } from './ui.jsx'; import EmailView from './EmailView.jsx'; import EmailCompose from './EmailCompose.jsx'; import EmailTemplates from './EmailTemplates.jsx'; import { leave } from './saveHook.js';
 
 function Mails({ box, cfg, onOpen, onCounts }) {
   const d = useDispatch(), [q, setQ] = useState(''), [page, setPage] = useState(1), [r, setR] = useState(null), [busy, setBusy] = useState(false);
@@ -24,8 +24,8 @@ export default function EmailsTab() {
   const d = useDispatch(), asked = useSelector(st => st.admin.mailDraft), [cfg, setCfg] = useState(null), [tab, setTab] = useState(asked ? 'new' : 'in'), [open, setOpen] = useState(null);
   const [draft, setDraft] = useState(asked), [seq, setSeq] = useState(0), [n, setN] = useState({ unread: 0, planned: 0 });
   useEffect(() => { api('/admin/emails/config').then(setCfg).catch(e => d(Ad.msg(e.message))); api('/admin/emails?box=planned').then(setN).catch(() => {}); if (asked) d(Ad.compose(null)); }, []);
-  const go = t => { setTab(t); setOpen(null); setDraft(null); };
-  const write = x => { setDraft(x); setSeq(k => k + 1); setTab('new'); setOpen(null); };   // seq : éditeur neuf pour chaque brouillon
+  const go = t => { if (!leave()) return; setTab(t); setOpen(null); setDraft(null); };
+  const write = x => { if (!leave()) return; setDraft(x); setSeq(k => k + 1); setTab('new'); setOpen(null); };   // seq : éditeur neuf pour chaque brouillon
   const count = (l, k) => (k ? `${l} (${k})` : l);
   if (!cfg) return <Empty>Chargement…</Empty>;
   return <>

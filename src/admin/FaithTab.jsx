@@ -2,17 +2,16 @@
 // caractéristique (valeur max, durée max, coût en énergie divine pour ce maximum ; le reste au prorata, arrondi au supérieur).
 import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { Save } from 'lucide-react';
 import { Ad } from '../store/admin.js'; import { api } from '../lib/api.js';
-import { STAT_LABEL, faithBody, blessingCost } from './faithPact.js';
+import { STAT_LABEL, faithBody, blessingCost } from './faithPact.js'; import { useDraft, useSave } from './saveHook.js';
 
 export default function FaithTab() {
-  const d = useDispatch(), [f, setF] = useState(null), [stats, setStats] = useState([]);
-  const load = () => api('/admin/content/faith').then(x => { setStats(x.stats); setF({ ...x, blessings: Object.fromEntries(Object.entries(x.blessings).map(([k, b]) => [k, { ...b, on: true }])) }); }).catch(e => d(Ad.msg(e.message)));
+  const d = useDispatch(), dr = useDraft(null), f = dr.v, setF = dr.set, [stats, setStats] = useState([]);
+  const load = () => api('/admin/content/faith').then(x => { setStats(x.stats); dr.load({ ...x, blessings: Object.fromEntries(Object.entries(x.blessings).map(([k, b]) => [k, { ...b, on: true }])) }); }).catch(e => d(Ad.msg(e.message)));
   useEffect(() => { load(); }, []);
+  useSave('foi', { on: !!f, dirty: dr.dirty, reset: dr.reset, after: load, send: async () => { await api('/admin/content/faith', faithBody(f), 'PUT'); dr.keep(); } });
   if (!f) return <p className="note">Chargement…</p>;
   const u = (k, v) => setF({ ...f, [k]: v }), ub = (s, k, v) => setF({ ...f, blessings: { ...f.blessings, [s]: { max: 1, maxH: 1, cost: 0, ...f.blessings[s], [k]: v } } });
-  const save = async () => { try { await api('/admin/content/faith', faithBody(f), 'PUT'); d(Ad.ok('Foi enregistrée')); load(); } catch (e) { d(Ad.msg(e.message)); } };
   const num = (k, label, min = 0, step = 1) => <div className="cell"><small>{label}</small><input type="number" min={min} step={step} value={f[k]} onChange={e => u(k, e.target.value)} /></div>;
   return <section>
     <p className="note">Un joueur devient fidèle d'un dieu de sa race (rang ≥ 5). Le dieu gagne de l'XP et de l'or chaque heure pour chaque tranche complète de fidèles ;
@@ -28,6 +27,5 @@ export default function FaithTab() {
             {['max', 'maxH', 'cost'].map(k => <td key={k}><input type="number" min={k === 'cost' ? 0 : 1} disabled={!on} value={b?.[k] ?? ''} onChange={e => ub(s, k, e.target.value)} style={{ width: '6em' }} /></td>)}
             <td>{on && Number(b.max) > 0 && Number(b.maxH) > 0 ? `+${Math.max(1, Math.round(b.max / 2))} · ${blessingCost({ max: +b.max, maxH: +b.maxH, cost: +b.cost }, Math.max(1, Math.round(b.max / 2)), 1)} ÉD` : '—'}</td></tr>; })}
       </tbody></table></div></div>
-    <div className="actions"><span className="grow" /><button className="primary" onClick={save}><Save size={14} /> Enregistrer</button></div>
   </section>;
 }

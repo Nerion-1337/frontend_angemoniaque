@@ -2,14 +2,14 @@
 // (tous les comptes, même sans personnage, état email / blocage ; un compte cliqué → AccountCard (valider l'email, liens, bloquer) et ses personnages),
 // et fiche éditable : caractéristiques, XP, rang ; objets (équipés / sac / coffre-fort), ressources, parchemins et or (sur soi / coffre, PlayerWealth), sorts,
 // bâtiments, objets divins et invocations (caractéristiques, sorts individuels, équipement du type) possédés.
-import { useEffect, useState } from 'react'; import { WORLDS } from '../lib/worlds.js';
+import { useEffect, useRef, useState } from 'react'; import { WORLDS } from '../lib/worlds.js';
 import { useDispatch } from 'react-redux';
 import { Ad } from '../store/admin.js';
 import { api } from '../lib/api.js';
-import { Plus, Trash2, Save, ArrowLeft, Mail } from 'lucide-react'; import Pager from '../components/Pager.jsx';
+import { Plus, Trash2, ArrowLeft, Mail } from 'lucide-react'; import Pager from '../components/Pager.jsx';
 import Pick from './Pick.jsx'; import PlayerWealth from './PlayerWealth.jsx';
 import { Search, Empty, confirmDel, SubTabs } from './ui.jsx';
-import AccountCard from './AccountCard.jsx'; import { mailState } from './accounts.js';
+import AccountCard from './AccountCard.jsx'; import { useSave, leave } from './saveHook.js'; import { mailState } from './accounts.js';
 import { RACE_LABEL, PLACE_LABEL, STAT_GROUPS, statDiff, posLabel, SUMMON_FIELDS, summonDiff } from './players.js';
 
 const PER = 20;
@@ -19,11 +19,11 @@ export default function PlayersTab() {
   // Compte ouvert par son email (relu après une action, ou autre compte vu sur la même IP)
   const openAccount = email => api(`/admin/accounts?q=${encodeURIComponent(email)}`).then(r => { const x = r.rows.find(y => y.email === email); if (x) setAccount(x); }).catch(() => {});
   return <section>
-    <div className="tabs big"><button className={mode === 'chars' ? 'on' : ''} onClick={() => { setMode('chars'); setAccount(null); }}>Personnages</button>
-      <button className={mode === 'accounts' ? 'on' : ''} onClick={() => setMode('accounts')}>Comptes</button></div>
+    <div className="tabs big"><button className={mode === 'chars' ? 'on' : ''} onClick={() => { if (!leave()) return; setMode('chars'); setAccount(null); }}>Personnages</button>
+      <button className={mode === 'accounts' ? 'on' : ''} onClick={() => leave() && setMode('accounts')}>Comptes</button></div>
     {mode === 'chars' && <Characters />}
     {mode === 'accounts' && (account
-      ? <><div className="headrow"><button className="sm" onClick={() => setAccount(null)}><ArrowLeft size={14} /> Comptes</button>
+      ? <><div className="headrow"><button className="sm" onClick={() => leave() && setAccount(null)}><ArrowLeft size={14} /> Comptes</button>
           <b>{account.email}</b><small>{ROLE_LABEL[account.role] ?? account.role} · {account.chars} personnage(s)</small></div>
         <AccountCard a={account} changed={() => openAccount(account.email)} openAccount={openAccount} />
         <Characters account={account} /></>
@@ -43,7 +43,7 @@ function Accounts({ open }) {
         <td>{[a.has_password && 'mot de passe', a.google && 'Google'].filter(Boolean).join(' + ') || '—'}</td>
         <td>{(m => <span className={`accpill ${m.key}`} title={m.detail}>{m.key === 'ok' ? 'vérifié' : m.key === 'pending' ? 'activation en attente' : 'non vérifié'}</span>)(mailState(a))}{a.shared_ip && <span className="accpill blocked" title="Au moins une IP de connexion est aussi utilisée par un autre compte">IP partagée</span>}{a.blocked_at && <span className="accpill blocked" title={`depuis le ${new Date(a.blocked_at).toLocaleString('fr-FR')}`}>bloqué</span>}</td>
         <td>{a.chars ? `${a.chars} · ${a.races.map(r => RACE_LABEL[r] ?? r).join(', ')}` : <small>aucun</small>}</td>
-        <td className="accbtns"><button className="sm" title={`Écrire à ${a.email}`} onClick={e => { e.stopPropagation(); d(Ad.compose({ to: a.email })); }}><Mail size={13} /> Email</button> <button className="sm">Personnages</button></td></tr>)}</tbody></table></div>
+        <td className="accbtns"><button className="sm" title={`Écrire à ${a.email}`} onClick={e => { e.stopPropagation(); if (leave()) d(Ad.compose({ to: a.email })); }}><Mail size={13} /> Email</button> <button className="sm">Personnages</button></td></tr>)}</tbody></table></div>
     {res && !res.rows.length && <Empty>Aucun compte.</Empty>}
     {res && <Pager page={page} pages={res.pages} onPage={setPage} />}
   </>;
@@ -64,7 +64,7 @@ function Characters({ account }) {
       <button className={race === '' ? 'on' : ''} onClick={() => { setRace(''); setPage(1); }}>Toutes races ({total})</button>
       {res?.races.map(r => <button key={r.race} className={race === r.race ? 'on' : ''} onClick={() => { setRace(r.race); setPage(1); }}>{RACE_LABEL[r.race] ?? r.race} ({r.n})</button>)}
     </div>}
-    {sel && <PlayerSheet id={sel} close={() => setSel(null)} onSaved={load} />}
+    {sel && <PlayerSheet key={sel} id={sel} close={() => setSel(null)} onSaved={load} />}
     {!account && <div className="filterrow"><Search value={q} onChange={v => { setQ(v); setPage(1); }} placeholder="Pseudo ou e-mail…" /><small>{res ? `${res.total} joueur(s)` : 'Chargement…'}</small></div>}
     <div className="tablewrap"><table><thead><tr><th>Pseudo</th><th>Race</th><th>Rang</th><th>Position</th><th>XP</th><th>Or</th><th /></tr></thead><tbody>
       {res?.rows.map(r => <tr key={r.id} className={sel === r.id ? 'sel' : ''}>
@@ -72,7 +72,7 @@ function Characters({ account }) {
         <td>{RACE_LABEL[r.race] ?? r.race}</td>
         <td>{r.rank_name ?? '—'}{r.current_rank != null && <small> · palier {r.current_rank}</small>}</td>
         <td>{posLabel(r)}</td><td>{r.xp}</td><td>{r.gold}</td>
-        <td><button className="sm" onClick={() => setSel(sel === r.id ? null : r.id)}>{sel === r.id ? 'Fermer' : 'Éditer'}</button></td>
+        <td><button className="sm" onClick={() => leave('player') && setSel(sel === r.id ? null : r.id)}>{sel === r.id ? 'Fermer' : 'Éditer'}</button></td>
       </tr>)}</tbody></table></div>
     {res && !res.rows.length && <Empty>{account ? 'Ce compte n’a aucun personnage.' : 'Aucun joueur.'}</Empty>}
     {res && <Pager page={page} pages={res.pages} onPage={setPage} />}
@@ -80,15 +80,15 @@ function Characters({ account }) {
 }
 
 /** Une invocation du joueur : caractéristiques (valeurs absolues), sorts individuels (ajout / retrait ; ceux du type en lecture), équipement du type. */
-function SummonEditor({ owner, s, spells, run }) {
+function SummonEditor({ owner, s, spells, run, reload }) {
   const [f, setF] = useState(s), [ns, setNs] = useState(''), [mode, setMode] = useState('active'), diff = summonDiff(s, f), base = `/admin/players/${owner}/summons/${s.id}`;
-  useEffect(() => { setF(s); }, [s]);   // corps de bloc
+  const mine = useRef({}); useEffect(() => { mine.current = diff; });   // relecture (sort ajouté…) : la saisie en cours est gardée
+  useEffect(() => { setF({ ...s, ...mine.current }); }, [s]);   // corps de bloc
+  useSave(`invocation « ${s.name} »`, { dirty: Object.keys(diff).length > 0, scope: 'player/onglet', group: 'player', reset: () => setF(s), after: reload, send: async () => { await api(base, diff, 'PUT'); mine.current = {}; } });
   return <div className="apanel">
     <div className="headrow"><h4>{s.name}</h4><small>{s.type_name ?? 'sans type'} · {s.reserve ? 'en réserve' : posLabel(s)}</small></div>
     <div className="form"><div className="fcell"><small>Nom</small><input value={f.name ?? ''} maxLength={40} onChange={e => setF({ ...f, name: e.target.value })} /></div>
       {SUMMON_FIELDS.map(([k, l]) => <div key={k} className="fcell"><small>{l}</small><input type="number" min="0" value={f[k] ?? ''} onChange={e => setF({ ...f, [k]: e.target.value })} /></div>)}</div>
-    <div className="actions"><small>{Object.keys(diff).length ? `${Object.keys(diff).length} champ(s) modifié(s)` : 'Aucune modification'}</small><span className="grow" />
-      <button className="primary" disabled={!Object.keys(diff).length} onClick={run(() => api(base, diff, 'PUT'), 'Invocation enregistrée')}><Save size={14} /> Enregistrer</button></div>
     <h4>Sorts</h4>
     <div className="row add"><Pick options={spells} value={ns} onPick={setNs} labelOf={o => o.name} placeholder="— Sort individuel —" />
       <select value={mode} onChange={e => setMode(e.target.value)}><option value="active">Actif (à lancer)</option><option value="passive">Passif (en continu)</option></select>
@@ -106,14 +106,16 @@ const TABS = [['stats', 'Caractéristiques'], ['items', 'Objets'], ['wealth', 'R
 function PlayerSheet({ id, close, onSaved }) {
   const d = useDispatch(), [p, setP] = useState(null), [tab, setTab] = useState('stats'), [form, setForm] = useState({}), [cat, setCat] = useState(null), [free, setFree] = useState([]);
   const [ni, setNi] = useState({ itemId: '', qty: 1, place: 'bag' }), [ns, setNs] = useState(''), [nd, setNd] = useState(''), [tp, setTp] = useState({ map: '', x: '', y: '' });
-  const load = () => api(`/admin/players/${id}`).then(v => { setP(v); setForm({ ...v.character }); setTp({ map: v.character.map_id ?? 1, x: v.character.x ?? 0, y: v.character.y ?? 0 }); }).catch(e => d(Ad.msg(e.message)));
+  const mine = useRef({});   // champs modifiés non enregistrés : gardés quand la fiche est relue (objet ajouté, téléportation…)
+  const load = () => api(`/admin/players/${id}`).then(v => { setP(v); setForm({ ...v.character, ...mine.current }); setTp({ map: v.character.map_id ?? 1, x: v.character.x ?? 0, y: v.character.y ?? 0 }); }).catch(e => d(Ad.msg(e.message)));
   useEffect(() => { load(); }, [id]);   // corps de bloc
   useEffect(() => { api('/admin/catalog').then(setCat).catch(() => {}); }, []);
   useEffect(() => { if (tab === 'divine') api('/admin/content/divine').then(r => setFree(r.filter(x => x.holder === 'libre'))).catch(() => {}); }, [tab, p]);
   const run = (f, ok) => async () => { try { await f(); if (ok) d(Ad.ok(ok)); load(); onSaved(); } catch (e) { d(Ad.msg(e.message)); } };
+  const ch = p?.character, diff = p ? statDiff(ch, form) : {}, reload = () => { onSaved(); return load(); };
+  useEffect(() => { mine.current = diff; });
+  useSave(`caractéristiques de ${ch?.pseudo}`, { on: !!p, dirty: Object.keys(diff).length > 0, scope: 'player', group: 'player', reset: () => setForm({ ...ch }), after: reload, send: async () => { await api(`/admin/players/${id}`, diff, 'PUT'); mine.current = {}; } });
   if (!p) return <div className="editor apanel"><Empty>Chargement…</Empty></div>;
-  const ch = p.character, diff = statDiff(ch, form);
-  const saveStats = run(() => api(`/admin/players/${id}`, diff, 'PUT'), 'Fiche enregistrée');
   const teleport = run(() => api(`/admin/players/${id}/teleport`, { map: +tp.map, x: +tp.x, y: +tp.y }, 'POST'), 'Joueur déplacé');
   const block = run(() => api(`/admin/players/${id}/block`, { blocked: !ch.blocked }, 'POST'), ch.blocked ? 'Joueur débloqué' : 'Joueur bloqué');
   const grant = (kind, refId, ok) => run(() => { if (!refId) throw new Error('Choisir un élément'); return api(`/admin/players/${id}/grant`, { kind, refId: Number(refId) }, 'POST'); }, ok);
@@ -121,8 +123,8 @@ function PlayerSheet({ id, close, onSaved }) {
   return <div className="editor apanel sheet">
     <div className="headrow"><h3>{ch.pseudo}</h3><small>{RACE_LABEL[ch.race] ?? ch.race} · {ch.rank_name ?? 'sans rang'} · {posLabel(ch)} · {ch.email}</small><span className="grow" />
       <button className={`sm${ch.blocked ? '' : ' danger'}`} onClick={block}>{ch.blocked ? 'Débloquer' : 'Bloquer'}</button>
-      <button className="sm ghost" onClick={close}>Fermer</button></div>
-    <SubTabs items={TABS.map(([k, l]) => [k, Array.isArray(p[k]) ? `${l} (${p[k].length})` : l])} value={tab} onChange={setTab} />
+      <button className="sm ghost" onClick={() => leave('player') && close()}>Fermer</button></div>
+    <SubTabs items={TABS.map(([k, l]) => [k, Array.isArray(p[k]) ? `${l} (${p[k].length})` : l])} value={tab} onChange={k => leave('player/onglet') && setTab(k)} />
 
     {tab === 'stats' && <>
       <div className="form">
@@ -139,8 +141,6 @@ function PlayerSheet({ id, close, onSaved }) {
       <div className="row"><select value={tp.map} onChange={e => setTp({ ...tp, map: e.target.value })}>{(cat?.maps ?? [{ id: 1 }, { id: 2 }, { id: 3 }]).map(m => <option key={m.id} value={m.id}>Monde {m.id}{m.name_file ? ` (${m.name_file})` : ''}</option>)}</select>
         <input type="number" className="nb" value={tp.x} onChange={e => setTp({ ...tp, x: e.target.value })} /><input type="number" className="nb" value={tp.y} onChange={e => setTp({ ...tp, y: e.target.value })} />
         <button className="sm" onClick={teleport}>Téléporter</button><small>(case libre la plus proche)</small></div>
-      <div className="actions"><small>{Object.keys(diff).length ? `${Object.keys(diff).length} champ(s) modifié(s)` : 'Aucune modification'}</small><span className="grow" />
-        <button className="primary" disabled={!Object.keys(diff).length} onClick={saveStats}><Save size={14} /> Enregistrer</button></div>
     </>}
 
     {tab === 'items' && <>
@@ -158,7 +158,7 @@ function PlayerSheet({ id, close, onSaved }) {
         </tbody></table></div> : <Empty>Vide.</Empty>}</div>; })}
     </>}
 
-    {tab === 'wealth' && <PlayerWealth p={p} cat={cat} run={run} del={delWith} />}
+    {tab === 'wealth' && <PlayerWealth p={p} cat={cat} run={run} reload={reload} del={delWith} />}
 
     {tab === 'spells' && <>
       <div className="row add"><Pick options={cat?.spells ?? []} value={ns} onPick={setNs} labelOf={o => o.name} placeholder="— Sort —" />
@@ -173,7 +173,7 @@ function PlayerSheet({ id, close, onSaved }) {
         <td><button className="sm danger" title="Détruire" onClick={delWith(`la structure « ${b.name} »`, `/admin/players/${id}/buildings/${b.id}`, 'Structure supprimée')}><Trash2 size={13} /></button></td></tr>)}
     </tbody></table></div> : <Empty>Aucune structure.</Empty>)}
 
-    {tab === 'summons' && (p.summons.length ? p.summons.map(s => <SummonEditor key={s.id} owner={id} s={s} spells={cat?.spells ?? []} run={run} />) : <Empty>Aucune invocation.</Empty>)}
+    {tab === 'summons' && (p.summons.length ? p.summons.map(s => <SummonEditor key={s.id} owner={id} s={s} spells={cat?.spells ?? []} run={run} reload={reload} />) : <Empty>Aucune invocation.</Empty>)}
 
     {tab === 'divine' && <>
       <div className="row add"><Pick options={free} value={nd} onPick={setNd} labelOf={o => `${o.item_name ?? o.kind} · n°${o.id}${o.guardian ? ` (gardé par ${o.guardian})` : ''}`} placeholder="— Exemplaire libre —" />

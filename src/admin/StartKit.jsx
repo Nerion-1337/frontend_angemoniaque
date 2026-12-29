@@ -1,18 +1,16 @@
 // Équipement de départ d'une race (races.start_kit) : rang, or, XP, ressources, objets (sac / coffre),
 // et sorts reçus par un NOUVEAU personnage de cette race.
 import { useState } from 'react';
-import { useDispatch } from 'react-redux';
-import { Ad } from '../store/admin.js';
 import { api } from '../lib/api.js';
-import { Plus, Save, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import Pick from './Pick.jsx';
 import { Empty } from './ui.jsx';
-import { kitDraft, kitBody, kitSummary } from './startKit.js';
+import { kitDraft, kitBody, kitSummary } from './startKit.js'; import { useDraft, useSave } from './saveHook.js';
 
 export default function StartKit({ race, catalog, onSaved }) {
-  const d = useDispatch(), [k, setK] = useState(() => kitDraft(race.start_kit)), [add, setAdd] = useState({ item: '', qty: 1, place: 'bag', spell: '', res: '', rqty: 1 });
+  const dr = useDraft(() => kitDraft(race.start_kit)), k = dr.v, setK = dr.set, [add, setAdd] = useState({ item: '', qty: 1, place: 'bag', spell: '', res: '', rqty: 1 });
   const cat = catalog ?? {}, nameOf = (list, id) => (list ?? []).find(x => String(x.id) === String(id))?.name ?? `n°${id}`;
-  const save = async () => { try { await api(`/admin/content/races/${race.id}/start-kit`, kitBody(k), 'PUT'); d(Ad.ok('Équipement de départ enregistré')); onSaved(); } catch (e) { d(Ad.msg(e.message)); } };
+  useSave(`départ — ${race.name}`, { dirty: dr.dirty, reset: dr.reset, group: 'races', scope: 'race/kit', after: onSaved, send: async () => { await api(`/admin/content/races/${race.id}/start-kit`, kitBody(k), 'PUT'); dr.keep(); } });
   const del = (f, i) => setK({ ...k, [f]: k[f].filter((_, j) => j !== i) });
   return <div className="startkit">
     <div className="headrow"><h4>Équipement de départ — {race.name}</h4><small>{kitSummary(k)}</small></div>
@@ -43,6 +41,5 @@ export default function StartKit({ race, catalog, onSaved }) {
     {Object.keys(k.resources).length ? <div className="chips">{Object.entries(k.resources).map(([id, q]) => <span key={id} className="chip on">{nameOf(cat.resources, id)} ×{q}
       <button className="x-in" onClick={() => { const r = { ...k.resources }; delete r[id]; setK({ ...k, resources: r }); }}><Trash2 size={11} /></button></span>)}</div> : <Empty>Aucune ressource.</Empty>}
 
-    <div className="actions"><span className="grow" /><button className="primary" onClick={save}><Save size={14} /> Enregistrer le départ</button></div>
   </div>;
 }

@@ -6,7 +6,7 @@ import { useDispatch } from 'react-redux';
 import { Ad } from '../store/admin.js';
 import { api } from '../lib/api.js';
 import { COLORS } from '../lib/energy.js';
-import Pick from './Pick.jsx';
+import Pick from './Pick.jsx'; import { useDraft, useSave, leave } from './saveHook.js';
 import { Empty, SubTabs, Editor } from './ui.jsx';
 import { WORLD_LABEL, tileBody, hpPerHour, spellSummary } from './tiles.js';
 
@@ -14,26 +14,22 @@ const hex = c => `#${(c ?? 0x888888).toString(16).padStart(6, '0')}`;
 export default function TilesTab() {
   const d = useDispatch();
   const [rows, setRows] = useState(null), [spells, setSpells] = useState([]), [world, setWorld] = useState(null);
-  const [edit, setEdit] = useState(null), [f, setF] = useState(null);
+  const [edit, setEdit] = useState(null), dr = useDraft(null), f = dr.v, setF = dr.set;
   const load = () => api('/admin/content/tiles').then(r => { setRows(r); setWorld(w => w ?? r[0]?.map_id ?? null); }).catch(e => d(Ad.msg(e.message)));
   useEffect(() => { load(); api('/admin/content/spells').then(setSpells).catch(() => {}); }, []);   // corps de bloc : l'effet ne retourne jamais la Promise du loader
   const worlds = [...new Map((rows ?? []).map(r => [r.map_id, r.map_name])).entries()];
   const view = (rows ?? []).filter(r => r.map_id === world);
-  const open = r => { setEdit(r.kind); setF({ name: r.name, description: r.description ?? '', energyCost: r.energy_cost, divineEnergyCost: r.divine_energy_cost ?? 0, spellId: r.spell_id ?? '', spellMode: r.spell_mode ?? 'malus' }); };
-  const save = async () => {
-    try {
-      await api(`/admin/content/tiles/${world}/${edit}`, tileBody(f), 'PUT');
-      d(Ad.ok('Type de case enregistré')); setEdit(null); load();
-    } catch (e) { d(Ad.msg(e.message)); }
-  };
+  const open = r => { if (!leave('tiles')) return; setEdit(r.kind); dr.load({ name: r.name, description: r.description ?? '', energyCost: r.energy_cost, divineEnergyCost: r.divine_energy_cost ?? 0, spellId: r.spell_id ?? '', spellMode: r.spell_mode ?? 'malus' }); };
+  useSave(`case « ${f?.name ?? ''} »`, { on: !!edit, dirty: dr.dirty, scope: 'tiles', reset: dr.reset, after: () => { setEdit(null); return load(); },
+    send: async () => { await api(`/admin/content/tiles/${world}/${edit}`, tileBody(f), 'PUT'); dr.keep(); } });
   const sp = spells.find(s => String(s.id) === String(f?.spellId));
   return <section>
     <p className="note">Chaque monde a ses propres types de case. Le coût d'énergie s'applique à chaque pas (à pied ou sur une invocation montée terrestre ;
       une invocation montée volante paie toujours 1, l'eau profonde reste infranchissable à pied). Un sort passif agit à chaque tick horaire sur les personnages présents sur la case.</p>
-    <SubTabs items={worlds.map(([id, file]) => [id, WORLD_LABEL[id] ?? file])} value={world} onChange={id => { setWorld(id); setEdit(null); }} />
+    <SubTabs items={worlds.map(([id, file]) => [id, WORLD_LABEL[id] ?? file])} value={world} onChange={id => { if (!leave('tiles')) return; setWorld(id); setEdit(null); }} />
     {rows && !rows.length && <Empty>Aucun type de case en base : appliquer la migration 15_types_de_case.sql.</Empty>}
 
-    {edit && f && <Editor onSave={save} onCancel={() => setEdit(null)}>
+    {edit && f && <Editor onCancel={() => setEdit(null)}>
       <div className="headrow"><span className="swatch lg" style={{ background: hex(COLORS[edit]) }} /><h3>{f.name || edit}</h3><small>{WORLD_LABEL[world]} · type <code>{edit}</code></small></div>
       <div className="form">
         <div className="cell"><small>Nom affiché</small><input value={f.name} maxLength={80} onChange={e => setF({ ...f, name: e.target.value })} /></div>

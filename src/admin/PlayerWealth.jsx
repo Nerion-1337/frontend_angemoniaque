@@ -1,12 +1,12 @@
 // Fiche joueur admin › « Ressources & or » : or sur soi et au coffre, ressources du sac et du coffre (quantités éditables),
 // parchemins (objets portant une recette, admin Parchemins) du sac et du coffre. Ressources et or : un seul enregistrement
 // (PUT /admin/players/{id}, contenu complet de chaque emplacement modifié) ; parchemins : ajout / retrait immédiats (routes des objets).
-import { useEffect, useState } from 'react';
-import { Plus, Save, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Plus, Trash2 } from 'lucide-react';
 import { api } from '../lib/api.js';
 import Pick from './Pick.jsx';
 import { Empty } from './ui.jsx';
-import { PLACE_LABEL, wealthDraft, wealthDiff } from './players.js';
+import { PLACE_LABEL, wealthDraft, wealthDiff } from './players.js'; import { useSave } from './saveHook.js';
 
 const PLACES = [['resources', 'Sac (sur lui)'], ['chest_resources', 'Coffre-fort']];
 function ResList({ list, value, onChange, names }) {
@@ -23,10 +23,12 @@ function ResList({ list, value, onChange, names }) {
   </>;
 }
 /** `run(f, ok)` : action de la fiche (message, rechargement) ; `del(what, url, ok)` : retrait avec confirmation. */
-export default function PlayerWealth({ p, cat, run, del }) {
+export default function PlayerWealth({ p, cat, run, del, reload }) {
   const ch = p.character, id = ch.id, [f, setF] = useState(() => wealthDraft(ch)), [ns, setNs] = useState({ itemId: '', qty: 1, place: 'bag' });
-  useEffect(() => { setF(wealthDraft(ch)); }, [ch]);   // corps de bloc
   const diff = wealthDiff(ch, f), n = Object.keys(diff).length, names = Object.fromEntries((cat?.resources ?? []).map(r => [r.id, r.name]));
+  const kept = useRef({}); useEffect(() => { kept.current = diff; });   // fiche relue (parchemin ajouté…) : la saisie en cours est gardée
+  useEffect(() => { setF({ ...wealthDraft(ch), ...kept.current }); }, [ch]);   // corps de bloc
+  useSave(`ressources et or de ${ch.pseudo}`, { dirty: n > 0, scope: 'player/onglet', group: 'player', reset: () => setF(wealthDraft(ch)), after: reload, send: async () => { await api(`/admin/players/${id}`, diff, 'PUT'); kept.current = {}; } });
   const scrolls = (cat?.items ?? []).filter(i => i.scroll), mine = p.items.filter(i => i.scroll && i.place !== 'equipped');
   return <>
     <h4>Or</h4>
@@ -36,9 +38,6 @@ export default function PlayerWealth({ p, cat, run, del }) {
     </div>
     {PLACES.map(([k, l]) => <div key={k}><h4>Ressources — {l}</h4>
       <ResList list={cat?.resources ?? []} value={f[k]} names={names} onChange={v => setF({ ...f, [k]: v })} /></div>)}
-    <div className="actions"><small>{n ? `${n} élément(s) modifié(s)` : 'Aucune modification'}</small><span className="grow" />
-      {n > 0 && <button className="sm ghost" onClick={() => setF(wealthDraft(ch))}>Annuler</button>}
-      <button className="primary" disabled={!n} onClick={run(() => api(`/admin/players/${id}`, diff, 'PUT'), 'Ressources et or enregistrés')}><Save size={14} /> Enregistrer</button></div>
     <small className="hint">L'admin n'est pas limité par la place du sac ni par le plafond d'or du coffre.</small>
 
     <h4>Parchemins ({mine.length})</h4>

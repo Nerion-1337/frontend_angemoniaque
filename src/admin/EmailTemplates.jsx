@@ -2,10 +2,10 @@
 import { Send } from 'lucide-react'; import { useCrud } from './crud.js'; import { ListBar, Editor, EditToggle, Empty } from './ui.jsx'; import HtmlEditor from './HtmlEditor.jsx';
 const draft = r => ({ name: r?.name ?? '', subject: r?.subject ?? '', html: r?.html ?? '' });
 export default function EmailTemplates({ onUse }) {
-  const { rows, edit, close, f, set, open, save, del } = useCrud({ url: '/admin/emails/templates', draft, toBody: x => x, what: r => `le modèle « ${r.name} »`, saved: ['Modèle créé', 'Modèle enregistré'] });
+  const { rows, edit, close, f, set, open, save, del } = useCrud({ url: '/admin/emails/templates', draft, toBody: x => x, what: r => `le modèle « ${r.name} »`, saved: ['Modèle créé'] });
   return <>
     <ListBar count={rows ? `${rows.length} modèle(s)` : 'Chargement…'} onNew={() => open(null)} newLabel="Nouveau modèle" />
-    {edit && <Editor title={edit === 'new' ? 'Nouveau modèle' : `Modifier « ${rows?.find(r => r.id === edit)?.name ?? ''} »`} onSave={save} onCancel={close}>
+    {edit && <Editor title={edit === 'new' ? 'Nouveau modèle' : `Modifier « ${rows?.find(r => r.id === edit)?.name ?? ''} »`} onSave={save} onCancel={close} saveLabel="Créer">
       <div className="mailgrid"><label>Nom du modèle<input value={f.name} maxLength={80} onChange={e => set('name', e.target.value)} /></label>
         <label>Objet (facultatif)<input value={f.subject} maxLength={250} onChange={e => set('subject', e.target.value)} /></label></div>
       <HtmlEditor key={edit} value={f.html} onChange={v => set('html', v)} />

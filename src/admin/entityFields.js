@@ -60,7 +60,8 @@ export const FIELDS = {
   ]
 };
 /** Parse JSON tolérant : un objet déjà parsé (valeur reçue de l'API, champ non retouché) est rendu tel quel ; JSON invalide → `def`. */
-export const jsonOr = (v, def = null) => { if (v == null || v === '') return def; if (typeof v === 'object') return v; try { return JSON.parse(v); } catch { return def; } };
+/** Texte JSON → valeur ; vide → `def` (ou null) ; illisible → `def`, même undefined (= à signaler par l'appelant). */
+export const jsonOr = (v, ...d) => { const def = d.length ? d[0] : null; if (v == null || v === '') return def ?? null; if (typeof v === 'object') return v; try { return JSON.parse(v); } catch { return def; } };
 export const jsonText = v => (v == null ? '' : JSON.stringify(v, null, 1));
 /** Segment d'URL (pluriel) de l'entité : les routes admin utilisent les noms de tables. */
 export const URL_KIND = { monster: 'monsters', item: 'items', building: 'buildings' };

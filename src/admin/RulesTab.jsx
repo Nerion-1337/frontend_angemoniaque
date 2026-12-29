@@ -1,12 +1,12 @@
 // Section admin « Règles générales » (migration 48) : perte à la mort, bonus des portes ouvertes par camp ; races qui voient les autres
 // joueurs sur leur carte du monde (migration 56) ; délais de changement d'équipement (personnage, monstre ; migration 62) ; alliés de chaque race (races, guilde ; migration 63) ; niveaux de rareté et leur couleur (migration 59, Rarities.jsx).
-import { useEffect, useState } from 'react'; import { useDispatch } from 'react-redux'; import { Save } from 'lucide-react';
+import { useEffect } from 'react'; import { useDispatch } from 'react-redux'; import { useDraft, useSave } from './saveHook.js';
 import Rarities from './Rarities.jsx'; import { api } from '../lib/api.js'; import { Ad } from '../store/admin.js'; import { STAT_LABEL } from './faithPact.js'; import { FACTION_FR, rulesBody, pairKey, togglePair } from './rules.js'; import { worldName } from '../lib/worlds.js';
 export default function RulesTab() {
-  const d = useDispatch(), [r, setR] = useState(null);
-  useEffect(() => { api('/admin/content/rules').then(setR).catch(e => d(Ad.msg(e.message))); }, []);   // corps de bloc
+  const d = useDispatch(), dr = useDraft(null), r = dr.v, setR = dr.set;
+  useEffect(() => { api('/admin/content/rules').then(dr.load).catch(e => d(Ad.msg(e.message))); }, []);   // corps de bloc
+  useSave('règles générales', { on: !!r, dirty: dr.dirty, reset: dr.reset, send: async () => { await api('/admin/content/rules', rulesBody(r), 'PUT'); dr.keep(); } });
   if (!r) return <p className="note">Chargement…</p>;
-  const save = async () => { try { await api('/admin/content/rules', rulesBody(r), 'PUT'); d(Ad.ok('Règles enregistrées')); } catch (e) { d(Ad.msg(e.message)); } };
   const setB = (f, k, v) => setR({ ...r, gate_bonus: { ...r.gate_bonus, [f]: { ...(r.gate_bonus[f] ?? {}), [k]: v } } });
   return <section>
     <Rarities />
@@ -51,6 +51,5 @@ export default function RulesTab() {
         tant qu'elles restent détruites ; retirés dès qu'une porte est reconstruite.</p>
       <div className="form">{r.stats.map(k => <div key={k} className="cell"><small>{STAT_LABEL[k] ?? k}</small>
         <input type="number" value={r.gate_bonus?.demigod?.[k] ?? 0} onChange={e => setB('demigod', k, e.target.value)} /></div>)}</div></div>
-    <div className="actions"><span className="grow" /><button className="primary" onClick={save}><Save size={14} /> Enregistrer</button></div>
   </section>;
 }

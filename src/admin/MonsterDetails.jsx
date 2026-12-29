@@ -8,7 +8,7 @@ import { BodyParts, RespawnPanel, BerserkWhen } from './MonsterParts.jsx'; impor
 import { FIELDS, jsonOr, jsonText } from './entityFields.js';
 import { RARITIES, RARITY_LABEL } from './rarity.js';
 import { ATTACK_MODES, SLOT_LABEL, MONSTER_GROUPS, LOCO, toggleLoco, locoLabel, respawnSummary, spellLabel, capLabel, equipLabel, capsToMaxCaps, placeBody, linkedLabel, respawnIn } from './monsterDetails.js';
-import Appearance from './Appearance.jsx'; import MonsterAi from './MonsterAi.jsx'; import { AI_TYPE, aiTypeValue, instAiBody, canToggleAir, AI_MODES } from './monsterAi.js';
+import Appearance from './Appearance.jsx'; import MonsterAi from './MonsterAi.jsx'; import { useDraft, useSave, leave } from './saveHook.js'; import { changed } from './saveAll.js'; import { AI_TYPE, aiTypeValue, instAiBody, canToggleAir, AI_MODES } from './monsterAi.js';
 /**
  * Monstres (Étape 2 phase 3b) : liste des types (création) → clic sur un nom → onglets :
  *  1. Caractéristiques (édition des champs du type),
@@ -21,11 +21,12 @@ import Appearance from './Appearance.jsx'; import MonsterAi from './MonsterAi.js
 // Réapparition et objet divin porté : réglés sur chaque monstre posé (onglet « Sur les cartes »), plus sur le type (migration 35).
 const TABS = [['data', 'Caractéristiques'], ['caps', 'Capacités'], ['spec', 'Équipement et quantité'], ['list', 'Sur les cartes']];
 const EMPTY = () => Object.fromEntries(FIELDS.monster.map(([k, , t]) => [k, t === 'check' ? false : '']));
+const INST = { group: 'inst', scope: 'monster/inst' };   // les trois blocs d'un monstre posé : une seule relecture après l'enregistrement
 /** IA de CE monstre posé (migration 77) : attribuée ou non, point d'ancrage (centre des zones, case de réapparition), zones propres. */
 function InstAi({ row, type, pick, gen, onSaved, cats }) {
-  const d = useDispatch(), [f, setF] = useState({ airborne: row.airborne !== false, enabled: !!row.ai_enabled, mode: AI_MODES.includes(row.ai_mode) ? row.ai_mode : '', berserkWhen: row.ai_berserk_when ?? [], homeX: row.ai_home_x ?? '', homeY: row.ai_home_y ?? '',
-    ...Object.fromEntries(Object.keys(AI_TYPE).map(k => [k, row[k] ?? ''])) });
-  const save = async () => { try { await api(`/admin/bestiary/ai/${row.id}`, { ...instAiBody(f), ...(canToggleAir(type?.locomotion) ? { airborne: !!f.airborne } : {}) }, 'PUT'); onSaved(); d(Ad.ok('IA du monstre enregistrée')); } catch (e) { d(Ad.msg(e.message)); } };
+  const dr = useDraft({ airborne: row.airborne !== false, enabled: !!row.ai_enabled, mode: AI_MODES.includes(row.ai_mode) ? row.ai_mode : '', berserkWhen: row.ai_berserk_when ?? [], homeX: row.ai_home_x ?? '', homeY: row.ai_home_y ?? '',
+    ...Object.fromEntries(Object.keys(AI_TYPE).map(k => [k, row[k] ?? ''])) }), f = dr.v, setF = dr.set;
+  useSave('IA de ce monstre', { ...INST, dirty: dr.dirty, reset: dr.reset, after: onSaved, send: async () => { await api(`/admin/bestiary/ai/${row.id}`, { ...instAiBody(f), ...(canToggleAir(type?.locomotion) ? { airborne: !!f.airborne } : {}) }, 'PUT'); dr.keep(); } });
   return <div className="form">
     <div className="cell span-all"><label className="check"><input type="checkbox" checked={f.enabled} onChange={e => setF({ ...f, enabled: e.target.checked })} /> IA attribuée : il défend sa zone (sinon il reste passif)</label></div>
     <div className="cell span-all"><small>Façon de combattre</small><select value={f.mode} onChange={e => setF({ ...f, mode: e.target.value })}>
@@ -38,26 +39,25 @@ function InstAi({ row, type, pick, gen, onSaved, cats }) {
     <button className="sm" onClick={() => setF({ ...f, homeX: pick.x, homeY: pick.y })}>Ancrage = case choisie ({pick.x},{pick.y})</button>
     {canToggleAir(type?.locomotion) && <div className="cell span-all"><label className="check"><input type="checkbox" checked={f.airborne} onChange={e => setF({ ...f, airborne: e.target.checked })} /> En vol (sinon au sol : coûts et dégâts des cases, corps à corps possible)</label></div>}
     {Object.entries(AI_TYPE).map(([k, g]) => <div key={k} className="cell"><small>{FIELDS.monster.find(x => x[0] === k)?.[1]}</small>
-      <input type="number" min="0" placeholder={type?.[k] != null && type[k] !== '' ? `type : ${type[k]}` : `générale : ${gen?.[g] ?? '?'}`} value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} /></div>)}
-    <button className="sm primary" onClick={save}>Enregistrer l'IA</button></div>;
+      <input type="number" min="0" placeholder={type?.[k] != null && type[k] !== '' ? `type : ${type[k]}` : `générale : ${gen?.[g] ?? '?'}`} value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} /></div>)}</div>;
 }
 function InstStats({ row, onSaved }) {
-  const d = useDispatch(), [f, setF] = useState(Object.fromEntries(INST_STATS.map(([k]) => [k, row[k] ?? 0])));
-  const save = async () => { try { const b = instStatsBody(f);
-    await api(`/admin/content/monsters/${row.id}`, b, 'PUT'); onSaved(b); d(Ad.ok('Caractéristiques du monstre enregistrées')); } catch (e) { d(Ad.msg(e.message)); } };
-  return <div className="form">{INST_STATS.map(([k, l]) => <div key={k} className="cell"><small>{l}</small><input type="number" min="0" value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} /></div>)}
-    <button className="sm primary" onClick={save}>Enregistrer les caractéristiques</button></div>;
+  const dr = useDraft(() => Object.fromEntries(INST_STATS.map(([k]) => [k, row[k] ?? 0]))), f = dr.v, setF = dr.set;
+  // Seules les valeurs modifiées partent : ses PV ou son énergie, qui bougent en jeu, ne sont pas ramenés à ce que montrait l'écran.
+  useSave('caractéristiques de ce monstre', { ...INST, dirty: dr.dirty, reset: dr.reset, after: onSaved, send: async () => { const b = changed(instStatsBody(f), instStatsBody(dr.base));
+    if (Object.keys(b).length) await api(`/admin/content/monsters/${row.id}`, b, 'PUT'); dr.keep(); } });
+  return <div className="form">{INST_STATS.map(([k, l]) => <div key={k} className="cell"><small>{l}</small><input type="number" min="0" value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} /></div>)}</div>;
 }
 export default function MonsterDetails() {
   const [gen, setGen] = useState(null);   // IA des monstres : valeurs générales (placeholders des champs du type)
   useEffect(() => { api('/admin/content/monster-ai').then(setGen).catch(() => {}); }, []);
   const d = useDispatch();
   const [monsters, setMonsters] = useState([]), [cats, setCats] = useState(null), [status, setStatus] = useState(null);
-  const [sel, setSel] = useState(''), [tab, setTab] = useState('data'), [draft, setDraft] = useState(null), [q, setQ] = useState(''), [dirty, setDirty] = useState(false);
+  const [sel, setSel] = useState(''), [tab, setTab] = useState('data'), dr = useDraft(null), draft = dr.v, setDraft = dr.set, [q, setQ] = useState('');
   const [caps, setCaps] = useState([]), [actives, setActives] = useState(null), [passives, setPassives] = useState(null);
   const [slots, setSlots] = useState([]);
   const [capF, setCapF] = useState({ spellId: '', mode: 'active', target: 'enemy', radius: 3 });
-  const [maxCaps, setMaxCaps] = useState({ inGame: '', perPlayer: '' });
+  const qt = useDraft({ inGame: '', perPlayer: '' }), maxCaps = qt.v, setMaxCaps = qt.set;
   const [instSel, setInstSel] = useState(null), [iLoot, setILoot] = useState([]), [iEquips, setIEquips] = useState([]), [iGrid, setIGrid] = useState([]);
   const [instMap, setInstMap] = useState(''), [mx, setMx] = useState(''), [my, setMy] = useState('');
   const [lMode, setLMode] = useState('');   // '' = section fermée ; 'edit' = édition ; 'new' = création (même section)
@@ -70,38 +70,48 @@ export default function MonsterDetails() {
     api('/admin/bestiary/status').then(setStatus).catch(() => {});
   };
   useEffect(() => { load(); }, []);   // corps de bloc : l'effet ne retourne jamais la Promise du loader
-  const leave = () => !dirty || window.confirm('Modifications non enregistrées : les abandonner ?');
   const open = async (id, force) => {
-    if (!force && !leave()) return;
-    setSel(id); setTab(t => (force ? t : 'data')); setInstSel(null); setDirty(false); setLMode('');
+    if (!force && !quit()) return;
+    setSel(id); setTab(t => (force ? t : 'data')); setInstSel(null); setLMode(''); await readType(id);
+  };
+  const quit = () => (sel === 'new' && dr.dirty ? window.confirm('Nouveau type non créé : l’abandonner ?') : leave('monster'));
+  /** (Re)lit un type : fiche, capacités, quantités, parties équipables ; le monstre posé en cours d'édition n'est pas touché. */
+  const readType = async id => {
     const det = await api(`/admin/content/monsters/${id}`).catch(e => { d(Ad.msg(e.message)); return null; });
     if (!det) return;
-    setDraft({ ...det }); setCaps(det.caps ?? []); setMaxCaps(capsToMaxCaps(det.caps ?? []));
+    dr.load({ ...det }); setCaps(det.caps ?? []); qt.load(capsToMaxCaps(det.caps ?? []));
     const sp = await api(`/admin/content/monsters/${id}/spells`).catch(() => []);
     setActives(sp.filter(x => x.mode === 'active')); setPassives(sp.filter(x => x.mode === 'passive'));
     setSlots((await api(`/admin/content/monsters/${id}/slots`).catch(() => [])).map(x => x.slot));
   };
-  const newOne = () => { if (!leave()) return; setDirty(false); setSel('new'); setTab('data'); setDraft(EMPTY()); setCaps([]); setActives([]); setPassives([]); setSlots([]); };
-  const set = (k, v) => { setDraft({ ...draft, [k]: v }); setDirty(true); };
-  const save = async () => {
+  const newOne = () => { if (!quit()) return; setSel('new'); setTab('data'); setInstSel(null); setLMode(''); dr.load(EMPTY()); setCaps([]); setActives([]); setPassives([]); setSlots([]); };
+  const set = (k, v) => { setDraft({ ...draft, [k]: v }); };
+  /** Fiche → corps envoyé ; `error` : champ JSON illisible. */
+  const bodyOf = x => {
     const body = {};
     for (const [k, , t] of FIELDS.monster) {
-      if (t === 'check') { body[k] = !!draft[k]; continue; }
-      if (t === 'look') { body[k] = draft[k] || null; continue; }
-      if (t === 'optnum') { body[k] = aiTypeValue(k, draft[k]); continue; }   // IA : vide = valeur générale
-      if (t === 'modes') { const m = draft[k] ?? {}; body[k] = { melee: m.melee !== false, ranged: m.ranged !== false, spell: m.spell !== false }; continue; }   // design / icône : vide = automatique
-      if (draft[k] === undefined || draft[k] === '') continue;
-      if (t === 'json') { const v = jsonOr(draft[k], undefined); if (v === undefined) { d(Ad.msg(`JSON invalide : ${k}`)); return; } body[k] = v; }
-      else if (t === 'number') body[k] = Number(draft[k]);
-      else if (t === 'loco') body[k] = draft[k].length ? draft[k] : ['land'];
-      else body[k] = String(draft[k]);
+      if (t === 'check') { body[k] = !!x[k]; continue; }
+      if (t === 'look') { body[k] = x[k] || null; continue; }
+      if (t === 'optnum') { body[k] = aiTypeValue(k, x[k]); continue; }   // IA : vide = valeur générale
+      if (t === 'modes') { const m = x[k] ?? {}; body[k] = { melee: m.melee !== false, ranged: m.ranged !== false, spell: m.spell !== false }; continue; }   // design / icône : vide = automatique
+      if (x[k] === undefined || x[k] === '') continue;
+      if (t === 'json') { const v = jsonOr(x[k], undefined); if (v === undefined) return { error: `JSON invalide : ${k}` }; body[k] = v; }
+      else if (t === 'number') body[k] = Number(x[k]);
+      else if (t === 'loco') body[k] = x[k].length ? x[k] : ['land'];
+      else body[k] = String(x[k]);
     }
-    try {
-      const r = sel === 'new' ? await api('/admin/content/monsters', body, 'POST') : await api(`/admin/content/monsters/${sel}`, body, 'PUT');
-      d(Ad.ok('Enregistré')); setDirty(false); load(); open(r.id, true);
-    } catch (e) { d(Ad.msg(e.message)); }
+    return { body };
   };
-  const remove = async () => { if (!confirmDel('ce type de monstre')) return; try { await api(`/admin/content/monsters/${sel}`, undefined, 'DELETE'); d(Ad.ok('Supprimé')); setSel(''); setDraft(null); setDirty(false); load(); } catch (e) { d(Ad.msg(e.message)); } };
+  const create = async () => { const { error, body } = bodyOf(draft); if (error) return d(Ad.msg(error));
+    try { const r = await api('/admin/content/monsters', body, 'POST'); d(Ad.ok('Type créé')); load(); open(r.id, true); } catch (e) { d(Ad.msg(e.message)); } };
+  const typeOn = sel !== '' && sel !== 'new' && !!draft, TYPE = { on: typeOn, group: 'type', scope: 'monster', after: () => { load(); return readType(sel); } };
+  useSave('fiche du type', { ...TYPE, dirty: dr.dirty, reset: dr.reset, check: () => bodyOf(draft).error,
+    send: async () => { const b = changed(bodyOf(draft).body, bodyOf(dr.base).body); if (Object.keys(b).length) await api(`/admin/content/monsters/${sel}`, b, 'PUT'); dr.keep(); } });
+  useSave('quantités maximales', { ...TYPE, dirty: qt.dirty, reset: qt.reset, send: async () => {
+    for (const [k, scope] of [['inGame', 'global'], ['perPlayer', 'per_player']]) { if (String(maxCaps[k]) === String(qt.base[k])) continue;
+      if (maxCaps[k] === '') await api(`/admin/content/monsters/${sel}/caps/${scope}`, undefined, 'DELETE'); else await api(`/admin/content/monsters/${sel}/caps`, { scope, value: Number(maxCaps[k]) }); }   // champ vidé = plafond retiré
+    qt.keep(); } });
+  const remove = async () => { if (!confirmDel('ce type de monstre')) return; try { await api(`/admin/content/monsters/${sel}`, undefined, 'DELETE'); d(Ad.ok('Supprimé')); setSel(''); dr.load(null); load(); } catch (e) { d(Ad.msg(e.message)); } };
   const run = f => async (...a) => { try { await f(...a); } catch (e) { d(Ad.msg(e.message)); } };
   const refresh = () => { api('/admin/bestiary/status').then(setStatus).catch(() => {}); };
   const addCap = run(async () => {
@@ -120,14 +130,7 @@ export default function MonsterDetails() {
     setSlots(on ? slots.filter(x => x !== slot) : [...slots, slot]);
     d(Ad.ok(on ? `${SLOT_LABEL[slot]} : non équipable` : `${SLOT_LABEL[slot]} : équipable`));
   });
-  const saveCaps = run(async () => {
-    const base = `/admin/content/monsters/${sel}/caps`;
-    if (maxCaps.inGame !== '') await api(base, { scope: 'global', value: Number(maxCaps.inGame) });
-    if (maxCaps.perPlayer !== '') await api(base, { scope: 'per_player', value: Number(maxCaps.perPlayer) });
-    setCaps((await api(`/admin/content/monsters/${sel}`).catch(() => null))?.caps ?? []);
-    d(Ad.ok('Spécificités enregistrées'));
-  });
-  const delCapScope = run(async scope => { await api(`/admin/content/monsters/${sel}/caps/${scope}`, undefined, 'DELETE'); setCaps((await api(`/admin/content/monsters/${sel}`).catch(() => null))?.caps ?? []); setMaxCaps({ inGame: '', perPlayer: '' }); d(Ad.ok('Plafond retiré')); });
+  const delCapScope = run(async scope => { await api(`/admin/content/monsters/${sel}/caps/${scope}`, undefined, 'DELETE'); setCaps((await api(`/admin/content/monsters/${sel}`).catch(() => null))?.caps ?? []); if (scope !== 'per_zone') qt.cut(m => ({ ...m, [scope === 'global' ? 'inGame' : 'perPlayer']: '' })); d(Ad.ok('Plafond retiré')); });
   // ── Onglet Liste : instances sur les maps + édition (position / or / butin / équipement) ──
   const selectInst = run(async id => {
     const i = ((await api('/admin/bestiary/status').catch(() => null))?.instances ?? []).find(x => x.id === id);
@@ -140,6 +143,7 @@ export default function MonsterDetails() {
     setIGrid(grid);
     setNe(n => ({ ...n, slot: grid[0] ?? n.slot }));
   });
+  const reloadInst = () => { refresh(); return selectInst(instRow.id); };
   // Déplacement : case saisie manuellement (x, y) OU cliquée sur la mini-carte (le clic remplit x, y).
   const moveTo = run(async () => {
     if (!instSel || mx === '' || my === '') return;
@@ -199,7 +203,7 @@ export default function MonsterDetails() {
   // La liste contient aussi les monstres posés : pas de case pour eux tant que leur type existe (ils se retirent dans « Sur les cartes »)
   const ids = new Set(monsters.map(m => m.id)), isType = m => !ids.has(Number(m.data?.prototype)), types = view.filter(isType);
   const bulk = useBulk({ view: types, url: '/admin/content/monsters', name: m => `${m.name}${placed(m) ? ` — ${placed(m)} sur les cartes` : ''}`, unit: 'type(s) de monstre', note: l => (l.some(placed) ? 'attention : les monstres déjà sur les cartes y restent, sans type ; pour les enlever, retirez-les d’abord dans « Sur les cartes »' : ''),
-    after: done => { if (done.some(m => String(m.id) === String(sel))) { setSel(''); setDraft(null); setDirty(false); setInstSel(null); setLMode(''); } load(); } });
+    after: done => { if (done.some(m => String(m.id) === String(sel))) { setSel(''); dr.load(null); setInstSel(null); setLMode(''); } load(); } });
   const bulkInst = useBulk({ view: mine.filter(i => i.pos_id != null).map(i => ({ ...i, id: i.pos_id })), url: '/admin/bestiary/place', name: i => `${i.name} — monde ${i.map_id} (${i.x}, ${i.y})`, unit: 'monstre(s)', note: 'retirés de la carte',
     after: () => { setInstSel(null); setLMode(''); load(); } });
   return <><MonsterAi value={gen} onSaved={setGen} /><section className="split">
@@ -214,8 +218,8 @@ export default function MonsterDetails() {
     <div className="detailpane">
     {sel === '' && <div className="apanel"><Empty>Sélectionnez un type de monstre dans la liste ou créez-en un nouveau.</Empty></div>}
     {sel !== '' && <div className="editor apanel">
-      <div className="headrow"><h3>{sel === 'new' ? 'Nouveau type de monstre' : draft?.name ?? `n°${sel}`}</h3>{dirty && <span className="dirty">non enregistré</span>}</div>
-      {sel !== 'new' && sel !== '' && tab === 'data' && draft && !draft.data?.placed && <LevelTabs kind="monster" id={Number(sel)} onOpen={id => open(id, true)} />}
+      <div className="headrow"><h3>{sel === 'new' ? 'Nouveau type de monstre' : draft?.name ?? `n°${sel}`}</h3></div>
+      {sel !== 'new' && sel !== '' && tab === 'data' && draft && !draft.data?.placed && <LevelTabs scope="monster" kind="monster" id={Number(sel)} onOpen={id => open(id, true)} />}
       {sel !== 'new' && <SubTabs items={TABS} value={tab} onChange={setTab} />}
 
       {tab === 'data' && <>
@@ -225,7 +229,7 @@ export default function MonsterDetails() {
           <textarea className="mono" rows="4" value={typeof draft?.data === 'string' ? draft.data : jsonText(draft?.data ?? null)} onChange={e => set('data', e.target.value)} /></details>
         <div className="actions sticky">
           {sel !== 'new' && <button className="danger" onClick={remove}><Trash2 size={14} /> Supprimer le type</button>}
-          <span className="grow" /><button className="primary" onClick={save}><Save size={14} /> {sel === 'new' ? 'Créer' : 'Enregistrer'}</button>
+          <span className="grow" />{sel === 'new' && <button className="primary" onClick={create}><Save size={14} /> Créer</button>}
         </div>
       </>}
 
@@ -255,7 +259,6 @@ export default function MonsterDetails() {
           <div className="cell"><small>Quantité max dans le jeu</small><input type="number" min="1" value={maxCaps.inGame} onChange={e => setMaxCaps({ ...maxCaps, inGame: e.target.value })} /></div>
           <div className="cell"><small>Quantité max par joueur</small><input type="number" min="1" value={maxCaps.perPlayer} onChange={e => setMaxCaps({ ...maxCaps, perPlayer: e.target.value })} /></div>
         </div>
-        <div className="actions"><button className="sm" onClick={saveCaps}>Enregistrer les quantités</button></div>
         {(caps ?? []).map(c => <span key={c.scope} className="tag"><b>{c.scope === 'global' ? `jeu ≤ ${c.value}` : c.scope === 'per_player' ? `joueur ≤ ${c.value}` : `${c.scope} ≤ ${c.value}`}</b>
           <button className="sm danger" onClick={() => delCapScope(c.scope)}>×</button></span>)}
         <h5>Parties du corps équipables</h5>
@@ -263,8 +266,8 @@ export default function MonsterDetails() {
       </div>}
 
 
-      {tab === 'list' && <div>
-        <div className="actions"><button className="sm" onClick={() => { setNw({ type: sel, mapId: '', x: 1, y: 1 }); setLMode('new'); }}>+ Ajouter</button></div>
+      {sel !== 'new' && <div hidden={tab !== 'list'}>
+        <div className="actions"><button className="sm" onClick={() => { if (!leave('monster/inst')) return; setInstSel(null); setNw({ type: sel, mapId: '', x: 1, y: 1 }); setLMode('new'); }}>+ Ajouter</button></div>
         {mine.length === 0 && <p className="note">Aucun monstre de ce type sur les maps.</p>}
         <BulkBar b={bulkInst} />
         {mine.length > 0 && <div className="tablewrap"><table>
@@ -276,7 +279,7 @@ export default function MonsterDetails() {
             <td>{i.ai_enabled ? `oui (${i.ai_home_x},${i.ai_home_y})${i.ai_mode === 'learned' ? ' · apprise' : i.ai_mode === 'berserker' ? ' · berserker' : ''}${i.ai_mode !== 'berserker' && i.ai_berserk_when?.length ? ' · berserker auto' : ''}` : 'non'}</td>
             <td>{linkedLabel(i)}</td>
             <td>{i.spawned ? 'disparaît (sauvage)' : respawnSummary({ ...i, reincarnate_delay_h: i.reincarnate_h })}{respawnIn(i) ? ` · ${respawnIn(i)}` : ''}{i.divine_family ? ` · porte ${i.divine_carried ? '1' : '0'} ${i.divine_family}` : ''}</td>
-            <td><button className={`sm${instSel?.id === i.id && lMode === 'edit' ? ' on' : ''}`} onClick={() => selectInst(i.id)}>Sélectionner</button></td>
+            <td><button className={`sm${instSel?.id === i.id && lMode === 'edit' ? ' on' : ''}`} onClick={() => leave('monster/inst') && selectInst(i.id)}>Sélectionner</button></td>
           </tr>)}</tbody>
         </table></div>}
         {lMode !== '' && <div className="editor">
@@ -311,7 +314,7 @@ export default function MonsterDetails() {
           {lMode === 'edit' && <>
             <button className="sm danger" onClick={removeInst}>Retirer de la map</button>
             {instRow && !instSel?.spawned && <><h4>Réapparition (ce monstre)</h4>
-              <RespawnPanel key={instRow.id} monster={instRow} cats={cats} onSaved={() => { refresh(); selectInst(instRow.id); }} /></>}
+              <RespawnPanel key={instRow.id} monster={instRow} cats={cats} onSaved={reloadInst} /></>}
             {instSel?.spawned && <p className="note">Monstre sauvage (règle d'apparition) : il disparaît à sa mort.</p>}
             <h4>Butin (donné au tueur, or compris)</h4>
             {iLoot.map(l => <span key={l.id} className="tag"><b>{lootTag(l)}</b> · {l.drop_rate} %
@@ -332,9 +335,9 @@ export default function MonsterDetails() {
             {instRow && <><h4>IA, point d'ancrage et vol</h4>
               <p className="note">L'ancrage est le centre de ses zones (aggro, combat, fuite) et la case où il réapparaît. Choisir une case sur la mini-carte ci-dessus puis « Ancrage = case choisie ».
                 Zones vides = celles du type. Le monstre retourne à son ancrage après un combat.</p>
-              <InstAi key={`ai${instRow.id}`} row={instRow} type={draft} gen={gen} cats={cats} pick={{ x: Number(mx), y: Number(my) }} onSaved={() => { refresh(); selectInst(instRow.id); }} /></>}
+              <InstAi key={`ai${instRow.id}`} row={instRow} type={draft} gen={gen} cats={cats} pick={{ x: Number(mx), y: Number(my) }} onSaved={reloadInst} /></>}
             {instRow && <><h4>Caractéristiques de ce monstre</h4><p className="note">Copiées du type quand il a été posé ; modifiées ici pour lui seul.</p>
-              <InstStats key={instRow.id} row={instRow} onSaved={v => setInstRow({ ...instRow, ...v })} /></>}
+              <InstStats key={instRow.id} row={instRow} onSaved={reloadInst} /></>}
             {iGrid.length === 0 && <p className="note">Aucune partie du corps n'est cochée en <b>Spécificités</b> pour ce type : ce monstre ne peut porter aucun équipement
               (cochez au moins une partie sur ce type pour autoriser l'équipement).</p>}
             {iGrid.length > 0 && <h4>Équipement porté (parties équipables : {iGrid.map(s => SLOT_LABEL[s]).join(', ')})</h4>}

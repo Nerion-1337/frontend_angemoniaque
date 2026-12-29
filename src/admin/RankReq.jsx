@@ -1,13 +1,11 @@
 // Onglet Races & Rangs : conditions pour PASSER à ce rang. Deux voies indépendantes (définitive, temporaire), chacune
 // facultative avec ses objets, ressources, énergie, consommation, rang précédent, objets à posséder et sort préalable ; le joueur choisit la voie en jeu.
 import { useState } from 'react';
-import { useDispatch } from 'react-redux';
-import { Ad } from '../store/admin.js';
 import { api } from '../lib/api.js';
-import { Plus, Save } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import Pick from './Pick.jsx';
 import { Empty } from './ui.jsx';
-import { MODES, reqDraft, reqBody } from './rankReq.js';
+import { MODES, reqDraft, reqBody } from './rankReq.js'; import { useDraft, useSave } from './saveHook.js';
 
 const nameOf = (list, id) => (list ?? []).find(x => String(x.id) === String(id))?.name ?? id;
 /** Liste d'objets avec quantité : menu, ajout (remplace la quantité d'un objet déjà présent), retrait. */
@@ -50,13 +48,12 @@ function Path({ mode, label, c, set, cat, previous }) {
 }
 
 export default function RankReq({ rank, previous, catalog, onSaved }) {
-  const d = useDispatch(), [r, setR] = useState(() => reqDraft(rank.requirements));
-  const save = async () => { try { await api(`/admin/content/ranks/${rank.id}/requirements`, reqBody(r), 'PUT'); d(Ad.ok('Conditions de passage enregistrées')); onSaved(); } catch (e) { d(Ad.msg(e.message)); } };
+  const dr = useDraft(() => reqDraft(rank.requirements)), r = dr.v, setR = dr.set;
+  useSave(`passage — ${rank.name}`, { dirty: dr.dirty, reset: dr.reset, group: 'races', scope: 'race/req', after: onSaved, send: async () => { await api(`/admin/content/ranks/${rank.id}/requirements`, reqBody(r), 'PUT'); dr.keep(); } });
   return <div className="rankreq">
     <div className="headrow"><h4>Passage au rang « {rank.name} »</h4></div>
     <p className="note">Les deux voies peuvent être proposées en même temps : le joueur choisit en jeu. Dans une voie, toutes les conditions renseignées sont exigées ensemble. XP requis : champ « XP requis (prérequis) » du rang, commun aux deux.
       Temporaire : à l'échéance, le joueur retrouve son rang et ses caractéristiques d'avant. Aucune voie cochée : seul le passage par objets divins reste possible (humains, anges, démons).</p>
     <div className="reqpaths">{MODES.map(([m, l]) => <Path key={m} mode={m} label={l} c={r[m]} set={v => setR({ ...r, [m]: v })} previous={previous} cat={catalog ?? {}} />)}</div>
-    <div className="actions"><span className="grow" /><button className="primary" onClick={save}><Save size={14} /> Enregistrer le passage</button></div>
   </div>;
 }

@@ -12,15 +12,15 @@ import Pick from './Pick.jsx';
 import { Empty, confirmDel } from './ui.jsx';
 import ResourceMap, { RES_COLOR } from './ResourceMap.jsx';
 import { KINDS, KIND_NAME, sectorDraft, sectorBody, zoneLabel, shareTotals, overLimit, newShare, naturalScan, cellResource, sortSectors, cellBody, cellLabel } from './deposits.js';
-import { WORLD_LABEL } from './tiles.js';
+import { WORLD_LABEL } from './tiles.js'; import { useDraft, useSave, leave } from './saveHook.js';
 
 const Dot = ({ id }) => <i className="resdot" style={{ background: RES_COLOR[id] ?? '#ccc' }} />;
 
 export default function ResourcesTab() {
   const d = useDispatch();
-  const [cat, setCat] = useState({}), [rules, setRules] = useState([]), [rule, setRule] = useState(null);
+  const [cat, setCat] = useState({}), [rules, setRules] = useState([]), ru = useDraft(null), rule = ru.v, setRule = ru.set;
   const [maps, setMaps] = useState([]), [res, setRes] = useState([]), [world, setWorld] = useState(1), [rows, setRows] = useState(null);
-  const [edit, setEdit] = useState(null), [f, setF] = useState(sectorDraft()), [tool, setTool] = useState('select'), [showRes, setShowRes] = useState(true), [focus, setFocus] = useState(null), [hover, setHover] = useState(null);
+  const [edit, setEdit] = useState(null), fd = useDraft(() => sectorDraft()), f = fd.v, setF = fd.set, [tool, setTool] = useState('select'), [showRes, setShowRes] = useState(true), [focus, setFocus] = useState(null), [hover, setHover] = useState(null);
   const load = () => api(`/admin/content/deposits?mapId=${world}`).then(setRows).catch(e => d(Ad.msg(e.message)));
   useEffect(() => { load(); setEdit(null); setFocus(null); }, [world]);   // corps de bloc
   const loadRules = () => api('/admin/content/resource-rules').then(setRules).catch(e => d(Ad.msg(e.message)));
@@ -31,19 +31,17 @@ export default function ResourcesTab() {
   const stackOf = Object.fromEntries(rules.map(r => [r.resource, r.stack_max ?? 20]));
   const ruleRow = Object.fromEntries(rules.map(r => [r.resource, r]));
   const tuned = rules.filter(r => r.harvest?.groups?.length || (r.stack_max ?? 20) !== 20 || r.cell_stock);
-  const openRule = id => { setEdit(null); setRule({ resource: id, stack: stackOf[id] ?? 20, cell: ruleRow[id]?.cell_stock ?? '', regen: ruleRow[id]?.cell_regen_per_h ?? 0, groups: (ruleOf[id]?.groups ?? []).map(groupDraft) }); };
-  const saveRule = async () => {
-    try { const id = encodeURIComponent(rule.resource);
+  const openRule = id => { if (!leave('res')) return; setEdit(null); ru.load({ resource: id, stack: stackOf[id] ?? 20, cell: ruleRow[id]?.cell_stock ?? '', regen: ruleRow[id]?.cell_regen_per_h ?? 0, groups: (ruleOf[id]?.groups ?? []).map(groupDraft) }); };
+  useSave(`réglages de ${nameOf[rule?.resource] ?? rule?.resource}`, { on: !!rule, dirty: ru.dirty, reset: ru.reset, scope: 'res', after: () => { ru.load(null); return loadRules(); },
+    send: async () => { const id = encodeURIComponent(rule.resource);
       await api(`/admin/content/resource-stack/${id}`, { stackMax: Math.max(1, Math.trunc(Number(rule.stack) || 20)) }, 'PUT');
       await api(`/admin/content/resource-cell/${id}`, cellBody(rule), 'PUT');
-      await api(`/admin/content/resource-rules/${id}`, activationBody(rule.groups), 'PUT'); d(Ad.ok('Réglages de la ressource enregistrés')); setRule(null); loadRules(); }
-    catch (e) { d(Ad.msg(e.message)); }
-  };
+      await api(`/admin/content/resource-rules/${id}`, activationBody(rule.groups), 'PUT'); ru.keep(); } });
   const Locked = ({ id }) => (ruleOf[id] ? <Lock size={11} className="reslock" aria-label="conditions de récolte" /> : null);
   const natural = useMemo(() => naturalScan(m.width, m.height, (x, y) => terrain(x, y, world)), [world, m.width, m.height]);
   const natList = Object.entries(natural).sort((a, b) => b[1].n - a[1].n);
 
-  const open = (r, zone) => { setRule(null); setEdit(r ? r.id : 'new'); setF(sectorDraft(r, world, zone)); };
+  const open = (r, zone) => { if (!leave('res')) return; ru.load(null); setEdit(r ? r.id : 'new'); fd.load(sectorDraft(r, world, zone)); };
   const u = (k, v) => setF({ ...f, [k]: v });
   const us = (i, k, v) => setF({ ...f, resources: f.resources.map((s, j) => (j === i ? { ...s, [k]: v } : s)) });
   const body = edit ? sectorBody(f, world) : null, over = edit ? overLimit(f.resources) : [];
@@ -54,10 +52,9 @@ export default function ResourcesTab() {
     const me = { id: edit === 'new' ? -1 : edit, active: body.active, x_min: body.xMin, x_max: body.xMax, y_min: body.yMin, y_max: body.yMax, resources: body.resources };
     return [...rows.filter(r => r.id !== edit), me];
   }, [rows, edit, f]);
-  const save = async () => {
-    try { await api(edit === 'new' ? '/admin/content/deposits' : `/admin/content/deposits/${edit}`, body, edit === 'new' ? 'POST' : 'PUT'); d(Ad.ok('Secteur enregistré')); setEdit(null); load(); }
-    catch (e) { d(Ad.msg(e.message)); }
-  };
+  const create = async () => { try { await api('/admin/content/deposits', body, 'POST'); d(Ad.ok('Secteur créé')); setEdit(null); load(); } catch (e) { d(Ad.msg(e.message)); } };
+  useSave(`secteur ${f.name || ''}`.trim(), { on: !!edit && edit !== 'new', dirty: fd.dirty, reset: fd.reset, scope: 'res', after: () => { setEdit(null); return load(); },
+    check: () => (!f.resources.length ? 'ajoutez au moins une ressource' : over.length ? 'le total des parts dépasse 100 %' : null), send: async () => { await api(`/admin/content/deposits/${edit}`, body, 'PUT'); fd.keep(); } });
   const del = async r => { if (!confirmDel(`le secteur ${r.name || zoneLabel(r)}`)) return; try { await api(`/admin/content/deposits/${r.id}`, undefined, 'DELETE'); d(Ad.ok('Secteur supprimé')); setEdit(null); load(); } catch (e) { d(Ad.msg(e.message)); } };
   const covering = t => sortSectors(rows).find(r => t.x >= r.x_min && t.x <= r.x_max && t.y >= r.y_min && t.y <= r.y_max) ?? rows?.find(r => t.x >= r.x_min && t.x <= r.x_max && t.y >= r.y_min && t.y <= r.y_max);
   const onCell = t => { if (edit) return; const r = covering(t); if (r) open(r); else if (tool === 'select') open(null, { xMin: t.x, yMin: t.y, xMax: t.x, yMax: t.y }); };
@@ -68,7 +65,7 @@ export default function ResourcesTab() {
   return <section className="restab">
     <p className="note">Chaque case du terrain porte déjà une ressource naturelle (récolte illimitée, +1). Un secteur tracé sur la carte la remplace par ses propres
       ressources : part des cases en %, type de case éventuel (ex. bois → forêt), stock partagé par ses cases, régénération par heure. Une seule ressource par case ; la part restante garde la ressource naturelle.</p>
-    <div className="tabs">{(maps.length ? maps : [{ id: 1 }, { id: 2 }, { id: 3 }]).map(x => <button key={x.id} className={world === x.id ? 'on' : ''} onClick={() => setWorld(x.id)}>{WORLD_LABEL[x.id] ?? x.name_file}</button>)}</div>
+    <div className="tabs">{(maps.length ? maps : [{ id: 1 }, { id: 2 }, { id: 3 }]).map(x => <button key={x.id} className={world === x.id ? 'on' : ''} onClick={() => { if (!leave('res')) return; ru.load(null); setWorld(x.id); }}>{WORLD_LABEL[x.id] ?? x.name_file}</button>)}</div>
     <div className="resgrid">
       <div className="resmapcol">
         <div className="filterrow">
@@ -98,7 +95,7 @@ export default function ResourcesTab() {
           <ActivationEditor groups={rule.groups} set={g => setRule({ ...rule, groups: g })} cat={cat} title={null} itemHint="— Objet (équipé ou sac) —"
             consumeLabel="Consommés à chaque récolte (objets, ressources, or)"
             note="Valent partout : terrain naturel et secteurs. Il suffit de remplir UNE option ; dans une option, tout ce qui est renseigné est exigé (ex. une hache OU le sort « Sève »). Un objet compte s'il est équipé ou dans le sac. Aucune option : récolte libre." />
-          <div className="actions"><span className="grow" /><button className="ghost" onClick={() => setRule(null)}>Annuler</button><button className="primary" onClick={saveRule}>Enregistrer</button></div>
+          <div className="actions"><span className="grow" /><button className="ghost" onClick={() => leave('res') && ru.load(null)}>Fermer</button></div>
         </div> : edit ? <div className="editor apanel">
           <h3>{edit === 'new' ? 'Nouveau secteur' : 'Secteur'} — {WORLD_LABEL[world] ?? `monde ${world}`}</h3>
           <div className="form">
@@ -131,8 +128,8 @@ export default function ResourcesTab() {
             <small>{KIND_NAME[k]}</small><span className="stockbar"><i style={{ '--p': Math.min(100, v) }} /></span><small>{v} %{v < 100 ? ` · ${100 - v} % naturel` : v > 100 ? ' — trop !' : ''}</small></div>)}</div>}
           {over.length > 0 && <p className="note err">Le total des parts dépasse 100 % : {over.join(', ')}.</p>}
           <div className="actions">{edit !== 'new' && <button className="danger" onClick={() => del(rows.find(r => r.id === edit))}><Trash2 size={13} /> Supprimer</button>}<span className="grow" />
-            <button className="ghost" onClick={() => setEdit(null)}>Annuler</button>
-            <button className="primary" disabled={!f.resources.length || over.length > 0} onClick={save}>Enregistrer</button></div>
+            <button className="ghost" onClick={() => leave('res') && setEdit(null)}>{edit === 'new' ? 'Annuler' : 'Fermer'}</button>
+            {edit === 'new' && <button className="primary" disabled={!f.resources.length || over.length > 0} onClick={create}>Créer</button>}</div>
         </div> : <>
           <div className="filterrow"><h4>Secteurs <small>{rows ? rows.length : '…'}</small></h4><span className="grow" />
             <button className="sm" onClick={() => open(null, { xMin: 0, yMin: 0, xMax: Math.min(9, m.width - 1), yMax: Math.min(9, m.height - 1) })}><Plus size={14} /> Nouveau</button></div>

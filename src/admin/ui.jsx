@@ -45,10 +45,10 @@ export const ListBar = ({ q, setQ, count, onNew, newLabel, children }) => <div c
   {setQ && <Search value={q} onChange={setQ} />}{count != null && <small>{count}</small>}<span className="grow" />
   {onNew && <button className="sm" onClick={onNew}>{newLabel}</button>}</div>;
 
-/** Panneau d'édition : titre, contenu, puis [actions en plus] Annuler / Enregistrer. */
+/** Panneau d'édition : titre, contenu, puis [actions en plus] Annuler / Enregistrer (sans `onSave` : modification, enregistrée par la barre unique SaveBar). */
 export const Editor = ({ title, children, onSave, onCancel, saveLabel = 'Enregistrer', extra }) => <div className="editor apanel">
   {title && <h3>{title}</h3>}{children}
-  <div className="actions">{extra}<button className="ghost" onClick={onCancel}>Annuler</button><button className="primary" onClick={onSave}>{saveLabel}</button></div></div>;
+  <div className="actions">{extra}<button className="ghost" onClick={onCancel}>Annuler</button>{onSave && <button className="primary" onClick={onSave}>{saveLabel}</button>}</div></div>;
 
 /** Bouton « Éditer » / « Fermer » d'une ligne de tableau. */
 export const EditToggle = ({ open, onClick }) => <button className="sm" onClick={onClick}>{open ? 'Fermer' : 'Éditer'}</button>;

@@ -1,12 +1,10 @@
 // Fiche monstre : emplacements équipables du type (silhouette cliquable) et réapparition d'un monstre posé (par monstre, migration 35).
 import { useState } from 'react';
-import { useDispatch } from 'react-redux';
-import { Ad } from '../store/admin.js';
 import { api } from '../lib/api.js';
-import { Check, Plus, Save } from 'lucide-react';
+import { Check, Plus } from 'lucide-react';
 import Pick from './Pick.jsx';
 import { Empty } from './ui.jsx';
-import { SLOTS, SLOT_LABEL, SLOT_SHORT, SLOT_POS, LIMIT_KIND, respawnDraft, respawnBody } from './monsterDetails.js'; import { structureRespawnDraft, structureRespawnBody } from './building.js';
+import { SLOTS, SLOT_LABEL, SLOT_SHORT, SLOT_POS, LIMIT_KIND, respawnDraft, respawnBody } from './monsterDetails.js'; import { structureRespawnDraft, structureRespawnBody } from './building.js'; import { useDraft, useSave } from './saveHook.js';
 
 /** Silhouette : chaque partie est un bouton à bascule (cochée = équipable) ; la liste en dessous dit la même chose en texte. */
 export function BodyParts({ slots, toggle }) {
@@ -33,13 +31,14 @@ export function BodyParts({ slots, toggle }) {
 /** Réapparition d'UN monstre posé : recréé ou non, délai, conditions sur les éléments limités (objets divins compris).
  *  L'objet divin porté vient du type (copié au placement) et n'est plus réglé ici (demande du 2026-11-27 : doublon des conditions). */
 /** Aussi pour une structure (migration 48) : `kind="building"` (délai décimal, détruite au lieu de tuée, PUT /admin/content/buildings). */
-/** `onDraft` (création d'une structure, sans id) : pas de bouton, le corps est remonté au formulaire à chaque changement. */
+/** `onDraft` (création d'une structure, sans id) : hors de l'enregistrement unique, le corps est remonté au formulaire à chaque changement. */
 export function RespawnPanel({ monster, cats, onSaved, kind = 'monster', onDraft }) {
-  const B = kind === 'building', d = useDispatch(), [r, setR0] = useState(() => (B ? structureRespawnDraft(monster) : respawnDraft(monster))), [nl, setNl] = useState({ kind: 'item', ref: '', max: 1 });
-  const setR = v => { setR0(v); onDraft?.(B ? structureRespawnBody(v) : respawnBody(v)); };
+  const B = kind === 'building', dr = useDraft(() => (B ? structureRespawnDraft(monster) : respawnDraft(monster))), r = dr.v, [nl, setNl] = useState({ kind: 'item', ref: '', max: 1 });
+  const setR = v => { dr.set(v); onDraft?.(B ? structureRespawnBody(v) : respawnBody(v)); };
   const lists = { item: cats?.items ?? [], spell: cats?.spells ?? [], resource: cats?.resources ?? [] };
   const nameOf = l => lists[l.kind].find(o => String(o.id) === String(l.ref))?.name ?? `n°${l.ref}`;
-  const save = async () => { try { await api(`/admin/content/${B ? 'buildings' : 'monsters'}/${monster.id}`, B ? structureRespawnBody(r) : respawnBody(r), 'PUT'); d(Ad.ok('Réapparition enregistrée')); onSaved(); } catch (e) { d(Ad.msg(e.message)); } };
+  useSave('réapparition', { on: !onDraft, dirty: dr.dirty, reset: dr.reset, after: onSaved, group: B ? 'struct' : 'inst', scope: B ? 'struct' : 'monster/inst',
+    send: async () => { await api(`/admin/content/${B ? 'buildings' : 'monsters'}/${monster.id}`, B ? structureRespawnBody(r) : respawnBody(r), 'PUT'); dr.keep(); } });
   return <div className="respawn">
     <label className="check"><input type="checkbox" checked={r.respawn} onChange={e => setR({ ...r, respawn: e.target.checked })} /> <b>{B ? 'Reconstruite après sa destruction' : 'Recréé après sa mort'}</b></label>
     {!r.respawn ? <p className="note">{B ? 'Une fois détruite, elle disparaît de la carte (sa fiche reste et peut être reposée).' : 'Une fois tué, il disparaît de la carte (le type reste au catalogue et peut être reposé). Les monstres sauvages (règles d\'apparition) suivent leurs propres règles.'}</p> : <>
@@ -56,7 +55,6 @@ export function RespawnPanel({ monster, cats, onSaved, kind = 'monster', onDraft
       {r.limits.length ? <div className="chips">{r.limits.map(l => <span key={`${l.kind}:${l.ref}`} className="chip on">{LIMIT_KIND[l.kind]} « {nameOf(l)} » : bloque à {l.max}
         <button className="x-in" onClick={() => setR({ ...r, limits: r.limits.filter(x => x !== l) })}>×</button></span>)}</div> : <Empty>Aucune condition.</Empty>}
     </>}
-    {!onDraft && <div className="actions"><span className="grow" /><button className="primary" onClick={save}><Save size={14} /> Enregistrer la réapparition</button></div>}
   </div>;
 }
 

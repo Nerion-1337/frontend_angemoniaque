@@ -7,9 +7,9 @@ import { useDispatch } from 'react-redux'; import { Ad } from '../store/admin.js
 import { Plus, Save, Trash2 } from 'lucide-react';
 import { FIELDS, jsonOr, jsonText } from './entityFields.js';
 import { BuildingExtras, BuildingSpells, ActivationEditor, ActivationElements, linkPending } from './BuildingExtras.jsx';
-import { buildingBody, buildingDraft, isTypeRow, changedOnly, structKind, SCOPES } from './building.js'; import { STRUCT } from '../lib/structureCatalog.js'; import { RARITIES, RARITY_LABEL } from './rarity.js'; import Pick from './Pick.jsx';
+import { buildingBody, buildingDraft, isTypeRow, structKind, SCOPES } from './building.js'; import { STRUCT } from '../lib/structureCatalog.js'; import { RARITIES, RARITY_LABEL } from './rarity.js'; import Pick from './Pick.jsx';
 import { Search, matches, Empty, confirmDel, SubTabs } from './ui.jsx'; import { RespawnPanel } from './MonsterParts.jsx'; import MiniMap from '../components/MiniMap.jsx';
-import { useRaces } from './useRaces.js'; import { useBulk, BulkBar, BulkAll, BulkBox } from './bulk.jsx';
+import { useRaces } from './useRaces.js'; import { useDraft, useSave, leave } from './saveHook.js'; import { changed } from './saveAll.js'; import { useBulk, BulkBar, BulkAll, BulkBox } from './bulk.jsx';
 import StructureLook from './StructureLook.jsx'; import StructureIcon from '../components/StructureIcon.jsx';
 const F = FIELDS.building;
 /** Portée de la structure : bénéficiaires par défaut de ses sorts liés et de l'interaction ; choix laissés au propriétaire (jeu). */
@@ -35,18 +35,19 @@ const blank = () => { const o = { is_type: true, activationGroups: [], activatio
 /** Fiche d'une structure : un type (réglages globaux) ou une structure posée (`det.type_id` : seules les valeurs changées partent et
  *  deviennent individuelles ; « individuel ↺ » remet la valeur du type). */
 function StructForm({ det, cat, onSaved, onDeleted }) {
-  const d = useDispatch(), races = useRaces(), [draft, setDraft] = useState(() => (det ? { ...buildingDraft(det), capital: det.kind === 'capital' && !det.data?.guildCapital, guildCap: !!det.data?.guildCapital, capRace: det.data?.race ?? 'human' } : blank())), [dirty, setDirty] = useState(false);
+  const d = useDispatch(), races = useRaces(), dr = useDraft(() => (det ? { ...buildingDraft(det), capital: det.kind === 'capital' && !det.data?.guildCapital, guildCap: !!det.data?.guildCapital, capRace: det.data?.race ?? 'human' } : blank())), draft = dr.v, setDraft = dr.set;
   const [pendingSpells, setPendingSpells] = useState([]), [respawnNew, setRespawnNew] = useState(null);   // création : sorts et réapparition choisis avant le premier enregistrement
-  const inst = !!det?.type_id && !det?.is_type, set = (k, v) => { setDraft({ ...draft, [k]: v }); setDirty(true); };
+  const inst = !!det?.type_id && !det?.is_type, set = (k, v) => { setDraft({ ...draft, [k]: v }); };
   const err = e => d(Ad.msg(e.message));
-  const save = async () => {
+  /** Fiche → corps envoyé (structure posée : valeurs changées seulement), ou `error`. */
+  const payloadOf = (draft = dr.v, base = dr.base) => {
     const body = {};
     for (const [k, , t] of F) {
       if (t === 'check') { body[k] = !!draft[k]; continue; }
       if (t === 'opts' || t === 'look') { body[k] = draft[k] || null; continue; }   // design / icône : vide = automatique
       if (t === 'rarity') { body[k] = draft[k] || 'commun'; continue; }
       if (draft[k] === undefined || draft[k] === '') continue;
-      if (t === 'json') { const v = jsonOr(draft[k], undefined); if (v === undefined) { d(Ad.msg(`JSON invalide : ${k}`)); return; } body[k] = v; }
+      if (t === 'json') { const v = jsonOr(draft[k], undefined); if (v === undefined) return { error: `JSON invalide : ${k}` }; body[k] = v; }
       else if (t === 'number') body[k] = Number(draft[k]); else body[k] = String(draft[k]);
     }
     // genre interne : capitale de race (sa race dans data.race), sinon d'après le design ; portée et choix du propriétaire
@@ -58,11 +59,15 @@ function StructForm({ det, cat, onSaved, onDeleted }) {
     body.scope = draft.scope || 'race'; body.scope_choices = draft.scope_choices ?? [];
     if (draft.portal_to !== undefined) body.portal_to = draft.portal_to === '' || draft.portal_to == null ? null : Number(draft.portal_to);
     let payload = buildingBody({ ...body, kind: body.kind }, { ...draft, kind: body.kind });
-    if (inst) { payload = changedOnly(payload, det); if (!Object.keys(payload).length) { d(Ad.msg('Rien n\'a changé')); return; } }
+    if (inst && base) payload = changed(payload, payloadOf(base, null).payload ?? {});
     if (!det) Object.assign(payload, { is_type: true }, respawnNew ?? {});   // création : réapparition dans le même envoi, sorts liés ensuite
-    try { const r = det ? await api(`/admin/content/buildings/${det.id}`, payload, 'PUT') : await api('/admin/content/buildings', payload, 'POST'); if (!det) await linkPending(r.id, pendingSpells); d(Ad.ok('Enregistré')); setDirty(false); onSaved(r.id); } catch (e) { err(e); }
+    return { payload };
   };
-  const inherit = async k => { try { await api(`/admin/content/buildings/${det.id}`, { inherit: [k] }, 'PUT'); d(Ad.ok('Valeur du type rétablie')); onSaved(det.id); } catch (e) { err(e); } };
+  const create = async () => { const { error, payload } = payloadOf(); if (error) return d(Ad.msg(error));
+    try { const r = await api('/admin/content/buildings', payload, 'POST'); await linkPending(r.id, pendingSpells); d(Ad.ok('Type créé')); onSaved(r.id); } catch (e) { err(e); } };
+  useSave(`${inst ? 'structure' : 'type'} « ${det?.name} »`, { on: !!det, dirty: dr.dirty, reset: dr.reset, group: 'struct', scope: 'struct', check: () => payloadOf().error, after: () => onSaved(det.id),
+    send: async () => { const { payload } = payloadOf(); if (Object.keys(payload).length) await api(`/admin/content/buildings/${det.id}`, payload, 'PUT'); dr.keep(); } });
+  const inherit = async k => { if (!leave('struct')) return; try { await api(`/admin/content/buildings/${det.id}`, { inherit: [k] }, 'PUT'); d(Ad.ok('Valeur du type rétablie')); onSaved(det.id); } catch (e) { err(e); } };
   const remove = async () => { if (!confirmDel(`le type « ${det.name} » (ses structures posées gardent leurs valeurs, sans type)`)) return;
     try { await api(`/admin/content/buildings/${det.id}`, undefined, 'DELETE'); d(Ad.ok('Supprimé')); onDeleted(); } catch (e) { err(e); } };
   const hint = k => inst && (det.overrides?.includes(k) ? <button className="sm indiv" title="Valeur individuelle : revenir à celle du type" onClick={() => inherit(k)}>individuel ↺</button>
@@ -70,7 +75,6 @@ function StructForm({ det, cat, onSaved, onDeleted }) {
   return <div className="editor">
     {inst && <p className="note">Structure du type « {det.type?.name} » : chaque valeur suit le type, sauf celles marquées « individuel » (toute valeur modifiée ici le devient).
       {Object.keys(det.own_data ?? {}).length > 0 && <> Données propres : {Object.keys(det.own_data).join(', ')} <button className="sm indiv" title="Revenir aux données du type" onClick={() => inherit('data')}>↺</button></>}</p>}
-    {dirty && <span className="dirty">non enregistré</span>}
     <div className="form">{F.filter(([, , t]) => t !== 'look').map(([k, label, t, opts]) =>
       t === 'check' ? <label key={k} className="sm check"><input type="checkbox" checked={!!draft[k]} onChange={e => set(k, e.target.checked)} /> {label} {hint(k)}</label>
         : t === 'opts' ? <div key={k} className="cell"><small>{label} {hint(k)}</small><select value={draft[k] ?? ''} onChange={e => set(k, e.target.value)}>{opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
@@ -96,7 +100,7 @@ function StructForm({ det, cat, onSaved, onDeleted }) {
       {det.destroyed_at && <p className="note">Détruite le {new Date(det.destroyed_at).toLocaleString('fr-FR')}{det.respawn_blockers?.length ? ` — bloquée : ${det.respawn_blockers.join(', ')}` : ''}.</p>}
       <RespawnPanel key={det.id} kind="building" monster={det} cats={cat} onSaved={() => onSaved(det.id)} /></div>}
     <div className="actions sticky">{det?.id && !inst && <button className="danger" onClick={remove}><Trash2 size={14} /> Supprimer le type</button>}<span className="grow" />
-      <button className="primary" onClick={save}><Save size={14} /> {det ? 'Enregistrer' : 'Créer le type'}</button></div>
+      {!det && <button className="primary" onClick={create}><Save size={14} /> Créer le type</button>}</div>
   </div>;
 }
 
@@ -114,14 +118,14 @@ function Placed({ type, rows, cat, reload }) {
     unit: 'structure(s)', note: 'retirées de la carte', after: () => { setInst(null); setMode(''); return reload(); } });
   const mapDim = (cat.maps ?? []).find(m => m.id === Number(pos.mapId));
   return <div>
-    {type && <div className="actions"><button className="sm" onClick={() => { setInst(null); setPos({ mapId: '', x: '', y: '', name: '', race: '' }); setMode('new'); }}><Plus size={14} /> Ajouter</button></div>}
+    {type && <div className="actions"><button className="sm" onClick={() => { if (!leave('struct')) return; setInst(null); setPos({ mapId: '', x: '', y: '', name: '', race: '' }); setMode('new'); }}><Plus size={14} /> Ajouter</button></div>}
     {!rows.length && <Empty>{type ? 'Aucune structure de ce type sur les cartes.' : 'Aucune construction de joueur.'}</Empty>}
     <BulkBar b={bulk} />
     {rows.length > 0 && <div className="tablewrap"><table><thead><tr><th className="bulkcol"><BulkAll b={bulk} /></th><th>Structure</th><th>Carte</th><th>Position</th><th>Structure (points)</th><th>Propriétaire</th><th /></tr></thead>
       <tbody>{rows.map(r => <tr key={r.id}><td className="bulkcol"><BulkBox b={bulk} id={r.id} label={r.name} /></td><td>{r.name}{r.overrides?.length ? <small className="fromtype"> · {r.overrides.length} individuel(s)</small> : null}</td>
         <td>{r.map_id ?? '—'}</td><td>{r.map_id != null ? `${r.coord_x},${r.coord_y}` : 'détruite'}</td>
         <td>{r.invulnerable ? 'invulnérable' : `${r.structure_current ?? r.structure}/${r.structure}`}</td><td>{r.owner ?? '—'}</td>
-        <td><button className={`sm${inst?.id === r.id ? ' on' : ''}`} onClick={() => openInst(r.id)}>Sélectionner</button></td></tr>)}</tbody></table></div>}
+        <td><button className={`sm${inst?.id === r.id ? ' on' : ''}`} onClick={() => leave('struct') && openInst(r.id)}>Sélectionner</button></td></tr>)}</tbody></table></div>}
     {mode !== '' && <div className="editor">
       <h3>{mode === 'edit' ? `Édition — ${inst?.name} (n°${inst?.id})` : `Ajouter une structure « ${type?.name} » sur une carte`}</h3>
       <p className="note">Position : saisir x / y, ou cliquer une case sur la mini-carte.</p>
@@ -156,11 +160,11 @@ export default function StructuresTab() {
     after: done => { if (done.some(r => r.id === sel)) { setSel(null); setDet(null); } return list(); } });
   return <section className="split">
     <div className="listpane apanel">
-      <div className="headrow"><Search value={q} onChange={setQ} /><button className="sm" onClick={() => open('new')}><Plus size={14} /> Nouveau type</button></div>
+      <div className="headrow"><Search value={q} onChange={setQ} /><button className="sm" onClick={() => leave('struct') && open('new')}><Plus size={14} /> Nouveau type</button></div>
       <small className="count">{rows ? `${view.length} type(s)` : 'Chargement…'}</small>
       {view.length > 0 && <label className="bulkall"><BulkAll b={bulk} /> Tout sélectionner</label>}<BulkBar b={bulk} />
-      <div className="list">{view.map(r => <div key={r.id} className="bulkitem"><BulkBox b={bulk} id={r.id} label={r.name} /><button className={`item row2${sel === r.id ? ' on' : ''}`} onClick={() => open(r.id)}><b><StructureIcon b={{ ...r, race: r.data?.race }} size={22} /> {r.name}</b><small>{r.kind ?? ''} · {r.is_type ? `${count(r.id)} sur les cartes` : 'modèle (parchemin)'} · n°{r.id}</small></button></div>)}
-        {free.length > 0 && <button className={`item row2${sel === 'free' ? ' on' : ''}`} onClick={() => open('free')}><b>Constructions des joueurs</b><small>sans type · {free.length}</small></button>}
+      <div className="list">{view.map(r => <div key={r.id} className="bulkitem"><BulkBox b={bulk} id={r.id} label={r.name} /><button className={`item row2${sel === r.id ? ' on' : ''}`} onClick={() => leave('struct') && open(r.id)}><b><StructureIcon b={{ ...r, race: r.data?.race }} size={22} /> {r.name}</b><small>{r.kind ?? ''} · {r.is_type ? `${count(r.id)} sur les cartes` : 'modèle (parchemin)'} · n°{r.id}</small></button></div>)}
+        {free.length > 0 && <button className={`item row2${sel === 'free' ? ' on' : ''}`} onClick={() => leave('struct') && open('free')}><b>Constructions des joueurs</b><small>sans type · {free.length}</small></button>}
         {rows && !view.length && <Empty>Aucun type.</Empty>}</div>
     </div>
     <div className="detailpane">
@@ -169,8 +173,8 @@ export default function StructuresTab() {
       {sel === 'free' && <div className="apanel"><h3>Constructions des joueurs</h3><Placed type={null} rows={free} cat={cat} reload={list} /></div>}
       {det && sel === det.id && <div className="apanel">
         <div className="headrow"><h3>{det.name}</h3></div>
-        {det.is_type && tab === 'data' && <LevelTabs kind="building" id={det.id} onOpen={id => open(id, true)} />}
-        <SubTabs items={TABS.filter(([k]) => det.is_type || k !== 'list')} value={tab} onChange={setTab} />
+        {det.is_type && tab === 'data' && <LevelTabs scope="struct" kind="building" id={det.id} onOpen={id => open(id, true)} />}
+        <SubTabs items={TABS.filter(([k]) => det.is_type || k !== 'list')} value={tab} onChange={k => leave('struct') && setTab(k)} />
         {tab === 'data' && <StructForm key={det.id} det={det} cat={cat} onSaved={async id => { await list(); open(id, true); }} onDeleted={() => { setSel(null); setDet(null); list(); }} />}
 
         {tab === 'list' && det.is_type && <Placed type={det} rows={(rows ?? []).filter(r => r.type_id === det.id)} cat={cat} reload={list} />}
