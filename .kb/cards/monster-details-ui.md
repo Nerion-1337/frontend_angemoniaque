@@ -2,7 +2,7 @@
 title: Onglet Monstres : liste des types + fiche (caractéristiques groupées, capacités, équipement, réapparition, instances sur les cartes)
 slug: monster-details-ui
 status: done
-updated: 2026-12-24
+updated: 2026-12-30
 files:
   - src/components/Panels.jsx
   - src/admin/MonsterDetails.jsx
@@ -29,6 +29,7 @@ Onglet admin « Monstres » : liste des types, puis fiche à 4 onglets — Carac
 Spécificités (quantités max, parties du corps équipables), Liste (instances du type : placement, déplacement, butin, équipement).
 
 ## Business rules
+- (2026-12-30) Fiche d'un type : « PV max » seulement (la vie de départ en découle) ; « PV » reste réglable sur un monstre posé.
 - IA d'un monstre posé : 3e choix « Berserker » (voit vie, énergie, équipement des joueurs) et « Berserker automatique » : conditions « à partir de N exemplaires » (objet, sort, ressource) ; la liste affiche « · berserker » ou « · berserker auto ».
 - IA d'un monstre posé : sélecteur « Façon de combattre » = Règles (défaut) ou IA apprise (`mode` de `instAiBody`, migration 85) ; la liste affiche « · apprise ».
 - Montures fusionnées (lot B) : groupe « Rareté et déplacement » (rareté, déplacement combinable Terrestre / Aérien / Aquatique, jamais vide — `toggleLoco`) et groupe « Invocation et monte » (case « Montable », taille si montable, délai avant de relancer son sort après sa mort `resummon_delay_h`, heures ; ancien libellé « Peut servir de monture », puis vitesse, portage, bonus de vue et de portée) ; la liste affiche rareté et « monture (modes) ». Plus de section « Montures » dans la navigation.

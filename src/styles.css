@@ -1185,6 +1185,8 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .admin .addrlist{position:absolute;top:100%;left:0;right:0;z-index:30;margin:4px 0 0;padding:4px;list-style:none;background:#1b1826;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
 .admin .addrlist li{display:flex;flex-direction:column;padding:7px 10px;border-radius:7px;cursor:pointer;overflow-wrap:anywhere}.admin .addrlist li:hover,.admin .addrlist li.on{background:rgba(240,210,138,.16)}
 .admin .accbtns{white-space:nowrap;text-align:right}.admin .accbtns button{vertical-align:middle}.admin .mailsend label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.admin .mailsend input{width:auto;color-scheme:dark}
+/* Sous-onglets par race de l'admin (admin/Usable.jsx) */
+.admin .subrace .tabs{margin:-6px 0 14px;background:none;border:1px solid var(--line)}.admin .subrace .tabs button{padding:4px 11px;font-size:13px}.admin .listpane .subrace .tabs{margin:8px 0;flex-wrap:wrap}
 /* Sélection multiple des listes de l'admin (admin/bulk.jsx) */
 .admin .shop-admin>.bulkall{margin-top:12px}.admin .shop-pick{position:relative;display:flex}.admin .shop-pick>.shop-card{flex:1;min-width:0}.admin .shop-pick>input.bulkbox{position:absolute;top:8px;left:8px;z-index:1;width:20px;height:20px}
 .admin .shop-pick.on>.shop-card{border-color:var(--gold)}.admin .bulkbar .row+.row,.admin .bulkbar .picknames+.row{margin-top:8px}.admin .picknames{display:block;color:var(--mute);margin-top:4px}.admin input.bulkprice{width:110px;margin-left:6px}

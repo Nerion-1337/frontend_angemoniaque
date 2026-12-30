@@ -2,7 +2,7 @@
 title: Designs 3D de structures (144 + 8 classiques) et icônes de structures (médaillon + initiales)
 slug: structure-designs
 status: done
-updated: 2026-12-03
+updated: 2026-12-30
 files:
   - src/lib/structureCatalog.js
   - src/three/structures.js
@@ -29,6 +29,7 @@ Catalogue de designs 3D de structures et bibliothèque d'icônes ; l'admin Struc
 (`buildings.icon`) à chaque type ou structure posée, comme Monstres › Apparence.
 
 ## Business rules
+- (2026-12-30) Cinquième thème, Spectres (`spectre`) : ardoise funéraire, stèles et grilles, flammes d'âmes ; 36 designs, légers et HD → 180 au total. Capitale automatique d'une race sans rendu classique : sa Citadelle.
 - Catalogue (`lib/structureCatalog.js`, données pures) : 7 familles (capitale, porte, portail, mur, tour, obélisque, usine) × 4 thèmes de race
   (human, demon, angel, nephilim) × 3 variantes = clé `<famille>_<race>_<1-3>` ; usines × 6 groupes de ressources (bois, minerai, abysses,
   eaux, plaines, arides = `GROUPS` de lib/resources.js) = `usine_<race>_<groupe>_<1-3>` ; total 144. Plus 8 rendus classiques (`legacy`,

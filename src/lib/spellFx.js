@@ -16,7 +16,7 @@ export const LINK_MODES = {
   building: [['passive', 'En continu'], ['active', 'Après activation']],
 };
 export const modeLabel = (kind, mode) => (LINK_MODES[kind] ?? []).find(m => m[0] === mode)?.[1] ?? mode;
-export const AFFECTS_LABEL = { all: 'Tout le monde', enemies: 'Ennemis', allies: 'Alliés (règles de sa race)' };
+export const AFFECTS_LABEL = { all: 'Tout le monde', enemies: 'Ennemis', allies: 'Alliés (sa race et celles qu’elle ne peut pas attaquer)' };
 const int = (v, min, max) => Math.min(max, Math.max(min, Math.trunc(Number(v) || 0)));
 const hours = v => Math.min(8760, Math.max(0, Number(v) || 0));
 /** Effets v1 → v2 (même logique que le serveur) : « soi-même » = portée 0 ; dégâts sur la durée → par heure + durée. */

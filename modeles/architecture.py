@@ -1,7 +1,8 @@
-"""Architecture des quatre races : matières et éléments (tours, toits, créneaux, baies, portes) assemblés par structures.py.
+"""Architecture des cinq races : matières et éléments (tours, toits, créneaux, baies, portes) assemblés par structures.py.
 
 Hommes : pierre et ardoise (style de la Citadelle, modèle de référence). Démons : basalte, os, lave. Anges : marbre blanc, colonnes, or.
-Néphilims : pierre mauve, toits violets, cristaux en lévitation. Repère kit3d : façade vers -Y, pieds à z = 0."""
+Néphilims : pierre mauve, toits violets, cristaux en lévitation.
+Spectres : ardoise funéraire, stèles et grilles de fer, flammes d'âmes. Repère kit3d : façade vers -Y, pieds à z = 0."""
 import math
 
 import forge as F
@@ -9,8 +10,8 @@ import kit3d as K
 from kit3d import TAU, place
 from mathutils import Vector
 
-GLOW = {"human": 0xFFC766, "demon": 0xFF5A1F, "angel": 0xFFE9A8, "nephilim": 0xB066FF}
-FLAG = {"human": 0x2B4F86, "demon": 0x7A1A14, "angel": 0xD9B45A, "nephilim": 0x6E1830}
+GLOW = {"human": 0xFFC766, "demon": 0xFF5A1F, "angel": 0xFFE9A8, "nephilim": 0xB066FF, "spectre": 0x4FF0C8}
+FLAG = {"human": 0x2B4F86, "demon": 0x7A1A14, "angel": 0xD9B45A, "nephilim": 0x6E1830, "spectre": 0x2E4A50}
 
 
 class Mesh(K.Mesh):
@@ -32,7 +33,7 @@ class Site:
         self.race, r = race, race
         self.b, self.lit, self.cloth = Mesh(), Mesh(), Mesh()
         for m in (self.b, self.lit, self.cloth):
-            m.ogive = r in ("demon", "nephilim")
+            m.ogive = r in ("demon", "nephilim", "spectre")
         self.parts, self.free, self.n = {}, {}, 0
         ma = K.masonry
         if r == "human":
@@ -53,6 +54,12 @@ class Site:
             self.trim = ma("or", 0xE6BC52, 0xD8A93E, 0xA87C28, size=(1, 1), bump=0.12, grain=0.18)
             self.roof = ma("tuiles_or", 0xE8C05A, 0xD2A038, 0x8E6820, size=(0.1, 0.07), gap=0.004, bump=0.7, bevel=0.004, grain=0.2)
             self.metal = self.trim
+        elif r == "spectre":
+            self.stone = ma("tombale", 0x76838E, 0x5C6873, 0x2A3138, size=(0.17, 0.09), gap=0.006, bump=0.8, stain=(0x35524A, 0.24), grain=0.45)
+            self.dark = ma("caveau", 0x35404A, 0x28313A, 0x10151A, size=(0.22, 0.12), gap=0.006, bump=0.8, stain=(0x1E3A34, 0.2), grain=0.45)
+            self.trim = F.organic("ossement", 0xCBD0C2, 0x949C8E, "noise", 11, bump=0.5, dark=0x3A4238)
+            self.roof = ma("ardoise_noire", 0x2C3A44, 0x202B34, 0x0A0E12, size=(0.08, 0.06), gap=0.006, bump=1.0, bevel=0.004, grain=0.4)
+            self.metal = ma("fer_rouille", 0x4C4A46, 0x3A3632, 0x1A1816, size=(1, 1), bump=0.35, stain=(0x5A3A26, 0.2))
         else:
             self.stone = ma("pierre_mauve", 0xCDBFC8, 0xB3A2B2, 0x7A6A80, size=(0.15, 0.08), gap=0.005, bump=0.5, stain=(0x5A4868, 0.2))
             self.dark = ma("pierre_nuit", 0x443650, 0x33273E, 0x1A1222, size=(0.19, 0.1), gap=0.005, bump=0.6)
@@ -60,7 +67,7 @@ class Site:
             self.roof = ma("ardoise_violette", 0x5C3E78, 0x472C60, 0x1E1030, size=(0.08, 0.06), gap=0.005, bump=0.9, bevel=0.004)
             self.metal = ma("argent", 0xA890C8, 0x8E78AE, 0x584870, size=(1, 1), bump=0.12)
         self.wood = ma("bois", 0x7A5230, 0x5E3E22, 0x2A1A0E, size=(0.6, 0.045), gap=0.004, bump=0.6)
-        self.gold = self.metal if r == "nephilim" else ma("dore", 0xD9A93F, 0xC99A34, 0x9A7424, size=(1, 1), bump=0.1, grain=0.15) if r != "demon" else self.trim
+        self.gold = self.metal if r in ("nephilim", "spectre") else ma("dore", 0xD9A93F, 0xC99A34, 0x9A7424, size=(1, 1), bump=0.1, grain=0.15) if r != "demon" else self.trim
         self.hole = ma("ombre", 0x14110F, 0x100E0C, 0x0C0A09, size=(1, 1), bump=0.0)
         self.glow = K.flat("lumiere", GLOW[r], 0.6, emit=2.0 if r == "human" else 1.4 if r == "angel" else 0.9)
         self.stuff = K.flat("tissu", FLAG[r], 0.85, double=True)
@@ -87,6 +94,22 @@ class Site:
         v = [(x + r * k * math.cos(TAU * i / 5) + lean[0] * u, y + r * k * math.sin(TAU * i / 5) + lean[1] * u, z + h * u) for u, k in ((0.0, 0.35), (0.35, 1.0)) for i in range(5)] + [(x + lean[0], y + lean[1], z + h)]
         (mesh or self.lit).add(v, [(i, (i + 1) % 5, 5 + (i + 1) % 5, 5 + i) for i in range(5)] + [(5 + i, 5 + (i + 1) % 5, 10) for i in range(5)] + [(4, 3, 2, 1, 0)], self.glow)
 
+    def stele(self, x, y, z, yaw, h=0.13, w=0.085):
+        """Pierre tombale arrondie, en merlon."""
+        M = place(x, y, z, yaw)
+        P = K.Mesh.arch(w, h, 6)
+        n = len(P)
+        self.b.add([(u, v, e) for e in (0.024, -0.024) for u, v in P], [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(i, n + i, n + i + 1, i + 1) for i in range(n - 1)], self.stone, M)
+
+    def pike(self, x, y, z, h=0.19):
+        """Barreau de grille à fer de lance."""
+        self.b.lathe(x, y, [(0.008, z), (0.008, z + h * 0.62), (0.022, z + h * 0.7), (0.0, z + h)], 5, self.metal)
+
+    def wisp(self, x, y, z, s=1.0, base="flotte", **props):
+        """Âme : flamme froide qui flotte."""
+        m = self.light(base, (x, y, z), **(props or dict(amp=0.05 * s, v=0.7)))
+        m.lathe(0, 0, [(0.0, -0.06 * s), (0.055 * s, -0.01 * s), (0.06 * s, 0.03 * s), (0.034 * s, 0.1 * s), (0.012 * s, 0.17 * s), (0.0, 0.24 * s)], 8, self.glow)
+
     def horn(self, p, out, L, r, up=0.9):
         """Corne ou croc d'os courbé vers le haut."""
         p, o = Vector(p), Vector((out[0], out[1], 0))
@@ -112,6 +135,10 @@ class Site:
             for x, y in P:
                 b.lathe(x, y, [(0.011, z + 0.016), (0.019, z + 0.034), (0.009, z + 0.055), (0.013, z + 0.075)], 6, self.stone)
             b.box(cx, cy, z + 0.075, L, 0.05, 0.02, self.trim, yaw, bottom=True)
+        elif self.race == "spectre":                                # stèles et grille de cimetière
+            for i, (x, y) in enumerate(P):
+                self.pike(x, y, z) if i % 2 else self.stele(x, y, z, yaw, 0.12 + 0.03 * ((i // 2) % 2))
+            b.box(cx, cy, z + 0.085, L, 0.012, 0.012, self.metal, yaw, bottom=True)
         else:
             for i, (x, y) in enumerate(P):
                 b.box(x, y, z, 0.09, 0.05, 0.05, self.stone, yaw)
@@ -141,6 +168,8 @@ class Site:
             b.box(x, y, z + 0.075, 0.1, 0.06, 0.016, self.trim, yaw, top=0.8)
         elif self.race == "demon":
             self.horn((x, y, z - 0.01), (math.cos(yaw - math.pi / 2), math.sin(yaw - math.pi / 2)), 0.17, 0.024)
+        elif self.race == "spectre":
+            self.pike(x, y, z) if i % 2 else self.stele(x, y, z, yaw)
         else:
             b.box(x, y, z, 0.08, 0.045, 0.05, self.stone, yaw)
             if i % 2:
@@ -171,6 +200,14 @@ class Site:
             t = z + r * 1.34
             b.lathe(x, y, [(r * 0.24, t), (r * 0.24, t + r * 0.24), (r * 0.3, t + r * 0.28), (r * 0.12, t + r * 0.5), (0.0, t + r * 1.0)], 10, self.trim)
             return t + r
+        if R == "spectre":                                          # flèche tordue et sa flamme d'âme
+            b.lathe(x, y, [(r * 0.85, z), (r * 1.16, z - 0.015), (r * 1.1, z + 0.02), (r * 0.7, z + r * 0.75), (r * 0.42, z + r * 1.6)], 10, self.roof)
+            F.tube(b, [(x, y, z + r * 1.55), (x + r * 0.05, y, z + r * 2.1), (x + r * 0.22, y, z + r * 2.6), (x + r * 0.5, y, z + r * 2.85), (x + r * 0.66, y, z + r * 2.7)], [r * 0.43, r * 0.27, r * 0.15, r * 0.07, 0.003], self.roof, 9)
+            for i in range(4):
+                a = TAU * (i + 0.5) / 4
+                self.lit.panel(place(x + r * 0.84 * math.cos(a), y + r * 0.84 * math.sin(a), z + r * 0.3, a + math.pi / 2), r * 0.2, r * 0.4, 0.02, self.glow)
+            self.wisp(x + r * 0.68, y, z + r * 2.4, max(0.45, r * 2.2))
+            return z + r * 2.9
         b.lathe(x, y, [(r * 0.85, z), (r * 1.12, z), (r * 1.06, z + r * 0.08), (r * 0.62, z + r * 0.6), (r * 0.32, z + r * 1.25), (r * 0.17, z + r * 1.8), (r * 0.22, z + r * 1.86), (0.0, z + r * 1.92)], seg, self.roof)
         for i in range(3):
             a = TAU * i / 3
@@ -198,6 +235,13 @@ class Site:
             b.box(x, y, z, r * 2.16, r * 2.16, r * 0.12, self.trim, bottom=True)
             b.box(x, y, z + r * 0.12, r * 1.9, r * 1.9, r * 0.2, self.stone)
             return self.roof_round(x, y, r * 0.82, z + r * 0.3, 20)
+        if R == "spectre":
+            b.pyramid(x, y, [(r * 0.9, z), (r * 1.12, z - 0.015), (r * 1.06, z + 0.02), (r * 0.62, z + r * 0.6), (r * 0.34, z + r * 1.35), (r * 0.12, z + r * 2.1), (0.0, z + r * 2.4)], self.roof)
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    self.pike(x + sx * r * 0.9, y + sy * r * 0.9, z, r * 0.95)
+            self.wisp(x, y, z + r * 2.6, max(0.45, r * 1.8))
+            return z + r * 2.7
         b.pyramid(x, y, [(r * 0.9, z), (r * 1.1, z), (r * 1.04, z + r * 0.08), (r * 0.6, z + r * 0.55), (r * 0.3, z + r * 1.1), (r * 0.14, z + r * 1.6), (0.0, z + r * 1.7)], self.roof)
         self.crystal(0, 0, -r * 0.35, r * 0.8, r * 0.19, self.light("flotte", (x, y, z + r * 2.15), amp=r * 0.1, v=0.8))
         return z + r * 2.7
@@ -209,7 +253,7 @@ class Site:
             b.box(x, y, z, w + 0.07, d + 0.07, 0.05, self.dark, bottom=True)
             self.crenel_rect(x, y, w + 0.05, d + 0.05, z + 0.05)
             return z + 0.2
-        h = h or d * {"human": 0.62, "angel": 0.32, "nephilim": 0.85}[R]
+        h = h or d * {"human": 0.62, "angel": 0.32, "nephilim": 0.85, "spectre": 1.0}[R]
         if R == "angel":
             b.box(x, y, z, w + 0.09, d + 0.09, 0.045, self.trim, bottom=True)
             z += 0.045
@@ -224,6 +268,9 @@ class Site:
         if R == "nephilim":
             for i in range(3):
                 self.crystal(x + (i - 1) * w * 0.32, y, z + h + t + 0.02, 0.16, 0.035)
+        elif R == "spectre":
+            for i in range(max(3, round(w / 0.16))):
+                self.pike(x - w / 2 + (i + 0.5) * w / max(3, round(w / 0.16)), y, z + h + t * 1.6, 0.13)
         else:
             for s in (-1, 1):
                 self.finial(x + s * (a + o - 0.01), y, z + h + t + 0.04, 0.7)
@@ -239,7 +286,7 @@ class Site:
                 self.b.add(q, [(0, 1, 2, 3)], self.metal, M)
 
     def slit(self, M, h=0.13):
-        self.lit.panel(M, 0.024, h, 0.003, self.glow) if self.race in ("demon", "nephilim") else self.b.panel(M, 0.022, h, 0.003, self.hole)
+        self.lit.panel(M, 0.024, h, 0.003, self.glow) if self.race in ("demon", "nephilim", "spectre") else self.b.panel(M, 0.022, h, 0.003, self.hole)
 
     def door(self, M, w=0.2, h=0.34, t=0.035):
         b = self.b
@@ -279,7 +326,7 @@ class Site:
         b.lathe(x, y, [(r * 1.06, 0.12), (r * 0.94, h * 0.96)], seg, self.stone)
         b.lathe(x, y, [(r * 0.97, h * 0.6), (r * 1.05, h * 0.6 + 0.01), (r * 1.05, h * 0.6 + 0.035), (r * 0.96, h * 0.6 + 0.045)], seg, self.trim)
         n = max(6, round(TAU * r / 0.11))
-        if R in ("human", "nephilim"):
+        if R in ("human", "nephilim", "spectre"):
             for i in range(n):
                 a = TAU * i / n
                 b.box(x + r * 1.0 * math.cos(a), y + r * 1.0 * math.sin(a), h - 0.09, 0.034, 0.07, 0.07, self.trim, a + math.pi / 2, bottom=True)
@@ -340,6 +387,13 @@ class Site:
             self.ring(self.light("flotte", (x, y, z + r * 0.5), amp=0.04, v=0.7), r, r * 0.07, self.glow, arc=TAU if self.race == "angel" else TAU * 0.72)
             self.crystal(x, y, z, r * 0.9, r * 0.16) if self.race == "nephilim" else self.finial(x, y, z + 0.02, r * 5)
             return
+        if self.race == "spectre":                                  # faux croisées et ronde d'âmes
+            for s in (-1, 1):
+                F.tube(self.b, [(x - s * r * 0.55, y, z - 0.02), (x + s * r * 0.55, y, z + r * 1.7)], [0.012, 0.01], self.wood, 5)
+                F.tube(self.b, [(x + s * r * 0.55, y, z + r * 1.7), (x + s * r * 0.1, y, z + r * 1.98), (x - s * r * 0.35, y, z + r * 1.78)], [0.03, 0.022, 0.002], self.metal, 4)
+            for i in range(3):
+                a = TAU * i / 3
+                self.wisp(x + r * 1.1 * math.cos(a), y + r * 1.1 * math.sin(a), z + r * 0.8, 0.5, "orbite", v=0.8)
         if self.race == "demon":
             for s in (-1, 1):
                 self.horn((x + s * r * 0.35, y, z), (s, 0), r * 1.5, r * 0.2)

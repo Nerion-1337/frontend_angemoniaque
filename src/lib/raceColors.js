@@ -7,6 +7,8 @@ export const RACE_NAME = { human: 'Humain', demon: 'Démon', angel: 'Ange', neph
 export const plural = n => (/[sxz]$/i.test(n) ? n : `${n}s`);
 /** Nom au pluriel de chaque race, tenu à jour avec RACE_NAME. */
 export const RACE_PLURAL = Object.fromEntries(Object.entries(RACE_NAME).map(([k, n]) => [k, plural(n)]));
+/** Noms des races d'une liste de clés (« Ange, Démon »). */
+export const raceNames = keys => (keys ?? []).map(k => RACE_NAME[k] ?? k).join(', ');
 /** Choix de races [clé, pluriel] : les races de la base, plus celles déjà cochées qui n'y sont plus (désactivées), pour pouvoir les retirer. */
 export const raceOptions = (list, selected = []) => [...list.map(r => [r.key, plural(r.name || r.key)]),
   ...selected.filter(k => k && !list.some(r => r.key === k)).map(k => [k, RACE_PLURAL[k] ?? k])];

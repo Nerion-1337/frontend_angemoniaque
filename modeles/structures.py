@@ -1,4 +1,4 @@
-"""Structures du catalogue (front/src/lib/structureCatalog.js) : 7 familles × 4 races × 3 variantes (usines : × 6 ressources).
+"""Structures du catalogue (front/src/lib/structureCatalog.js) : 7 familles × 5 races × 3 variantes (usines : × 6 ressources).
 
     ./aictl blender workspace/ia_agent/front/modeles/structures.py --out data/blender/structures -- [motif…] [--part=i/n]
 Sans motif : tout, sauf la Citadelle des Hommes (citadelle_humaine.py). `--part` partage le travail entre plusieurs lancements."""
@@ -549,8 +549,9 @@ def m_arides(s, v, x, y, z):                                        # four en co
 MACHINE = {"bois": m_bois, "minerai": m_minerai, "abysses": m_abysses, "eaux": m_eaux, "plaines": m_plaines, "arides": m_arides}
 FAM = {"capitale": capitale, "porte": porte, "portail": portail, "mur": mur, "tour": tour, "obelisque": obelisque}
 SIZE = {"capitale": 1024, "mur": 512, "obelisque": 512}
-jobs = [(f"{f}_{r}_{v + 1}", f, r, v, None) for r in ("human", "demon", "angel", "nephilim") for f in FAM for v in range(3)]
-jobs += [(f"usine_{r}_{g}_{v + 1}", "usine", r, v, g) for r in ("human", "demon", "angel", "nephilim") for g in MACHINE for v in range(3)]
+RACES = ("human", "demon", "angel", "nephilim", "spectre")
+jobs = [(f"{f}_{r}_{v + 1}", f, r, v, None) for r in RACES for f in FAM for v in range(3)]
+jobs += [(f"usine_{r}_{g}_{v + 1}", "usine", r, v, g) for r in RACES for g in MACHINE for v in range(3)]
 pats = [a for a in F.ARGS if not a.startswith("--")] or ["*"]
 i, n = next((map(int, a[7:].split("/")) for a in F.ARGS if a.startswith("--part=")), (0, 1))
 jobs = [j for j in jobs if j[0] != "capitale_human_1" and any(fnmatch.fnmatch(j[0], p) for p in pats)][i::n]

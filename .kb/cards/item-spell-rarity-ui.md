@@ -2,7 +2,7 @@
 title: Onglets admin Objets & Sorts (phase 4) : rareté + « qui peut s'en équiper / l'apprendre »
 slug: item-spell-rarity-ui
 status: done
-updated: 2026-11-26
+updated: 2026-12-30
 files:
   - src/admin/ItemsTab.jsx
   - src/admin/SpellsTab.jsx
@@ -20,6 +20,7 @@ Onglets admin « Objets » et « Sorts » : catalogue par rareté (Commun → Di
 détenteurs / apprenants, et paramètre « qui peut s'en équiper / l'apprendre ».
 
 ## Business rules
+- (2026-12-30) « Qui peut s'en servir » : `admin/Usable.jsx` (`UsableBy`, cases des races de la base par `useRaces`, jamais de liste en dur) pour objets, sorts et monstres ; `RaceTabs` = sous-onglets par race (tout, sans restriction, chaque race) dans Objets, Sorts, Parchemins, Monstres ; un élément créé depuis un onglet de race y est réservé d'office.
 - Raretés proposées : commun, rare, epique, legendaire, divin ; l'affichage d'un objet passe par `rarity_n` (rareté historique normalisée).
 - « Qui peut s'en équiper / l'apprendre » ⊂ {humain, ange, demon, monstre, structure} ; rien de coché = tout le monde.
 - Filtre « type d'équipement » : les 7 slots + « sans type ».

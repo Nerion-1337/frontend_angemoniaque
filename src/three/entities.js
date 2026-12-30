@@ -154,8 +154,8 @@ function capital(race) {
 /** Rendus classiques (sans design choisi) → design du catalogue qui les représente en HD. */
 const HD_CLASSIC = { capital_human: 'capitale_human_1', capital_demon: 'capitale_demon_1', capital_angel: 'capitale_angel_1', door: 'porte_human_1', tower: 'tour_human_1', wall: 'mur_human_1', factory: 'usine_human_minerai_1', totem: 'obelisque_human_2' };
 function building(e) {
-  const D = STRUCT[e.building_model]; if (D && !D.legacy) return withHD(D.key, () => buildStructure(D));   // design du catalogue (three/structures.js)
-  return withHD(HD_CLASSIC[structureFor({ model: e.building_model, kind: e.building_kind, race: e.building_race }).key], () => classic(e));
+  const D = structureFor({ model: e.building_model, kind: e.building_kind, race: e.building_race }); if (!D.legacy) return withHD(D.key, () => buildStructure(D));   // design du catalogue (three/structures.js)
+  return withHD(HD_CLASSIC[D.key], () => classic(e));
 }
 function classic(e) {
   const g = new THREE.Group(), m = e.building_model, k = m ? m.split('_')[0] : e.building_kind;   // apparence choisie en admin (migration 50), sinon le type de construction

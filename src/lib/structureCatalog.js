@@ -1,7 +1,7 @@
 // Catalogue des designs 3D de structures (données pures ; rendu : three/structures.js). L'admin en attribue un à chaque type de
 // structure (buildings.model) ; vide = selon le type de construction (rendus « classiques » d'origine).
-// 7 familles × 4 thèmes de race × 3 variantes, et pour les usines × 6 types de ressources : 72 + 72 = 144 designs.
-export const RACES = [['human', 'Hommes', 'des Hommes'], ['demon', 'Démons', 'des Démons'], ['angel', 'Anges', 'des Anges'], ['nephilim', 'Néphilims', 'des Néphilims']];
+// 7 familles × 5 thèmes de race × 3 variantes, et pour les usines × 6 types de ressources : 90 + 90 = 180 designs.
+export const RACES = [['human', 'Hommes', 'des Hommes'], ['demon', 'Démons', 'des Démons'], ['angel', 'Anges', 'des Anges'], ['nephilim', 'Néphilims', 'des Néphilims'], ['spectre', 'Spectres', 'des Spectres']];
 /** Familles : clé, libellé, noms des 3 variantes, icône par défaut. */
 export const FAMILIES = [
   ['capitale', 'Capitales', ['Citadelle', 'Palais', 'Cité étagée'], 'capitale'],
@@ -36,9 +36,9 @@ for (const [race, , of] of RACES) for (const [fam, , names, icon] of FAMILIES) {
 export const STRUCT = Object.fromEntries(STRUCTURES.map(s => [s.key, s]));
 const KIND_MODEL = { door: 'door', tower: 'tower', factory: 'factory', totem: 'totem', wall: 'wall' };
 /** Design d'une structure : celui choisi (buildings.model) s'il existe, sinon le rendu classique de son type de construction
- *  (capitale : selon sa race). */
+ *  (capitale : selon sa race ; race sans rendu classique : sa Citadelle du catalogue, sinon celui des Hommes). */
 export function structureFor({ model, kind, race } = {}) {
   if (model && STRUCT[model]) return STRUCT[model];
-  if (kind === 'capital') return STRUCT[`capital_${race}`] ?? STRUCT.capital_human;
+  if (kind === 'capital') return STRUCT[`capital_${race}`] ?? STRUCT[`capitale_${race}_1`] ?? STRUCT.capital_human;
   return STRUCT[KIND_MODEL[kind]] ?? STRUCT.wall;
 }

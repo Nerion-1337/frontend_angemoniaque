@@ -1,5 +1,5 @@
 // Section admin « Règles générales » (migration 48) : perte à la mort, bonus des portes ouvertes par camp ; races qui voient les autres
-// joueurs sur leur carte du monde (migration 56) ; délais de changement d'équipement (personnage, monstre ; migration 62) ; alliés de chaque race (races, guilde ; migration 63) ; niveaux de rareté et leur couleur (migration 59, Rarities.jsx).
+// joueurs sur leur carte du monde (migration 56) ; délais de changement d'équipement (personnage, monstre ; migration 62) ; niveaux de rareté et leur couleur (migration 59, Rarities.jsx).
 import { useEffect } from 'react'; import { useDispatch } from 'react-redux'; import { useDraft, useSave } from './saveHook.js';
 import Rarities from './Rarities.jsx'; import { api } from '../lib/api.js'; import { Ad } from '../store/admin.js'; import { STAT_LABEL } from './faithPact.js'; import { FACTION_FR, rulesBody, pairKey, togglePair } from './rules.js'; import { worldName } from '../lib/worlds.js';
 export default function RulesTab() {
@@ -18,14 +18,9 @@ export default function RulesTab() {
       <label className="check"><input type="checkbox" checked={r.rank_dethrone !== false} onChange={e => setR({ ...r, rank_dethrone: e.target.checked })} /> Prendre la place d'un joueur qui est au Monde des Morts</label>
       <p className="note">Quand toutes les places d'un rang sont prises, un joueur qui remplit les conditions peut quand même y passer si un détenteur de ce rang est au Monde des Morts. Celui qui y est depuis le plus longtemps perd son rang :
         si le passage exige le rang précédent, il prend la place laissée par l'autre joueur ; sinon il descend au premier rang inférieur où une place est libre, au pire au rang minimum. Décoché : un rang complet reste fermé.</p></div>
-    <div className="apanel"><h4>Alliés et ennemis</h4>
-      <p className="note">Pour chaque race : qui est son allié (sorts « Alliés » / « Ennemis »). Le reste est ennemi ; le lanceur et ses invocations sont toujours alliés.</p>
-      {(r.races ?? []).map(x => { const al = x.allies ?? { races: [x.key], guild: false }, put = v => setR({ ...r, races: r.races.map(y => (y.key === x.key ? { ...y, allies: { ...al, ...v } } : y)) });
-        return <div key={x.key} className="row wrap"><b style={{ minWidth: 110 }}>{x.name}</b>{r.races.map(o => <label key={o.key} className="check"><input type="checkbox" checked={al.races.includes(o.key)}
-          onChange={() => put({ races: al.races.includes(o.key) ? al.races.filter(k => k !== o.key) : [...al.races, o.key] })} /> {o.name}</label>)}
-          <label className="check"><input type="checkbox" checked={!!al.guild} onChange={e => put({ guild: e.target.checked })} /> Même guilde</label></div>; })}</div>
     <div className="apanel"><h4>Races qui peuvent s'attaquer</h4>
-      <p className="note">Par carte : case cochée = les joueurs de ces deux races peuvent s'attaquer (dans les deux sens, invocations comprises ; attaques et sorts). La diagonale concerne les joueurs d'une même race. Les monstres et les structures ne sont pas concernés.</p>
+      <p className="note">Par carte : case cochée = les joueurs de ces deux races peuvent s'attaquer (dans les deux sens, invocations comprises ; attaques et sorts). La diagonale concerne les joueurs d'une même race. Les monstres et les structures ne sont pas concernés.
+        Sorts « Ennemis » : tous ceux que cette grille permet d'attaquer. Sorts « Alliés » : soi, ses invocations, sa propre race et les races décochées ici.</p>
       {(r.maps ?? []).map(m => <div key={m} className="scrollx"><table className="pvpgrid"><caption style={{ textAlign: 'left' }}><b>{worldName(m)}</b></caption>
         <thead><tr><td />{r.races.map(x => <th key={x.key} scope="col">{x.name}</th>)}</tr></thead>
         <tbody>{r.races.map((a, i) => <tr key={a.key}><th scope="row">{a.name}</th>{r.races.map((b, j) => <td key={b.key}>{j <= i && <input type="checkbox" aria-label={`${worldName(m)} : ${a.name} et ${b.name}`} checked={!(r.race_pvp?.[m] ?? []).includes(pairKey(a.key, b.key))}

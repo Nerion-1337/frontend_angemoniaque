@@ -2,15 +2,19 @@
 // d'équipement, paramètre « qui peut s'en équiper / l'apprendre » (usable_by).
 import { test, expect } from 'vitest';
 import fs from 'node:fs';
+import { usableBadge, raceTabs, inRaceTab } from '../src/admin/rarity.js'; import { FIELDS } from '../src/admin/entityFields.js'; import { INST_STATS, MONSTER_GROUPS } from '../src/admin/monsterDetails.js';
 
-test('rarity.js : raretés réglables (lib/rarities.js), 5 kinds miroir du back (plus de « monture ») + badge vide = tout le monde', () => {
+test('qui peut s’en servir : aucune liste de races en dur, badge, sous-onglets par race', () => {
   const s = fs.readFileSync('src/admin/rarity.js', 'utf8');
-  // Dépôt back cloné à côté (« back » ou « backend ») ; absent en CI : la comparaison croisée est sautée.
-  const back = ['../back', '../backend'].map(d => `${d}/src/routes/admin/common.ts`).find(p => fs.existsSync(p));
-  expect(s.includes("export { RARITIES, RARITY_LABEL } from '../lib/rarities.js'")).toBe(true);
-  expect(s.includes("'humain', 'ange', 'demon', 'monstre', 'structure']")).toBe(true);
-  if (back) expect(fs.readFileSync(back, 'utf8').includes("'humain', 'ange', 'demon', 'monstre', 'structure']")).toBe(true);
-  expect(s.includes('Tout le monde')).toBe(true);
+  expect(s.includes("export { RARITIES, RARITY_LABEL } from '../lib/rarities.js'")).toBe(true); expect(s).not.toMatch(/'(humain|human|ange|angel|demon)'/);
+  expect(usableBadge([])).toBe('Tout le monde'); expect(usableBadge('["spectre","monstre"]')).toBe('Spectre, Monstre'); expect(usableBadge(['nouvelle'])).toBe('nouvelle');
+  expect(raceTabs([['spectre', 'Spectres']]).map(t => t[0])).toEqual(['', '-', 'spectre']);
+  expect(inRaceTab('', ['angel'])).toBe(true); expect(inRaceTab('-', ['angel'])).toBe(false); expect(inRaceTab('-', [])).toBe(true); expect(inRaceTab('angel', ['angel', 'demon'])).toBe(true); expect(inRaceTab('angel', null)).toBe(false);
+  for (const f of ['ItemsTab', 'SpellsTab', 'ScrollsTab', 'MonsterDetails']) expect(fs.readFileSync(`src/admin/${f}.jsx`, 'utf8').includes('<RaceTabs'), f).toBe(true);
+});
+test('nouveau type de monstre : un seul champ de PV (PV max) ; le monstre posé garde PV et PV max', () => {
+  expect(FIELDS.monster.some(f => f[0] === 'hp_current')).toBe(false); expect(FIELDS.monster.some(f => f[0] === 'hp_max')).toBe(true); expect(INST_STATS.some(f => f[0] === 'hp_current')).toBe(true);
+  for (const k of MONSTER_GROUPS.flatMap(g => g[1])) expect(FIELDS.monster.some(f => f[0] === k), k).toBe(true);
 });
 
 test('ItemsTab : sous-onglets par rareté (Divin = objets uniques) + filtre par type + usable_by', () => {
@@ -25,11 +29,11 @@ test('ItemsTab : sous-onglets par rareté (Divin = objets uniques) + filtre par 
   expect(s.includes('/admin/content/items')).toBe(true);
 });
 
-test('SpellsTab : sous-onglets par rareté + décompte apprenants + plafond + conditions (plus de genre ni de « qui peut l\'apprendre »)', () => {
+test('SpellsTab : sous-onglets par rareté + décompte apprenants + plafond + conditions + « qui peut l\'utiliser »', () => {
   const s = fs.readFileSync('src/admin/SpellsTab.jsx', 'utf8');
   expect(s.includes('RARITIES')).toBe(true);
   expect(s.includes('Appris par')).toBe(true);
-  expect(s.includes('usableBy')).toBe(false); expect(s.includes('capMode')).toBe(true); expect(s.includes('<Conditions')).toBe(true);
+  expect(s.includes('usableBy')).toBe(true); expect(s.includes('capMode')).toBe(true); expect(s.includes('<Conditions')).toBe(true);
   expect(s.includes('/admin/content/spells')).toBe(true);
 });
 

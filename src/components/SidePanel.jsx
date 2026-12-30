@@ -6,7 +6,7 @@ import { useState } from 'react'; import { useSelector, useDispatch } from 'reac
 import Modal from './Modal'; import { GROUP } from '../lib/equipment'; import { api } from '../lib/api'; import { A } from '../store'; import { useData, useDo } from '../lib/hooks'; import { useRefreshMe } from './GameCanvas';
 const DEFAULT = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#2b2842"/><circle cx="48" cy="38" r="18" fill="#8a85a8"/><rect x="20" y="62" width="56" height="30" rx="14" fill="#8a85a8"/></svg>');
 const LABEL = { hp_max: 'Vie max', energy_max: 'Énergie max', divine_energy_max: 'Énergie divine max', recovery: 'Régénération (Vie, Énergie & Énergie divine /h)', see: 'Vision (cases)', range: 'Portée à distance (armes à distance)', agility: 'Agilité (toucher / esquive)', strength: 'Force', armor: 'Armure physique', magic_armor: 'Armure magique' };
-import { RACE_NAME as RACES } from '../lib/raceColors';
+import { RACE_NAME as RACES, raceNames } from '../lib/raceColors';
 const kindOf = a => (/PV|Attaque|Attaqué|ratée/.test(a) ? 'combat' : /Déplacement|Franchit|approche/.test(a) ? 'move' : 'other'), FILTERS = [['all', 'Tout'], ['combat', 'Combats & attaques'], ['move', 'Déplacements'], ['other', 'Pactes, sorts & bâtiments']];
 function History({ id, close }) {
   const [h] = useData(`/characters/${id}/history`), [f, setF] = useState('all'), list = (h ?? []).filter(x => f === 'all' || kindOf(x.action) === f);
@@ -95,6 +95,7 @@ function Inventory({ close }) {
             <button className="primary sm" disabled={(inv?.bagBase ?? bagMax) >= selItem.data.max} title={(inv?.bagBase ?? bagMax) >= selItem.data.max ? `Sac déjà à ${inv?.bagBase ?? bagMax} emplacements hors places payées` : ''} onClick={() => act(async () => { await api('/inventory/use', { characterId: me.id, itemId: selItem.id }); setSel(null); })}>Utiliser</button></div>}
           {selItem?.data?.kind === 'resource_map' && <div className="baguse"><span>{selItem.name} : ouvre la carte des ressources — {worldName(selItem.data.map_id)}</span>
             <button className="primary sm" disabled={(me.map_worlds ?? []).includes(selItem.data.map_id)} title={(me.map_worlds ?? []).includes(selItem.data.map_id) ? 'Carte de ce monde déjà ouverte' : ''} onClick={() => act(async () => { await api('/inventory/use', { characterId: me.id, itemId: selItem.id }); setSel(null); })}>Utiliser</button></div>}
+          {selItem?.reserved && <p className="err">{selItem.name} — réservé : {raceNames(selItem.usable_by)} (ou un pacte avec cette race)</p>}
           <ItemFilters f={flt} set={setFlt} />
           <div className="bag2">{Array.from({ length: Math.max(bagMax, cells.length) }, (_, i) => { const c = cells[i], it = c?.it, rs = c?.rs;
           if (rs) return <div key={i} className={'bagcell full res' + (off({ cat: 'ressource' }) ? ' fl-off' : '')} title={`${rs.name} : ${rs.qty} / ${rs.stack} par emplacement`}><b>{rs.name}</b><small>×{rs.qty}<em> / {rs.stack}</em></small></div>;

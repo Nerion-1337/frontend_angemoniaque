@@ -8,6 +8,7 @@ const TH = {
   demon: { body: 0x4a2c30, body2: 0x2a161b, trim: 0xd9cdb4, roof: 0x1b1014, metal: 0x4a3434, glow: 0xff5a1f, flag: 0x6a1a14 },
   angel: { body: 0xf3f1ea, body2: 0xdcd6c8, trim: 0xe0b54a, roof: 0xe0b54a, metal: 0xe0b54a, glow: 0xfff0c0, flag: 0xd9b45a },
   nephilim: { body: 0xcdbfc4, body2: 0x2a2030, trim: 0x5e1424, roof: 0x3a2448, metal: 0xb08cd8, glow: 0xb066ff, flag: 0x5e1424 },
+  spectre: { body: 0x66727d, body2: 0x323c46, trim: 0xbfc5b8, roof: 0x26323c, metal: 0x4c4a46, glow: 0x4ff0c8, flag: 0x2e4a50 },
 };
 const { BoxGeometry: Box, CylinderGeometry: Cyl, ConeGeometry: Cone, SphereGeometry: Sph, TorusGeometry: Tor, OctahedronGeometry: Oct } = THREE;
 const PI = Math.PI;
@@ -30,7 +31,9 @@ function kit(race) {
 }
 
 // ── Ornements du thème ──────────────────────────────────────────────────────────────────────────────────────────────
-/** Toit d'un fût de rayon r dont le sommet est à y : ardoise (Hommes), flèche à pointes (Démons), dôme d'or (Anges), cristal flottant (Néphilims). */
+/** Âme : flamme froide qui flotte (Spectres). */
+function wisp(k, x, y, z, r) { const f = k.add(new Sph(r, 10, 8), k.m.glow, x, y, z); f.scale.y = 1.7; k.anim(t => { f.position.y = y + Math.sin(t * 1.5 + x * 4) * r * 0.5; f.scale.x = f.scale.z = 0.9 + Math.sin(t * 6 + z) * 0.12; }); }
+/** Toit d'un fût de rayon r dont le sommet est à y : ardoise (Hommes), flèche à pointes (Démons), dôme d'or (Anges), cristal flottant (Néphilims), flèche penchée et âme (Spectres). */
 function top(k, r, y, x = 0, z = 0, sq = false) {
   const { race, m, add } = k, seg = sq ? 4 : 12, rot = sq ? PI / 4 : 0;
   if (race === 'human') { add(new Cone(r * 1.25, r * 2.2, seg), m.roof, x, y + r * 1.1, z).rotation.y = rot; return; }
@@ -38,6 +41,11 @@ function top(k, r, y, x = 0, z = 0, sq = false) {
     add(new Cone(r * 1.05, r * 2.6, sq ? 4 : 6), m.roof, x, y + r * 1.3, z).rotation.y = rot;
     for (let j = 0; j < 4; j++) { const a = j * PI / 2 + PI / 4, s = add(new Cone(r * 0.18, r * 1.1, 5), m.trim, x + Math.cos(a) * r * 0.95, y + r * 0.35, z + Math.sin(a) * r * 0.95); s.rotation.set(Math.sin(a) * 0.6, 0, -Math.cos(a) * 0.6); }
     return;
+  }
+  if (race === 'spectre') {   // flèche penchée, grille à fers de lance, âme en flamme
+    add(new Cone(r * 1.12, r * 2.5, sq ? 4 : 9), m.roof, x + r * 0.08, y + r * 1.25, z).rotation.set(0, rot, sq ? 0 : -0.08);
+    for (let j = 0; j < 4; j++) { const a = j * PI / 2 + PI / 4; add(new Cone(r * 0.07, r * 0.9, 4), m.metal, x + Math.cos(a) * r * 1.02, y + r * 0.45, z + Math.sin(a) * r * 1.02); }
+    return wisp(k, x + (sq ? 0 : r * 0.35), y + r * 2.8, z, r * 0.3);
   }
   if (race === 'angel') { add(new Cyl(r * 1.05, r * 1.05, r * 0.18, 20), m.body, x, y + r * 0.09, z); add(new Sph(r * 0.9, 20, 10, 0, PI * 2, 0, PI / 2), m.roof, x, y + r * 0.18, z); add(new Cone(r * 0.08, r * 0.9, 8), m.roof, x, y + r * 1.4, z); return; }
   add(new Cone(r * 1.1, r * 1.4, seg), m.roof, x, y + r * 0.7, z).rotation.y = rot;
@@ -51,6 +59,7 @@ function crenels(k, w, d, y, x0 = 0, z0 = 0) {
     if (race === 'human') add(new Box(s, s * 1.2, s), m.body, x0 + x, y + s * 0.6, z0 + z);
     else if (race === 'demon') add(new Cone(s * 0.45, s * 2.4, 5), m.trim, x0 + x, y + s * 1.2, z0 + z);
     else if (race === 'angel') { add(new Cyl(s * 0.18, s * 0.18, s, 6), m.body, x0 + x, y + s * 0.5, z0 + z); add(new Sph(s * 0.3, 10, 8), m.trim, x0 + x, y + s * 1.1, z0 + z); }
+    else if (race === 'spectre') { if (Math.round((x + z) / s) % 4 < 2) { add(new Box(s * 0.9, s * 0.8, s * 0.4), m.body, x0 + x, y + s * 0.4, z0 + z); add(new Cyl(s * 0.45, s * 0.45, s * 0.4, 10).rotateX(PI / 2), m.body, x0 + x, y + s * 0.8, z0 + z); } else add(new Cone(s * 0.2, s * 1.9, 4), m.metal, x0 + x, y + s * 0.95, z0 + z); }   // stèles et grilles
     else add(new Oct(s * 0.55), m.glow, x0 + x, y + s * 0.7, z0 + z).scale.y = 1.6;
   };
   const side = (n, f) => { for (let i = 0; i < n; i += 2) f(-0.5 + (i + 0.5) / n); };
@@ -62,6 +71,7 @@ function crenels(k, w, d, y, x0 = 0, z0 = 0) {
 function hallRoof(k, w, d, y, x = 0, z = 0) {
   const { race, m, add } = k;
   if (race === 'human') return gable(k, w, d, d * 0.55, y, x, z, m.roof);
+  if (race === 'spectre') { gable(k, w, d, d * 0.95, y, x, z, m.roof); for (let i = -2; i <= 2; i++) add(new Cone(0.018, 0.16, 4), m.metal, x + i * w * 0.2, y + d * 0.95 + 0.06, z); return; }
   if (race === 'nephilim') { gable(k, w, d, d * 0.8, y, x, z, m.roof); for (let i = -1; i <= 1; i++) add(new Oct(0.07), m.glow, x + i * w * 0.3, y + d * 0.8 + 0.07, z).scale.y = 1.8; return; }
   if (race === 'angel') { add(new Box(w + 0.1, 0.08, d + 0.1), m.trim, x, y + 0.04, z); gable(k, w, d, d * 0.25, y + 0.08, x, z, m.body); return; }
   add(new Box(w + 0.06, 0.08, d + 0.06), m.roof, x, y + 0.04, z); crenels(k, w, d, y + 0.08, x, z);   // démon : terrasse à pointes
@@ -70,13 +80,17 @@ function gable(k, w, d, h, y, x, z, mat) {
   const sh = new THREE.Shape([new THREE.Vector2(-d / 2 - 0.04, 0), new THREE.Vector2(d / 2 + 0.04, 0), new THREE.Vector2(0, h)]);
   return k.add(new THREE.ExtrudeGeometry(sh, { depth: w + 0.08, bevelEnabled: false }).translate(0, 0, -(w + 0.08) / 2).rotateY(PI / 2), mat, x, y, z);
 }
-/** Signe de la race au sommet : brasero (Hommes), cornes et flamme (Démons), auréole (Anges), auréole brisée (Néphilims). */
+/** Signe de la race au sommet : brasero (Hommes), cornes et flamme (Démons), auréole (Anges), auréole brisée (Néphilims), faux croisées (Spectres). */
 function sig(k, x, y, z, r = 0.3) {
   const { race, m, add } = k;
   if (race === 'angel' || race === 'nephilim') {
     const h = add(new Tor(r, r * 0.07, 8, 40, race === 'angel' ? PI * 2 : PI * 1.4), m.glow, x, y + r * 0.4, z); h.rotation.x = PI / 2;
     k.anim(t => { h.rotation.z = t * 0.7; h.position.y = y + r * 0.4 + Math.sin(t * 1.5) * r * 0.1; });
     if (race === 'angel') return;
+  }
+  if (race === 'spectre') {   // faux croisées, ronde d'âmes
+    for (const s of [-1, 1]) { add(new Cyl(r * 0.05, r * 0.05, r * 2, 6), m.wood, x, y + r * 0.8, z).rotation.z = s * 0.5; const b = add(new Tor(r * 0.45, r * 0.06, 4, 12, PI * 0.6), m.metal, x + s * r * 0.15, y + r * 1.35, z); b.rotation.y = s > 0 ? PI : 0; }
+    const w = [0, 1, 2].map(() => add(new Sph(r * 0.13, 8, 6), m.glow)); k.anim(t => w.forEach((o, i) => { const a = t * 0.8 + i * PI * 2 / 3; o.position.set(x + Math.cos(a) * r * 1.1, y + r * 0.8 + Math.sin(t * 1.4 + i) * r * 0.15, z + Math.sin(a) * r * 1.1); }));
   }
   if (race === 'demon') for (const s of [-1, 1]) add(new Cone(r * 0.18, r * 1.1, 8), m.trim, x + s * r * 0.45, y + r * 0.4, z).rotation.z = -s * 0.7;
   add(new Cyl(r * 0.35, r * 0.2, r * 0.3, 10), m.metal, x, y + r * 0.15, z);

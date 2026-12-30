@@ -7,26 +7,27 @@ import { useState } from 'react';
 import { useBulk, BulkBar, BulkAll, BulkBox } from './bulk.jsx';
 import { matches, Empty, RarityTabs, ListBar, Editor, EditToggle } from './ui.jsx'; import { useCrud } from './crud.js'; import { leave } from './saveHook.js'; import { api } from '../lib/api.js';
 import { SpellEffects, Conditions } from './SpellFx.jsx'; import { fxDraft, fxBody, fxSummary, condDraft, condBody, condSummary, capBody, capLabel } from '../lib/spellFx.js';
-import { RARITIES, RARITY_LABEL } from './rarity.js';
+import { RARITIES, RARITY_LABEL, usableBadge, usableList, inRaceTab } from './rarity.js'; import { UsableBy, RaceTabs } from './Usable.jsx';
 
-const blank = () => ({ name: '', description: '', rarity: 'commun', capMode: 'none', capValue: '', xpUse: '', energyCost: '', divineEnergyCost: '', cooldownH: '', upkeepPerH: '', fx: fxDraft({}), cond: condDraft({}) });
+const blank = () => ({ name: '', description: '', rarity: 'commun', capMode: 'none', capValue: '', xpUse: '', energyCost: '', divineEnergyCost: '', cooldownH: '', upkeepPerH: '', fx: fxDraft({}), cond: condDraft({}), usableBy: [] });
 const numOr = (v, d) => (v === '' || v == null ? d : Number(v));
 /** Ligne de l'API (snake_case) → formulaire. */
 const draft = row => (row ? { name: row.name ?? '', description: row.description ?? '', rarity: row.rarity ?? 'commun', capMode: row.cap_mode ?? 'none', capValue: row.cap_value ?? '',
-    xpUse: row.xp_use ?? '', energyCost: row.energy_cost ?? '', divineEnergyCost: row.divine_energy_cost ?? '', cooldownH: row.cooldown_h ?? '', upkeepPerH: row.upkeep_per_h ?? '', fx: fxDraft(row.effects), cond: condDraft(row.conditions) } : blank());
+    xpUse: row.xp_use ?? '', energyCost: row.energy_cost ?? '', divineEnergyCost: row.divine_energy_cost ?? '', cooldownH: row.cooldown_h ?? '', upkeepPerH: row.upkeep_per_h ?? '', fx: fxDraft(row.effects), cond: condDraft(row.conditions), usableBy: usableList(row.usable_by) } : blank());
 const toBody = f => { const cap = capBody(f.capMode, f.capValue);
   return { name: f.name.trim(), description: f.description, rarity: f.rarity, capMode: cap.mode, capValue: cap.value, xpUse: numOr(f.xpUse, 0),
-      energyCost: numOr(f.energyCost, 0), divineEnergyCost: numOr(f.divineEnergyCost, 0), cooldownH: numOr(f.cooldownH, 0), upkeepPerH: numOr(f.upkeepPerH, 0), effects: fxBody(f.fx), conditions: condBody(f.cond) }; };
+      energyCost: numOr(f.energyCost, 0), divineEnergyCost: numOr(f.divineEnergyCost, 0), cooldownH: numOr(f.cooldownH, 0), upkeepPerH: numOr(f.upkeepPerH, 0), effects: fxBody(f.fx), conditions: condBody(f.cond), usableBy: f.usableBy }; };
 
 export default function SpellsTab() {
-  const [rar, setRar] = useState(''), [q, setQ] = useState('');   // rar '' = toutes raretés
+  const [rar, setRar] = useState(''), [race, setRace] = useState(''), [q, setQ] = useState('');   // rar '' = toutes raretés
   const { rows, load, edit, close, f, set, open, save, del } = useCrud({ url: '/admin/content/spells', query: rar ? `rarity=${rar}` : '', draft, toBody,
     what: r => `le sort « ${r.name} »`, saved: ['Sort créé'] });
-  const view = (rows ?? []).filter(r => matches(q, r.name, r.description));
+  const view = (rows ?? []).filter(r => inRaceTab(race, r.usable_by) && matches(q, r.name, r.description));
   const bulk = useBulk({ view, url: '/admin/content/spells', unit: 'sort(s)', after: () => { close(); return load(); } });
   return <section>
     <RarityTabs value={rar} onChange={v => leave('/admin/content/spells') && setRar(v)} />
-    <ListBar q={q} setQ={setQ} count={`${view.length} sort(s)`} onNew={() => open(null, { ...blank(), rarity: rar || 'commun' })} newLabel="+ Nouveau sort" />
+    <RaceTabs value={race} onChange={v => leave('/admin/content/spells') && setRace(v)} />
+    <ListBar q={q} setQ={setQ} count={`${view.length} sort(s)`} onNew={() => open(null, { ...blank(), rarity: rar || 'commun', usableBy: race && race !== '-' ? [race] : [] })} newLabel="+ Nouveau sort" />
     {edit && <Editor title={edit === 'new' ? 'Nouveau sort' : 'Édition du sort'} onSave={save} onCancel={close} saveLabel="Créer le sort">
       {edit !== 'new' && <LevelTabs scope="/admin/content/spells" kind="spell" id={edit} onOpen={async id => open(await api(`/admin/content/spells/${id}`))} />}
       <div className="form">
@@ -41,13 +42,14 @@ export default function SpellsTab() {
         <div className="cell"><small>Délai avant de relancer (heures ; 0 = aucun)</small><input type="number" min="0" step="0.25" placeholder="0" value={f.cooldownH} onChange={e => set('cooldownH', e.target.value)} /></div>
         <div className="cell"><small>Énergie par heure pour le lanceur, en plus du coût (0 = aucune) : pendant la durée des effets ; sans durée, jusqu'à sa mort ; sort d'invocation, jusqu'au rappel ou à la mort de l'invocation</small><input type="number" min="0" placeholder="0" value={f.upkeepPerH} onChange={e => set('upkeepPerH', e.target.value)} /></div>
         <div className="cell span-all"><small>Description</small><input value={f.description} onChange={e => set('description', e.target.value)} /></div>
+        <UsableBy title="Qui peut l'utiliser" value={f.usableBy} set={v => set('usableBy', v)} />
       </div>
       <SpellEffects fx={f.fx} set={fx => set('fx', fx)} energyCost={f.energyCost} />
       <Conditions c={f.cond} set={c => set('cond', c)} />
       <p className="note">Un sort s'apprend avec son parchemin (section Parchemins : prix, races et rang qui peuvent l'utiliser).</p>
     </Editor>}
     <BulkBar b={bulk} />
-    <div className="tablewrap"><table><thead><tr><th className="bulkcol"><BulkAll b={bulk} /></th><th>Nom</th><th>Rareté</th><th>Coûts</th><th>Effets</th><th>Conditions</th><th>Plafond</th><th>Appris par</th><th /></tr></thead><tbody>
+    <div className="tablewrap"><table><thead><tr><th className="bulkcol"><BulkAll b={bulk} /></th><th>Nom</th><th>Rareté</th><th>Coûts</th><th>Effets</th><th>Conditions</th><th>Utilisable par</th><th>Plafond</th><th>Appris par</th><th /></tr></thead><tbody>
       {view.map(r => <tr key={r.id} className={edit === r.id ? 'sel' : ''}>
         <td className="bulkcol"><BulkBox b={bulk} id={r.id} label={r.name} /></td>
         <td><b>{r.name}</b> <EditToggle open={edit === r.id} onClick={() => (edit === r.id ? close() : open(r))} />{r.description && <><br /><small>{r.description}</small></>}</td>
@@ -55,6 +57,7 @@ export default function SpellsTab() {
         <td>⚡{r.energy_cost ?? 0}{r.divine_energy_cost > 0 && <small className="divcost"> · ✦{r.divine_energy_cost}</small>}{Number(r.cooldown_h) > 0 && <small> · {Number(r.cooldown_h)} h</small>}{r.upkeep_per_h > 0 && <small> · ⚡{r.upkeep_per_h}/h</small>}</td>
         <td><small>{fxSummary(r.effects) || 'aucun'}</small></td>
         <td><small>{condSummary(r.conditions) || '—'}</small></td>
+        <td>{usableBadge(r.usable_by)}</td>
         <td>{capLabel(r.cap_mode, r.cap_value)}</td>
         <td>{r.learners ? `${r.learners} joueur(s)` : '—'}</td>
         <td><button className="sm danger" onClick={() => del(r)}>Suppr.</button></td>

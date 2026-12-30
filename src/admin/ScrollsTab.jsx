@@ -8,20 +8,21 @@ import Pick from './Pick.jsx';
 import { useBulk, BulkBar, BulkAll, BulkBox } from './bulk.jsx';
 import { Empty, matches, ListBar, Editor, EditToggle } from './ui.jsx'; import { useCrud } from './crud.js';
 import { recipeBody, recipeDraft, TARGET_LABEL, resLabel } from './scrolls.js';
-import { useRaces } from './useRaces.js'; import { RACE_PLURAL as RACE_FR } from '../lib/raceColors.js';
+import { useRaces } from './useRaces.js'; import { RaceTabs } from './Usable.jsx'; import { inRaceTab } from './rarity.js'; import { leave } from './saveHook.js'; import { RACE_PLURAL as RACE_FR } from '../lib/raceColors.js';
 
 export default function ScrollsTab() {
-  const [cat, setCat] = useState({}), [bld, setBld] = useState([]), [q, setQ] = useState(''), [res, setRes] = useState({ id: '', qty: 1 }), races = useRaces();
+  const [cat, setCat] = useState({}), [bld, setBld] = useState([]), [race, setRace] = useState(''), [q, setQ] = useState(''), [res, setRes] = useState({ id: '', qty: 1 }), races = useRaces();
   const { rows, load, edit, close, f, setF, open, save, del } = useCrud({ url: '/admin/content/recipes', draft: recipeDraft, toBody: recipeBody,
     what: r => `la recette du parchemin « ${r.scroll_name} »`, saved: ['Parchemin créé'] });
   useEffect(() => { api('/admin/catalog').then(setCat).catch(() => {}); api('/admin/content/buildings').then(setBld).catch(() => {}); }, []);
   const targets = { item: cat.items ?? [], spell: cat.spells ?? [], building: bld };
-  const view = (rows ?? []).filter(r => matches(q, r.scroll_name, r.target_name));
+  const view = (rows ?? []).filter(r => inRaceTab(race, r.races) && matches(q, r.scroll_name, r.target_name));
   const bulk = useBulk({ view, url: '/admin/content/recipes', name: r => r.scroll_name, unit: 'recette(s) de parchemin', after: () => { close(); return load(); } });
   return <section>
     <p className="note">Un parchemin dans le sac + les ressources de sa recette permettent au joueur de fabriquer l'objet, d'apprendre le sort ou de bâtir la structure liée
       (panneau « Actions », section Fabrication). Pour rendre un objet ou un sort obtenable SEULEMENT ainsi, retire-le de la boutique dans son onglet.</p>
-    <ListBar q={q} setQ={setQ} count={`${view.length} parchemin(s)`} onNew={() => open(null)} newLabel={<><Plus size={14} /> Nouveau parchemin</>} />
+    <RaceTabs value={race} onChange={v => leave('/admin/content/recipes') && setRace(v)} />
+    <ListBar q={q} setQ={setQ} count={`${view.length} parchemin(s)`} onNew={() => open(null, { ...recipeDraft(null), races: race && race !== '-' ? [race] : [] })} newLabel={<><Plus size={14} /> Nouveau parchemin</>} />
 
     {edit && <Editor title={edit === 'new' ? 'Nouveau parchemin' : `Parchemin — ${rows?.find(r => r.id === edit)?.scroll_name ?? ''}`} onSave={save} onCancel={close} saveLabel="Créer">
       <div className="form">

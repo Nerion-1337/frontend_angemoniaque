@@ -26,3 +26,4 @@ test('sa propre case et recharge', () => {
   expect(cellSpells(spells, { dist: 0, entity: null, self: true }).map(x => x.spell.id)).toEqual([2, 4, 5, 7]);
   expect(cellSpells([S(9, { target: 'area', range: 3 }, { cooldown_left_s: 60 })], { dist: 1, entity: null })[0].why).toBe('en recharge');
 });
+test('sort réservé à une autre race : montré, avec la raison', () => { expect(cellSpells([S(1, { target: 'single', range: 3, damage: 1 }, { reserved: true })], { dist: 1, entity: { kind: 'monster' } })[0].why).toMatch(/réservé/); });

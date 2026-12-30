@@ -9,7 +9,7 @@ import { useBulk, BulkBar, BulkAll, BulkBox } from './bulk.jsx';
 import { api } from '../lib/api.js'; import { useCrud } from './crud.js';
 import { ITEM_SLOTS as SLOT_OPTS, ITEM_SLOT_LABEL as SLOT_LABEL } from './divine.js';
 import { Search, matches, Empty, RarityTabs, Editor, EditToggle } from './ui.jsx';
-import { RARITIES, RARITY_LABEL, USABLE_KINDS, USABLE_LABEL, usableBadge } from './rarity.js';
+import { RARITIES, RARITY_LABEL, usableBadge, usableList, inRaceTab, ITEM_EXTRA } from './rarity.js'; import { UsableBy, RaceTabs } from './Usable.jsx';
 import { itemBody, familyLabel, ITEM_STATS, statsLine } from './divine.js';
 import Divine, { Families } from './Divine.jsx'; import { ShopFields, shopLabel } from './shop.jsx';
 
@@ -20,7 +20,7 @@ function draft(row) {
   const v = { ...blank };
   for (const k of Object.keys(blank)) if (row?.[k] != null) v[k] = row[k];
   v.rarity = row?.rarity_n ?? row?.rarity ?? 'commun';
-  v.usable_by = typeof row?.usable_by === 'string' ? JSON.parse(row.usable_by || '[]') : (row?.usable_by ?? []);
+  v.usable_by = usableList(row?.usable_by);
   v.bonuses = { ...(row?.bonuses ?? {}) };
   const bagD = row?.data?.kind === 'bag' ? row.data : null; v.was_bag = !!bagD; v.bag_add = bagD?.add ?? ''; v.bag_max = bagD?.max ?? '';
   const mapD = row?.data?.kind === 'resource_map' ? row.data : null; v.was_map = !!mapD; v.map_world = mapD?.map_id ?? '';
@@ -31,6 +31,7 @@ function draft(row) {
 
 export default function ItemsTab() {
   const [rar, setRar] = useState('');            // '' = toutes raretés
+  const [race, setRace] = useState('');          // sous-onglet par race ('' = toutes, '-' = sans restriction)
   const [slot, setSlot] = useState('');          // '' = tous / 'none' = sans slot
   const [q, setQ] = useState('');                // recherche locale (nom, type)
   const [fams, setFams] = useState([]);          // familles divines
@@ -39,14 +40,14 @@ export default function ItemsTab() {
   const { rows, load, edit, close, f, setF, open, save, del } = useCrud({ url: '/admin/content/items', query: new URLSearchParams({ ...(rar && { rarity: rar }), ...(slot && { slot }) }).toString(),
     draft, toBody: itemBody, what: r => `l’objet « ${r.name} »`, saved: ['Objet créé'], onSaved: loadFams });
   useEffect(() => { loadFams(); api('/admin/content/races').then(setRaces).catch(() => {}); }, []);
-  const setU = k => setF(v => ({ ...v, usable_by: v.usable_by.includes(k) ? v.usable_by.filter(x => x !== k) : [...v.usable_by, k] }));
   const num = (k, v) => setF(x => ({ ...x, [k]: v === '' ? '' : Number(v) }));
   const divine = rar === 'divin';
 
-  const view = (rows ?? []).filter(r => matches(q, r.name, r.slot, r.family_name));
+  const view = (rows ?? []).filter(r => inRaceTab(race, r.usable_by) && matches(q, r.name, r.slot, r.family_name));
   const bulk = useBulk({ view, url: '/admin/content/items', unit: 'objet(s)', after: () => { close(); loadFams(); return load(); } });
   return <section>
     <RarityTabs value={rar} onChange={v => leave('/admin/content/items') && setRar(v)} />
+    <RaceTabs value={race} onChange={v => leave('/admin/content/items') && setRace(v)} />
     {divine && <Families fams={fams} reload={() => { loadFams(); load(); }} />}
     <div className="filterrow">
       <small>Type d'équipement</small>
@@ -57,7 +58,7 @@ export default function ItemsTab() {
       </select>
       <Search value={q} onChange={setQ} />
       <small>{view.length} objet(s)</small><span className="grow" />
-      <button className="sm" onClick={() => open(null, { ...blank, rarity: rar || 'commun', divine_family: divine ? fams[0]?.key ?? '' : '' })}>+ Nouvel objet</button>
+      <button className="sm" onClick={() => open(null, { ...blank, rarity: rar || 'commun', divine_family: divine ? fams[0]?.key ?? '' : '', usable_by: race && race !== '-' ? [race] : [] })}>+ Nouvel objet</button>
     </div>
     {edit && <Editor title={edit === 'new' ? 'Nouvel objet' : `Édition — ${f.name}`} onSave={save} onCancel={close} saveLabel="Créer le nouvel objet">
       {edit !== 'new' && <LevelTabs scope="/admin/content/items" kind="item" id={edit} onOpen={async id => open(await api(`/admin/content/items/${id}`))} />}
@@ -97,11 +98,7 @@ export default function ItemsTab() {
           {ITEM_STATS.map(([k, l, col]) => <div key={k} className="cell"><small>{l}</small><input type="number" value={col ? f[col] : (f.bonuses[k] ?? '')}
             onChange={e => col ? num(col, e.target.value) : setF(x => ({ ...x, bonuses: { ...x.bonuses, [k]: e.target.value } }))} /></div>)}</div>
           <p className="note">Force, agilité et armures comptent tant que l'objet est porté ; PV, régénération, énergie, vue et portée s'ajoutent à la fiche du personnage à l'équipement et sont retirés au déséquipement. Armure magique : réduit les dégâts des sorts (directs et sur la durée).</p></div>
-        <div className="cell span-all"><small>Qui peut s'en équiper</small>
-          <div className="ux">{USABLE_KINDS.map(k =>
-            <button key={k} className={`chip${f.usable_by.includes(k) ? ' on' : ''}`} onClick={() => setU(k)}>{USABLE_LABEL[k]}</button>)}
-          </div>
-          <p className="note">Rien de coché = tout le monde peut s'en équiper.</p></div>
+        <UsableBy title="Qui peut s'en équiper" value={f.usable_by} set={v => setF(x => ({ ...x, usable_by: v }))} extra={ITEM_EXTRA} note="Monstres : l'invocation d'un joueur peut le porter." />
         <div className="cell span-all"><Conditions c={f.cond ?? condDraft({})} set={c => setF(x => ({ ...x, cond: c }))} title="Conditions pour utiliser ou équiper l'objet (prix payé par le joueur)" /></div>
         <ShopFields f={f} set={setF} races={races} stock what="l’objet" />
         {edit !== 'new' && <div className="cell span-all"><ElementSpells kind="item" refId={edit} /></div>}

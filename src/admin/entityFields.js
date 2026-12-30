@@ -1,11 +1,11 @@
 /** Descripteurs de champs par type d'entité (panneaux d'admin) : [colonne, libellé, type?] (type: number|check|json). */
 export const FIELDS = {
   monster: [
-    ['name', 'Nom'], ['hp_max', 'PV max', 'number'], ['hp_current', 'PV', 'number'], ['recovery', 'Régén/h', 'number'],
+    ['name', 'Nom'], ['hp_max', 'PV max', 'number'], ['recovery', 'Régén/h', 'number'],
     ['energy_max', 'Énergie max', 'number'], ['divine_energy_max', 'Énergie divine max (0 = aucune ; régénérée comme la vie)', 'number'], ['strength', 'Force', 'number'], ['agility', 'Agilité', 'number'],
     ['armor', 'Armure', 'number'], ['magic_armor', 'Armure magique', 'number'], ['range', 'Portée d\'attaque (cases)', 'number'], ['see', 'Portée de vue', 'number'],
     ['rank', 'Rang (écart de rang avec le joueur : bonus / malus d\'XP)', 'number'], ['xp_reward', 'XP donnée au tueur (une fois)', 'number'], ['xp_hit', 'XP gagnée par le joueur à chaque coup porté (touché)', 'number'], ['gold_current', 'Or', 'number'],
-    ['rarity', 'Rareté', 'rarity'], ['locomotion', 'Déplacement', 'loco'],
+    ['rarity', 'Rareté', 'rarity'], ['usable_by', 'Qui peut l\'invoquer, le monter et le contrôler', 'usable'], ['locomotion', 'Déplacement', 'loco'],
     ['attack_modes', 'Attaques du CAVALIER monté sur ce type (dans les deux sens) ; la créature elle-même suit la règle vol / sol', 'modes'],
     ['air_toggle_cost', 'Énergie pour décoller / se poser (type qui vole ET marche ou nage ; payée par la créature)', 'number'],
     ['ground_immune', 'Insensible aux dégâts des cases (brûlure du volcan, sorts de case en malus) — ex. créature de feu', 'check'],

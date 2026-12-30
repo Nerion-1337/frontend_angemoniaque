@@ -46,13 +46,13 @@ export const respawnIn = i => {
 /** Groupes de champs de la fiche monstre (clés de FIELDS.monster). */
 export const MONSTER_GROUPS = [
   ['Identité', ['name']],
-  ['Vie et énergie', ['hp_max', 'hp_current', 'recovery', 'energy_max', 'divine_energy_max']],
+  ['Vie et énergie', ['hp_max', 'recovery', 'energy_max', 'divine_energy_max']],
   ['Combat', ['strength', 'agility', 'armor', 'magic_armor', 'range', 'see']],
   ['Rang et récompenses', ['rank', 'xp_reward', 'xp_hit', 'gold_current']],
   ['Rareté et déplacement', ['rarity', 'locomotion', 'air_toggle_cost', 'ground_immune']],
   ['Attaques', ['attack_modes']],
   ['Comportement (IA)', ['ai_aggro', 'ai_combat', 'ai_flee', 'ai_flee_hp']],
-  ['Invocation et monte', ['mountable', 'summon_unique', 'size', 'resummon_delay_h']],
+  ['Invocation et monte', ['usable_by', 'mountable', 'summon_unique', 'size', 'resummon_delay_h']],
   ['Expérience (une fois invoqué)', ['xp_enabled', 'xp_per_h', 'xp_unarmed', 'xp_keep']],
   ['Apparence', ['model', 'icon']],
 ];

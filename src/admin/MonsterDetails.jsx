@@ -6,7 +6,7 @@ import Pick from './Pick.jsx'; import { confirmDel, Search, matches, Empty, SubT
 import { Plus, Save, Trash2 } from 'lucide-react'; import { useBulk, BulkBar, BulkAll, BulkBox } from './bulk.jsx';
 import { BodyParts, RespawnPanel, BerserkWhen } from './MonsterParts.jsx'; import { ElementSpells } from './SpellFx.jsx';
 import { FIELDS, jsonOr, jsonText } from './entityFields.js';
-import { RARITIES, RARITY_LABEL } from './rarity.js';
+import { RARITIES, RARITY_LABEL, usableList, usableBadge, inRaceTab } from './rarity.js'; import { UsableBy, RaceTabs } from './Usable.jsx';
 import { ATTACK_MODES, SLOT_LABEL, MONSTER_GROUPS, LOCO, toggleLoco, locoLabel, respawnSummary, spellLabel, capLabel, equipLabel, capsToMaxCaps, placeBody, linkedLabel, respawnIn } from './monsterDetails.js';
 import Appearance from './Appearance.jsx'; import MonsterAi from './MonsterAi.jsx'; import { useDraft, useSave, leave } from './saveHook.js'; import { changed } from './saveAll.js'; import { AI_TYPE, aiTypeValue, instAiBody, canToggleAir, AI_MODES } from './monsterAi.js';
 /**
@@ -53,7 +53,7 @@ export default function MonsterDetails() {
   useEffect(() => { api('/admin/content/monster-ai').then(setGen).catch(() => {}); }, []);
   const d = useDispatch();
   const [monsters, setMonsters] = useState([]), [cats, setCats] = useState(null), [status, setStatus] = useState(null);
-  const [sel, setSel] = useState(''), [tab, setTab] = useState('data'), dr = useDraft(null), draft = dr.v, setDraft = dr.set, [q, setQ] = useState('');
+  const [sel, setSel] = useState(''), [tab, setTab] = useState('data'), dr = useDraft(null), draft = dr.v, setDraft = dr.set, [q, setQ] = useState(''), [race, setRace] = useState('');
   const [caps, setCaps] = useState([]), [actives, setActives] = useState(null), [passives, setPassives] = useState(null);
   const [slots, setSlots] = useState([]);
   const [capF, setCapF] = useState({ spellId: '', mode: 'active', target: 'enemy', radius: 3 });
@@ -92,6 +92,7 @@ export default function MonsterDetails() {
     for (const [k, , t] of FIELDS.monster) {
       if (t === 'check') { body[k] = !!x[k]; continue; }
       if (t === 'look') { body[k] = x[k] || null; continue; }
+      if (t === 'usable') { body[k] = usableList(x[k]); continue; }
       if (t === 'optnum') { body[k] = aiTypeValue(k, x[k]); continue; }   // IA : vide = valeur générale
       if (t === 'modes') { const m = x[k] ?? {}; body[k] = { melee: m.melee !== false, ranged: m.ranged !== false, spell: m.spell !== false }; continue; }   // design / icône : vide = automatique
       if (x[k] === undefined || x[k] === '') continue;
@@ -191,13 +192,14 @@ export default function MonsterDetails() {
       : t === 'modes' ? <div key={k} className="cell span-all"><small>{label}</small><div className="row">{ATTACK_MODES.map(([m, l]) =>
         <label key={m} className="check"><input type="checkbox" checked={(draft?.[k] ?? {})[m] !== false} onChange={e => set(k, { ...(draft?.[k] ?? {}), [m]: e.target.checked })} /> {l}</label>)}</div>
         <p className="note">Décoché : le joueur monté sur une créature de ce type ne peut ni attaquer ni être attaqué de cette façon. La créature elle-même : en vol, ni corps à corps donné ni reçu (distance et sorts seulement) ; au sol, tout.</p></div>
+      : t === 'usable' ? <UsableBy key={k} title={label} value={usableList(draft?.[k])} set={v => set(k, v)} />
       : t === 'loco' ? <div key={k} className="cell span2"><small>{label} (combinable)</small><div className="seg2">{LOCO.map(([v, l]) =>
         <button key={v} type="button" className={`chip${(draft?.[k] || ['land']).includes(v) ? ' on' : ''}`} aria-pressed={(draft?.[k] || ['land']).includes(v)} onClick={() => set(k, toggleLoco(draft?.[k], v))}>{l}</button>)}</div></div>
         : t === 'optnum' ? <div key={k} className="cell"><small>{label}</small><input type="number" min="0" placeholder={gen ? `générale : ${gen[AI_TYPE[k]]}` : 'générale'} value={draft?.[k] ?? ''} onChange={e => set(k, e.target.value)} /></div>
         : <div key={k} className="cell"><small>{label}</small><input type={t === 'number' ? 'number' : 'text'} value={draft?.[k] ?? ''} onChange={e => set(k, e.target.value)} /></div>;
   /** Groupe « Invocation et monte » : la taille ne sert qu'à un type montable. */
   const groupKeys = (title, keys) => (title === 'Invocation et monte' && !draft?.mountable ? keys.filter(k => k !== 'size') : keys);
-  const view = monsters.filter(m => matches(q, m.name, m.id));
+  const view = monsters.filter(m => inRaceTab(race, m.usable_by) && matches(q, m.name, m.id));
   const placed = m => (status?.instances ?? []).filter(i => i.prototype === m.id || i.id === m.id).length;
   // Sélection multiple : types (liste de gauche) et monstres posés (onglet « Sur les cartes » ; retirés par leur position)
   // La liste contient aussi les monstres posés : pas de case pour eux tant que leur type existe (ils se retirent dans « Sur les cartes »)
@@ -209,10 +211,11 @@ export default function MonsterDetails() {
   return <><MonsterAi value={gen} onSaved={setGen} /><section className="split">
     <div className="listpane apanel">
       <div className="headrow"><Search value={q} onChange={setQ} /><button className="sm" onClick={newOne}><Plus size={14} /> Nouveau type</button></div>
+      <RaceTabs value={race} onChange={setRace} />
       <small className="count">{view.length} / {monsters.length}</small>
       {types.length > 0 && <label className="bulkall"><BulkAll b={bulk} /> Tout sélectionner</label>}<BulkBar b={bulk} />
       <div className="list">{view.map(m => <div key={m.id} className="bulkitem">{isType(m) ? <BulkBox b={bulk} id={m.id} label={m.name} /> : <span className="bulkbox" />}<button className={`item row2${String(sel) === String(m.id) ? ' on' : ''}`} onClick={() => open(m.id)}><b>{m.name}</b>
-        <small>{RARITY_LABEL[m.rarity] ?? 'Commun'}{m.mountable ? ` · montable (${locoLabel(m.locomotion)})` : ''} · PV {m.hp_max}{m.xp_reward ? ` · ${m.xp_reward} XP` : ''}{placed(m) ? ` · ${placed(m)} sur carte(s)` : ''} · n°{m.id}</small></button></div>)}
+        <small>{RARITY_LABEL[m.rarity] ?? 'Commun'}{m.mountable ? ` · montable (${locoLabel(m.locomotion)})` : ''} · PV {m.hp_max}{m.xp_reward ? ` · ${m.xp_reward} XP` : ''}{usableList(m.usable_by).length ? ` · ${usableBadge(m.usable_by)}` : ''}{placed(m) ? ` · ${placed(m)} sur carte(s)` : ''} · n°{m.id}</small></button></div>)}
         {!view.length && <Empty>Aucun type de monstre.</Empty>}</div>
     </div>
     <div className="detailpane">
