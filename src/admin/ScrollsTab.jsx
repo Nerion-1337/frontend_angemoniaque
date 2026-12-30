@@ -6,28 +6,37 @@ import { api } from '../lib/api.js';
 import { Plus, Trash2 } from 'lucide-react';
 import Pick from './Pick.jsx';
 import { useBulk, BulkBar, BulkAll, BulkBox } from './bulk.jsx';
-import { Empty, matches, ListBar, Editor, EditToggle } from './ui.jsx'; import { useCrud } from './crud.js';
+import { Empty, matches, ListBar, Editor, EditToggle, SubTabs, RarityTabs } from './ui.jsx'; import { useCrud } from './crud.js';
 import { recipeBody, recipeDraft, TARGET_LABEL, resLabel } from './scrolls.js';
-import { useRaces } from './useRaces.js'; import { RaceTabs } from './Usable.jsx'; import { inRaceTab } from './rarity.js'; import { leave } from './saveHook.js'; import { RACE_PLURAL as RACE_FR } from '../lib/raceColors.js';
+import { useRaces } from './useRaces.js'; import { RaceTabs } from './Usable.jsx'; import { inRaceTab, RARITIES, RARITY_LABEL } from './rarity.js'; import { ShopFields, shopLabel } from './shop.jsx'; import ItemsTab from './ItemsTab.jsx'; import { leave } from './saveHook.js'; import { RACE_PLURAL as RACE_FR } from '../lib/raceColors.js';
 
+/** Parchemins : ceux qui fabriquent, apprennent ou bâtissent (recette), et ceux qui agissent seuls (agrandir le sac, carte des ressources). */
 export default function ScrollsTab() {
-  const [cat, setCat] = useState({}), [bld, setBld] = useState([]), [race, setRace] = useState(''), [q, setQ] = useState(''), [res, setRes] = useState({ id: '', qty: 1 }), races = useRaces();
+  const [kind, setKind] = useState('recipe');
+  return <><SubTabs items={[['recipe', 'Sorts, objets, structures'], ['other', 'Autres (sac, cartes, constructions)']]} value={kind} onChange={k => leave() && setKind(k)} />
+    {kind === 'recipe' ? <RecipeScrolls /> : <ItemsTab scrolls />}</>;
+}
+function RecipeScrolls() {
+  const [cat, setCat] = useState({}), [bld, setBld] = useState([]), [rar, setRar] = useState(''), [race, setRace] = useState(''), [keys, setKeys] = useState([]), [q, setQ] = useState(''), [res, setRes] = useState({ id: '', qty: 1 }), races = useRaces();
   const { rows, load, edit, close, f, setF, open, save, del } = useCrud({ url: '/admin/content/recipes', draft: recipeDraft, toBody: recipeBody,
-    what: r => `la recette du parchemin « ${r.scroll_name} »`, saved: ['Parchemin créé'] });
-  useEffect(() => { api('/admin/catalog').then(setCat).catch(() => {}); api('/admin/content/buildings').then(setBld).catch(() => {}); }, []);
+    what: r => `le parchemin « ${r.scroll_name} »`, saved: ['Parchemin créé'] });
+  useEffect(() => { api('/admin/catalog').then(setCat).catch(() => {}); api('/admin/content/buildings').then(setBld).catch(() => {}); api('/admin/content/races').then(setKeys).catch(() => {}); }, []);
   const targets = { item: cat.items ?? [], spell: cat.spells ?? [], building: bld };
-  const view = (rows ?? []).filter(r => inRaceTab(race, r.races) && matches(q, r.scroll_name, r.target_name));
-  const bulk = useBulk({ view, url: '/admin/content/recipes', name: r => r.scroll_name, unit: 'recette(s) de parchemin', after: () => { close(); return load(); } });
+  const view = (rows ?? []).filter(r => (!rar || r.rarity === rar) && inRaceTab(race, r.races) && matches(q, r.scroll_name, r.target_name));
+  const bulk = useBulk({ view, url: '/admin/content/recipes', name: r => r.scroll_name, unit: 'parchemin(s)', after: () => { close(); return load(); } });
   return <section>
     <p className="note">Un parchemin dans le sac + les ressources de sa recette permettent au joueur de fabriquer l'objet, d'apprendre le sort ou de bâtir la structure liée
-      (panneau « Actions », section Fabrication). Pour rendre un objet ou un sort obtenable SEULEMENT ainsi, retire-le de la boutique dans son onglet.</p>
+      (panneau « Actions », section Fabrication). Prix et mise en vente du parchemin : dans sa fiche ci-dessous.</p>
+    <RarityTabs value={rar} onChange={v => leave('/admin/content/recipes') && setRar(v)} />
     <RaceTabs value={race} onChange={v => leave('/admin/content/recipes') && setRace(v)} />
-    <ListBar q={q} setQ={setQ} count={`${view.length} parchemin(s)`} onNew={() => open(null, { ...recipeDraft(null), races: race && race !== '-' ? [race] : [] })} newLabel={<><Plus size={14} /> Nouveau parchemin</>} />
+    <ListBar q={q} setQ={setQ} count={`${view.length} parchemin(s)`} onNew={() => open(null, { ...recipeDraft(null), rarity: rar || 'commun', shop_races: race && race !== '-' ? [race] : [], races: race && race !== '-' ? [race] : [] })} newLabel={<><Plus size={14} /> Nouveau parchemin</>} />
 
     {edit && <Editor title={edit === 'new' ? 'Nouveau parchemin' : `Parchemin — ${rows?.find(r => r.id === edit)?.scroll_name ?? ''}`} onSave={save} onCancel={close} saveLabel="Créer">
       <div className="form">
         {edit === 'new' && <div className="cell span2"><small>Nom du parchemin (créé avec la recette)</small>
           <input placeholder="ex. Parchemin de la lame runique" value={f.newScrollName} onChange={e => setF({ ...f, newScrollName: e.target.value })} /></div>}
+        {edit !== 'new' && <div className="cell span2"><small>Nom du parchemin</small><input value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></div>}
+        <div className="cell"><small>Rareté</small><select value={f.rarity} onChange={e => setF({ ...f, rarity: e.target.value })}>{RARITIES.map(r => <option key={r} value={r}>{RARITY_LABEL[r]}</option>)}</select></div>
         <div className="cell"><small>Fabrique</small><select value={f.targetKind} onChange={e => setF({ ...f, targetKind: e.target.value, targetId: '', qtyOut: 1 })}>
           {Object.entries(TARGET_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
         <div className="cell span2"><small>{TARGET_LABEL[f.targetKind]} lié</small>
@@ -38,6 +47,8 @@ export default function ScrollsTab() {
         <div className="cell span2"><small>Qui peut l'utiliser (rien de coché = toutes les races)</small>
           <div className="ux">{races(f.races ?? []).map(([k, l]) => <button key={k} type="button" className={`chip${(f.races ?? []).includes(k) ? ' on' : ''}`} onClick={() => setF({ ...f, races: (f.races ?? []).includes(k) ? f.races.filter(x => x !== k) : [...(f.races ?? []), k] })}>{l}</button>)}</div></div>
         <div className="cell"><small>Rang minimum (palier ; vide = aucun)</small><input type="number" min="0" max="50" value={f.minRank} onChange={e => setF({ ...f, minRank: e.target.value })} /></div>
+        <div className="cell"><small>Prix (or)</small><input type="number" min="0" value={f.price} onChange={e => setF({ ...f, price: e.target.value })} /></div>
+        <ShopFields f={f} set={setF} races={keys} stock what="le parchemin" />
         <div className="cell span-all">
           <label className="check"><input type="checkbox" checked={f.consumeScroll} onChange={e => setF({ ...f, consumeScroll: e.target.checked })} /> Parchemin consommé à la fabrication</label>
           <label className="check"><input type="checkbox" checked={f.atCapital} onChange={e => setF({ ...f, atCapital: e.target.checked })} /> Fabrication seulement à l'hôtel de ville</label>
@@ -54,13 +65,14 @@ export default function ScrollsTab() {
 
     {rows && !rows.length && <Empty>Aucun parchemin de fabrication.</Empty>}
     <BulkBar b={bulk} />
-    {view.length > 0 && <div className="tablewrap"><table><thead><tr><th className="bulkcol"><BulkAll b={bulk} /></th><th>Parchemin</th><th>Fabrique</th><th>Ressources</th><th>Énergie</th><th>Règles</th><th /></tr></thead><tbody>
+    {view.length > 0 && <div className="tablewrap"><table><thead><tr><th className="bulkcol"><BulkAll b={bulk} /></th><th>Parchemin</th><th>Fabrique</th><th>Ressources</th><th>Énergie</th><th>Prix</th><th>Boutique</th><th>Règles</th><th /></tr></thead><tbody>
       {view.map(r => <tr key={r.id} className={edit === r.id ? 'sel' : ''}>
         <td className="bulkcol"><BulkBox b={bulk} id={r.id} label={r.scroll_name} /></td>
-        <td><b>{r.scroll_name}</b> <EditToggle open={edit === r.id} onClick={() => (edit === r.id ? close() : open(r))} /></td>
+        <td><b>{r.scroll_name}</b> <span className={`rar ${r.rarity}`}>{RARITY_LABEL[r.rarity] ?? r.rarity}</span> <EditToggle open={edit === r.id} onClick={() => (edit === r.id ? close() : open(r))} /></td>
         <td>{TARGET_LABEL[r.target_kind]} : <b>{r.target_name ?? `n°${r.target_id} (supprimé)`}</b>{r.qty_out > 1 ? ` ×${r.qty_out}` : ''}</td>
         <td>{Object.entries(r.resources ?? {}).map(([id, q]) => `${resLabel(cat.resources, id)} ×${q}`).join(', ') || '—'}</td>
         <td>{[r.energy_cost ? `⚡${r.energy_cost}` : '', r.divine_energy_cost ? `✦${r.divine_energy_cost}` : ''].filter(Boolean).join(' ') || '—'}</td>
+        <td>{r.price ?? '—'}</td><td>{shopLabel(r.shop, r.shop_races, keys)}</td>
         <td><small>{r.consume_scroll ? 'consommé' : 'conservé'}{r.at_capital ? ' · hôtel de ville' : ''}{r.races?.length ? ` · ${r.races.map(k => RACE_FR[k] ?? k).join(', ')}` : ''}{r.min_rank != null ? ` · rang ${r.min_rank}+` : ''}</small></td>
         <td><button className="sm danger" title="Supprimer" onClick={() => del(r)}><Trash2 size={13} /></button></td>
       </tr>)}</tbody></table></div>}

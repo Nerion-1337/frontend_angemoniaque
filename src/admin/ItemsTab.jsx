@@ -7,7 +7,7 @@ import { ElementSpells, Conditions } from './SpellFx.jsx'; import { condDraft } 
 import { useEffect, useState } from 'react';
 import { useBulk, BulkBar, BulkAll, BulkBox } from './bulk.jsx';
 import { api } from '../lib/api.js'; import { useCrud } from './crud.js';
-import { ITEM_SLOTS as SLOT_OPTS, ITEM_SLOT_LABEL as SLOT_LABEL } from './divine.js';
+import { ITEM_SLOTS, ITEM_SLOT_LABEL as SLOT_LABEL } from './divine.js';
 import { Search, matches, Empty, RarityTabs, Editor, EditToggle } from './ui.jsx';
 import { RARITIES, RARITY_LABEL, usableBadge, usableList, inRaceTab, ITEM_EXTRA } from './rarity.js'; import { UsableBy, RaceTabs } from './Usable.jsx';
 import { itemBody, familyLabel, ITEM_STATS, statsLine } from './divine.js';
@@ -29,7 +29,9 @@ function draft(row) {
   return v;
 }
 
-export default function ItemsTab() {
+/** `scrolls` : parchemins sans recette (sac, carte des ressources), affichés dans la section Parchemins ; sinon tous les objets SAUF les parchemins. */
+export default function ItemsTab({ scrolls = false }) {
+  const SLOT_OPTS = ITEM_SLOTS.filter(([s]) => (s === 'scroll') === scrolls);
   const [rar, setRar] = useState('');            // '' = toutes raretés
   const [race, setRace] = useState('');          // sous-onglet par race ('' = toutes, '-' = sans restriction)
   const [slot, setSlot] = useState('');          // '' = tous / 'none' = sans slot
@@ -37,8 +39,8 @@ export default function ItemsTab() {
   const [fams, setFams] = useState([]);          // familles divines
   const [races, setRaces] = useState([]);        // races (boutique)
   const loadFams = () => api('/admin/content/divine-families').then(setFams).catch(() => setFams([]));
-  const { rows, load, edit, close, f, setF, open, save, del } = useCrud({ url: '/admin/content/items', query: new URLSearchParams({ ...(rar && { rarity: rar }), ...(slot && { slot }) }).toString(),
-    draft, toBody: itemBody, what: r => `l’objet « ${r.name} »`, saved: ['Objet créé'], onSaved: loadFams });
+  const { rows, load, edit, close, f, setF, open, save, del } = useCrud({ url: '/admin/content/items', query: new URLSearchParams({ scrolls: scrolls ? 'only' : 'none', ...(rar && { rarity: rar }), ...(slot && { slot }) }).toString(),
+    draft, toBody: itemBody, what: r => `l’objet « ${r.name} »`, saved: [scrolls ? 'Parchemin créé' : 'Objet créé'], onSaved: loadFams });
   useEffect(() => { loadFams(); api('/admin/content/races').then(setRaces).catch(() => {}); }, []);
   const num = (k, v) => setF(x => ({ ...x, [k]: v === '' ? '' : Number(v) }));
   const divine = rar === 'divin';
@@ -50,23 +52,23 @@ export default function ItemsTab() {
     <RaceTabs value={race} onChange={v => leave('/admin/content/items') && setRace(v)} />
     {divine && <Families fams={fams} reload={() => { loadFams(); load(); }} />}
     <div className="filterrow">
-      <small>Type d'équipement</small>
+      {!scrolls && <><small>Type d'équipement</small>
       <select value={slot} onChange={e => leave('/admin/content/items') && setSlot(e.target.value)}>
         <option value="">Tous</option>
         {SLOT_OPTS.map(([s, l]) => <option key={s} value={s}>{l}</option>)}
         <option value="none">Sans type (ressource, consommable…)</option>
-      </select>
+      </select></>}
       <Search value={q} onChange={setQ} />
-      <small>{view.length} objet(s)</small><span className="grow" />
-      <button className="sm" onClick={() => open(null, { ...blank, rarity: rar || 'commun', divine_family: divine ? fams[0]?.key ?? '' : '', usable_by: race && race !== '-' ? [race] : [] })}>+ Nouvel objet</button>
+      <small>{view.length} {scrolls ? 'parchemin(s)' : 'objet(s)'}</small><span className="grow" />
+      <button className="sm" onClick={() => open(null, { ...blank, slot: scrolls ? 'scroll' : '', rarity: rar || 'commun', divine_family: divine ? fams[0]?.key ?? '' : '', usable_by: race && race !== '-' ? [race] : [] })}>{scrolls ? '+ Nouveau parchemin' : '+ Nouvel objet'}</button>
     </div>
-    {edit && <Editor title={edit === 'new' ? 'Nouvel objet' : `Édition — ${f.name}`} onSave={save} onCancel={close} saveLabel="Créer le nouvel objet">
+    {edit && <Editor title={edit === 'new' ? (scrolls ? 'Nouveau parchemin' : 'Nouvel objet') : `Édition — ${f.name}`} onSave={save} onCancel={close} saveLabel="Créer le nouvel objet">
       {edit !== 'new' && <LevelTabs scope="/admin/content/items" kind="item" id={edit} onOpen={async id => open(await api(`/admin/content/items/${id}`))} />}
       <div className="form">
         <div className="cell"><small>Nom</small><input value={f.name} onChange={e => setF(x => ({ ...x, name: e.target.value }))} /></div>
         <div className="cell"><small>Type (slot)</small>
           <select value={f.slot} onChange={e => setF(x => ({ ...x, slot: e.target.value }))}>
-            <option value="">Sans type</option>{SLOT_OPTS.map(([s, l]) => <option key={s} value={s}>{l}</option>)}</select></div>
+            {!scrolls && <option value="">Sans type</option>}{SLOT_OPTS.map(([s, l]) => <option key={s} value={s}>{l}</option>)}</select></div>
         <div className="cell"><small>Rareté</small>
           <select value={f.rarity} onChange={e => setF(x => ({ ...x, rarity: e.target.value, divine_family: e.target.value === 'divin' ? (x.divine_family || fams[0]?.key || '') : '' }))}>
             {RARITIES.map(r => <option key={r} value={r}>{RARITY_LABEL[r]}</option>)}</select></div>
