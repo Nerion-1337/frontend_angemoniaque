@@ -1,6 +1,6 @@
 import { rankRows, condText, PLACE_TEXT } from '../lib/rankUp.js';
 import { nextLevelLabel, canLevel, levelUpBody } from '../lib/entityLevels.js';
-import { Rarity, rarClass, RARITY_LABEL } from './Rarity'; import ItemFilters from './ItemFilters'; import { NO_FILTER, passes, rarKey } from '../lib/shopFilter'; import { hourlyText } from '../lib/hourly.js';
+import { Rarity, rarClass, RARITY_LABEL } from './Rarity'; import ItemFilters from './ItemFilters'; import { NO_FILTER, passes, rarKey } from '../lib/shopFilter'; import { hourlyText } from '../lib/hourly.js'; import { wearText } from '../lib/wear.js';
 import CosmeticPicker, { useOnPaid, StorageBuy } from './Shop';
 import { useState } from 'react'; import { useSelector, useDispatch } from 'react-redux'; import { Backpack, ScrollText, Lock, UserCircle, Palette, TrendingUp, Package, Coins } from 'lucide-react'; import Info from './Info'; import { worldName } from '../lib/worlds.js';
 import Modal from './Modal'; import { GROUP } from '../lib/equipment'; import { api } from '../lib/api'; import { A } from '../store'; import { useData, useDo } from '../lib/hooks'; import { useRefreshMe } from './GameCanvas';
@@ -22,7 +22,7 @@ export const LEADERS = [[60, 15.3, 60, 17], [33, 24, 24, 33], [87, 24, 96, 33], 
 const TYPE = { weapon: 'Arme', shield: 'Bouclier', head: 'Casque', chest: 'Plastron', foot: 'Chaussures', amulet: 'Collier', ring: 'Bague', bracelet: 'Bracelet', special: 'Objet spécial', scroll: 'Parchemin', tool: 'Outil' };
 const BONUS_LABEL = { hp_max: 'PV max', recovery: 'Régén./h', energy_max: 'Énergie max', divine_energy_max: 'Énergie divine max', see: 'Vue', range: 'Portée à distance' };
 const statLine = i => [i.data?.kind === 'bag' ? `Agrandit le sac : +${i.data.add} (max ${i.data.max})` : i.data?.kind === 'resource_map' ? `Carte des ressources : ${worldName(i.data.map_id)}` : null, i.weapon_damage ? `Arme ×${i.weapon_damage}${i.two_handed ? ' (deux mains)' : ''}` : i.two_handed ? 'Deux mains' : null, i.reach > 1 ? `Portée ${i.reach}${i.full_power_at ? ` (${i.power_start ?? 100} % → 100 % à ${i.full_power_at} → ${i.power_end ?? 100} % à ${i.reach})` : ''}` : null, i.armor || i.magic_armor ? `Armure ${i.armor ?? 0}/${i.magic_armor ?? 0}` : null, i.strength_bonus ? `${i.strength_bonus > 0 ? '+' : ''}${i.strength_bonus} Force` : null, i.agility_bonus ? `${i.agility_bonus > 0 ? '+' : ''}${i.agility_bonus} Agilité` : null,
-  ...Object.entries(i.bonuses ?? {}).filter(([, v]) => v).map(([k, v]) => `${v > 0 ? '+' : ''}${v} ${BONUS_LABEL[k] ?? k}`), i.req_strength ? `Force req. ${i.req_strength}` : null].filter(Boolean).join(' · ');
+  ...Object.entries(i.bonuses ?? {}).filter(([, v]) => v).map(([k, v]) => `${v > 0 ? '+' : ''}${v} ${BONUS_LABEL[k] ?? k}`), i.req_strength ? `Force req. ${i.req_strength}` : null, wearText(i)].filter(Boolean).join(' · ');
 const fmtLock = sec => { const h = Math.floor(sec / 3600), m = Math.ceil((sec % 3600) / 60); return h ? `${h} h ${String(m).padStart(2, '0')}` : `${m} min`; };
 /** Passage de rang par conditions : une ligne et un bouton par rang accessible et par voie (définitive, temporaire) ; rang temporaire affiché avec son échéance. */
 function RankUp({ me, after }) {

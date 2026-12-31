@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'; import { useSelector } from 'react-redux';
 import { Swords, Sparkles, Pickaxe, Hammer, Hand, Handshake, PawPrint, Shield, Map as MapIcon, Heart, Zap, RefreshCw, Eye, Wind, Crosshair, ShieldHalf, Star, Coins, MessageCircle, Trophy, Settings, AlertTriangle, X, ChevronLeft, ChevronRight, Check,
   UserCircle, Palette, Backpack, ScrollText, Users, Package, Lock, TrendingUp, Award, Store, ShoppingBag } from 'lucide-react';
-import { STEPS, cardPos, capitalOf } from '../lib/tutorial.js';
+import { STEPS, cardPos, capitalOf } from '../lib/tutorial.js'; import { hourlyNow } from '../lib/hourly.js';
 const ICONS = { swords: Swords, sparkles: Sparkles, pickaxe: Pickaxe, hammer: Hammer, hand: Hand, handshake: Handshake, paw: PawPrint, shield: Shield, map: MapIcon, heart: Heart, zap: Zap,
   refresh: RefreshCw, eye: Eye, wind: Wind, crosshair: Crosshair, shieldHalf: ShieldHalf, star: Star, coins: Coins, message: MessageCircle, trophy: Trophy, settings: Settings, alert: AlertTriangle,
   user: UserCircle, palette: Palette, backpack: Backpack, scroll: ScrollText, users: Users, package: Package, lock: Lock, trending: TrendingUp, award: Award, store: Store, bag: ShoppingBag };
@@ -20,6 +20,7 @@ export default function Tutorial({ onClose }) {
   const [i, setI] = useState(0), [rect, setRect] = useState(null), [pos, setPos] = useState(null), card = useRef(null);
   const s = STEPS[i], last = i === STEPS.length - 1;
   const cap = useSelector(st => s.spot === 'capital' ? capitalOf(st.game.entities, st.game.me?.race) : null), capRef = useRef(cap); capRef.current = cap;
+  const live = useSelector(st => (s.live === 'hourly' ? hourlyNow(st.game.me?.hourly) : null));
   const next = () => (last ? onClose() : setI(i + 1)), prev = () => i > 0 && setI(i - 1);
   // Cible relue à chaque étape et au redimensionnement ; cible absente de l'écran (ex. monture) : carte centrée, sans projecteur.
   useLayoutEffect(() => {
@@ -45,6 +46,7 @@ export default function Tutorial({ onClose }) {
         {!last && <button type="button" className="tuto-skip" onClick={onClose}>Passer le tutoriel <X size={13} /></button>}</header>
       <div className="tuto-bar" aria-hidden="true"><i style={{ width: `${((i + 1) / STEPS.length) * 100}%` }} /></div>
       <h3 id="tuto-title">{s.title}</h3><p>{s.text}</p>
+      {live && <p className="tuto-live">{live}</p>}
       {s.items && <ul className={'tuto-items' + (s.items.length > 5 ? ' two' : '')}>{s.items.map(([ic, name, desc]) => { const I = ICONS[ic]; return <li key={name}><span className="tuto-ic"><I size={16} /></span><b>{name}</b><small>{desc}</small></li>; })}</ul>}
       <footer><div className="tuto-dots" aria-hidden="true">{STEPS.map((_, j) => <i key={j} className={j === i ? 'on' : j < i ? 'past' : ''} />)}</div><span className="grow" />
         {i > 0 && <button type="button" className="ghost" onClick={prev} aria-label="Étape précédente"><ChevronLeft size={16} /></button>}

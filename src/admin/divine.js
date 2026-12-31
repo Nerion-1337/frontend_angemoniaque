@@ -23,6 +23,7 @@ export const itemBody = f => {
   else if (f.slot === 'scroll' && world > 0) b.data = { kind: 'resource_map', map_id: world };
   else if (f.was_bag || f.was_map) b.data = {};
   for (const k of NUM) if (f[k] !== '' && f[k] != null && !Number.isNaN(Number(f[k]))) b[k] = Number(f[k]);
+  if (f.durability !== undefined) b.durability = Number(f.durability) > 0 ? Math.trunc(Number(f.durability)) : null;   // vide = inusable (null envoyé : efface)
   b.bonuses = bonusesBody(f.bonuses);
   // Plafond (nombre ou % des joueurs détenteurs) et conditions d'utilisation / d'équipement (migration 63) ; formulaire seulement.
   if (f.cap_mode !== undefined) { const c = capBody(f.cap_mode, f.cap_value); b.cap_mode = c.mode; b.cap_value = c.value; }

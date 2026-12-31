@@ -4,7 +4,7 @@ import { Rarity, rarClass } from './Rarity'; import { CATS, NO_FILTER, passes, s
 import { useState } from 'react'; import { useSelector, useDispatch } from 'react-redux';
 import { Store, ShoppingBag, Package, PlusCircle, Sparkles, X, Coins, ArrowRight, ArrowLeft, Check, Tag, Map as MapIco, Landmark, Flame, Feather } from 'lucide-react';
 import { A } from '../store'; import { useData, useDo } from '../lib/hooks'; import Modal from './Modal'; import { api } from '../lib/api'; import { useRefreshMe } from './GameCanvas';
-import { Tabs, useTab } from './Tabs'; import ChestGold from './ChestGold'; import { StorageBuy } from './Shop.jsx'; import { worldName } from '../lib/worlds.js';
+import { Tabs, useTab } from './Tabs'; import ChestGold from './ChestGold'; import { StorageBuy } from './Shop.jsx'; import { worldName } from '../lib/worlds.js'; import { wearText } from '../lib/wear.js';
 /** Thème de chaque capitale (nom, devise, emblème) ; couleurs : classes CSS .cap-<race>. Race inconnue → thème humain. */
 const THEME = {
   human: { name: 'Hôtel de Ville', people: 'Humains', motto: 'Par le fer et la foi, la cité tient bon.', Icon: Landmark },
@@ -12,7 +12,7 @@ const THEME = {
   angel: { name: 'Sanctuaire de la Providence', people: 'Anges', motto: 'La lumière guide, la Providence pourvoit.', Icon: Feather },
 };
 export const capTheme = race => THEME[race] ? { key: race, ...THEME[race] } : { key: 'human', ...THEME.human };
-export const itemStat = i => i.weapon_damage ? `Arme ×${i.weapon_damage}` : i.armor ? `Armure +${i.armor}` : 'Outil / parchemin';
+export const itemStat = i => i.weapon_damage ? `Arme ×${i.weapon_damage}` : i.armor ? `Armure +${i.armor}` : wearText(i) ? `Outil · ${wearText(i)}` : 'Outil / parchemin';
 const Empty = ({ children }) => <p className="cap-empty">{children}</p>;
 export default function Capital() {
   const { me, capPlace } = useSelector(s => s.game), d = useDispatch(), run = useDo(), refresh = useRefreshMe(), place = capPlace === 'guild' ? 'guild' : 'race', guildCap = place === 'guild';   // capitale ouverte : coffre et marché de celle-ci (migration 68)
@@ -55,7 +55,7 @@ export default function Capital() {
       <p className="cap-hint">Marché des {th.people} : offres entre joueurs de votre race{guildCap ? ', et celles réservées à votre guilde (marquées « Guilde »)' : ''}.</p>
       <h4>Offres en cours</h4>{filters}
       {mk && !mk.filter(ok).length && <Empty>{mk.length ? 'Rien ne correspond aux filtres.' : 'Aucune offre pour le moment.'}</Empty>}
-      <div className="cap-grid">{mk?.filter(ok).map(l => <article key={l.id} className={`cap-card ${rarClass(l.rarity)}`}><b>{l.name}<Rarity r={l.rarity} /></b><small>{CATS.find(c => c[0] === l.cat)?.[1] ?? 'Objet'}{l.guild_id ? <span className="pill">Guilde</span> : null}</small>
+      <div className="cap-grid">{mk?.filter(ok).map(l => <article key={l.id} className={`cap-card ${rarClass(l.rarity)}`}><b>{l.name}<Rarity r={l.rarity} /></b><small>{CATS.find(c => c[0] === l.cat)?.[1] ?? 'Objet'}{wearText(l) ? ` · ${wearText(l)}` : ''}{l.guild_id ? <span className="pill">Guilde</span> : null}</small>
         <div className="cap-foot"><span className="grow" /><button className="primary sm" disabled={me.gold < l.price} onClick={() => act(() => api(`/market/${l.id}/buy`, { characterId: me.id, place }), `${l.name} acheté`)}><Coins size={13} /> {l.price}</button></div></article>)}</div>
       <h4><Tag size={14} /> Mettre en vente</h4>
       <p className="cap-hint">Objets du sac (parchemins de sort ou d'invocation compris) et ressources. Un sort appris ne se vend pas.</p>
@@ -82,10 +82,10 @@ export default function Capital() {
       <div className="cap-cols">
         <div className="cap-col"><h4><Package size={14} /> Dans le coffre<small>{(ch?.items.length ?? 0) + (ch?.resources?.length ?? 0)}</small></h4>{ch && !ch.items.length && !ch.resources?.length && <Empty>{guildCap ? 'Votre coffre de guilde est vide.' : 'Votre coffre est vide.'}</Empty>}
           {sumRes(ch?.resources).filter(x => ok({ cat: 'ressource' })).map(x => <div key={x.id} className="cap-row res"><span>{x.name} <small>×{x.qty}</small></span><button className="sm" onClick={() => moveRes(x.id, 'bag')}><ArrowLeft size={13} /> Sac</button></div>)}
-          {ch?.items.filter(ok).map((i, k) => <div key={i.id + '-' + k} className={`cap-row ${rarClass(i.rarity)}`}><span>{i.name}<Rarity r={i.rarity} /></span><button className="sm" onClick={() => act(() => api('/chest/move', { characterId: me.id, itemId: i.id, to: 'bag', place }))}><ArrowLeft size={13} /> Sac</button></div>)}</div>
+          {ch?.items.filter(ok).map((i, k) => <div key={i.id + '-' + k} className={`cap-row ${rarClass(i.rarity)}`}><span>{i.name}<Rarity r={i.rarity} />{wearText(i) && <small> {wearText(i)}</small>}</span><button className="sm" onClick={() => act(() => api('/chest/move', { characterId: me.id, itemId: i.id, to: 'bag', place }))}><ArrowLeft size={13} /> Sac</button></div>)}</div>
         <div className="cap-col"><h4><ShoppingBag size={14} /> Dans le sac<small>{bag.length + (inv?.resStacks?.length ?? 0)}</small></h4>{!bag.length && !inv?.resStacks?.length && <Empty>Votre sac est vide.</Empty>}
           {sumRes(inv?.resStacks).filter(x => ok({ cat: 'ressource' })).map(x => <div key={x.id} className="cap-row res"><span>{x.name} <small>×{x.qty}</small></span><button className="sm" disabled={full} title={full ? 'Coffre plein' : ''} onClick={() => moveRes(x.id, 'chest')}>Coffre <ArrowRight size={13} /></button></div>)}
-          {bag.filter(ok).map((b, i) => <div key={b.id + '-' + i} className={`cap-row ${rarClass(b.rarity)}`}><span>{b.name}<Rarity r={b.rarity} /></span><button className="sm" disabled={full} title={full ? 'Coffre plein' : ''} onClick={() => act(() => api('/chest/move', { characterId: me.id, itemId: b.id, to: 'chest', place }))}>Coffre <ArrowRight size={13} /></button></div>)}</div>
+          {bag.filter(ok).map((b, i) => <div key={b.id + '-' + i} className={`cap-row ${rarClass(b.rarity)}`}><span>{b.name}<Rarity r={b.rarity} />{wearText(b) && <small> {wearText(b)}</small>}</span><button className="sm" disabled={full} title={full ? 'Coffre plein' : ''} onClick={() => act(() => api('/chest/move', { characterId: me.id, itemId: b.id, to: 'chest', place }))}>Coffre <ArrowRight size={13} /></button></div>)}</div>
       </div>
     </section>}
   </Modal>;

@@ -3,13 +3,13 @@
 export const TUTO_EVENT = 'ange:tutorial';   // « Revoir le tutoriel » (paramètres) → App le rouvre
 
 /** Étapes : `target` = sélecteur CSS de l'élément mis en lumière, `spot: 'capital'` = la capitale de la race sur la carte 3D (absents ou hors écran
- *  = carte centrée) ; `items` = légende [icône, nom, explication]. */
+ *  = carte centrée) ; `live: 'hourly'` = gains actuels du personnage ; `items` = légende [icône, nom, explication]. */
 export const STEPS = [
   { title: 'Bienvenue dans Augurion', text: 'Anges, Démons et Hommes se disputent trois mondes. En quelques étapes, découvrez votre interface : chaque icône, et ce que vous pouvez faire.' },
   { target: '.wheel', title: 'Se déplacer', text: 'Les 8 flèches autour de la boussole déplacent votre personnage d’une case. Chaque pas coûte de l’énergie, selon le terrain : montagne, eau profonde ou forêt coûtent plus qu’une plaine.' },
   { target: '.wheel .core', title: 'Agir autour de vous', text: 'Le centre de la roue ouvre le panneau Actions, pour tout ce qui se fait sur votre case ou à portée :', items: [
     ['swords', 'Combat', 'attaquer un monstre, un joueur ou une structure'], ['sparkles', 'Sorts', 'lancer vos sorts sur une cible à portée'],
-    ['pickaxe', 'Récolte', 'ramasser les ressources de la case'], ['hammer', 'Construire', 'bâtir avec un parchemin et ses ressources'], ['hand', 'Interactions', 'portes, structures, objets au sol']] },
+    ['pickaxe', 'Récolte', 'ramasser les ressources de la case, avec l’outil voulu : chaque récolte l’use, il finit par se briser'], ['hammer', 'Construire', 'bâtir avec un parchemin et ses ressources'], ['hand', 'Interactions', 'portes, structures, objets au sol']] },
   { target: '.mainnav', title: 'Le menu principal', text: 'De part et d’autre de la roue :', items: [
     ['handshake', 'Pactes', 'vos pactes avec les dieux et vos fidèles'], ['paw', 'Invocations', 'vos créatures : les appeler, les monter, les équiper'],
     ['shield', 'Guilde', 'rejoindre ou fonder une guilde, son forum et ses rangs'], ['map', 'Carte', 'la carte du monde et sa légende']] },
@@ -18,6 +18,10 @@ export const STEPS = [
     ['eye', 'Vision', 'nombre de cases visibles autour de vous'], ['wind', 'Agilité', 'chance de toucher'], ['swords', 'Force', 'puissance de vos coups et équipements portables'],
     ['crosshair', 'Dégâts', 'ce que vous infligez, avant l’armure de la cible'], ['shieldHalf', 'Armure', 'physique / magique : réduit les dégâts reçus'],
     ['star', 'Expérience', 'à dépenser pour progresser'], ['coins', 'Or', 'pour la boutique et le marché']] },
+  { target: '.sd-me .dockbtn', live: 'hourly', title: 'Expérience et or, heure par heure', text: 'Chaque heure, votre personnage reçoit de l’expérience (XP) et de l’or, même quand vous n’êtes pas connecté. Ces gains s’additionnent :', items: [
+    ['award', 'Votre rang', 'la base, en XP et en or : elle augmente quand vous montez de rang'], ['handshake', 'Vos pactes', 'chaque pacte actif rapporte en plus à celui qui l’accorde (Ange, Démon…), pas à l’Humain qui le reçoit'],
+    ['users', 'Vos fidèles', 'un dieu gagne en plus selon le nombre de ses fidèles'], ['swords', 'Plus d’XP', 'en agissant : combats, sorts lancés, coups portés avec une arme'],
+    ['bag', 'Plus d’or', 'butin des monstres et ventes au marché'], ['eye', 'Où le voir', 'survolez l’étoile (XP) ou les pièces (or) de vos caractéristiques : le détail s’affiche']] },
   { target: '.sd-place .dockbtn', title: 'Votre position', text: 'Le monde, les coordonnées de votre case, le type de terrain et votre vision.' },
   { target: '.compass', title: 'La boussole', text: 'Elle indique toujours le Nord. Sur la carte, clic droit + glisser fait pivoter la vue et la molette zoome ; un clic sur la boussole remet le Nord en haut.' },
   { target: 'aside.portrait', title: 'Votre personnage', text: 'Le panneau de droite rassemble tout ce qui concerne votre personnage :', items: [

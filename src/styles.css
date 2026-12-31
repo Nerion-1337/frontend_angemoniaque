@@ -1120,6 +1120,7 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .tuto-bar{height:3px;margin:10px 0 12px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}.tuto-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--halo),var(--ember));transition:width .4s ease}
 .tuto-card h3{margin:0 0 6px;font:600 20px/1.2 var(--serif);letter-spacing:.02em}
 .tuto-card p{margin:0 0 10px;color:var(--mute);line-height:1.45}
+.tuto-card p.tuto-live{padding:8px 10px;border-radius:10px;background:rgba(255,214,120,.1);color:var(--ink)}
 .tuto-items{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
 .tuto-items li{display:grid;grid-template-columns:30px auto 1fr;align-items:center;gap:4px 10px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.035)}
 .tuto-items b{font-size:14px;white-space:nowrap}.tuto-items small{color:var(--mute);font-size:12.5px;line-height:1.3}

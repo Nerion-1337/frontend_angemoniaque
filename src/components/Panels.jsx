@@ -1,3 +1,4 @@
+import { wearToast } from '../lib/wear.js';
 import { nextLevelLabel, canLevel, levelUpBody } from '../lib/entityLevels.js';
 import { RACE_COLOR, RACE_PLURAL, raceNames } from '../lib/raceColors';
 import { useEffect, useMemo, useRef, useState } from 'react'; import { useSelector, useDispatch } from 'react-redux'; import { Dumbbell, X, Hammer, Sparkles, Castle, Swords, Pickaxe, Dices, ZoomIn, ZoomOut, Maximize, Handshake, Inbox, Flame, Crown, PawPrint, Ghost, Crosshair, DoorOpen } from 'lucide-react'; import CreatureIcon from './CreatureIcon'; import SummonGear from './SummonGear.jsx'; import { RankingTable, PlayerCard, RACE_NAME } from './Ranking';
@@ -178,7 +179,7 @@ export function ActionsPanel() {
     </>}
     {tab === 'gather' && <>
     <h4><Pickaxe size={14} /> Récolte</h4>
-    <button className="wide" disabled={!own && !!blk} onClick={() => run(() => api('/actions/gather', { characterId: me.id, ...sel }), refresh)}>{own ? 'Récolter la ressource sous vos pieds' : `Récolter sur la case (${sel.x}, ${sel.y}) (vous vous y rendez)`} — ⚡4</button>
+    <button className="wide" disabled={!own && !!blk} onClick={() => run(() => api('/actions/gather', { characterId: me.id, ...sel }), r => { const w = wearToast(r?.tools); if (w) d(A.toast(w)); refresh(); })}>{own ? 'Récolter la ressource sous vos pieds' : `Récolter sur la case (${sel.x}, ${sel.y}) (vous vous y rendez)`} — ⚡4</button>
     </>}
     {tab === 'combat' && <>
     <h4><Swords size={14} /> Cibles à portée d'attaque ({targets.length})</h4>{!targets.length && <small>Aucun adversaire à portée immédiate.</small>}
