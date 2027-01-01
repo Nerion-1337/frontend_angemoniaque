@@ -1204,3 +1204,8 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .admin .savebar .what small{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .admin .savebar button{flex:none}.admin .savebar~.toastline,.admin main:has(.savebar)~.toastline{bottom:76px}
 @media(max-width:900px){.admin .savebar{padding:10px 14px}.admin .savebar .what{flex-direction:column;gap:0}.admin .savebar .what small{max-width:100%}}
+/* Monstres en nombre : création aléatoire, groupe, réglages du type appliqués aux posés (admin/MonsterGenerate, MonsterGroup, MonsterApply) */
+.admin .mgen[open]{display:block}.admin .genmap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:8px 0 12px}@media(max-width:900px){.admin .genmap{grid-template-columns:minmax(0,1fr)}}
+.admin .genzones{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:6px}.admin .genzones li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:9px;font-size:13px}
+.admin .genmap .chips{margin:6px 0 10px}.admin .mgen button.chip,.admin td button.chip{cursor:pointer}.admin .mgen button.chip.on,.admin td button.chip.on{color:var(--gold);border-color:var(--gold);background:rgba(240,210,138,.12)}.admin td button.chip{max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.admin .grpact select,.admin .grpact input{width:auto;max-width:240px}.admin .mgroup{margin-top:12px}.admin .mgroup h3{display:flex;align-items:center;gap:8px;margin:0}
+.admin .applylist{display:flex;flex-direction:column;gap:6px;margin:10px 0}.admin .applylist small{color:var(--mute)}

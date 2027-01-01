@@ -8,7 +8,7 @@ import { BodyParts, RespawnPanel, BerserkWhen } from './MonsterParts.jsx'; impor
 import { FIELDS, jsonOr, jsonText } from './entityFields.js';
 import { RARITIES, RARITY_LABEL, usableList, usableBadge, inRaceTab } from './rarity.js'; import { UsableBy, RaceTabs } from './Usable.jsx';
 import { ATTACK_MODES, SLOT_LABEL, MONSTER_GROUPS, LOCO, toggleLoco, locoLabel, respawnSummary, spellLabel, capLabel, equipLabel, capsToMaxCaps, placeBody, linkedLabel, respawnIn } from './monsterDetails.js';
-import Appearance from './Appearance.jsx'; import MonsterAi from './MonsterAi.jsx'; import { useDraft, useSave, leave } from './saveHook.js'; import { changed } from './saveAll.js'; import { AI_TYPE, aiTypeValue, instAiBody, canToggleAir, AI_MODES } from './monsterAi.js';
+import MonsterGenerate from './MonsterGenerate.jsx'; import MonsterGroup, { GroupActions } from './MonsterGroup.jsx'; import MonsterApply from './MonsterApply.jsx'; import Appearance from './Appearance.jsx'; import MonsterAi from './MonsterAi.jsx'; import { applyTargets } from './monsterGroup.js'; import { useDraft, useSave, leave } from './saveHook.js'; import { changed } from './saveAll.js'; import { AI_TYPE, aiTypeValue, instAiBody, canToggleAir, AI_MODES } from './monsterAi.js';
 /**
  * Monstres (Étape 2 phase 3b) : liste des types (création) → clic sur un nom → onglets :
  *  1. Caractéristiques (édition des champs du type),
@@ -39,7 +39,7 @@ function InstAi({ row, type, pick, gen, onSaved, cats }) {
     <button className="sm" onClick={() => setF({ ...f, homeX: pick.x, homeY: pick.y })}>Ancrage = case choisie ({pick.x},{pick.y})</button>
     {canToggleAir(type?.locomotion) && <div className="cell span-all"><label className="check"><input type="checkbox" checked={f.airborne} onChange={e => setF({ ...f, airborne: e.target.checked })} /> En vol (sinon au sol : coûts et dégâts des cases, corps à corps possible)</label></div>}
     {Object.entries(AI_TYPE).map(([k, g]) => <div key={k} className="cell"><small>{FIELDS.monster.find(x => x[0] === k)?.[1]}</small>
-      <input type="number" min="0" placeholder={type?.[k] != null && type[k] !== '' ? `type : ${type[k]}` : `générale : ${gen?.[g] ?? '?'}`} value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} /></div>)}</div>;
+      <input type="number" min="0" placeholder={`générale : ${gen?.[g] ?? '?'}`} value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} /></div>)}</div>;
 }
 function InstStats({ row, onSaved }) {
   const dr = useDraft(() => Object.fromEntries(INST_STATS.map(([k]) => [k, row[k] ?? 0]))), f = dr.v, setF = dr.set;
@@ -63,16 +63,17 @@ export default function MonsterDetails() {
   const [lMode, setLMode] = useState('');   // '' = section fermée ; 'edit' = édition ; 'new' = création (même section)
   const [nl, setNl] = useState({ type: 'item', itemId: '', resId: '', dropRate: 100, qty: 1 });
   const [ne, setNe] = useState({ itemId: '', slot: 'weapon_main' }), [instRow, setInstRow] = useState(null);
+  const [groups, setGroups] = useState([]), [grp, setGrp] = useState(null), [who, setWho] = useState('');   // groupes ; groupe ouvert ; filtre de la liste par groupe
   const [nw, setNw] = useState({ type: '', mapId: '', x: 1, y: 1 });
   const load = () => {
     api('/admin/content/monsters').then(setMonsters).catch(e => d(Ad.msg(e.message)));
     api('/admin/catalog').then(setCats).catch(() => {});
-    api('/admin/bestiary/status').then(setStatus).catch(() => {});
+    refresh();
   };
   useEffect(() => { load(); }, []);   // corps de bloc : l'effet ne retourne jamais la Promise du loader
   const open = async (id, force) => {
     if (!force && !quit()) return;
-    setSel(id); setTab(t => (force ? t : 'data')); setInstSel(null); setLMode(''); await readType(id);
+    setSel(id); setTab(t => (force ? t : 'data')); setInstSel(null); setLMode(''); setGrp(null); setWho(''); await readType(id);
   };
   const quit = () => (sel === 'new' && dr.dirty ? window.confirm('Nouveau type non créé : l’abandonner ?') : leave('monster'));
   /** (Re)lit un type : fiche, capacités, quantités, parties équipables ; le monstre posé en cours d'édition n'est pas touché. */
@@ -114,7 +115,7 @@ export default function MonsterDetails() {
     qt.keep(); } });
   const remove = async () => { if (!confirmDel('ce type de monstre')) return; try { await api(`/admin/content/monsters/${sel}`, undefined, 'DELETE'); d(Ad.ok('Supprimé')); setSel(''); dr.load(null); load(); } catch (e) { d(Ad.msg(e.message)); } };
   const run = f => async (...a) => { try { await f(...a); } catch (e) { d(Ad.msg(e.message)); } };
-  const refresh = () => { api('/admin/bestiary/status').then(setStatus).catch(() => {}); };
+  function refresh() { api('/admin/bestiary/status').then(setStatus).catch(() => {}); api('/admin/bestiary/groups').then(setGroups).catch(() => {}); }
   const addCap = run(async () => {
     if (!capF.spellId) return d(Ad.msg('Rechercher et choisir un sort'));
     const b = capF.mode === 'passive' ? { spellId: Number(capF.spellId), mode: 'passive', target: capF.target, radius: Number(capF.radius) }
@@ -136,7 +137,7 @@ export default function MonsterDetails() {
   const selectInst = run(async id => {
     const i = ((await api('/admin/bestiary/status').catch(() => null))?.instances ?? []).find(x => x.id === id);
     if (!i) return;
-    setInstSel(i); setInstMap(i.map_id); setMx(i.x); setMy(i.y); setLMode('edit'); setILoot([]); setIEquips([]); setInstRow(null);
+    setGrp(null); setInstSel(i); setInstMap(i.map_id); setMx(i.x); setMy(i.y); setLMode('edit'); setILoot([]); setIEquips([]); setInstRow(null);
     setInstRow(await api(`/admin/content/monsters/${id}`).catch(() => null));
     setIEquips(await api(`/admin/content/monsters/${id}/equips`).catch(() => []));
     setILoot(await api(`/admin/content/monsters/${id}/loot`).catch(() => []));
@@ -176,12 +177,14 @@ export default function MonsterDetails() {
   const addNew = async () => {
     if (!nw.type || !nw.mapId) return d(Ad.msg('Choisir le type et la carte'));
     try {
-      const r = await api('/admin/bestiary/place', placeBody({ ...nw, reincarnateH: '' }));
+      const r = await api('/admin/bestiary/place', placeBody({ ...nw, monsterId: nw.type, gold: '', reincarnateH: '' }));
       d(Ad.msg(`« ${r.name} » ajouté en ${r.x},${r.y} — édition ouverte ci-dessous`));
       refresh(); selectInst(r.id);   // la même section repasse en mode édition
     } catch (e) { d(Ad.msg(e.message)); }
   };
   const mine = sel !== 'new' ? (status?.instances ?? []).filter(i => i.prototype === Number(sel) || i.id === Number(sel)) : [];   // onglet Liste : le type sélectionné uniquement
+  const shown = applyTargets(mine, who), mineGroups = [...new Map(mine.filter(i => i.group_id).map(i => [i.group_id, { id: i.group_id, name: i.group_name }])).values()];   // liste filtrée ; groupes où ce type a des monstres
+  const openGroup = id => { if (!leave('monster/inst')) return; setInstSel(null); setLMode(''); setGrp(id); };
   const mapDim = (cats?.maps ?? []).find(m => m.id === Number(lMode === 'new' ? nw.mapId : instMap)) ?? (cats?.maps ?? [])[0];
   const F = FIELDS.monster;
   const typeOf = i => i.spawned ? 'sauvage (spawn)' : i.placed ? 'placé' : 'ancré (prototype)';
@@ -199,22 +202,22 @@ export default function MonsterDetails() {
         : <div key={k} className="cell"><small>{label}</small><input type={t === 'number' ? 'number' : 'text'} value={draft?.[k] ?? ''} onChange={e => set(k, e.target.value)} /></div>;
   /** Groupe « Invocation et monte » : la taille ne sert qu'à un type montable. */
   const groupKeys = (title, keys) => (title === 'Invocation et monte' && !draft?.mountable ? keys.filter(k => k !== 'size') : keys);
-  const view = monsters.filter(m => inRaceTab(race, m.usable_by) && matches(q, m.name, m.id));
+  const ids = new Set(monsters.map(m => m.id)), isType = m => !ids.has(Number(m.data?.prototype)), allTypes = monsters.filter(isType);   // les monstres posés se gèrent dans « Sur les cartes »
+  const view = allTypes.filter(m => inRaceTab(race, m.usable_by) && matches(q, m.name, m.id));
   const placed = m => (status?.instances ?? []).filter(i => i.prototype === m.id || i.id === m.id).length;
   // Sélection multiple : types (liste de gauche) et monstres posés (onglet « Sur les cartes » ; retirés par leur position)
-  // La liste contient aussi les monstres posés : pas de case pour eux tant que leur type existe (ils se retirent dans « Sur les cartes »)
-  const ids = new Set(monsters.map(m => m.id)), isType = m => !ids.has(Number(m.data?.prototype)), types = view.filter(isType);
-  const bulk = useBulk({ view: types, url: '/admin/content/monsters', name: m => `${m.name}${placed(m) ? ` — ${placed(m)} sur les cartes` : ''}`, unit: 'type(s) de monstre', note: l => (l.some(placed) ? 'attention : les monstres déjà sur les cartes y restent, sans type ; pour les enlever, retirez-les d’abord dans « Sur les cartes »' : ''),
+  const bulk = useBulk({ view, url: '/admin/content/monsters', name: m => `${m.name}${placed(m) ? ` — ${placed(m)} sur les cartes` : ''}`, unit: 'type(s) de monstre', note: l => (l.some(placed) ? 'attention : les monstres déjà sur les cartes y restent, sans type ; pour les enlever, retirez-les d’abord dans « Sur les cartes »' : ''),
     after: done => { if (done.some(m => String(m.id) === String(sel))) { setSel(''); dr.load(null); setInstSel(null); setLMode(''); } load(); } });
-  const bulkInst = useBulk({ view: mine.filter(i => i.pos_id != null).map(i => ({ ...i, id: i.pos_id })), url: '/admin/bestiary/place', name: i => `${i.name} — monde ${i.map_id} (${i.x}, ${i.y})`, unit: 'monstre(s)', note: 'retirés de la carte',
+  const bulkInst = useBulk({ view: shown.filter(i => i.pos_id != null).map(i => ({ ...i, id: i.pos_id, monster_id: i.id })), url: '/admin/bestiary/place', name: i => `${i.name} — monde ${i.map_id} (${i.x}, ${i.y})`, unit: 'monstre(s)', note: 'retirés de la carte',
     after: () => { setInstSel(null); setLMode(''); load(); } });
-  return <><MonsterAi value={gen} onSaved={setGen} /><section className="split">
+  const generated = async (r, types) => { load(); if (!leave('monster')) return; const id = types.find(t => r.byType[allTypes.find(m => m.id === t)?.name]) ?? types[0]; await open(id, true); setTab('list'); setGrp(r.group.id); };
+  return <><MonsterAi value={gen} onSaved={setGen} /><MonsterGenerate types={allTypes} maps={cats?.maps ?? []} groups={groups} onDone={generated} /><section className="split">
     <div className="listpane apanel">
       <div className="headrow"><Search value={q} onChange={setQ} /><button className="sm" onClick={newOne}><Plus size={14} /> Nouveau type</button></div>
       <RaceTabs value={race} onChange={setRace} />
-      <small className="count">{view.length} / {monsters.length}</small>
-      {types.length > 0 && <label className="bulkall"><BulkAll b={bulk} /> Tout sélectionner</label>}<BulkBar b={bulk} />
-      <div className="list">{view.map(m => <div key={m.id} className="bulkitem">{isType(m) ? <BulkBox b={bulk} id={m.id} label={m.name} /> : <span className="bulkbox" />}<button className={`item row2${String(sel) === String(m.id) ? ' on' : ''}`} onClick={() => open(m.id)}><b>{m.name}</b>
+      <small className="count">{view.length} / {allTypes.length}</small>
+      {view.length > 0 && <label className="bulkall"><BulkAll b={bulk} /> Tout sélectionner</label>}<BulkBar b={bulk} />
+      <div className="list">{view.map(m => <div key={m.id} className="bulkitem"><BulkBox b={bulk} id={m.id} label={m.name} /><button className={`item row2${String(sel) === String(m.id) ? ' on' : ''}`} onClick={() => open(m.id)}><b>{m.name}</b>
         <small>{RARITY_LABEL[m.rarity] ?? 'Commun'}{m.mountable ? ` · montable (${locoLabel(m.locomotion)})` : ''} · PV {m.hp_max}{m.xp_reward ? ` · ${m.xp_reward} XP` : ''}{usableList(m.usable_by).length ? ` · ${usableBadge(m.usable_by)}` : ''}{placed(m) ? ` · ${placed(m)} sur carte(s)` : ''} · n°{m.id}</small></button></div>)}
         {!view.length && <Empty>Aucun type de monstre.</Empty>}</div>
     </div>
@@ -226,6 +229,7 @@ export default function MonsterDetails() {
       {sel !== 'new' && <SubTabs items={TABS} value={tab} onChange={setTab} />}
 
       {tab === 'data' && <>
+        {sel !== 'new' && draft && !draft.level_of && !draft.data?.placed && <MonsterApply key={`apply${sel}`} type={dr.base} dirty={dr.dirty} mine={mine} groups={mineGroups} onDone={refresh} />}
         {MONSTER_GROUPS.map(([title, keys]) => <div key={title} className="fgroup"><h5>{title}</h5>{title === 'Apparence' ? <Appearance draft={draft} set={set} />
           : <div className="form">{groupKeys(title, keys).map(k => input(fieldOf(k)))}</div>}</div>)}
         <details className="fgroup"><summary><h5>Avancé : comportement (JSON)</h5></summary>
@@ -270,14 +274,15 @@ export default function MonsterDetails() {
 
 
       {sel !== 'new' && <div hidden={tab !== 'list'}>
-        <div className="actions"><button className="sm" onClick={() => { if (!leave('monster/inst')) return; setInstSel(null); setNw({ type: sel, mapId: '', x: 1, y: 1 }); setLMode('new'); }}>+ Ajouter</button></div>
+        <div className="actions"><button className="sm" onClick={() => { if (!leave('monster/inst')) return; setGrp(null); setInstSel(null); setNw({ type: sel, mapId: '', x: 1, y: 1 }); setLMode('new'); }}>+ Ajouter</button>
+          {mineGroups.length > 0 && <label className="inlabel"><small>Groupe</small><select value={who} onChange={e => setWho(e.target.value)}><option value="">Tous ({mine.length})</option>{mineGroups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}<option value="none">Sans groupe</option></select></label>}</div>
         {mine.length === 0 && <p className="note">Aucun monstre de ce type sur les maps.</p>}
-        <BulkBar b={bulkInst} />
+        <BulkBar b={bulkInst}><GroupActions ids={bulkInst.picked.map(i => i.monster_id)} groups={groups} attached={bulkInst.picked.some(i => i.group_id)} onDone={() => { bulkInst.clear(); refresh(); }} /></BulkBar>
         {mine.length > 0 && <div className="tablewrap"><table>
-          <thead><tr><th className="bulkcol"><BulkAll b={bulkInst} /></th><th>Monstre</th><th>Type</th><th>Carte</th><th>Position</th><th>PV</th><th>IA (ancrage)</th><th>Liaison</th><th>Réapparition</th><th></th></tr></thead>
-          <tbody>{mine.map(i => <tr key={i.id}>
+          <thead><tr><th className="bulkcol"><BulkAll b={bulkInst} /></th><th>Monstre</th><th>Groupe</th><th>Type</th><th>Carte</th><th>Position</th><th>PV</th><th>IA (ancrage)</th><th>Liaison</th><th>Réapparition</th><th></th></tr></thead>
+          <tbody>{shown.map(i => <tr key={i.id}>
             <td className="bulkcol">{i.pos_id != null && <BulkBox b={bulkInst} id={i.pos_id} label={i.name} />}</td>
-            <td>{i.name}</td><td>{typeOf(i)}</td><td>{i.map_id}</td><td>{i.x},{i.y}</td>
+            <td>{i.name}</td><td>{i.group_id ? <button className={`chip${grp === i.group_id ? ' on' : ''}`} title="Régler tout le groupe" onClick={() => openGroup(i.group_id)}>{i.group_name}</button> : '—'}</td><td>{typeOf(i)}</td><td>{i.map_id}</td><td>{i.x},{i.y}</td>
             <td>{i.hp_current}/{i.hp_max}</td>
             <td>{i.ai_enabled ? `oui (${i.ai_home_x},${i.ai_home_y})${i.ai_mode === 'learned' ? ' · apprise' : i.ai_mode === 'berserker' ? ' · berserker' : ''}${i.ai_mode !== 'berserker' && i.ai_berserk_when?.length ? ' · berserker auto' : ''}` : 'non'}</td>
             <td>{linkedLabel(i)}</td>
@@ -285,6 +290,7 @@ export default function MonsterDetails() {
             <td><button className={`sm${instSel?.id === i.id && lMode === 'edit' ? ' on' : ''}`} onClick={() => leave('monster/inst') && selectInst(i.id)}>Sélectionner</button></td>
           </tr>)}</tbody>
         </table></div>}
+        {grp && <MonsterGroup key={grp} id={grp} cats={cats} gen={gen} onChanged={refresh} onClose={() => setGrp(null)} />}
         {lMode !== '' && <div className="editor">
           {lMode === 'edit'
             ? <h3>Édition — {instSel?.name} (n°{instSel?.id})</h3>
@@ -310,12 +316,13 @@ export default function MonsterDetails() {
             onPick={p => lMode === 'edit' ? pickTile(p) : setNw({ ...nw, x: p.x, y: p.y })} />}
           {lMode === 'new' && <div className="form">
             <div className="cell"><small>Type de monstre</small>
-              <Pick options={monsters} value={nw.type} onPick={v => setNw({ ...nw, type: v })} labelOf={m => `${m.name} · n°${m.id}`} placeholder="— Choisir —" /></div>
+              <Pick options={allTypes} value={nw.type} onPick={v => setNw({ ...nw, type: v })} labelOf={m => `${m.name} · n°${m.id}`} placeholder="— Choisir —" /></div>
             <button onClick={addNew}>+ Ajouter</button>
             <p className="note">Mêmes options que l'édition : après l'ajout, l'instance s'ouvre en mode édition (position, butin, équipement).</p>
           </div>}
           {lMode === 'edit' && <>
             <button className="sm danger" onClick={removeInst}>Retirer de la map</button>
+            {instSel?.placed && <p className="note">{instSel.group_id ? <>Groupe « {instSel.group_name} » : ce qui est changé ici ne touche que ce monstre. <button className="sm" onClick={() => openGroup(instSel.group_id)}>Régler tout le groupe</button></> : 'Dans aucun groupe : pour l’attacher, cochez-le dans la liste ci-dessus.'}</p>}
             {instRow && !instSel?.spawned && <><h4>Réapparition (ce monstre)</h4>
               <RespawnPanel key={instRow.id} monster={instRow} cats={cats} onSaved={reloadInst} /></>}
             {instSel?.spawned && <p className="note">Monstre sauvage (règle d'apparition) : il disparaît à sa mort.</p>}
@@ -337,7 +344,7 @@ export default function MonsterDetails() {
             </div>
             {instRow && <><h4>IA, point d'ancrage et vol</h4>
               <p className="note">L'ancrage est le centre de ses zones (aggro, combat, fuite) et la case où il réapparaît. Choisir une case sur la mini-carte ci-dessus puis « Ancrage = case choisie ».
-                Zones vides = celles du type. Le monstre retourne à son ancrage après un combat.</p>
+                Zones vides = valeurs générales. Le monstre retourne à son ancrage après un combat.</p>
               <InstAi key={`ai${instRow.id}`} row={instRow} type={draft} gen={gen} cats={cats} pick={{ x: Number(mx), y: Number(my) }} onSaved={reloadInst} /></>}
             {instRow && <><h4>Caractéristiques de ce monstre</h4><p className="note">Copiées du type quand il a été posé ; modifiées ici pour lui seul.</p>
               <InstStats key={instRow.id} row={instRow} onSaved={reloadInst} /></>}

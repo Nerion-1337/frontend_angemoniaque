@@ -13,7 +13,7 @@ import { WORLDS } from '../lib/worlds.js'; import { STAT_LABEL, TARGET_LABEL, AF
 function useSummonables() {
   const [cat, setCat] = useState({});
   useEffect(() => { Promise.all([api('/admin/catalog'), api('/admin/content/monsters'), api('/admin/content/buildings')])
-    .then(([c, m, b]) => setCat({ monster: m, item: c.items, building: b, spells: c.spells })).catch(() => {}); }, []);
+    .then(([c, m, b]) => setCat({ monster: m.filter(x => !x.data?.prototype), item: c.items, building: b, spells: c.spells })).catch(() => {}); }, []);
   return cat;
 }
 

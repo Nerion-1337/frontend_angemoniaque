@@ -28,32 +28,38 @@ export function BodyParts({ slots, toggle }) {
   </div>;
 }
 
+/** Conditions de réapparition (éléments limités chez les joueurs) : monstre posé, structure, groupe de monstres. */
+export function LimitsEditor({ limits, set, cats, building }) {
+  const [nl, setNl] = useState({ kind: 'item', ref: '', max: 1 }), lists = { item: cats?.items ?? [], spell: cats?.spells ?? [], resource: cats?.resources ?? [] };
+  const nameOf = l => lists[l.kind].find(o => String(o.id) === String(l.ref))?.name ?? `n°${l.ref}`;
+  return <>
+      <h5>Conditions (éléments limités)</h5>
+      <p className="note">Tant qu'au moins le nombre indiqué d'exemplaires est chez les joueurs (objets : sac, coffre et équipés ; sorts : appris ; ressources : stocks),
+        {building ? 'la structure n\'est pas reconstruite. Revérifié chaque heure : elle revient sur sa dernière case dès que ce n\'est plus le cas.' : 'le monstre ne réapparaît pas. Revérifié chaque heure : il réapparaît dès que ce n\'est plus le cas.'}</p>
+      <div className="row add">
+        <select value={nl.kind} onChange={e => setNl({ ...nl, kind: e.target.value, ref: '' })}>{Object.entries(LIMIT_KIND).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+        <Pick options={lists[nl.kind]} value={nl.ref} onPick={v => setNl({ ...nl, ref: v })} labelOf={o => o.name} placeholder={`— ${LIMIT_KIND[nl.kind]} —`} />
+        <label className="inlabel"><small>bloque à</small><input type="number" min="1" className="nb" value={nl.max} onChange={e => setNl({ ...nl, max: e.target.value })} /></label>
+        <button className="sm" disabled={!nl.ref} onClick={() => { set([...limits.filter(l => !(l.kind === nl.kind && String(l.ref) === String(nl.ref))), { ...nl }]); setNl({ ...nl, ref: '' }); }}><Plus size={14} /> Ajouter</button>
+      </div>
+      {limits.length ? <div className="chips">{limits.map(l => <span key={`${l.kind}:${l.ref}`} className="chip on">{LIMIT_KIND[l.kind]} « {nameOf(l)} » : bloque à {l.max}
+        <button className="x-in" onClick={() => set(limits.filter(x => x !== l))}>×</button></span>)}</div> : <Empty>Aucune condition.</Empty>}
+    </>;
+}
 /** Réapparition d'UN monstre posé : recréé ou non, délai, conditions sur les éléments limités (objets divins compris).
  *  L'objet divin porté vient du type (copié au placement) et n'est plus réglé ici (demande du 2026-11-27 : doublon des conditions). */
 /** Aussi pour une structure (migration 48) : `kind="building"` (délai décimal, détruite au lieu de tuée, PUT /admin/content/buildings). */
 /** `onDraft` (création d'une structure, sans id) : hors de l'enregistrement unique, le corps est remonté au formulaire à chaque changement. */
 export function RespawnPanel({ monster, cats, onSaved, kind = 'monster', onDraft }) {
-  const B = kind === 'building', dr = useDraft(() => (B ? structureRespawnDraft(monster) : respawnDraft(monster))), r = dr.v, [nl, setNl] = useState({ kind: 'item', ref: '', max: 1 });
+  const B = kind === 'building', dr = useDraft(() => (B ? structureRespawnDraft(monster) : respawnDraft(monster))), r = dr.v;
   const setR = v => { dr.set(v); onDraft?.(B ? structureRespawnBody(v) : respawnBody(v)); };
-  const lists = { item: cats?.items ?? [], spell: cats?.spells ?? [], resource: cats?.resources ?? [] };
-  const nameOf = l => lists[l.kind].find(o => String(o.id) === String(l.ref))?.name ?? `n°${l.ref}`;
   useSave('réapparition', { on: !onDraft, dirty: dr.dirty, reset: dr.reset, after: onSaved, group: B ? 'struct' : 'inst', scope: B ? 'struct' : 'monster/inst',
     send: async () => { await api(`/admin/content/${B ? 'buildings' : 'monsters'}/${monster.id}`, B ? structureRespawnBody(r) : respawnBody(r), 'PUT'); dr.keep(); } });
   return <div className="respawn">
     <label className="check"><input type="checkbox" checked={r.respawn} onChange={e => setR({ ...r, respawn: e.target.checked })} /> <b>{B ? 'Reconstruite après sa destruction' : 'Recréé après sa mort'}</b></label>
     {!r.respawn ? <p className="note">{B ? 'Une fois détruite, elle disparaît de la carte (sa fiche reste et peut être reposée).' : 'Une fois tué, il disparaît de la carte (le type reste au catalogue et peut être reposé). Les monstres sauvages (règles d\'apparition) suivent leurs propres règles.'}</p> : <>
       <div className="form"><div className="cell"><small>{B ? 'Délai avant reconstruction (heures, 0 = au tick suivant)' : 'Délai avant réapparition (heures, 0 = aussitôt)'}</small><input type="number" min="0" value={r.delayH} onChange={e => setR({ ...r, delayH: e.target.value })} /></div></div>
-      <h5>Conditions (éléments limités)</h5>
-      <p className="note">Tant qu'au moins le nombre indiqué d'exemplaires est chez les joueurs (objets : sac, coffre et équipés ; sorts : appris ; ressources : stocks),
-        {B ? 'la structure n\'est pas reconstruite. Revérifié chaque heure : elle revient sur sa dernière case dès que ce n\'est plus le cas.' : 'le monstre ne réapparaît pas. Revérifié chaque heure : il réapparaît dès que ce n\'est plus le cas.'}</p>
-      <div className="row add">
-        <select value={nl.kind} onChange={e => setNl({ ...nl, kind: e.target.value, ref: '' })}>{Object.entries(LIMIT_KIND).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-        <Pick options={lists[nl.kind]} value={nl.ref} onPick={v => setNl({ ...nl, ref: v })} labelOf={o => o.name} placeholder={`— ${LIMIT_KIND[nl.kind]} —`} />
-        <label className="inlabel"><small>bloque à</small><input type="number" min="1" className="nb" value={nl.max} onChange={e => setNl({ ...nl, max: e.target.value })} /></label>
-        <button className="sm" disabled={!nl.ref} onClick={() => { setR({ ...r, limits: [...r.limits.filter(l => !(l.kind === nl.kind && String(l.ref) === String(nl.ref))), { ...nl }] }); setNl({ ...nl, ref: '' }); }}><Plus size={14} /> Ajouter</button>
-      </div>
-      {r.limits.length ? <div className="chips">{r.limits.map(l => <span key={`${l.kind}:${l.ref}`} className="chip on">{LIMIT_KIND[l.kind]} « {nameOf(l)} » : bloque à {l.max}
-        <button className="x-in" onClick={() => setR({ ...r, limits: r.limits.filter(x => x !== l) })}>×</button></span>)}</div> : <Empty>Aucune condition.</Empty>}
+      <LimitsEditor limits={r.limits} set={v => setR({ ...r, limits: v })} cats={cats} building={B} />
     </>}
   </div>;
 }

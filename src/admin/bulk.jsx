@@ -19,19 +19,20 @@ export function useBulk({ view, url, name = r => r.name, unit, note, after }) {
     if (r.done.length) await after(r.done);
     d(r.failed.length ? Ad.msg(`${r.done.length} supprimé(s), ${r.failed.length} conservé(s)`) : Ad.ok(`${r.done.length} ${unit} : suppression faite`));
   };
-  return { has: id => ids.has(id), toggle, toggleAll, all, some: picked.length > 0 && !all, n: picked.length, total: view.length, clear, run, step, failed, unit };
+  return { has: id => ids.has(id), toggle, toggleAll, all, some: picked.length > 0 && !all, n: picked.length, picked, total: view.length, clear, run, step, failed, unit };
 }
 /** Case d'une ligne ; `label` : nom de l'élément (lecteurs d'écran). */
 export const BulkBox = ({ b, id, label }) => <input type="checkbox" className="bulkbox" aria-label={`Sélectionner ${label}`} checked={b.has(id)} disabled={b.step != null} onChange={() => b.toggle(id)} />;
 /** Case « tout sélectionner » (lignes affichées). */
 export const BulkAll = ({ b }) => <input type="checkbox" className="bulkbox" aria-label="Tout sélectionner" title="Tout sélectionner (lignes affichées)" checked={b.all} disabled={!b.total || b.step != null}
   ref={el => { if (el) el.indeterminate = b.some; }} onChange={b.toggleAll} />;
-/** Barre affichée dès qu'un élément est coché : décompte, suppression, puis raisons des éléments conservés. */
-export function BulkBar({ b }) {
+/** Barre affichée dès qu'un élément est coché : décompte, suppression, actions en plus (`children`), puis raisons des éléments conservés. */
+export function BulkBar({ b, children }) {
   if (!b.n && !b.failed.length && b.step == null) return null;
   return <div className="bulkbar" role="region" aria-label="Sélection">
     <div className="row"><b>{b.step != null ? `Suppression… ${b.step} / ${b.n}` : `${b.n} ${b.unit} sélectionné(s)`}</b><span className="grow" />
       <button type="button" className="sm" disabled={b.step != null} onClick={b.clear}><X size={13} /> Tout désélectionner</button>
       <button type="button" className="sm danger" disabled={!b.n || b.step != null} onClick={b.run}><Trash2 size={13} /> Supprimer la sélection</button></div>
+    {b.n > 0 && b.step == null && children}
     {b.failed.length > 0 && <ul>{b.failed.map(f => <li key={f.id}><b>{f.name}</b> conservé : {f.error}</li>)}</ul>}</div>;
 }
