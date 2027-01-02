@@ -2,7 +2,7 @@
 // avatars, apparences, blasons de ses guildes, places de personnage, places de sac et de coffre. Ajouter = offrir ; retirer ne rembourse pas.
 import { useEffect, useState } from 'react'; import { useDispatch } from 'react-redux'; import { Gift, CreditCard, Trash2, Plus, Check } from 'lucide-react';
 import { Ad } from '../store/admin.js'; import { api } from '../lib/api.js'; import { Empty, Search } from './ui.jsx'; import Pager from '../components/Pager.jsx'; import { Swatch } from './HeroLook.jsx'; import { lookFor } from '../lib/heroLooks.js';
-import { money, PAY_STATUS } from '../lib/shop.js'; import { KIND_ONE, PURCHASE_KINDS, giftable, sourceOf, storageRows } from './purchases.js';
+import { money, PAY_STATUS } from '../lib/shop.js'; import { KIND_ONE, PURCHASE_KINDS, giftable, keptText, sourceOf, storageRows } from './purchases.js';
 const day = d => (d ? new Date(d).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—');
 const Thumb = ({ x, race }) => (x.image ? <img className="pu-img" alt="" loading="lazy" src={x.image} /> : x.model ? <Swatch look={lookFor(x.model, race ?? x.race)} /> : <span className="pu-img none" />);
 /** Tous les joueurs : qui a acheté ou reçu quoi ; un email ouvre son compte. */
@@ -29,17 +29,18 @@ function Card({ x, sub, onDel }) {
 }
 /** Choix d'articles à offrir : genre, recherche, plusieurs à la fois. */
 function GiftPicker({ data, give }) {
-  const d = useDispatch(), [shop, setShop] = useState(null), [kind, setKind] = useState('avatar'), [q, setQ] = useState(''), [ids, setIds] = useState([]), guilds = [...new Map(data.characters.filter(c => c.guild_id).map(c => [c.guild_id, c.guild])).entries()], [guild, setGuild] = useState(guilds[0]?.[0] ?? null);
+  const d = useDispatch(), [shop, setShop] = useState(null), [kind, setKind] = useState('avatar'), [q, setQ] = useState(''), [ids, setIds] = useState([]), guilds = [...new Map(data.characters.filter(c => c.guild_id).map(c => [c.guild_id, c.guild])).entries()], [guild, setGuild] = useState(null);
   useEffect(() => { api('/admin/shop').then(r => setShop(r.cosmetics)).catch(e => d(Ad.msg(e.message))); }, []);
   if (!shop) return <Empty>Chargement des articles…</Empty>;
   const list = giftable(shop, data, kind, q, guild), set = k => { setKind(k); setIds([]); };
   return <div className="pu-gift">
-    <div className="seg2">{['avatar', 'look', 'crest'].map(k => <button key={k} type="button" className={`chip${kind === k ? ' on' : ''}`} disabled={k === 'crest' && !guilds.length} title={k === 'crest' && !guilds.length ? 'Aucun de ses personnages n’a de guilde' : ''} onClick={() => set(k)}>{KIND_ONE[k]}s</button>)}
-      {kind === 'crest' && guilds.length > 0 && <select value={guild ?? ''} onChange={e => { setGuild(Number(e.target.value)); setIds([]); }}>{guilds.map(([id, n]) => <option key={id} value={id}>{n}</option>)}</select>}
+    <div className="seg2">{['avatar', 'look', 'crest'].map(k => <button key={k} type="button" className={`chip${kind === k ? ' on' : ''}`} onClick={() => set(k)}>{KIND_ONE[k]}s</button>)}
+      {kind === 'crest' && <select aria-label="Destinataire du blason" value={guild ?? ''} onChange={e => { setGuild(Number(e.target.value) || null); setIds([]); }}><option value="">Au joueur (même sans guilde)</option>{guilds.map(([id, n]) => <option key={id} value={id}>À la guilde {n}</option>)}</select>}
       <Search value={q} onChange={setQ} placeholder="Nom de l’article…" /></div>
     {list.length ? <div className="pu-grid">{list.map(x => <button key={x.id} type="button" className={`pu-pick${ids.includes(x.id) ? ' on' : ''}`} aria-pressed={ids.includes(x.id)} onClick={() => setIds(ids.includes(x.id) ? ids.filter(i => i !== x.id) : [...ids, x.id])}>
       <Thumb x={x} /><span>{x.name}</span><small>{money(x.price_cents)}</small>{ids.includes(x.id) && <Check size={14} />}</button>)}</div> : <Empty>Aucun article à offrir ici.</Empty>}
-    <div className="actions"><button type="button" className="primary" disabled={!ids.length} onClick={() => give(ids, kind === 'crest' ? guild : undefined).then(ok => ok && setIds([]))}><Gift size={14} /> Offrir {ids.length || ''}</button></div>
+    {kind === 'crest' && !guild && <small className="note">Le blason reste au joueur : il pourra le mettre à sa guilde, actuelle ou future, s’il a le droit de choisir le blason.</small>}
+    <div className="actions"><button type="button" className="primary" disabled={!ids.length} onClick={() => give(ids, kind === 'crest' && guild ? guild : undefined).then(ok => ok && setIds([]))}><Gift size={14} /> Offrir {ids.length || ''}</button></div>
   </div>;
 }
 /** Achats d'un compte (fiche du compte et fiche d'un personnage). */
@@ -66,6 +67,7 @@ export default function AccountPurchases({ id }) {
           <td><input className="xs" type="number" min="0" aria-label={`${r.label}, achats de ${r.pseudo}`} title={`Maximum de l’offre : ${r.max}`} value={v.buys} onChange={e => u({ buys: e.target.value })} /></td>
           <td><button type="button" className="sm" disabled={v.slots === '' || v.buys === '' || (Number(v.slots) === r.slots && Number(v.buys) === r.buys)} onClick={() => run(() => api(`/admin/players/${r.id}/storage`, { kind: r.kind, slots: Number(v.slots), buys: Number(v.buys) }, 'PUT'), 'Places enregistrées')}>Appliquer</button></td></tr>; })}
     </tbody></table></div>
+    {keptText(p.account.kept_storage) && <small className="note">Places gardées d’un personnage supprimé : {keptText(p.account.kept_storage)}. Elles iront au prochain personnage créé, ou à celui où le joueur les récupère.</small>}
     <h4>Paiements <small>{p.payments.length}</small></h4>
     {p.payments.length ? <div className="tablewrap"><table><thead><tr><th>#</th><th>Date</th><th>Article</th><th>Montant</th><th>État</th></tr></thead><tbody>{p.payments.map(x => <tr key={x.id} className={`pay-${x.status}`}><td>{x.id}</td><td>{day(x.paid_at ?? x.created_at)}</td><td>{x.label}</td><td>{money(x.amount_cents, x.currency)}</td><td>{PAY_STATUS[x.status] ?? x.status}</td></tr>)}</tbody></table></div> : <Empty>Aucun paiement.</Empty>}
   </div>;

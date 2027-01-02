@@ -70,7 +70,9 @@ export function StorageBuy({ me, kind, onPaid }) {
   const load = () => api(`/shop/storage/${me.id}`).then(setSt).catch(() => {});
   useEffect(() => { load(); }, [me.id]);
   useOnPaid(() => { load(); onPaid?.(); });
-  const o = st?.offers?.[kind];
+  const o = st?.offers?.[kind], kept = st?.kept?.[kind]?.slots;
+  if (kept) return <span className="storage-buy" title="Places payées sur un personnage supprimé : elles restent à vous"><button type="button" className="sm primary" disabled={busy}
+    onClick={async () => { setBusy(true); try { await api('/shop/storage/claim', { characterId: me.id, kind }); d(A.toast(`${kept} places récupérées`)); await load(); onPaid?.(); } catch (e) { d(A.toast(e.message)); } setBusy(false); }}>Récupérer {kept} places</button></span>;
   if (!o || !o.max_buys || o.price_cents == null) return null;
   const left = Math.max(0, o.max_buys - o.buys);
   // infos au survol seulement (titre sur le conteneur : un bouton désactivé n'affiche pas toujours le sien)

@@ -82,4 +82,6 @@ export const HERO_LOOKS2 = [
   L('spectre_funebre', 'Ménestrel funèbre', 'spectre', 0x2a1a2a, 0xa03a6a, 0xd8ccd0, 0x000000, 0x000000, { t: 'chapeau', g: 'luth', d: 'notes', x: 0xff80c0 }),
   L('spectre_sylve', 'Esprit des Bois morts', 'spectre', 0x2a2a1a, 0x6a8a3a, 0xa89a78, 0x000000, 0x000000, { t: 'bois', m: 'baton', d: 'feuilles', x: 0xa0ff60 }),
   L('spectre_marees', 'Roi des Épaves', 'spectre', 0x143a4a, 0xc8a050, 0xa8c8c0, 0x000000, 0x000000, { t: 'couronne', m: 'trident', d: 'bulles', x: 0x50ffe0 }),
+  // Réservée au rang « La Mort » (2027-01-02, migration 9O) : silhouette à part, modeles/heros_lot6.py et three/spectre.js
+  { key: 'spectre_archange', name: 'L’Ange de la Mort', body: 'spectre', cloth: 0x1c3e56, cloth2: 0x3f7896, skin: 0xa8c4d2, hair: 0x000000, boots: 0x000000, gear: 'archange' },
 ];

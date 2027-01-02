@@ -27,7 +27,7 @@ test('Hôtel de ville : architecture propre à chaque race, animée', () => {
 });
 import { HERO_LOOKS } from '../src/lib/heroLooks.js'; import { GEAR } from '../src/three/gear.js'; import { GEAR2 } from '../src/three/gear2.js';
 test('équipement des apparences (champ gear) : connu, ajoute des pièces, animé', () => {
-  const spectreGear = ['soldier', 'reaper', 'death', 'lantern', 'king', ...Object.keys(GEAR2)];
+  const spectreGear = ['archange', 'soldier', 'reaper', 'death', 'lantern', 'king', ...Object.keys(GEAR2)];
   for (const l of HERO_LOOKS.filter(x => x.gear && !x.kit)) {
     expect(l.body === 'spectre' ? spectreGear : [...Object.keys(GEAR), ...Object.keys(GEAR2)], l.key).toContain(l.gear);
     const p = person(l.body, false, 1, l.key); expect(() => p.userData.tick(1.3), l.key).not.toThrow();

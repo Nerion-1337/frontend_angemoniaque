@@ -3,7 +3,7 @@
 // death = la Mort (divine) : plus grande, couronne d'épines sur la capuche, faux à lame lumineuse, aura et âmes en orbite ;
 // lantern = lanterne à la main (lumière chaude) ; king = roi fantôme : équipement du soldat, épée dorée, couronne d'or. Le rang ajoute
 // ses ornements comme pour les autres races (métal des épaulières, aura dès 4).
-import * as THREE from 'three'; import { lantern } from './gear.js'; import { GEAR2 } from './gear2.js'; import { addKit } from './gear3.js';
+import * as THREE from 'three'; import { lantern } from './gear.js'; import { GEAR2 } from './gear2.js'; import { addKit } from './gear3.js'; import { archangel } from './archange.js';
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0, ...o });
 const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
 const glow = (c, i = 3) => M(c, { emissive: c, emissiveIntensity: i });
@@ -17,6 +17,7 @@ function scythe(k, blade) {
 }
 export function spectreHero(L, me, rk, metalOf) {
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+  if (L.gear === 'archange') return archangel(L, me, rk, metalOf);   // L'Ange de la Mort : silhouette à part
   const gear = L.gear ?? 'soldier', death = gear === 'death', k = death ? 1.18 : 1;
   const robe = M(L.cloth, { roughness: 0.9, transparent: true, opacity: 0.94, emissive: L.cloth2, emissiveIntensity: 0.08 });
   const trim = M(L.cloth2, { roughness: 0.7 }), bone = M(L.skin, { roughness: 0.5 }), shadow = M(0x030305, { roughness: 1 });
@@ -34,7 +35,7 @@ export function spectreHero(L, me, rk, metalOf) {
   // capuche : coque ouverte devant, pointe à l'arrière ; visage dans l'ombre ; deux yeux
   const head = new THREE.Group(); head.position.y = 1.06; body.add(head);
   head.add(mesh(new THREE.SphereGeometry(0.12, 18, 14), shadow));
-  const hood = mesh(new THREE.SphereGeometry(0.155, 20, 14, Math.PI * 0.35, Math.PI * 1.3, 0, Math.PI * 0.78), robe, 0, 0.01, -0.005); hood.rotation.y = Math.PI; head.add(hood);
+  const hood = mesh(new THREE.SphereGeometry(0.155, 20, 14, Math.PI * 0.85, Math.PI * 1.3, 0, Math.PI * 0.78), robe, 0, 0.01, -0.005); head.add(hood);
   const tip = mesh(new THREE.ConeGeometry(0.07, 0.2, 10), robe, 0, 0.08, -0.15); tip.rotation.x = -1.1; head.add(tip);
   for (const s of [-1, 1]) head.add(mesh(new THREE.SphereGeometry(0.017, 8, 8), glow(eyeC, 4), s * 0.042, 0.005, 0.1));
   // équipement

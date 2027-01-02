@@ -35,7 +35,7 @@ function Cosmetics({ kind, data, races, reload }) {
   const wrong = () => (toCents(f.price) == null ? 'prix invalide' : !f.name.trim() ? 'donnez un nom' : (kind === 'look' ? !f.model : !f.image) ? 'choisissez l’image ou l’apparence' : null);
   const create = async () => { if (wrong()) return d(Ad.msg(wrong())); try { await api('/admin/shop/cosmetics', { kind, ...bodyOf() }, 'POST'); d(Ad.ok('Article créé')); dr.load(null); reload(); } catch (e) { d(Ad.msg(e.message)); } };
   useSave(`article « ${f?.name} »`, { on: !!f?.id, dirty: dr.dirty, reset: dr.reset, scope: 'shop/item', check: wrong, after: () => { dr.load(null); return reload(); }, send: async () => { await api(`/admin/shop/cosmetics/${f.id}`, bodyOf(), 'PUT'); dr.keep(); } });
-  const del = async () => { if (!confirmDel(`« ${f.name} » (ses acquéreurs le perdent ; « inactif » le retire seulement de la vente)`)) return;
+  const del = async () => { if (!confirmDel(`« ${f.name} » (impossible si des joueurs le possèdent : décochez plutôt « En vente »)`)) return;
     try { await api(`/admin/shop/cosmetics/${f.id}`, undefined, 'DELETE'); d(Ad.ok('Article supprimé')); dr.load(null); reload(); } catch (e) { d(Ad.msg(e.message)); } };
   const pick = async e => { const file = e.target.files?.[0]; if (!file) return; try { u('image', await squareImage(file)); } catch (er) { d(Ad.msg(er.message)); } };
   return <div className="shop-admin">

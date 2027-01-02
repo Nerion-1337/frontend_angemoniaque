@@ -12,6 +12,7 @@ sys.path.insert(0, "/in")
 import forge as F
 import heros_lot4 as lot4
 import heros_lot5 as lot5
+import heros_lot6 as lot6
 from creatures import Repere, ailes, visage
 from mathutils import Euler, Matrix
 from vivant import PI, TAU, V, Etre, chair_mat, lerp, lum, mixc, smooth, spline
@@ -576,6 +577,8 @@ class UnCote:
 def spectre(e, L):
     key, gear = L["key"], L.get("gear", "soldier")
     c1, c2, cs = L["cloth"], L["cloth2"], L["skin"]
+    if gear == "archange":
+        return lot6.archange(e, L, sys.modules[__name__])
     mort = gear == "death"
     os_corps(e)
     e.assis, e.marche = [["bras_g", "x", -.45], ["bras_d", "x", -.45]], [m for m in e.marche if m[0].startswith("bras") or m[0] == "buste"]

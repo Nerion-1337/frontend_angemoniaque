@@ -5,8 +5,8 @@ Tout ce qui est dessiné pour le jeu se refait d'ici. Rien de ce dossier n'est l
 | Quoi | Données | Version légère | Version HD / image |
 |---|---|---|---|
 | Créatures | `src/lib/creatureCatalog.js`, `creatureCatalog2.js` | `src/three/creatures.js`, `creatures2.js`, `creatureDeco.js` | `creatures.py`, `creatures2.py` |
-| Héros | `src/lib/heroLooks.js`, `heroLooks2.js` | `src/three/gear.js`, `gear2.js`, `gear3.js` | `heros.py`, `heros_lot4.py`, `heros_lot5.py` |
-| Avatars, blasons | | | `images/avatars2.py`, `blasons2.py` (pièces : `pieces.py`, `kit.py`) |
+| Héros | `src/lib/heroLooks.js`, `heroLooks2.js` | `src/three/gear.js`, `gear2.js`, `gear3.js` | `heros.py`, `heros_lot4.py`, `heros_lot5.py`, `heros_lot6.py` (L’Ange de la Mort, avec `src/three/archange.js`) |
+| Avatars, blasons | | | `images/avatars2.py`, `blasons2.py` (pièces : `pieces.py`, `kit.py`), `decharne.py` |
 | Portraits de créatures | | | `banc/portraits.mjs` → `public/icones/` |
 
 1. Ajouter l'entrée au catalogue, puis `node modeles/catalogue.mjs`.

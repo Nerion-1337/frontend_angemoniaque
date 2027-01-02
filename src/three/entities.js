@@ -1,4 +1,4 @@
-import * as THREE from 'three'; import { buildCreature } from './creatures.js'; import { designFor } from '../lib/creatureCatalog.js'; import { hash } from '../lib/relief'; import { STRUCT, structureFor } from '../lib/structureCatalog.js'; import { buildStructure } from './structures.js'; import { lookFor } from '../lib/heroLooks.js'; import { spectreHero } from './spectre.js'; import { addGear } from './gear.js'; import { addKit } from './gear3.js'; import { withHD, animated } from './hd.js';
+import * as THREE from 'three'; import { buildCreature } from './creatures.js'; import { designFor } from '../lib/creatureCatalog.js'; import { hash } from '../lib/relief'; import { STRUCT, structureFor } from '../lib/structureCatalog.js'; import { buildStructure } from './structures.js'; import { lookFor } from '../lib/heroLooks.js'; import { spectreHero } from './spectre.js'; import { addGear } from './gear.js'; import { addKit } from './gear3.js'; import { mist } from './archange.js'; import { withHD, animated } from './hd.js';
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0, ...o });
 const stone = () => M(0x8a867f, { roughness: 0.95 }), mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
 function label(text, color = '#fff') { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.font = '600 30px "Alegreya Sans", system-ui, sans-serif'; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = 'rgba(8,8,16,.85)'; g.strokeText(text, 128, 40); g.fillStyle = color; g.fillText(text, 128, 40);
@@ -33,13 +33,14 @@ function hdPerson(src, L, me, rk) {
   g.traverse(o => { const [, kind, a, b] = /^(rang|vol)_(\d)_(\d)/.exec(o.name) ?? []; if (kind && o.isMesh) { o.visible = rk >= a && rk <= b;
       if (kind === 'rang' && o.visible) { if (!metal) { metal = o.material.clone(); metal.color.set(mc); metal.metalness = 0.45; metal.roughness = 0.38; metal.emissive.set(mc); metal.emissiveIntensity = mi * 0.35; } o.material = metal; } }
     if (o.isBone && /^(aile2?_[gd]|cornes)$/.test(o.name)) o.scale.setScalar(grow); });
-  const c = death ? 0xb08aff : mc ?? 0x9fb4c8, own = (m, x = 0, y = 0, z = 0) => { m.position.set(x, y, z); m.castShadow = false; g.add(m); return m; };
+  const c = L.gear === 'archange' ? 0x7ac8f0 : death ? 0xb08aff : mc ?? 0x9fb4c8, own = (m, x = 0, y = 0, z = 0) => { m.position.set(x, y, z); m.castShadow = false; g.add(m); return m; };
   const aura = death || rk >= 4 ? own(new THREE.Mesh(new THREE.RingGeometry(0.28, 0.46, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.35, depthWrite: false })), 0, 0.02) : null;
-  const orbs = death || rk >= 5 ? [0, 1, 2].map(() => own(new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), M(c, { emissive: c, emissiveIntensity: 2.5 })))) : [];
+  const orbs = death || (rk >= 5 && L.gear !== 'archange') ? [0, 1, 2].map(() => own(new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), M(c, { emissive: c, emissiveIntensity: 2.5 })))) : [];
   if (orbs.length) g.add(new THREE.PointLight(c, 1.4, 3).translateY(1.1));
   if (me) own(new THREE.Mesh(new THREE.RingGeometry(0.34, 0.4, 36).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf0d28a, transparent: true, opacity: 0.9 })), 0, 0.03);
-  g.scale.setScalar((death ? 1.18 : 1) * (rk >= 5 ? 1.08 : 1));
-  g.userData = { rank: rk, tick: t => { anim(t); if (aura) aura.material.opacity = 0.25 + Math.sin(t * 2) * 0.1;
+  const fog = L.gear === 'archange' ? mist(g) : null;
+  g.scale.setScalar((death || fog ? 1.18 : 1) * (rk >= 5 ? 1.08 : 1));
+  g.userData = { rank: rk, tick: t => { anim(t); fog?.(t); if (aura) aura.material.opacity = 0.25 + Math.sin(t * 2) * 0.1;
     orbs.forEach((o, j) => { const a = t * 1.2 + (j * Math.PI * 2) / 3; o.position.set(Math.cos(a) * 0.47, 0.92 + Math.sin(t * 2 + j) * 0.08, Math.sin(a) * 0.47); }); } }; return g;
 }
 function lightPerson(L, me, rk) {
