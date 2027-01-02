@@ -2,11 +2,11 @@
 // mannequin réduit aux parties équipables de son type, et le sac du joueur. Cliquer un objet du sac (les emplacements possibles
 // s'illuminent) puis l'emplacement, ou le glisser ; cliquer un emplacement porté le rend au sac. L'équipement du type (réglé en
 // admin) est affiché, non retirable. Une pièce posée est verrouillée (délai « monstre » des règles générales). Il faut être à côté de la créature (ou monté dessus).
-import { useState } from 'react'; import Modal from './Modal'; import { api } from '../lib/api'; import { useData, useDo } from '../lib/hooks';
+import { costText } from '../lib/itemCosts.js'; import { useState } from 'react'; import Modal from './Modal'; import { api } from '../lib/api'; import { useData, useDo } from '../lib/hooks';
 import { Rarity, rarClass } from './Rarity'; import { Lock } from 'lucide-react';
 const fmtLock = s => { const m = Math.ceil(s / 60), h = Math.floor(m / 60); return h ? `${h} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; }; import CreatureIcon from './CreatureIcon.jsx'; import { SLOTS, LEADERS } from './SidePanel.jsx';
 const line = i => [i.weapon_damage ? `Arme ×${i.weapon_damage}${i.two_handed ? ' (deux mains)' : ''}` : null, i.armor || i.magic_armor ? `Armure ${i.armor ?? 0}/${i.magic_armor ?? 0}` : null,
-  i.strength_bonus ? `${i.strength_bonus > 0 ? '+' : ''}${i.strength_bonus} Force` : null, i.agility_bonus ? `${i.agility_bonus > 0 ? '+' : ''}${i.agility_bonus} Agilité` : null].filter(Boolean).join(' · ');
+  i.strength_bonus ? `${i.strength_bonus > 0 ? '+' : ''}${i.strength_bonus} Force` : null, i.agility_bonus ? `${i.agility_bonus > 0 ? '+' : ''}${i.agility_bonus} Agilité` : null, costText(i)].filter(Boolean).join(' · ');
 export default function SummonGear({ id, me, close, after }) {
   const [g, load] = useData(`/summons/${id}/gear/${me.id}`), run = useDo(), [sel, setSel] = useState(null), [drag, setDrag] = useState(null);
   const act = f => run(f, () => { load(); after?.(); });

@@ -54,6 +54,9 @@ export function SpellEffects({ fx, set, energyCost = 0 }) {
       <Pick options={cat[fx.sumKind] ?? []} value={fx.sumRef} onPick={v => u('sumRef', v)} labelOf={o => o.name} placeholder="— Choisir —" />
       {fx.sumKind === 'item' && <label className="inlabel"><small>×</small><input type="number" min="1" max="99" className="nb" value={fx.sumQty} onChange={e => u('sumQty', e.target.value)} /></label>}</div>}
     {fx.sumOn && <p className="note">Monstre : invoqué sur la case choisie (portée du sort, au moins voisine) ; {dur ? `rappelé (en réserve) après ${fx.durationH} h` : 'sans durée : reste'}. Objet : dans le sac{dur ? ', retiré à l\'échéance' : ''}. Structure : réglages de son type, à lui{dur ? ', retirée à l\'échéance' : ''}.</p>}
+    <h5>Voler</h5>
+    <label className="check"><input type="checkbox" checked={!!fx.flyOn} onChange={e => u('flyOn', e.target.checked)} /> Le sort fait décoller le lanceur, ou le pose s'il vole déjà</label>
+    {fx.flyOn && <p className="note">Un seul sort pour les deux : chaque lancer coûte la même énergie (et énergie divine). En vol : 1 énergie par case, au-dessus de tout terrain, +6 en vue et portée, ni corps à corps donné ni reçu. {dur ? `Le vol dure ${fx.durationH} h au plus, puis le joueur se pose.` : 'Sans durée : il vole jusqu\'à ce qu\'il relance le sort.'} Se poser n'attend pas le délai de relance. Avec un entretien par heure, il se pose quand il ne peut plus payer. Pour une créature contrôlée ou une monture, son type doit combiner le vol et un autre déplacement.</p>}
     <h5>Téléportation</h5>
     <label className="check"><input type="checkbox" checked={!!fx.tpOn} onChange={e => u('tpOn', e.target.checked)} /> Sur la même carte</label>
     {fx.tpOn && <div className="form"><div className="cell"><small>Distance maximale (cases)</small><input type="number" min="1" max="300" value={fx.tpCells} onChange={e => u('tpCells', e.target.value)} /></div></div>}

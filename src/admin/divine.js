@@ -29,6 +29,9 @@ export const itemBody = f => {
   if (f.cap_mode !== undefined) { const c = capBody(f.cap_mode, f.cap_value); b.cap_mode = c.mode; b.cap_value = c.value; }
   if (f.cond) b.conditions = condBody(f.cond);
   // Coût en énergie de l'utilisation (migration 61) ; arme : remplace le coût d'attaque (5). Vide = par défaut (null envoyé : efface).
+  // Migration 9S : énergie divine par coup (arme), énergie et énergie divine par heure porté ; vide = 0 (aucun).
+  const cost = v => Math.max(0, Math.trunc(Number(v) || 0)), worn = !!f.slot && f.slot !== 'scroll';
+  if (f.energy_per_h !== undefined) Object.assign(b, { divine_attack_cost: f.slot === 'weapon' ? cost(f.divine_attack_cost) : 0, energy_per_h: worn ? cost(f.energy_per_h) : 0, divine_per_h: worn ? cost(f.divine_per_h) : 0 });
   b.energy_cost = f.energy_cost === '' || f.energy_cost == null || Number.isNaN(Number(f.energy_cost)) ? null : Math.max(0, Math.trunc(Number(f.energy_cost)));
   // Portée (migrations 36-37) : armes seulement. Grande portée : puissance à la case 1 → 100 % à la case X (≤ portée) → puissance à la
   // dernière case ; sans case X, 100 % partout. Pourcentages bornés 0..100 (vide = 100).

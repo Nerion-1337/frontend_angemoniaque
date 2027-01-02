@@ -11,14 +11,15 @@ import { ITEM_SLOTS, ITEM_SLOT_LABEL as SLOT_LABEL } from './divine.js';
 import { Search, matches, Empty, RarityTabs, Editor, EditToggle } from './ui.jsx';
 import { RARITIES, RARITY_LABEL, usableBadge, usableList, inRaceTab, ITEM_EXTRA } from './rarity.js'; import { UsableBy, RaceTabs } from './Usable.jsx';
 import { itemBody, familyLabel, ITEM_STATS, statsLine } from './divine.js';
-import Divine, { Families } from './Divine.jsx'; import { ShopFields, shopLabel } from './shop.jsx';
+import { costText } from '../lib/itemCosts.js'; import Divine, { Families } from './Divine.jsx'; import { ShopFields, shopLabel } from './shop.jsx';
 
-const blank = { cap_mode: 'none', cap_value: '', cond: null, name: '', slot: '', rarity: 'commun', price: '', armor: '', strength_bonus: '', agility_bonus: '', durability: '', weapon_damage: '', magic_armor: '', quantity_max: '', req_strength: '', usable_by: [], ranged: false, divine_family: '', shop: false, shop_stock: '', shop_races: [], bonuses: {}, two_handed: false, bag_add: '', bag_max: '', was_bag: false, map_world: '', was_map: false, xp_use: '', energy_cost: '', reach: '', full_power_at: '', power_start: '', power_end: '' };
+const blank = { cap_mode: 'none', cap_value: '', cond: null, name: '', slot: '', rarity: 'commun', price: '', armor: '', strength_bonus: '', agility_bonus: '', durability: '', weapon_damage: '', magic_armor: '', quantity_max: '', req_strength: '', usable_by: [], ranged: false, divine_family: '', shop: false, shop_stock: '', shop_races: [], bonuses: {}, two_handed: false, bag_add: '', bag_max: '', was_bag: false, map_world: '', was_map: false, xp_use: '', energy_cost: '', divine_attack_cost: '', energy_per_h: '', divine_per_h: '', reach: '', full_power_at: '', power_start: '', power_end: '' };
 
 /** Ligne de l'API → formulaire (null = nouvel objet). */
 function draft(row) {
   const v = { ...blank };
   for (const k of Object.keys(blank)) if (row?.[k] != null) v[k] = row[k];
+  for (const k of ['divine_attack_cost', 'energy_per_h', 'divine_per_h']) if (!Number(v[k])) v[k] = '';   // 0 = aucun : case vide
   v.rarity = row?.rarity_n ?? row?.rarity ?? 'commun';
   v.usable_by = usableList(row?.usable_by);
   v.bonuses = { ...(row?.bonuses ?? {}) };
@@ -90,6 +91,10 @@ export default function ItemsTab({ scrolls = false }) {
             <small className="note">{f.full_power_at ? `Montée de ${f.power_start === '' ? 100 : f.power_start} % (case 1) à 100 % (case ${f.full_power_at}), puis baisse jusqu'à ${f.power_end === '' ? 100 : f.power_end} % (case ${f.reach}). Dégâts arrondis au supérieur.` : 'Sans case de pleine puissance : 100 % à toute distance.'}</small></div>}</>}
         {f.slot === 'weapon' && <div className="cell"><small>Mains</small><label className="check"><input type="checkbox" checked={!!f.two_handed} onChange={e => setF(x => ({ ...x, two_handed: e.target.checked }))} /> Deux mains (arc, grande arme : l'autre main reste vide)</label></div>}
         <div className="cell"><small>Coût en énergie {f.slot === 'weapon' ? 'd\'une attaque (vide = 5 par défaut)' : 'de l\'utilisation (vide = aucun)'}</small><input type="number" min="0" value={f.energy_cost ?? ''} placeholder={f.slot === 'weapon' ? '5' : '0'} onChange={e => num('energy_cost', e.target.value)} /></div>
+        {f.slot === 'weapon' && <div className="cell"><small>Coût en énergie divine d'une attaque (par coup ; vide = aucun)</small><input type="number" min="0" value={f.divine_attack_cost} placeholder="0" onChange={e => num('divine_attack_cost', e.target.value)} /></div>}
+        {f.slot && f.slot !== 'scroll' && <><div className="cell"><small>Énergie par heure tant qu'il est porté ou tenu (vide = aucune)</small><input type="number" min="0" value={f.energy_per_h} placeholder="0" onChange={e => num('energy_per_h', e.target.value)} /></div>
+          <div className="cell"><small>Énergie divine par heure tant qu'il est porté ou tenu (vide = aucune)</small><input type="number" min="0" value={f.divine_per_h} placeholder="0" onChange={e => num('divine_per_h', e.target.value)} /></div>
+          {(Number(f.energy_per_h) > 0 || Number(f.divine_per_h) > 0) && <p className="note span-all">Payé chaque heure par le porteur, après sa régénération. S'il ne peut plus payer, l'objet retourne au sac. Dans le sac ou le coffre, il ne coûte rien.</p>}</>}
         <div className="cell"><small>XP par utilisation {f.slot === 'weapon' ? '(chaque coup porté)' : f.slot === 'scroll' ? '(parchemin utilisé)' : ''}</small><input type="number" min="0" value={f.xp_use} onChange={e => num('xp_use', e.target.value)} /></div>
         <div className="cell"><small>{f.slot === 'tool' ? 'Durabilité (nombre de récoltes avant de se briser ; vide = inusable)' : 'Durabilité (ne sert qu\'à un objet exigé pour récolter)'}</small><input type="number" min="0" value={f.durability} onChange={e => num('durability', e.target.value)} /></div>
         <div className="cell"><small>Plafond (joueurs qui le détiennent)</small><div className="row">
@@ -114,7 +119,7 @@ export default function ItemsTab({ scrolls = false }) {
     </tr></thead><tbody>
       {view.map(r => <tr key={r.id} className={edit === r.id ? 'sel' : ''}>
         <td className="bulkcol"><BulkBox b={bulk} id={r.id} label={r.name} /></td>
-        <td><b>{r.name}</b>{statsLine(r) && <><br /><small>{statsLine(r)}</small></>} <EditToggle open={edit === r.id} onClick={() => (edit === r.id ? close() : open(r))} /></td>
+        <td><b>{r.name}</b>{(statsLine(r) || costText(r)) && <><br /><small>{[statsLine(r), costText(r)].filter(Boolean).join(' · ')}</small></>} <EditToggle open={edit === r.id} onClick={() => (edit === r.id ? close() : open(r))} /></td>
         <td>{r.slot ? SLOT_LABEL[r.slot] ?? r.slot : '—'}</td>
         <td><span className={`rar ${r.rarity_n ?? r.rarity ?? 'commun'}`}>{RARITY_LABEL[r.rarity_n ?? r.rarity ?? 'commun'] ?? r.rarity}</span></td>
         {divine && <td>{r.divine_family ? `${r.family_name ?? r.divine_family} · ${r.copies ?? 0} / ${r.family_cap ?? '∞'}` : <small>sans famille</small>}</td>}

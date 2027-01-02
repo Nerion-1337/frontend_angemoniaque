@@ -1,6 +1,6 @@
 // Hôtel de ville / capitale de faction : un onglet à la fois — Boutique (objets et sorts), Marché (acheter / vendre), Coffre ;
 // chaque onglet se filtre par catégorie (sort / objet / structure / invocation / ressource) et par rareté.
-import { Rarity, rarClass } from './Rarity'; import { CATS, NO_FILTER, passes, shopEntries } from '../lib/shopFilter'; import Filters from './ItemFilters';
+import { costText } from '../lib/itemCosts.js'; import { Rarity, rarClass } from './Rarity'; import { CATS, NO_FILTER, passes, shopEntries } from '../lib/shopFilter'; import Filters from './ItemFilters';
 import { useState } from 'react'; import { useSelector, useDispatch } from 'react-redux';
 import { Store, ShoppingBag, Package, PlusCircle, Sparkles, X, Coins, ArrowRight, ArrowLeft, Check, Tag, Map as MapIco, Landmark, Flame, Feather } from 'lucide-react';
 import { A } from '../store'; import { useData, useDo } from '../lib/hooks'; import Modal from './Modal'; import { api } from '../lib/api'; import { useRefreshMe } from './GameCanvas';
@@ -12,7 +12,8 @@ const THEME = {
   angel: { name: 'Sanctuaire de la Providence', people: 'Anges', motto: 'La lumière guide, la Providence pourvoit.', Icon: Feather },
 };
 export const capTheme = race => THEME[race] ? { key: race, ...THEME[race] } : { key: 'human', ...THEME.human };
-export const itemStat = i => i.weapon_damage ? `Arme ×${i.weapon_damage}` : i.armor ? `Armure +${i.armor}` : wearText(i) ? `Outil · ${wearText(i)}` : 'Outil / parchemin';
+const baseStat = i => i.weapon_damage ? `Arme ×${i.weapon_damage}` : i.armor ? `Armure +${i.armor}` : wearText(i) ? `Outil · ${wearText(i)}` : 'Outil / parchemin';
+export const itemStat = i => [baseStat(i), costText(i)].filter(Boolean).join(' · ');
 const Empty = ({ children }) => <p className="cap-empty">{children}</p>;
 export default function Capital() {
   const { me, capPlace } = useSelector(s => s.game), d = useDispatch(), run = useDo(), refresh = useRefreshMe(), place = capPlace === 'guild' ? 'guild' : 'race', guildCap = place === 'guild';   // capitale ouverte : coffre et marché de celle-ci (migration 68)
