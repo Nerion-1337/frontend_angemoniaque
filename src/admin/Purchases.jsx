@@ -1,6 +1,6 @@
 // Admin « Joueurs » › Achats (back card shop-payments, migration 9M) : liste de tous les achats et cadeaux, et gestion de ce que possède un compte —
 // avatars, apparences, blasons de ses guildes, places de personnage, places de sac et de coffre. Ajouter = offrir ; retirer ne rembourse pas.
-import { useEffect, useState } from 'react'; import { useDispatch } from 'react-redux'; import { Gift, CreditCard, Trash2, Plus, Check } from 'lucide-react';
+import { useLatest } from '../lib/latest.js'; import { useEffect, useState } from 'react'; import { useDispatch } from 'react-redux'; import { Gift, CreditCard, Trash2, Plus, Check } from 'lucide-react';
 import { Ad } from '../store/admin.js'; import { api } from '../lib/api.js'; import { Empty, Search } from './ui.jsx'; import Pager from '../components/Pager.jsx'; import { Swatch } from './HeroLook.jsx'; import { lookFor } from '../lib/heroLooks.js';
 import { money, PAY_STATUS } from '../lib/shop.js'; import { KIND_ONE, PURCHASE_KINDS, giftable, keptText, sourceOf, storageRows } from './purchases.js';
 const day = d => (d ? new Date(d).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—');
@@ -46,7 +46,7 @@ function GiftPicker({ data, give }) {
 /** Achats d'un compte (fiche du compte et fiche d'un personnage). */
 export default function AccountPurchases({ id }) {
   const d = useDispatch(), [p, setP] = useState(null), [add, setAdd] = useState(false), [extra, setExtra] = useState(''), [st, setSt] = useState({});
-  const load = () => api(`/admin/accounts/${id}/purchases`).then(r => { setP(r); setExtra(String(r.account.extra_slots)); setSt({}); }).catch(e => d(Ad.msg(e.message)));
+  const ask = useLatest(), load = () => ask(api(`/admin/accounts/${id}/purchases`), r => { setP(r); setExtra(String(r.account.extra_slots)); setSt({}); }, e => d(Ad.msg(e.message)));
   useEffect(() => { setP(null); load(); }, [id]);   // corps de bloc
   if (!p) return <small>Chargement des achats…</small>;
   const run = async (f, ok) => { try { const r = await f(); d(Ad.ok(typeof ok === 'function' ? ok(r) : ok)); await load(); return true; } catch (e) { d(Ad.msg(e.message)); return false; } };

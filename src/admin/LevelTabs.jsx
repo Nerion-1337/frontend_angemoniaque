@@ -1,10 +1,10 @@
 // Niveaux (migration 81) : un onglet par niveau au-dessus de la fiche (objet, sort, type de structure, type de monstre). Chaque niveau est une
 // fiche complète (toutes les caractéristiques), éditée par le même formulaire ; « + Niveau n » copie le dernier niveau ; un niveau > 1 a son coût en XP.
-import { useEffect, useState } from 'react'; import { useDispatch } from 'react-redux'; import { api } from '../lib/api'; import { Ad } from '../store/admin.js';
+import { useLatest } from '../lib/latest.js'; import { useEffect, useState } from 'react'; import { useDispatch } from 'react-redux'; import { api } from '../lib/api'; import { Ad } from '../store/admin.js';
 import { levelXpBody } from './levels.js'; import { useDraft, useSave, leave } from './saveHook.js';
 export default function LevelTabs({ kind, id, onOpen, scope }) {
   const d = useDispatch(), [lv, setLv] = useState(null), xp = useDraft('');
-  const load = () => api(`/admin/levels/${kind}/${id}`).then(r => { setLv(r); xp.load(r.levels.find(l => l.id === id)?.xp_cost ?? ''); }).catch(e => d(Ad.msg(e.message)));
+  const ask = useLatest(), load = () => ask(api(`/admin/levels/${kind}/${id}`), r => { setLv(r); xp.load(r.levels.find(l => l.id === id)?.xp_cost ?? ''); }, e => d(Ad.msg(e.message)));
   useEffect(() => { if (id && id !== 'new') load(); }, [kind, id]);   // eslint-disable-line react-hooks/exhaustive-deps
   const cur = lv?.levels.find(l => l.id === id), last = lv?.levels.at(-1), go = x => leave(scope) && onOpen(x);
   useSave(`coût du niveau ${cur?.level}`, { on: cur?.level > 1, dirty: xp.dirty, scope: `${scope}/niveau`, reset: xp.reset, after: load, send: async () => { await api(`/admin/levels/${kind}/${id}`, levelXpBody(xp.v), 'PUT'); xp.keep(); } });

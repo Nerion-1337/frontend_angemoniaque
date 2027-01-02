@@ -1,5 +1,5 @@
 // Barre d'accès (bas à droite) : Messagerie, Classement et Paramètres ; fenêtre de messagerie (vision, guilde, courrier).
-import { useEffect, useRef, useState } from 'react'; import { useSelector, useDispatch } from 'react-redux';
+import { useLatest } from '../lib/latest.js'; import { useEffect, useRef, useState } from 'react'; import { useSelector, useDispatch } from 'react-redux';
 import { MessageCircle, Settings, X, Send, PenLine, Reply, Inbox, Trophy, AlertTriangle } from 'lucide-react';
 import { api } from '../lib/api'; import { A } from '../store'; import { CHANNELS, ago, reSubject, groupChat } from '../lib/chat';
 
@@ -23,15 +23,15 @@ export default function ChatDock() {
   const [bugUnread, setBugUnread] = useState(0);
   useEffect(() => { const f = () => api('/reports').then(r => setBugUnread(r.unread)).catch(() => {}); f(); const t = setInterval(f, 120000); return () => clearInterval(t); }, [panel === 'bugs']);
   const [open, setOpen] = useState(false), [tab, setTab] = useState('vision'), [msgs, setMsgs] = useState([]), [un, setUn] = useState({ vision: 0, guild: 0, mail: 0 });
-  const [txt, setTxt] = useState(''), [to, setTo] = useState(''), [subj, setSubj] = useState(''), [compose, setCompose] = useState(false), [busy, setBusy] = useState(false);
+  const [txt, setTxt] = useState(''), [to, setTo] = useState(''), [subj, setSubj] = useState(''), [compose, setCompose] = useState(false), [busy, setBusy] = useState(false), ask = useLatest();
   const poll = async () => {
     if (!me) return;
-    try { setUn(await api(`/messages/${me.id}/unread/count`)); if (open) { setMsgs(await api(`/messages/${me.id}/${tab}`)); api(`/messages/${me.id}/read`, { channel: tab }).catch(() => {}); } } catch { /* réseau : on réessaie au prochain passage */ }
+    try { setUn(await api(`/messages/${me.id}/unread/count`)); if (open) { await ask(api(`/messages/${me.id}/${tab}`), setMsgs); api(`/messages/${me.id}/read`, { channel: tab }).catch(() => {}); } } catch { /* réseau : on réessaie au prochain passage */ }
   };
   // Instantané : relu dès qu'un signal « chat » arrive par le WebSocket de la carte ; le relevé toutes les 6 s reste en secours (connexion coupée).
   useEffect(() => { poll(); const i = setInterval(poll, 6000), f = e => e.detail?.type === 'chat' && poll(); addEventListener('ange:ws', f);
     return () => { clearInterval(i); removeEventListener('ange:ws', f); }; }, [open, tab, me?.id]);   // corps de bloc
-  useEffect(() => { setMsgs([]); setCompose(false); }, [tab]);
+  useEffect(() => { ask.skip(); setMsgs([]); setCompose(false); }, [tab, me?.id]);
   if (!me) return null;
   const send = async e => {
     e?.preventDefault(); if (!txt.trim() || busy) return; setBusy(true);

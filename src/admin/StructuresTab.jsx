@@ -1,4 +1,4 @@
-import LevelTabs from './LevelTabs';
+import { useLatest } from '../lib/latest.js'; import LevelTabs from './LevelTabs';
 // Section admin « Structures », sur le modèle de « Monstres » (migration 50) : à gauche les TYPES de structure ; un type ouvert a ses
 // onglets — Caractéristiques (réglages globaux), Sur les cartes (ses structures posées : ajout sur la mini-carte,
 // déplacement, retrait, et édition individuelle : chaque valeur suit le type sauf celles précisées sur la structure).
@@ -108,7 +108,7 @@ function StructForm({ det, cat, onSaved, onDeleted }) {
 function Placed({ type, rows, cat, reload }) {
   const d = useDispatch(), races = useRaces(), [mode, setMode] = useState(''), [inst, setInst] = useState(null), [pos, setPos] = useState({ mapId: '', x: '', y: '', name: '', race: '' });
   const err = e => d(Ad.msg(e.message));
-  const openInst = async id => { try { const det = await api(`/admin/content/buildings/${id}`); setInst(det); setPos({ mapId: det.position?.map_id ?? det.home?.map ?? '', x: det.position?.coord_x ?? det.home?.x ?? '', y: det.position?.coord_y ?? det.home?.y ?? '', name: '', race: '' }); setMode('edit'); } catch (e) { err(e); } };
+  const askI = useLatest(), openInst = async id => { const mine = askI.turn(); try { const det = await api(`/admin/content/buildings/${id}`); if (!mine()) return; setInst(det); setPos({ mapId: det.position?.map_id ?? det.home?.map ?? '', x: det.position?.coord_x ?? det.home?.x ?? '', y: det.position?.coord_y ?? det.home?.y ?? '', name: '', race: '' }); setMode('edit'); } catch (e) { err(e); } };
   const add = async () => { try { const r = await api('/admin/structures/place', { typeId: type.id, mapId: Number(pos.mapId), x: Number(pos.x), y: Number(pos.y), ...(pos.name.trim() ? { name: pos.name.trim() } : {}), ...(pos.race ? { race: pos.race } : {}) }, 'POST');
     d(Ad.ok('Structure ajoutée')); await reload(); openInst(r.id); } catch (e) { err(e); } };
   const move = async () => { try { await api(`/admin/structures/${inst.id}/position`, { mapId: Number(pos.mapId), x: Number(pos.x), y: Number(pos.y) }, 'PUT'); d(Ad.ok('Structure déplacée')); await reload(); openInst(inst.id); } catch (e) { err(e); } };
@@ -147,13 +147,13 @@ function Placed({ type, rows, cat, reload }) {
 }
 
 export default function StructuresTab() {
-  const d = useDispatch(), [rows, setRows] = useState(null), [cat, setCat] = useState({}), [sel, setSel] = useState(null), [det, setDet] = useState(null), [tab, setTab] = useState('data'), [q, setQ] = useState('');
+  const d = useDispatch(), [rows, setRows] = useState(null), [cat, setCat] = useState({}), [sel, setSel] = useState(null), [det, setDet] = useState(null), [tab, setTab] = useState('data'), [q, setQ] = useState(''), ask = useLatest();
   const list = () => api('/admin/content/buildings').then(setRows).catch(e => d(Ad.msg(e.message)));
   useEffect(() => { list(); }, []);   // corps de bloc : jamais de Promise retournée
   useEffect(() => { api('/admin/catalog').then(setCat).catch(() => {}); }, []);
-  const open = async (id, keepTab) => { setSel(id); if (!keepTab) setTab(id === 'free' ? 'list' : 'data');
-    if (id === 'new' || id === 'free') { setDet(null); return; }
-    try { setDet(await api(`/admin/content/buildings/${id}`)); } catch (e) { d(Ad.msg(e.message)); } };
+  const open = async (id, keepTab) => { if (id !== sel) setDet(null); setSel(id); if (!keepTab) setTab(id === 'free' ? 'list' : 'data');
+    if (id === 'new' || id === 'free') { ask.skip(); setDet(null); return; }
+    await ask(api(`/admin/content/buildings/${id}`), setDet, e => d(Ad.msg(e.message))); };
   const types = (rows ?? []).filter(isTypeRow), free = (rows ?? []).filter(r => !isTypeRow(r) && !r.type_id);
   const view = types.filter(r => matches(q, r.name, r.kind, r.id)), count = id => (rows ?? []).filter(r => r.type_id === id).length;
   const bulk = useBulk({ view, url: '/admin/content/buildings', unit: 'type(s) de structure', note: 'les structures posées gardent leurs valeurs, sans type',

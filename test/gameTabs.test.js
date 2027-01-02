@@ -4,7 +4,7 @@ const src = f => fs.readFileSync(new URL(`../src/components/${f}`, import.meta.u
 test('useRefreshMe lit le personnage actif au moment de l’appel et ignore une réponse arrivée après un changement', () => {
   const g = src('GameCanvas.jsx');
   expect(g).toMatch(/const id = store\.getState\(\)\.game\.charId/);
-  expect(g).toMatch(/if \(store\.getState\(\)\.game\.charId !== id\) return me/);
+  expect(g).toMatch(/if \(g\.charId !== id \|\| k < shown\) return me/); expect(g).toMatch(/k === shown && store\.getState\(\)\.game\.charId === id/);   // autre personnage, ou réponse dépassée par une plus récente
   expect(g).toMatch(/\}, \[charId\]\);/);   // intervalle relancé au changement de personnage
 });
 test('Hôtel de ville, Actions, Pactes en onglets ; Invocations = les créatures invoquées (montables ou non)', () => {

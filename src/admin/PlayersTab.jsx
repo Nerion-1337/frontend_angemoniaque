@@ -2,7 +2,7 @@
 // (tous les comptes, même sans personnage, état email / blocage ; un compte cliqué → AccountCard (valider l'email, liens, bloquer) et ses personnages),
 // et fiche éditable : caractéristiques, XP, rang ; objets (équipés / sac / coffre-fort), ressources, parchemins et or (sur soi / coffre, PlayerWealth), sorts,
 // achats de la boutique (Purchases : liste générale, compte, personnage), bâtiments, objets divins et invocations (caractéristiques, sorts individuels, équipement du type) possédés.
-import { useEffect, useRef, useState } from 'react'; import { WORLDS } from '../lib/worlds.js';
+import { useLatest } from '../lib/latest.js'; import { useEffect, useRef, useState } from 'react'; import { WORLDS } from '../lib/worlds.js';
 import { useDispatch } from 'react-redux';
 import { Ad } from '../store/admin.js';
 import { api } from '../lib/api.js';
@@ -35,9 +35,9 @@ export default function PlayersTab() {
 }
 /** Tous les comptes, même sans personnage : email, rôle, connexion, personnages. */
 function Accounts({ open }) {
-  const d = useDispatch(), [q, setQ] = useState(''), [page, setPage] = useState(1), [res, setRes] = useState(null), [shared, setShared] = useState(false);
+  const d = useDispatch(), [q, setQ] = useState(''), [page, setPage] = useState(1), [res, setRes] = useState(null), [shared, setShared] = useState(false), ask = useLatest();
   useEffect(() => { const p = new URLSearchParams({ page: String(page), per: String(PER) }); if (q.trim()) p.set('q', q.trim()); if (shared) p.set('shared', '1');
-    api(`/admin/accounts?${p}`).then(setRes).catch(e => d(Ad.msg(e.message))); }, [page, q, shared]);
+    ask(api(`/admin/accounts?${p}`), setRes, e => d(Ad.msg(e.message))); }, [page, q, shared]);
   return <>
     <div className="filterrow"><Search value={q} onChange={v => { setQ(v); setPage(1); }} placeholder="E-mail ou pseudo…" /><label className="chk"><input type="checkbox" checked={shared} onChange={e => { setShared(e.target.checked); setPage(1); }} /> IP partagée avec un autre compte</label><small>{res ? `${res.total} compte(s)` : 'Chargement…'}</small></div>
     <div className="tablewrap"><table><thead><tr><th>E-mail</th><th>Rôle</th><th>Connexion</th><th>État</th><th>Personnages</th><th /></tr></thead><tbody>
@@ -54,11 +54,11 @@ function Accounts({ open }) {
 /** Personnages (tous, ou ceux d'un compte), par race, avec leur fiche éditable. */
 function Characters({ account }) {
   const d = useDispatch();
-  const [race, setRace] = useState(''), [q, setQ] = useState(''), [page, setPage] = useState(1), [res, setRes] = useState(null), [sel, setSel] = useState(null);
+  const [race, setRace] = useState(''), [q, setQ] = useState(''), [page, setPage] = useState(1), [res, setRes] = useState(null), [sel, setSel] = useState(null), ask = useLatest();
   const load = () => {
     const p = new URLSearchParams({ page: String(page), per: String(PER) });
     if (race) p.set('race', race); if (q.trim()) p.set('q', q.trim()); if (account) p.set('account', String(account.id));
-    api(`/admin/players?${p}`).then(setRes).catch(e => d(Ad.msg(e.message)));
+    ask(api(`/admin/players?${p}`), setRes, e => d(Ad.msg(e.message)));
   };
   useEffect(() => { load(); }, [race, page, q, account?.id]);   // corps de bloc : l'effet ne retourne jamais la Promise du loader
   const total = res?.races.reduce((a, r) => a + r.n, 0) ?? 0;

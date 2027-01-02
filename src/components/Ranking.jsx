@@ -1,6 +1,6 @@
 // Classement des joueurs (rang puis XP) : public (#classement, avec ou sans compte) et en jeu (barre d'accès). Fiche joueur
 // réutilisée par les demandes de pacte et de foi : pseudo, rang, race, guilde.
-import { useEffect, useState } from 'react'; import { Trophy } from 'lucide-react';
+import { useLatest } from '../lib/latest.js'; import { useEffect, useState } from 'react'; import { Trophy } from 'lucide-react';
 import { api } from '../lib/api'; import Pager from './Pager'; import GuildName from './GuildName';
 import { rankingQuery, guildSuggest } from '../lib/rankingQuery.js'; import { Badge, RACE_COLOR } from './GuildName';
 import { RACE_NAME } from '../lib/raceColors'; export { RACE_NAME };
@@ -34,10 +34,10 @@ function FilterRow({ filters, f, pick, reset }) {
   </tr>;
 }
 export function RankingTable({ me }) {
-  const [page, setPage] = useState(null), [data, setData] = useState(null), [err, setErr] = useState(''), [zoom, setZoom] = useState(null), [f, setF] = useState(EMPTY);
+  const [page, setPage] = useState(null), [data, setData] = useState(null), [err, setErr] = useState(''), [zoom, setZoom] = useState(null), [f, setF] = useState(EMPTY), ask = useLatest();
   const pick = (k, v) => { setF({ ...f, [k]: v }); setPage(null); };   // filtre changé : retour à la page du joueur (sinon la 1re)
   useEffect(() => {   // première ouverture en jeu : la page du joueur ; ensuite la page demandée
-    api(`/ranking?${rankingQuery(page, me, f)}`).then(d => { setData(d); setErr(''); }).catch(e => setErr(e.message));
+    ask(api(`/ranking?${rankingQuery(page, me, f)}`), d => { setData(d); setErr(''); }, e => setErr(e.message));
   }, [page, me, f]);
   if (err) return <p className="err">{err}</p>;
   if (!data) return <p className="fo-muted">Chargement du classement…</p>;

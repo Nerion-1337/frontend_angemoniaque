@@ -7,7 +7,7 @@ import { RACE_NAME as RACE } from '../lib/raceColors';
 export const raceName = k => RACE[k] ?? k;
 export default function Account() {
   const { me, auth } = useSelector(s => s.game), d = useDispatch(), run = useDo(), [tab, setTab] = useTab('account', ['chars', 'account', 'game']);
-  const play = c => { d(A.setMe(null)); d(A.setChar(c.id)); d(A.setPanel(null)); };
+  const play = c => { d(A.setChar(c.id)); d(A.setPanel(null)); };
   // Transformation du personnage actif : fiche rechargée (race, rang, position).
   const refresh = useRefreshMe(), changed = id => { if (id === me.id) refresh(); };
   return <Panel title="Compte & paramètres" wide>

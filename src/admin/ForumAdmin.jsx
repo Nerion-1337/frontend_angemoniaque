@@ -1,6 +1,6 @@
 // Administration du forum (admin seulement, paquet admin protégé par Nginx) : catégories et leurs accès, pages légales.
 // Chargé à la demande par components/ForumMod.jsx (onglets « Catégories » et « Pages légales »).
-import { useEffect, useState } from 'react';
+import { useLatest } from '../lib/latest.js'; import { useEffect, useState } from 'react';
 import { Plus, Save, Trash2, ScrollText, FolderTree } from 'lucide-react';
 import { api } from '../lib/api';
 import { useRaces } from './useRaces.js';
@@ -40,11 +40,13 @@ export function Categories() {
 export function LegalEdit() {
   const [list, setList] = useState([]), [key, setKey] = useState('cgu'), [f, set] = useState(null), [bump, setBump] = useState(false), [msg, setMsg] = useState('');
   useEffect(() => { api('/legal').then(setList); }, []);
-  useEffect(() => { setMsg(''); setBump(false); api(`/legal/${key}`).then(set).catch(() => set({ title: '', body: '', version: 0 })); }, [key]);
+  const ask = useLatest();
+  useEffect(() => { setMsg(''); setBump(false); set(null); ask(api(`/legal/${key}`), set, e => setMsg(e.message)); }, [key]);   // texte d'une autre page, ou vide après une erreur : ne doit jamais pouvoir être enregistré ici
   const save = () => api(`/admin/legal/${key}`, { title: f.title, body: f.body, bump }, 'PUT').then(p => { setMsg(`Enregistré (version ${p.version})`); set({ ...f, version: p.version }); setBump(false); api('/legal').then(setList); }).catch(e => setMsg(e.message));
   return <section><h3 className="fo-h"><ScrollText size={16} /> Pages légales</h3>
     <div className="fo-row"><select value={key} onChange={e => setKey(e.target.value)}>{list.map(p => <option key={p.key} value={p.key}>{p.title}</option>)}</select>
       <small>Complétez les mentions entre crochets (éditeur, hébergeur, contact).</small></div>
+    {!f && msg && <p className="err">{msg}</p>}
     {f && <div className="form"><label>Titre<input value={f.title} onChange={e => set({ ...f, title: e.target.value })} /></label>
       <label>Texte (brut)<textarea rows={16} value={f.body} onChange={e => set({ ...f, body: e.target.value })} /></label>
       <div className="fo-row">{key === 'cgu' && <label className="chk"><input type="checkbox" checked={bump} onChange={e => setBump(e.target.checked)} /> Nouvelle version (version {f.version + 1}) : chaque membre devra la réaccepter pour écrire</label>}

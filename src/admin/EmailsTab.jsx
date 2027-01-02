@@ -1,10 +1,10 @@
 // Admin › Emails (back routes/admin/emails.ts, migrations 9A et 9B) : reçus, envoyés (automatiques compris), programmés, rédaction en HTML, modèles.
-import { useEffect, useState } from 'react'; import { useDispatch, useSelector } from 'react-redux'; import { RefreshCw, Paperclip, Clock } from 'lucide-react';
+import { useLatest } from '../lib/latest.js'; import { useEffect, useState } from 'react'; import { useDispatch, useSelector } from 'react-redux'; import { RefreshCw, Paperclip, Clock } from 'lucide-react';
 import { api } from '../lib/api.js'; import { Ad } from '../store/admin.js'; import { replyDraft, plannedDraft } from '../lib/emails.js'; import { SubTabs, Empty, Search } from './ui.jsx'; import EmailView from './EmailView.jsx'; import EmailCompose from './EmailCompose.jsx'; import EmailTemplates from './EmailTemplates.jsx'; import { leave } from './saveHook.js';
 
 function Mails({ box, cfg, onOpen, onCounts }) {
-  const d = useDispatch(), [q, setQ] = useState(''), [page, setPage] = useState(1), [r, setR] = useState(null), [busy, setBusy] = useState(false);
-  const load = () => api(`/admin/emails?box=${box}&page=${page}&q=${encodeURIComponent(q)}`).then(x => { setR(x); onCounts(x); }).catch(e => d(Ad.msg(e.message)));
+  const d = useDispatch(), [q, setQ] = useState(''), [page, setPage] = useState(1), [r, setR] = useState(null), [busy, setBusy] = useState(false), ask = useLatest();
+  const load = () => ask(api(`/admin/emails?box=${box}&page=${page}&q=${encodeURIComponent(q)}`), x => { setR(x); onCounts(x); }, e => d(Ad.msg(e.message)));
   useEffect(() => { const t = setTimeout(load, q ? 250 : 0); return () => clearTimeout(t); }, [box, page, q]);
   const refresh = async () => { setBusy(true);
     try { if (box === 'in' && cfg.inbound) { const { added } = await api('/admin/emails/sync', undefined, 'POST'); d(Ad.ok(added ? `${added} nouveau(x) message(s)` : 'Aucun nouveau message')); } await load(); } catch (e) { d(Ad.msg(e.message)); } finally { setBusy(false); } };

@@ -2,7 +2,7 @@
 //  - Divine : exemplaires uniques d'un objet divin (détenteur / gardien), création dans la limite du plafond
 //    de la famille, suppression d'un exemplaire libre ;
 //  - Families : familles divines (relique / arcane / artefact + familles libres) et leur plafond global.
-import { useEffect, useState } from 'react'; import { api } from '../lib/api';
+import { useLatest } from '../lib/latest.js'; import { useEffect, useState } from 'react'; import { api } from '../lib/api';
 import { useDispatch } from 'react-redux'; import { Ad } from '../store/admin.js';
 import { Plus, Trash2 } from 'lucide-react';
 import { confirmDel, Empty } from './ui.jsx';
@@ -10,7 +10,7 @@ import { validFamilyKey, CORE_FAMILIES } from './divine.js'; import { useSave } 
 
 export default function Divine({ itemId, onChange }) {
   const d = useDispatch(), [rows, setRows] = useState(null), [nb, setNb] = useState(1);
-  const load = () => api(`/admin/content/divine?itemId=${itemId}`).then(setRows).catch(e => d(Ad.msg(e.message)));
+  const ask = useLatest(), load = () => ask(api(`/admin/content/divine?itemId=${itemId}`), setRows, e => d(Ad.msg(e.message)));
   useEffect(() => { load(); }, [itemId]);   // corps de bloc : l'effet ne retourne jamais la Promise du loader (crash unmount « destroy is not a function »)
   const create = async () => { try { const r = await api('/admin/content/divine', { itemId, n: +nb }, 'POST'); d(Ad.ok(`${r.created} exemplaire(s) créé(s)`)); load(); onChange?.(); } catch (e) { d(Ad.msg(e.message)); } };
   const del = async r => { if (!confirmDel(`l’exemplaire n°${r.id}`)) return; try { await api(`/admin/content/divine/${r.id}`, undefined, 'DELETE'); d(Ad.ok('Exemplaire supprimé')); load(); onChange?.(); } catch (e) { d(Ad.msg(e.message)); } };

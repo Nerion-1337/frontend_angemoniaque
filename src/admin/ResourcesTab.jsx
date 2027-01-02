@@ -1,7 +1,7 @@
 // Section admin « Ressources » : carte du monde (terrain + ressource de chaque case), ressources naturelles du terrain, secteurs
 // tracés sur la carte. Un secteur contient une ou plusieurs ressources : part des cases (%), type de case éventuel, stock propre,
 // régénération, quantité par récolte. Une seule ressource par case ; la part restante garde la ressource naturelle.
-import { useEffect, useMemo, useState } from 'react';
+import { useLatest } from '../lib/latest.js'; import { useEffect, useMemo, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { Ad } from '../store/admin.js';
 import { api } from '../lib/api.js';
@@ -21,7 +21,7 @@ export default function ResourcesTab() {
   const [cat, setCat] = useState({}), [rules, setRules] = useState([]), ru = useDraft(null), rule = ru.v, setRule = ru.set;
   const [maps, setMaps] = useState([]), [res, setRes] = useState([]), [world, setWorld] = useState(1), [rows, setRows] = useState(null);
   const [edit, setEdit] = useState(null), fd = useDraft(() => sectorDraft()), f = fd.v, setF = fd.set, [tool, setTool] = useState('select'), [showRes, setShowRes] = useState(true), [focus, setFocus] = useState(null), [hover, setHover] = useState(null), [multi, setMulti] = useState(false);
-  const load = () => api(`/admin/content/deposits?mapId=${world}`).then(setRows).catch(e => d(Ad.msg(e.message)));
+  const ask = useLatest(), load = () => ask(api(`/admin/content/deposits?mapId=${world}`), setRows, e => d(Ad.msg(e.message)));
   useEffect(() => { load(); setEdit(null); setFocus(null); }, [world]);   // corps de bloc
   const loadRules = () => api('/admin/content/resource-rules').then(setRules).catch(e => d(Ad.msg(e.message)));
   useEffect(() => { api('/admin/catalog').then(c => { setCat(c); setMaps(c.maps ?? []); setRes(c.resources ?? []); }).catch(() => {}); loadRules(); }, []);

@@ -1,6 +1,6 @@
 // Onglet Sorts : éditeur des effets (moteur v2, dont l'invocation) et des conditions (aussi pour les objets) ; fiches d'objet / bâtiment :
 // sorts liés à l'élément avec leur mode d'application (ElementSpells).
-import { useEffect, useState } from 'react';
+import { useLatest } from '../lib/latest.js'; import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { Ad } from '../store/admin.js';
 import { api } from '../lib/api.js';
@@ -104,7 +104,7 @@ export function Conditions({ c, set, title = 'Conditions pour lancer le sort (pr
 /** Sorts liés à UN élément (fiche objet, structure) avec leur mode d'application. */
 export function ElementSpells({ kind, refId }) {
   const d = useDispatch(), cat = useSummonables(), [rows, setRows] = useState(null), [n, setN] = useState({ spellId: '', mode: LINK_MODES[kind][0][0] });
-  const load = () => api(`/admin/content/element-spells?kind=${kind}&refId=${refId}`).then(setRows).catch(e => d(Ad.msg(e.message)));
+  const ask = useLatest(), load = () => ask(api(`/admin/content/element-spells?kind=${kind}&refId=${refId}`), setRows, e => d(Ad.msg(e.message)));
   useEffect(() => { load(); }, [kind, refId]);   // corps de bloc
   const add = async () => { try { await api(`/admin/content/spells/${n.spellId}/links`, { kind, refId: Number(refId), mode: n.mode }, 'POST'); d(Ad.ok('Sort lié')); setN({ ...n, spellId: '' }); load(); } catch (e) { d(Ad.msg(e.message)); } };
   const del = async l => { if (!confirmDel(`le lien avec « ${l.spell_name} »`)) return; try { await api(`/admin/content/spells/${l.spell_id}/links/${kind}/${l.id}`, undefined, 'DELETE'); d(Ad.ok('Lien retiré')); load(); } catch (e) { d(Ad.msg(e.message)); } };

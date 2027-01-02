@@ -9,7 +9,7 @@ import { RACE_COLOR, isDark } from '../lib/raceColors';
 export const Badge = ({ c = '#8a8aa0', children, title }) => <span className={`gbadge${isDark(c) ? ' dark' : ''}`} style={{ '--c': c }} title={title}>{children}</span>;
 function GuildView({ name, onClose }) {
   const me = useSelector(s => s.game?.me), [g, setG] = useState(null), [err, setErr] = useState(''), [sent, setSent] = useState(false), [busy, setBusy] = useState(false);
-  useEffect(() => { api(`/ranking/guild?name=${encodeURIComponent(name)}`).then(setG).catch(e => setErr(e.message)); }, [name]);   // corps de bloc
+  useEffect(() => { let on = true; api(`/ranking/guild?name=${encodeURIComponent(name)}`).then(r => on && setG(r)).catch(e => on && setErr(e.message)); return () => { on = false; }; }, [name]);   // corps de bloc
   const apply = async () => { setBusy(true); setErr(''); try { await api('/guilds/apply', { characterId: me.id, name }); setSent(true); } catch (e) { setErr(e.message); } setBusy(false); };
   const chef = g?.members.find(m => m.leader), races = g ? [...new Set(g.members.map(m => m.race))] : [];
   return <Modal onClose={onClose} className="inv gview" label={`Guilde ${name}`}>

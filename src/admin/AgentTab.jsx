@@ -1,7 +1,7 @@
 // Admin › Agent IA : retours de l'agent de maintenance du serveur (back routes/agent.ts, migration 91). Bugs signalés (reproduits ou
 // non, solution proposée), incidents du serveur, demandes d'amélioration regroupées par thème (classement par nombre de joueurs),
 // et pour chacun un prompt prêt à transmettre au développement. L'admin suit chaque constat (nouveau, accepté, fait, rejeté).
-import { useEffect, useState } from 'react'; import { useDispatch } from 'react-redux';
+import { useLatest } from '../lib/latest.js'; import { useEffect, useState } from 'react'; import { useDispatch } from 'react-redux';
 import { Copy, RefreshCw } from 'lucide-react';
 import { api } from '../lib/api.js'; import { Ad } from '../store/admin.js'; import { SubTabs, Empty } from './ui.jsx';
 
@@ -34,7 +34,7 @@ function Finding({ f, onStatus, copy }) {
 }
 export default function AgentTab() {
   const d = useDispatch(), [kind, setKind] = useState('bug'), [st, setSt] = useState('new'), [list, setList] = useState(null), [stats, setStats] = useState({ themes: [], counts: [] });
-  const load = () => { api(`/admin/agent/findings?kind=${kind}&status=${st}`).then(r => setList(r.findings)).catch(e => d(Ad.msg(e.message)));
+  const ask = useLatest(), load = () => { ask(api(`/admin/agent/findings?kind=${kind}&status=${st}`), r => setList(r.findings), e => d(Ad.msg(e.message)));
     api('/admin/agent/stats').then(setStats).catch(() => {}); };
   useEffect(load, [kind, st]);
   const onStatus = async (id, status) => { try { await api(`/admin/agent/findings/${id}`, { status }, 'PUT'); load(); } catch (e) { d(Ad.msg(e.message)); } };

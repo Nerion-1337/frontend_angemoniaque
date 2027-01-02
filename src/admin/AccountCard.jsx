@@ -1,7 +1,7 @@
 // Admin › Joueurs › Comptes › un compte : état (email, blocage) et actions — valider l'email sans le lien, renvoyer le lien
 // d'activation, envoyer un lien de mot de passe, bloquer / débloquer (back card account-admin, migration 93) ; tutoriel (suivi ou non,
 // relancé à la prochaine entrée en jeu) ; connexions : appareil, navigateur, IP, localisation, autres comptes sur la même IP.
-import { useEffect, useState } from 'react'; import { useDispatch } from 'react-redux';
+import { useLatest } from '../lib/latest.js'; import { useEffect, useState } from 'react'; import { useDispatch } from 'react-redux';
 import { MailCheck, Mail, KeyRound, Send, Ban, ShieldCheck, BadgeCheck, Clock, GraduationCap, RotateCcw, Monitor, Smartphone, Tablet, Users } from 'lucide-react';
 import { Ad } from '../store/admin.js'; import { api } from '../lib/api.js'; import { leave } from './saveHook.js'; import { mailState, tutoState, flag, placeOf } from './accounts.js';
 export default function AccountCard({ a, changed, openAccount }) {
@@ -32,7 +32,8 @@ const when = d => new Date(d).toLocaleString('fr-FR', { day: '2-digit', month: '
 /** Connexions du compte (100 dernières combinaisons IP + navigateur) ; une IP vue sur d'autres comptes est mise en valeur. */
 function Logins({ id, openAccount }) {
   const d = useDispatch(), [rows, setRows] = useState(null);
-  useEffect(() => { setRows(null); api(`/admin/accounts/${id}/logins`).then(r => setRows(r.rows)).catch(e => d(Ad.msg(e.message))); }, [id]);
+  const ask = useLatest();
+  useEffect(() => { setRows(null); ask(api(`/admin/accounts/${id}/logins`), r => setRows(r.rows), e => d(Ad.msg(e.message))); }, [id]);
   if (!rows) return <small className="acclog-empty">Chargement des connexions…</small>;
   if (!rows.length) return <small className="acclog-empty">Aucune connexion enregistrée pour ce compte.</small>;
   const shared = rows.filter(r => r.others.length).length;

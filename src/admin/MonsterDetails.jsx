@@ -1,4 +1,4 @@
-import LevelTabs from './LevelTabs';
+import { useLatest } from '../lib/latest.js'; import LevelTabs from './LevelTabs';
 import { INST_STATS, instStatsBody } from './monsterDetails.js';
 import { useEffect, useState } from 'react'; import { api } from '../lib/api';
 import { useDispatch } from 'react-redux'; import { Ad } from '../store/admin.js';
@@ -73,19 +73,21 @@ export default function MonsterDetails() {
   useEffect(() => { load(); }, []);   // corps de bloc : l'effet ne retourne jamais la Promise du loader
   const open = async (id, force) => {
     if (!force && !quit()) return;
+    askI.skip(); if (String(id) !== String(sel)) dr.load(null);   // fiche du type précédent : retirée tout de suite (jamais enregistrable sous le nouveau)
     setSel(id); setTab(t => (force ? t : 'data')); setInstSel(null); setLMode(''); setGrp(null); setWho(''); await readType(id);
   };
+  const askT = useLatest(), askI = useLatest();
   const quit = () => (sel === 'new' && dr.dirty ? window.confirm('Nouveau type non créé : l’abandonner ?') : leave('monster'));
   /** (Re)lit un type : fiche, capacités, quantités, parties équipables ; le monstre posé en cours d'édition n'est pas touché. */
   const readType = async id => {
-    const det = await api(`/admin/content/monsters/${id}`).catch(e => { d(Ad.msg(e.message)); return null; });
-    if (!det) return;
+    const mine = askT.turn(), det = await api(`/admin/content/monsters/${id}`).catch(e => { d(Ad.msg(e.message)); return null; });
+    if (!det || !mine()) return;   // autre type ouvert entre-temps : sa fiche ne doit pas être remplacée
     dr.load({ ...det }); setCaps(det.caps ?? []); qt.load(capsToMaxCaps(det.caps ?? []));
-    const sp = await api(`/admin/content/monsters/${id}/spells`).catch(() => []);
+    const sp = await api(`/admin/content/monsters/${id}/spells`).catch(() => []); if (!mine()) return;
     setActives(sp.filter(x => x.mode === 'active')); setPassives(sp.filter(x => x.mode === 'passive'));
-    setSlots((await api(`/admin/content/monsters/${id}/slots`).catch(() => [])).map(x => x.slot));
+    const sl = await api(`/admin/content/monsters/${id}/slots`).catch(() => []); if (mine()) setSlots(sl.map(x => x.slot));
   };
-  const newOne = () => { if (!quit()) return; setSel('new'); setTab('data'); setInstSel(null); setLMode(''); dr.load(EMPTY()); setCaps([]); setActives([]); setPassives([]); setSlots([]); };
+  const newOne = () => { if (!quit()) return; askT.skip(); setSel('new'); setTab('data'); setInstSel(null); setLMode(''); dr.load(EMPTY()); setCaps([]); setActives([]); setPassives([]); setSlots([]); };
   const set = (k, v) => { setDraft({ ...draft, [k]: v }); };
   /** Fiche → corps envoyé ; `error` : champ JSON illisible. */
   const bodyOf = x => {
@@ -135,13 +137,11 @@ export default function MonsterDetails() {
   const delCapScope = run(async scope => { await api(`/admin/content/monsters/${sel}/caps/${scope}`, undefined, 'DELETE'); setCaps((await api(`/admin/content/monsters/${sel}`).catch(() => null))?.caps ?? []); if (scope !== 'per_zone') qt.cut(m => ({ ...m, [scope === 'global' ? 'inGame' : 'perPlayer']: '' })); d(Ad.ok('Plafond retiré')); });
   // ── Onglet Liste : instances sur les maps + édition (position / or / butin / équipement) ──
   const selectInst = run(async id => {
-    const i = ((await api('/admin/bestiary/status').catch(() => null))?.instances ?? []).find(x => x.id === id);
-    if (!i) return;
+    const mine = askI.turn(), i = ((await api('/admin/bestiary/status').catch(() => null))?.instances ?? []).find(x => x.id === id);
+    if (!i || !mine()) return;
     setGrp(null); setInstSel(i); setInstMap(i.map_id); setMx(i.x); setMy(i.y); setLMode('edit'); setILoot([]); setIEquips([]); setInstRow(null);
-    setInstRow(await api(`/admin/content/monsters/${id}`).catch(() => null));
-    setIEquips(await api(`/admin/content/monsters/${id}/equips`).catch(() => []));
-    setILoot(await api(`/admin/content/monsters/${id}/loot`).catch(() => []));
-    const grid = (await api(`/admin/content/monsters/${i.prototype ?? id}/slots`).catch(() => [])).map(x => x.slot);
+    const [row, eq, lo, gr] = await Promise.all([api(`/admin/content/monsters/${id}`).catch(() => null), ...[`${id}/equips`, `${id}/loot`, `${i.prototype ?? id}/slots`].map(p => api(`/admin/content/monsters/${p}`).catch(() => []))]); if (!mine()) return;
+    setInstRow(row); setIEquips(eq); setILoot(lo); const grid = gr.map(x => x.slot);
     setIGrid(grid);
     setNe(n => ({ ...n, slot: grid[0] ?? n.slot }));
   });

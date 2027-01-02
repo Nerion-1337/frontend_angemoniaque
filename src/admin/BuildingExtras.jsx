@@ -1,6 +1,6 @@
 // Onglet Bâtiments (lot 4) : case occupable + attaques possibles contre l'occupant, production horaire par ressource,
 // sorts de la structure (actifs pour le propriétaire à côté, passifs chaque heure).
-import { useEffect, useState } from 'react';
+import { useLatest } from '../lib/latest.js'; import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { Ad } from '../store/admin.js';
 import { api } from '../lib/api.js';
@@ -66,7 +66,7 @@ function ResQty({ list, set, resources, unit = '', empty }) {
 /** Sans `id` (création d'un type) : liens gardés dans `pending` / `setPending`, créés après l'enregistrement du type (linkPending). */
 export function BuildingSpells({ id, inst = false, pending, setPending }) {
   const d = useDispatch(), [rows, setRows] = useState(null), [spells, setSpells] = useState([]), [n, setN] = useState({ spellId: '', mode: 'passive', affects: 'scope' });
-  const local = !id, load = () => (local ? null : api(`/admin/content/buildings/${id}/spells`).then(setRows).catch(e => d(Ad.msg(e.message))));
+  const ask = useLatest(), local = !id, load = () => (local ? null : ask(api(`/admin/content/buildings/${id}/spells`), setRows, e => d(Ad.msg(e.message))));
   useEffect(() => { load(); }, [id]);   // corps de bloc
   useEffect(() => { api('/admin/content/spells').then(setSpells).catch(() => {}); }, []);
   const add = async () => { if (local) { const sp = spells.find(o => String(o.id) === String(n.spellId)); setPending([...(pending ?? []).filter(r => String(r.spell_id) !== String(n.spellId)), { id: `p${n.spellId}`, spell_id: Number(n.spellId), name: sp?.name ?? `n°${n.spellId}`, effects: sp?.effects, mode: n.mode, affects: n.affects, own: true }]); setN({ ...n, spellId: '' }); return; }

@@ -1,6 +1,6 @@
 // Logique commune des catalogues admin (objets, sorts, parchemins…) : liste chargée depuis l'API, formulaire d'édition ou de
 // création, enregistrement (POST / PUT), suppression confirmée, messages de succès et d'erreur (toast de l'admin).
-import { useEffect, useState } from 'react';
+import { useLatest } from '../lib/latest.js'; import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { Ad } from '../store/admin.js';
 import { api } from '../lib/api.js';
@@ -15,7 +15,7 @@ export function useCrud({ url, query = '', draft, toBody, what, saved = ['Créé
   const d = useDispatch();
   const [rows, setRows] = useState(null), [edit, setEdit] = useState(null), dr = useDraft(() => draft(null)), f = dr.v, setF = dr.set, isNew = edit === 'new';
   const fail = e => d(Ad.msg(e.message));
-  const load = () => api(`${url}${query ? `?${query}` : ''}`).then(setRows).catch(fail);
+  const ask = useLatest(), load = () => ask(api(`${url}${query ? `?${query}` : ''}`), setRows, fail);
   useEffect(() => { load(); setEdit(null); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [url, query]);
   /** Ouvre une ligne (ou un nouvel élément si `row` est null) ; `init` remplace le brouillon calculé. */
   const open = (row, init) => { if (!leave(url)) return; setEdit(row ? row.id : 'new'); dr.load(init ?? draft(row)); };

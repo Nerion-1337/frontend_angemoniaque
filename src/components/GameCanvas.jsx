@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'; import { useSelector, useDispatch, useStore } from 'react-redux'; import { createScene } from '../three/scene'; import { api } from '../lib/api'; import { setWorld } from '../lib/terrain'; import { A } from '../store'; import { coalesce } from '../lib/perf'; import { useGfx } from '../lib/useGfx.js'; import { hdProgress } from '../three/hd.js';
 /** Recharge le personnage ACTIF : l'id est lu au moment de l'appel (un intervalle ou un WebSocket ouverts avant un changement
  *  de personnage ne doivent pas recharger l'ancien) ; une réponse arrivée après un changement est ignorée. */
+let asked = 0, shown = 0;   // ordre des relectures, tous composants confondus : une réponse en retard ne ramène pas le personnage en arrière
 export function useRefreshMe() {
   const d = useDispatch(), store = useStore();
-  return async () => { const id = store.getState().game.charId; if (!id) return null; const me = await api(`/characters/${id}`); if (store.getState().game.charId !== id) return me; setWorld(me.actor.pos.map_id); d(A.setMe(me)); const P = me.actor.pos, ents = await api(`/map/${P.map_id}/area?x=${P.x}&y=${P.y}&r=${me.actor.see}`); d(A.setEntities(ents)); return me; };
+  return async () => { const id = store.getState().game.charId; if (!id) return null; const k = ++asked, me = await api(`/characters/${id}`), g = store.getState().game; if (g.charId !== id || k < shown) return me; shown = k;
+    setWorld(me.actor.pos.map_id); if (g.me && g.me.actor.pos.map_id !== me.actor.pos.map_id) d(A.setEntities([])); /* autre monde : sans les personnages du précédent */ d(A.setMe(me)); const P = me.actor.pos, ents = await api(`/map/${P.map_id}/area?x=${P.x}&y=${P.y}&r=${me.actor.see}`); if (k === shown && store.getState().game.charId === id) d(A.setEntities(ents)); return me; };
 }
 export default function GameCanvas() {
   const el = useRef(), api3 = useRef(), d = useDispatch(), { me, entities, charId } = useSelector(s => s.game), refresh = useRefreshMe(), [sync] = useState(() => coalesce(refresh)), mapId = me?.actor.pos.map_id, quality = useGfx(), [no3d, setNo3d] = useState(false);

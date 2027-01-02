@@ -1,13 +1,13 @@
 // Annonces, forum public et pages légales, accessibles depuis l'écran d'accueil (#forum, #legal/<clé>) avec ou sans compte.
 // Écrire exige un compte et les CGU en vigueur acceptées ; l'équipe (mod / admin) modère sur place (ForumMod.jsx pour les réglages).
-import { useEffect, useState } from 'react';
+import { useLatest } from '../lib/latest.js'; import { useEffect, useState } from 'react';
 import { Megaphone, MessagesSquare, Pin, Lock, EyeOff, Eye, ArrowLeft, Flag, Pencil, Trash2, Send, Shield, ScrollText, VolumeX, Gamepad2, LogIn, BookOpen, Trophy, Dna } from 'lucide-react';
 import { api, hasToken } from '../lib/api'; import { forumRoute, accessBadges, ago, ROLE_LABEL } from '../lib/forum.js'; import Pager from './Pager';
 import { RankBadge } from './Identity.jsx'; import { RACE_COLOR } from '../lib/raceColors';
 import Backdrop from './Backdrop'; import ForumMod from './ForumMod'; import Story from './Story'; import RaceGuide from './RaceGuide'; import { RankingTable, RankingTitle } from './Ranking';
 const go = h => { location.hash = h; };
 function useLoad(path, deps) {
-  const [st, set] = useState({ data: null, err: '' }), reload = () => api(path).then(data => set({ data, err: '' })).catch(e => set({ data: null, err: e.message }));
+  const [st, set] = useState({ data: null, err: '' }), ask = useLatest(), reload = () => ask(api(path), data => set({ data, err: '' }), e => set({ data: null, err: e.message }));
   useEffect(() => { set({ data: null, err: '' }); reload(); }, deps); return [st.data, st.err, reload];
 }
 const Badges = ({ k }) => <span className="fo-badges">{accessBadges(k).map(([t, tone]) => <i key={t} className={`fo-badge ${tone}`}>{t}</i>)}</span>;

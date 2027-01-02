@@ -1219,3 +1219,5 @@ button.ghost-gold{background:transparent;border:1px solid rgba(240,210,138,.55);
 .pu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;max-height:300px;overflow:auto;padding:2px}.pu-pick{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;text-align:center;font-size:12px;height:auto}
 .pu-pick.on{border-color:var(--gold,#e0b04a);box-shadow:0 0 0 2px rgba(224,176,74,.35)}.pu-pick>svg{position:absolute;top:5px;right:5px;color:var(--gold,#e0b04a)}.pu-gift{display:flex;flex-direction:column;gap:8px;margin:6px 0 12px}
 .shop-card{position:relative}.shop-anim{position:absolute;top:6px;right:6px;font:600 10px/1 var(--sans);padding:3px 6px;border-radius:99px;background:var(--gold,#e0b04a);color:#1a1208}
+/* Téléphone : bandeau des fenêtres sur deux lignes, sinon le bouton « Fermer » de la carte du monde sortait de l'écran */
+@media (max-width:640px){.inv .banner{flex-wrap:wrap;gap:8px;padding-right:48px;position:relative}.inv .banner h3{flex:1 1 100%}.inv .banner .row{flex-wrap:wrap}.inv .banner .x2{position:absolute;top:8px;right:8px}}
