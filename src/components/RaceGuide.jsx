@@ -1,7 +1,7 @@
 // « Races & rangs » (#races, public) : une race à la fois — présentation, accès, puis l'échelle de ses rangs (caractéristiques, places, conditions).
 // Tout vient du serveur à l'ouverture (GET /ranking/guide) : suit les modifications de l'admin ; un élément masqué s'affiche « gardé secret ».
 import { useEffect, useState } from 'react'; import { Lock, Sparkles, Shield, Wand2, DoorOpen, Users } from 'lucide-react';
-import { api } from '../lib/api'; import { STATS, statMax, barPct, fmt, placesText, sensText, entryText, DIVINE, accent } from '../lib/raceGuide.js';
+import { api } from '../lib/api'; import { STATS, statMax, barPct, fmt, placesText, sensText, entryText, accent } from '../lib/raceGuide.js';
 import { Preview } from './LookPreview.jsx'; import { person } from '../three/entities.js'; import './raceguide.css';
 const make = d => person(d.race, false, d.rank, d.look);
 const Secret = ({ children }) => <p className="rg-secret"><Lock size={14} aria-hidden="true" /> {children}</p>;
@@ -10,9 +10,8 @@ const Path = ({ p }) => <div className="rg-path"><h5>{p.mode === 'temporary' ? `
 function Ways({ r, s }) {
   if (s.first) return <p className="rg-start"><Sparkles size={14} aria-hidden="true" /> Rang de départ{!r.hidden.includes('access') && !r.selectable && ', obtenu dès la transformation'}.</p>;
   if (s.hidden.includes('req')) return <Secret>Les conditions pour atteindre ce rang sont gardées secrètes.</Secret>;
-  if (!s.paths.length && !s.divine) return <p className="rg-start">Aucun passage ouvert vers ce rang pour le moment.</p>;
-  return <div className="rg-paths">{s.paths.map(p => <Path key={p.mode} p={p} />)}
-    {s.divine && <div className="rg-path"><h5>Par les objets divins</h5><p>Détenir {s.divine.count} {DIVINE[s.divine.kind]} en étant au rang juste en dessous : la montée est immédiate.</p></div>}</div>;
+  if (!s.paths.length) return <p className="rg-start">Aucun passage ouvert vers ce rang pour le moment.</p>;
+  return <div className="rg-paths">{s.paths.map(p => <Path key={p.mode} p={p} />)}</div>;
 }
 function Rank({ r, s, max, on, show }) {
   return <li className={`rg-rank${on ? ' on' : ''}`}>

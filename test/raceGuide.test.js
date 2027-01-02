@@ -18,3 +18,8 @@ test('admin : brouillon de la présentation', () => {
   expect(guideDraft({ guide_text: 'x', guide_hide: ['req'], ranks: [{ id: 4, guide_hide: ['stats'] }, { id: 5 }] })).toEqual({ text: 'x', hide: ['req'], ranks: { 4: ['stats'], 5: [] } });
   expect(toggle(['a'], 'a')).toEqual([]); expect(toggle(['a'], 'b')).toEqual(['a', 'b']);
 });
+test('menu « Le jeu » : mêmes rubriques, dans le même ordre que la barre du haut', () => {
+  const order = (f, re) => [...readFileSync(new URL(f, import.meta.url), 'utf8').matchAll(re)].map(m => m[1].split('/')[0]);
+  const top = order('../src/components/Forum.jsx', /<button className=\{.*?go\('#([^']+)'\)\}\s*aria-label/g); expect(top).toEqual(['histoire', 'forum', 'classement', 'races', 'legal', 'forum']);
+  expect(order('../src/components/GameLinks.jsx', /acc-card link" href="#([^"]+)"/g).slice(0, 6)).toEqual(top);
+});

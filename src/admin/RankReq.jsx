@@ -53,7 +53,7 @@ export default function RankReq({ rank, previous, catalog, onSaved }) {
   return <div className="rankreq">
     <div className="headrow"><h4>Passage au rang « {rank.name} »</h4></div>
     <p className="note">Les deux voies peuvent être proposées en même temps : le joueur choisit en jeu. Dans une voie, toutes les conditions renseignées sont exigées ensemble. XP requis : champ « XP requis (prérequis) » du rang, commun aux deux.
-      Temporaire : à l'échéance, le joueur retrouve son rang et ses caractéristiques d'avant. Aucune voie cochée : seul le passage par objets divins reste possible (humains, anges, démons).</p>
+      Temporaire : à l'échéance, le joueur retrouve son rang et ses caractéristiques d'avant. Aucune voie cochée : ce rang ne peut pas être atteint. Détenir des objets divins ne fait pas monter de rang tout seul : ajoutez-les ici, dans une voie.</p>
     <div className="reqpaths">{MODES.map(([m, l]) => <Path key={m} mode={m} label={l} c={r[m]} set={v => setR({ ...r, [m]: v })} previous={previous} cat={catalog ?? {}} />)}</div>
   </div>;
 }

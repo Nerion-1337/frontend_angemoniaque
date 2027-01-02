@@ -13,7 +13,6 @@ export const sensText = p => (p === 100 ? 'normaux' : p === 0 ? 'aucun' : p < 10
 /** Comment commencer dans cette race. */
 export const entryText = r => r.selectable ? `Se choisit à la création d’un personnage${r.perAccount != null ? ` (${r.perAccount} par compte au plus)` : ''}.`
   : r.access?.length ? 'Ne se choisit pas à la création : on le devient par transformation.' : 'Aucune voie connue pour le moment.';
-export const DIVINE = { artefact: 'Artefacts', arcane: 'Arcanes', relique: 'Reliques' };
 /** Couleur d'accent lisible sur fond sombre (le Spectre est presque noir). */
 export const accent = c => (!c ? '#c9c3da' : isDark(c) ? '#9aa3b5' : c);
 /** Admin : éléments masquables, pour toute la race et rang par rang (miroir de back game/raceGuide.ts). */
