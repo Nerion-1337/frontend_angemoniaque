@@ -1,7 +1,7 @@
 import * as THREE from 'three'; import { zoneEdges } from '../lib/zoneOutline.js'; import { RACE_COLOR } from '../lib/raceColors';
 import { Sky } from 'three/examples/jsm/objects/Sky.js'; import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'; import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'; import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'; import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
-import { noiseAt, terrain, setWorld, FEATURES } from '../lib/terrain'; import { groundColor, hash } from '../lib/relief'; import { levelAt, LEVEL_H, WATER_Y, FLY_Y, standY } from '../lib/levels'; import { makeEntity } from './entities'; import { RESOURCES2 } from '../lib/resources2'; import { RESOURCES3 } from '../lib/resources3'; import { waterTint } from '../lib/world2'; import { nextDraw } from '../lib/perf'; import { freeTree, withHD } from './hd.js'; import { gfx } from '../lib/graphics.js'; import { loadNature, groundShader, SOL } from './nature.js';
+import { noiseAt, terrain, setWorld, FEATURES } from '../lib/terrain'; import { groundColor, hash } from '../lib/relief'; import { levelAt, LEVEL_H, WATER_Y, FLY_Y, standY } from '../lib/levels'; import { makeEntity, entityKey } from './entities'; import { RESOURCES2 } from '../lib/resources2'; import { RESOURCES3 } from '../lib/resources3'; import { waterTint } from '../lib/world2'; import { nextDraw } from '../lib/perf'; import { freeTree, detachAll, withHD } from './hd.js'; import { gfx } from '../lib/graphics.js'; import { loadNature, groundShader, SOL } from './nature.js';
 /** Bruit doux et tuilable (nuages) : somme d'octaves d'un bruit de valeurs lissé. */
 const cloudTex = () => { const n = 128, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), im = g.createImageData(n, n), rnd = (x, y, p) => { const h = Math.sin(((x % p) + p) % p * 127.1 + (((y % p) + p) % p) * 311.7) * 43758.5453; return h - Math.floor(h); };
   const vn = (x, y, p) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), a = rnd(xi, yi, p), b = rnd(xi + 1, yi, p), cc = rnd(xi, yi + 1, p), d = rnd(xi + 1, yi + 1, p); return a + (b - a) * u + (cc - a) * v + (a - b - cc + d) * u * v; };
@@ -206,7 +206,7 @@ export function createScene(el, { onClick = () => {}, onHover = () => {}, orbit 
   function syncEntities(me, list0) {
     const keep = new Set(), tops = new Map();   // case d'une structure occupable → hauteur de son sommet (l'occupant s'y tient)
     const list = [...list0].sort((a, b) => (b.kind === 'building') - (a.kind === 'building'));   // structures d'abord
-    for (const e of list) { if (Math.max(Math.abs(e.x - me.pos.x), Math.abs(e.y - me.pos.y)) > see) continue; const key = `${e.kind}:${e.char_id ?? e.monster_id ?? e.summon_id ?? e.building_id ?? e.x + ',' + e.y}:${e.mount_name ?? ''}:${e.rank ?? ''}:${e.look ?? ''}`; keep.add(key);
+    for (const e of list) { if (Math.max(Math.abs(e.x - me.pos.x), Math.abs(e.y - me.pos.y)) > see) continue; const key = entityKey(e); keep.add(key);
       const top = e.kind !== 'building' && !e.flying ? tops.get(`${e.x},${e.y}`) ?? 0 : 0, y = e.flying ? FLY_Y : SY(e.x, e.y) + top; let o = ents.get(key); if (!o) { o = { g: makeEntity(e, e.char_id === me.id), t: new THREE.Vector3(e.x, y, e.y) }; o.g.position.copy(o.t); root.add(o.g); ents.set(key, o); }
       o.t.set(e.x, y, e.y); o.g.userData.cell = { x: e.x, y: e.y };
       // bouclier (sort) : halo translucide bleuté autour de l'entité, plus pâle quand il s'use
@@ -224,7 +224,7 @@ export function createScene(el, { onClick = () => {}, onHover = () => {}, orbit 
   // ---- zones d'action des structures (sorts liés) : trait de couleur (race du propriétaire) sur le bord extérieur, à hauteur du sol
   const zones = new THREE.Group(); zones.renderOrder = 3; scene.add(zones); let zoneKey = '';
   function drawZones(list) {
-    const zs = list.filter(e => e.kind === 'building' && Number(e.zone) > 0), key = zs.map(e => `${e.building_id}:${e.x},${e.y}:${e.zone}`).join('|');
+    const zs = list.filter(e => e.kind === 'building' && Number(e.zone) > 0), key = zs.map(e => `${e.building_id}:${e.x},${e.y}:${e.zone}:${e.building_owner_race ?? e.building_race}`).join('|');
     if (key === zoneKey) return; zoneKey = key;
     for (const c of [...zones.children]) { zones.remove(c); c.geometry.dispose(); c.material.dispose(); }
     for (const e of zs) {
@@ -261,12 +261,14 @@ export function createScene(el, { onClick = () => {}, onHover = () => {}, orbit 
     cloudU.cloudT.value = tt; if (nat) { nat.wind.value = tt; nat.eau.repeat.set(S / 4, S / 4); nat.eau.offset.set((cur.x - S / 2) / 4 + tt * 0.012, -(cur.y + S / 2) / 4 + tt * 0.008); } animMotes(tt); for (const c of [hov, selc]) if (c.visible) c.children[0].material.opacity = c.userData.op * (0.75 + Math.sin(tt * 3.2) * 0.25);
     comp.render();
   }
+  d.addEventListener('webglcontextrestored', applyTime);   // mise en veille, pilote relancé : le ciel et sa lumière étaient perdus avec le contexte
   applyTime(); const clock = setInterval(applyTime, 60000); raf = requestAnimationFrame(frame);
   return {
     update(me, entities) { const w0 = world; world = me.actor.pos.map_id ?? 1; setWorld(world); curFly = me.actor.kind === 'hero' ? !!me.mount?.flying : !!me.actor.loco?.flying; /* caméra au niveau des volants (héros sur monture volante ou créature volante contrôlée) */ if (w0 !== world) last = null; me = { ...me, pos: me.actor.pos, see_eff: me.actor.see }; const s = me.see_eff; if (s !== see || !geo) allocate(s); const moved = !last || me.pos.x !== cur.x || me.pos.y !== cur.y || s !== last.s;
       if (moved) { cur.x = me.pos.x; cur.y = me.pos.y; if (!last) focus.set(cur.x, SY(cur.x, cur.y), cur.y); last = { s }; buildTerrain(); buildGrid(); placeCardinals(); }
       syncEntities(me, entities); drawZones(entities); buildVegetation(new Set(entities.map(e => e.x + ',' + e.y))); },
     setSelected: c => put2(selc, c),
-    dispose() { gone = true; cancelAnimationFrame(raf); clearInterval(clock); removeEventListener('resize', resize); removeEventListener('pointerup', stopDrag); removeEventListener('ange:yaw-reset', resetYaw); removeEventListener('ange:project', project); comp.dispose(); env?.dispose(); r.dispose(); r.forceContextLoss(); d.remove(); },
+    dispose() { gone = true; cancelAnimationFrame(raf); clearInterval(clock); removeEventListener('resize', resize); removeEventListener('pointerup', stopDrag); removeEventListener('ange:yaw-reset', resetYaw); removeEventListener('ange:project', project); d.removeEventListener('webglcontextrestored', applyTime);
+      comp.passes.forEach(p => p.dispose?.()); comp.dispose(); rt.dispose(); pmrem.dispose(); env?.dispose(); detachAll(scene, [sky.geometry, sky.material, cloudU.cloudMap.value, tex, ...(nat ? [nat.sol, nat.solN, nat.eau, nat.mat, nat.leaf] : [])]); r.dispose(); r.forceContextLoss(); d.remove(); },
   };
 }

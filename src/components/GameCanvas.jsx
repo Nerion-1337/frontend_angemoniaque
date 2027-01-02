@@ -6,8 +6,8 @@ export function useRefreshMe() {
   return async () => { const id = store.getState().game.charId; if (!id) return null; const me = await api(`/characters/${id}`); if (store.getState().game.charId !== id) return me; setWorld(me.actor.pos.map_id); d(A.setMe(me)); const P = me.actor.pos, ents = await api(`/map/${P.map_id}/area?x=${P.x}&y=${P.y}&r=${me.actor.see}`); d(A.setEntities(ents)); return me; };
 }
 export default function GameCanvas() {
-  const el = useRef(), api3 = useRef(), d = useDispatch(), { me, entities, charId } = useSelector(s => s.game), refresh = useRefreshMe(), [sync] = useState(() => coalesce(refresh)), mapId = me?.actor.pos.map_id, quality = useGfx();
-  useEffect(() => { api3.current = createScene(el.current, { onClick: (t, x, y) => d(A.setSelected({ ...t, sx: x, sy: y })), onHover: (t, x, y) => d(A.setHover(t && { ...t, sx: x, sy: y })) }); return () => api3.current.dispose(); }, [quality]);   // Rapide / HD : scène reconstruite, sans recharger la page
+  const el = useRef(), api3 = useRef(), d = useDispatch(), { me, entities, charId } = useSelector(s => s.game), refresh = useRefreshMe(), [sync] = useState(() => coalesce(refresh)), mapId = me?.actor.pos.map_id, quality = useGfx(), [no3d, setNo3d] = useState(false);
+  useEffect(() => { try { api3.current = createScene(el.current, { onClick: (t, x, y) => d(A.setSelected({ ...t, sx: x, sy: y })), onHover: (t, x, y) => d(A.setHover(t && { ...t, sx: x, sy: y })) }); setNo3d(false); } catch { api3.current = null; setNo3d(true); return; } return () => { api3.current?.dispose(); api3.current = null; }; }, [quality]);   // Rapide / HD : scène reconstruite, sans recharger la page
   // `sync` : un seul rechargement à la fois (une rafale d'événements de la carte n'en donne qu'un de plus)
   useEffect(() => { sync(); const i = setInterval(sync, 8000); return () => clearInterval(i); }, [charId]);   // changement de personnage → rechargé tout de suite
   useEffect(() => { if (!mapId) return; const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/ws?map=${mapId}`);
@@ -15,8 +15,8 @@ export default function GameCanvas() {
       dispatchEvent(new CustomEvent('ange:ws', { detail: e })); if (e.type !== 'chat') sync(); };   // un message de discussion ne recharge pas la carte : la messagerie l'écoute
     return () => ws.close(); }, [mapId]);           // événements temps réel de la carte commune
   const sel = useSelector(s => s.game.selected); useEffect(() => { if (!sel) api3.current?.setSelected(null); }, [sel]);
-  useEffect(() => { if (me) api3.current.update(me, entities); }, [me, entities, quality]);
-  return <><div ref={el} className="canvas" />{quality === 'hd' && <HdProgress />}</>;
+  useEffect(() => { if (me) api3.current?.update(me, entities); }, [me, entities, quality]);
+  return <><div ref={el} className="canvas" />{no3d && <div className="center box" role="alert">Votre navigateur n’a pas pu afficher la carte en 3D. Fermez les autres onglets de jeu ou de vidéo, vérifiez que l’accélération graphique est activée, puis rechargez la page.</div>}{quality === 'hd' && <HdProgress />}</>;
 }
 /** Téléchargement des modèles HD en cours : discret, disparaît à la fin. */
 function HdProgress() {

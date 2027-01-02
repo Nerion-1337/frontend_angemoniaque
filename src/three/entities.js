@@ -169,7 +169,7 @@ function classic(e) {
   else if (k === 'factory') { g.add(mesh(new THREE.BoxGeometry(0.9, 0.7, 0.9), M(0x7a5a40, { roughness: 0.9 }), 0, 0.35, 0), mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.8, 8), stone(), 0.25, 1, 0.2), mesh(new THREE.BoxGeometry(0.2, 0.18, 0.04), M(0xffb347, { emissive: 0xff8c1a, emissiveIntensity: 2.5 }), -0.2, 0.4, 0.46)); }
   else if (k === 'totem') { g.add(mesh(new THREE.BoxGeometry(0.34, 1.6, 0.34), M(0x3d3a45, { roughness: 0.8 }), 0, 0.8, 0), mesh(new THREE.OctahedronGeometry(0.2), M(0x7be0ff, { emissive: 0x38c8ff, emissiveIntensity: 3 }), 0, 1.9, 0)); g.add(new THREE.PointLight(0x38c8ff, 2.5, 4).translateY(1.9)); g.userData.tick = t => { g.children[1].rotation.y = t; g.children[1].position.y = 1.9 + Math.sin(t * 2) * 0.06; }; }
   else g.add(mesh(new THREE.BoxGeometry(0.98, 1, 0.98), stone(), 0, 0.5, 0));       // mur
-  return g;
+  g.userData.height = new THREE.Box3().setFromObject(g).max.y; return g;
 }
 /** Créature d'un monstre / d'une invocation / d'une monture : design choisi en admin (`model`), sinon trouvé par le nom ou tiré
  *  dans son milieu (lib/creatureCatalog.designFor), ramené à une emprise d'environ une case (×1,3 pour les grandes créatures). */
@@ -194,9 +194,13 @@ export function mounted(mount, rider) {
   seat(); m.onSwap = r.onSwap = () => { seat(); u.onSwap?.(); }; return g;
 }
 const RACE_COL = { human: '#e8c89a', demon: '#ff8a70', angel: '#cfeaff', nephilim: '#e2b8ff', spectre: '#c9d6e2' };
+/** Identité ET apparence : tout ce que `makeEntity` lit. Un changement (race, nom, modèle choisi en admin…) refait le modèle au lieu de garder l'ancien. */
+export const entityKey = e => [e.kind, e.char_id ?? e.monster_id ?? e.summon_id ?? e.building_id ?? `${e.x},${e.y}`, e.name, e.race, e.rank, e.look, e.model, e.size, e.locomotion, e.kind === 'monster' || e.kind === 'summon' ? e.flying : '',
+  e.mount_name, e.mount_model, e.mount_flying, e.mount_loco, e.mount_size, e.building_kind, e.building_model, e.building_race].map(v => v ?? '').join(':');
 export function makeEntity(e, me) {
   let g = e.kind === 'monster' || e.kind === 'summon' ? creature(e) : e.kind === 'building' ? building(e) : person(e.race, me, e.rank, e.look);
   if (e.kind === 'character' && e.mount_name) g = mounted(creature({ mount: true, model: e.mount_model, name: e.mount_name, flying: e.mount_flying, locomotion: e.mount_loco, size: e.mount_size }), g);
   const top = () => g.userData.height ? g.userData.height + 0.4 : e.mount_name ? 2.2 : e.kind === 'summon' ? 1.9 : e.kind === 'monster' ? 3.3 : e.kind === 'building' ? (e.building_kind === 'capital' ? 3.9 : 2.9) : 1.75;
-  const wrap = new THREE.Group(); wrap.add(g); wrap.userData.tick = g.userData.tick; const l = label(e.name ?? '', e.kind === 'character' ? RACE_COL[e.race] ?? '#fff' : e.kind === 'monster' ? '#ff9a8a' : e.kind === 'summon' ? '#8fe9ff' : '#f0d28a'); l.position.y = top(); g.userData.onSwap = () => { l.position.y = top(); }; wrap.add(l); return wrap;
+  const wrap = new THREE.Group(); wrap.add(g); wrap.userData.tick = g.userData.tick; Object.defineProperty(wrap.userData, 'height', { get: () => g.userData.height, enumerable: true });   // suit le modèle HD : sommet d'une structure (occupant), taille du bouclier
+  const l = label(e.name ?? '', e.kind === 'character' ? RACE_COL[e.race] ?? '#fff' : e.kind === 'monster' ? '#ff9a8a' : e.kind === 'summon' ? '#8fe9ff' : '#f0d28a'); l.position.y = top(); g.userData.onSwap = () => { l.position.y = top(); }; wrap.add(l); return wrap;
 }

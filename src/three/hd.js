@@ -51,7 +51,12 @@ export function animated(src) {
   u.tick = t => fns.forEach(f => f(t)); u.box = src.userData.box ??= new THREE.Box3().setFromObject(src); u.height = u.box.max.y; return g;
 }
 /** Libère un modèle retiré de la scène (sauf ce qui est partagé) ; `dead` : un modèle HD encore en téléchargement ne s'y posera pas. */
-export const freeTree = g => g.traverse(o => { o.userData.dead = true; if (o.userData.shared) return; o.geometry?.dispose(); for (const m of [].concat(o.material ?? [])) { m.map?.dispose(); m.dispose(); } });
+export const freeTree = g => g.traverse(o => { o.userData.dead = true; o.skeleton?.dispose(); if (o.userData.shared) return;   // squelette : propre à chaque copie, sa texture d'os s'accumulait
+  o.geometry?.dispose(); for (const m of [].concat(o.material ?? [])) { m.map?.dispose(); m.dispose(); } });
+/** Fin d'un rendu (scène fermée) : TOUT est détaché de lui, même ce qui est partagé — les modèles HD gardés en mémoire retiendraient
+ *  sinon chaque ancien rendu et son canvas. Sans danger : un objet partagé est renvoyé à la carte graphique à son prochain usage. */
+export const detachAll = (scene, extra = []) => { const mat = m => { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose(); };
+  scene.traverse(o => { o.userData.dead = true; o.skeleton?.dispose(); o.geometry?.dispose(); if (o.isInstancedMesh || o.isLight) o.dispose?.(); for (const m of [].concat(o.material ?? [])) mat(m); for (const k of ['customDepthMaterial', 'customDistanceMaterial']) if (o[k]) mat(o[k]); }); for (const x of extra) x.dispose(); };
 /** Renvoie le modèle léger `makeLight()`, remplacé par le modèle HD `key` dès qu'il est là (tout de suite s'il est déjà en mémoire).
  *  `build(src)` : prépare la copie HD (défaut : `animated`). `userData.onSwap` est appelé après le remplacement. */
 export function withHD(key, makeLight, build = animated) {
