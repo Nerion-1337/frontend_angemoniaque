@@ -1,14 +1,14 @@
 // « Races & rangs » (#races, public) : une race à la fois — présentation, accès, puis l'échelle de ses rangs (caractéristiques, places, conditions).
 // Tout vient du serveur à l'ouverture (GET /ranking/guide) : suit les modifications de l'admin ; un élément masqué s'affiche « gardé secret ».
 import { useEffect, useState } from 'react'; import { Lock, Sparkles, Shield, Wand2, DoorOpen, Users } from 'lucide-react';
-import { api } from '../lib/api'; import { STATS, statMax, barPct, fmt, placesText, sensText, entryText, accent } from '../lib/raceGuide.js';
+import { api } from '../lib/api'; import { STATS, statMax, barPct, fmt, placesText, limited, sensText, entryText, accent } from '../lib/raceGuide.js';
 import { Preview } from './LookPreview.jsx'; import { person } from '../three/entities.js'; import './raceguide.css';
 const make = d => person(d.race, false, d.rank, d.look);
 const Secret = ({ children }) => <p className="rg-secret"><Lock size={14} aria-hidden="true" /> {children}</p>;
 const List = ({ title, items }) => items.length > 0 && <div className="rg-cond"><small>{title}</small><ul>{items.map(t => <li key={t}>{t}</li>)}</ul></div>;
 const Path = ({ p }) => <div className="rg-path"><h5>{p.mode === 'temporary' ? `Passage temporaire, pour ${p.hours} h` : 'Passage définitif'}</h5><List title="Il faut" items={p.need} /><List title="Cela coûte" items={p.cost} /></div>;
 function Ways({ r, s }) {
-  if (s.first) return <p className="rg-start"><Sparkles size={14} aria-hidden="true" /> Rang de départ{!r.hidden.includes('access') && !r.selectable && ', obtenu dès la transformation'}.</p>;
+  if (s.first) return <p className="rg-start"><Sparkles size={14} aria-hidden="true" /> Rang de départ{!r.hidden.includes('access') && !r.selectable && ', obtenu dès la transformation'}.{limited(s.cap) && ' Quand il est complet, plus personne ne peut rejoindre cette race.'}</p>;
   if (s.hidden.includes('req')) return <Secret>Les conditions pour atteindre ce rang sont gardées secrètes.</Secret>;
   if (!s.paths.length) return <p className="rg-start">Aucun passage ouvert vers ce rang pour le moment.</p>;
   return <div className="rg-paths">{s.paths.map(p => <Path key={p.mode} p={p} />)}</div>;
@@ -42,6 +42,6 @@ export default function RaceGuide() {
         {r.traits && <ul className="rg-traits"><li><Shield size={15} aria-hidden="true" /> Dégâts physiques reçus : <b>{sensText(r.traits.phys)}</b></li><li><Wand2 size={15} aria-hidden="true" /> Dégâts magiques reçus : <b>{sensText(r.traits.magic)}</b></li></ul>}</div></section>
     <h3 className="rg-h">Les rangs</h3>
     <ol className="rg-ranks">{r.ranks.map(x => <Rank key={x.id} r={r} s={x} max={max} on={x.id === s.id} show={() => { setRank(x.id); document.querySelector('.rg-hero')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }} />)}</ol>
-    {d.dethrone && r.ranks.some(x => x.cap && !(x.cap.percent >= 100)) && <p className="rg-note">Quand un rang est complet, sa place peut être prise à un détenteur qui se trouve au Monde des Morts.</p>}
+    {d.dethrone && r.ranks.some(x => !x.first && limited(x.cap)) && <p className="rg-note">Quand un rang est complet, sa place peut être prise à un détenteur qui se trouve au Monde des Morts.</p>}
   </article>;
 }

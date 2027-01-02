@@ -14,6 +14,7 @@ export default function CharCard({ c, label, Icon, play, changed, setErr, active
     {open && <div className="charpanel">{evo.map(r => <div key={r.key} className="evo">
       <b>{r.name}</b>
       {r.options.map((o, i) => <small key={i} className={o.missing.length ? '' : 'ok'}>{r.options.length > 1 ? `Option ${i + 1} : ` : ''}{o.missing.length ? `il manque ${o.missing.join(', ')}` : `conditions remplies${o.consume ? ' (consommées)' : ''}`}</small>)}
+      {r.full && <small className="err">Rang {r.rank} complet : plus personne ne peut devenir {r.name} pour le moment</small>}
       <button className="primary sm" disabled={!r.ok} onClick={() => window.confirm(`${c.pseudo} deviendra ${r.name} (1er rang de la race, apparition dans sa zone). Continuer ?`) && run(() => api(`/characters/${c.id}/evolve`, { race: r.key }))}>Devenir {r.name}</button>
     </div>)}</div>}
     {del && <div className="charpanel danger">

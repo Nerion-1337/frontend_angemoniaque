@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from 'react'; import { api } from '../l
 import XpRank from './XpRank.jsx'; import CombatXp from './CombatXp.jsx'; import { COMBAT_KEYS, rankCombatValue } from './combatXp.js';
 import { useDispatch } from 'react-redux'; import { Ad } from '../store/admin.js';
 import { FIELDS, jsonOr, jsonText } from './entityFields.js';
-import { confirmDel } from './ui.jsx'; import { ActivationEditor } from './BuildingExtras.jsx'; import { groupDraft, activationBody, groupSummary } from './building.js'; import { RaceRules, rulesDraft, rulesBody, rulesLabel } from './raceRules.jsx'; import StartKit from './StartKit.jsx'; import HeroLookPick from './HeroLook.jsx'; import { capDraft, capBody, capLabel } from './rankCap.js'; import RankReq from './RankReq.jsx'; import GuideEdit from './GuideEdit.jsx'; import { useDraft, useSave, leave } from './saveHook.js'; import { reqSummary } from './rankReq.js'; import { kitSummary, kitDraft } from './startKit.js';
+import { confirmDel } from './ui.jsx'; import { ActivationEditor } from './BuildingExtras.jsx'; import { groupDraft, activationBody, groupSummary } from './building.js'; import { RaceRules, rulesDraft, rulesBody, rulesLabel } from './raceRules.jsx'; import StartKit from './StartKit.jsx'; import HeroLookPick from './HeroLook.jsx'; import { capDraft, capBody, capLabel, capError } from './rankCap.js'; import RankCap from './RankCap.jsx'; import RankReq from './RankReq.jsx'; import GuideEdit from './GuideEdit.jsx'; import { useDraft, useSave, leave } from './saveHook.js'; import { reqSummary } from './rankReq.js'; import { kitSummary, kitDraft } from './startKit.js';
 /** Couleur de la race (appliquée partout en jeu) : sélecteur + code #rrggbb. */
 /** Avatar par défaut de la race (personnages sans image) : aperçu, envoi d'une image (128 px), retour à l'avatar dessiné du jeu. */
 function RaceAvatar({ race, done }) {
@@ -41,7 +41,7 @@ export default function Races() {
   /** Rang → corps envoyé, ou `error`. */
   const rankBody = () => {
     const v = rank.values, body = { race: v.race, ...capBody(v.cap) };   // race : hors de FIELDS.rank, exigée à la création
-    if (!String(v.name ?? '').trim()) return { error: 'donnez un nom au rang' };
+    if (!String(v.name ?? '').trim()) return { error: 'donnez un nom au rang' }; if (capError(v.cap)) return { error: capError(v.cap) };
     for (const [k, , t] of FIELDS.rank) {
       if (COMBAT_KEYS.includes(k)) { if (rank.id || v[k] !== '') body[k] = rankCombatValue(v[k]); continue; }   // vide = valeur générale (null)
       if (k === 'cap' || v[k] == null || v[k] === '') continue;
@@ -120,9 +120,7 @@ export default function Races() {
       <div className="form">{FIELDS.rank.map(([k, label, t]) =>
         t === 'json' ? <div key={k} className="cell span-all"><small>{label}</small><textarea rows="4" className="mono" value={rank.values[k] ?? ''} onChange={e => setRank({ ...rank, values: { ...rank.values, [k]: e.target.value } })} /></div>
           : t === 'cap'
-            ? <div key={k} className="cell"><small title="Le % porte sur tous les personnages du jeu, arrondi au supérieur">{label}</small><span className="row">
-              <input type="number" min="0" step={rank.values.cap.unit === 'count' ? 1 : 'any'} aria-label={label} value={rank.values.cap.value} onChange={e => setRank({ ...rank, values: { ...rank.values, cap: { ...rank.values.cap, value: e.target.value } } })} />
-              <select aria-label="Unité de la capacité" value={rank.values.cap.unit} onChange={e => setRank({ ...rank, values: { ...rank.values, cap: { ...rank.values.cap, unit: e.target.value } } })}><option value="percent">% des joueurs</option><option value="count">places (quantité fixe)</option></select></span></div>
+            ? <RankCap key={k} label={label} cap={rank.values.cap} races={races ?? []} first={!races?.find(r => r.key === rank.values.race)?.ranks.some(x => x.id !== rank.id && x.current_rank < Number(rank.values.current_rank))} set={v => setRank({ ...rank, values: { ...rank.values, cap: v } })} />
             : <div key={k} className="cell"><small>{label}</small><input type={t === 'number' ? 'number' : 'text'} placeholder={COMBAT_KEYS.includes(k) && gen ? `générale : ${gen[k]}` : undefined} value={rank.values[k] ?? ''} onChange={e => setRank({ ...rank, values: { ...rank.values, [k]: e.target.value } })} disabled={!rank.id && false} /></div>)}
         {rank.id ? <><h5 className="looksub span-all">Apparence 3D du rang</h5>
           <HeroLookPick value={rank.values.look} set={v => setRank({ ...rank, values: { ...rank.values, look: v } })} race={rank.values.race} rank={Number(rank.values.current_rank) || 1} autoLabel="Apparence de la race" /></>

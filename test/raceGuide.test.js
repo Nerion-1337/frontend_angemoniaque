@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest'; import { readFileSync } from 'node:fs';
-import { statMax, barPct, placesText, sensText, entryText, accent, guideDraft, toggle } from '../src/lib/raceGuide.js'; import { forumRoute } from '../src/lib/forum.js';
+import { statMax, barPct, placesText, limited, sensText, entryText, accent, guideDraft, toggle } from '../src/lib/raceGuide.js'; import { forumRoute } from '../src/lib/forum.js';
 test('#races : rubrique à part, à côté du classement', () => {
   expect(forumRoute('#races')).toEqual({ view: 'races' });
   const f = readFileSync(new URL('../src/components/Forum.jsx', import.meta.url), 'utf8'); expect(f.indexOf("go('#races')")).toBeGreaterThan(f.indexOf("go('#classement')")); expect(f.indexOf("go('#races')")).toBeLessThan(f.indexOf("go('#legal/cgu')"));
@@ -10,6 +10,8 @@ test('barres : maximum visible toutes races confondues, caractéristiques masqu�
 });
 test('textes : places, dégâts reçus, accès, couleur lisible', () => {
   expect([{ count: 1 }, { count: 4 }, { count: 0 }, { percent: 100 }, { percent: 0.1 }, undefined].map(placesText)).toEqual(['Une seule place', '4 places', 'Fermé', 'Ouvert à tous', '0,1 % des joueurs au plus', null]);
+  expect([{ percent: 20, races: ['Ange', 'Démon'] }, { percent: 100, races: [null] }].map(placesText)).toEqual(['20 % des Anges et Démons au plus', '100 % des races secrètes au plus']);
+  expect([undefined, { percent: 100 }, { percent: 100, races: ['Ange'] }, { percent: 5 }, { count: 2 }].map(limited)).toEqual([false, false, true, true, true]);
   expect([100, 50, 150, 0].map(sensText)).toEqual(['normaux', '50 % de moins', '50 % de plus', 'aucun']);
   expect(entryText({ selectable: true, perAccount: 3 })).toMatch(/3 par compte/); expect(entryText({ selectable: false, access: [{}] })).toMatch(/transformation/); expect(entryText({ selectable: false, access: [] })).toMatch(/Aucune voie/);
   expect(accent('#292929')).toBe('#9aa3b5'); expect(accent('#ec623c')).toBe('#ec623c'); expect(accent(null)).toMatch(/^#/);

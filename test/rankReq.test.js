@@ -1,7 +1,7 @@
 // Conditions de passage de rang (admin) : deux voies indépendantes, définitive et temporaire.
 import { test, expect } from 'vitest';
 import { rankRows, condText } from '../src/lib/rankUp.js';
-import { capDraft, capBody, capLabel } from '../src/admin/rankCap.js';
+import { capDraft, capBody, capLabel, capError } from '../src/admin/rankCap.js';
 import { reqDraft, reqBody, reqSummary } from '../src/admin/rankReq.js';
 test('voies décochées → null ; cochées → entiers bornés, objets sans id retirés ; les deux à la fois', () => {
   expect(reqBody(reqDraft({}))).toEqual({ permanent: null, temporary: null });
@@ -35,9 +35,17 @@ test('en jeu : une ligne par rang et par voie, conditions avec les noms', () => 
   expect(condText(c, 0, r.names)).toBe('Relique ×2, Bois ×3, ⚡5, posséder Faux ×1, lancer « Trépas » juste avant');
 });
 test('capacité d\'un rang : % ou quantité fixe', () => {
-  expect(capDraft({ max_population_percent: '0.1' })).toEqual({ unit: 'percent', value: 0.1 });
-  expect(capDraft({ max_population_percent: '50', max_population_count: 3 })).toEqual({ unit: 'count', value: 3 });
+  expect(capDraft({ max_population_percent: '0.1' })).toEqual({ unit: 'percent', value: 0.1, races: [] });
+  expect(capDraft({ max_population_percent: '50', max_population_count: 3 })).toEqual({ unit: 'count', value: 3, races: [] });
   expect(capBody({ unit: 'count', value: '2.7' })).toEqual({ max_population_count: 2 });
-  expect(capBody({ unit: 'percent', value: '140' })).toEqual({ max_population_count: null, max_population_percent: 100 });
+  expect(capBody({ unit: 'percent', value: '140' })).toEqual({ max_population_count: null, max_population_races: null, max_population_percent: 100 });
   expect([capLabel({ max_population_percent: '0.1' }), capLabel({ max_population_count: 1 }), capLabel({ max_population_count: 4 })]).toEqual(['0.1 % des joueurs', '1 place', '4 places']);
+});
+test('capacité en % d\'une ou plusieurs races', () => {
+  const s = { max_population_percent: '20', max_population_races: ['angel', 'demon'], places: 3, places_used: 1 }, d = capDraft(s);
+  expect(d).toEqual({ unit: 'races', value: 20, races: ['angel', 'demon'] });
+  expect(capBody(d)).toEqual({ max_population_count: null, max_population_races: ['angel', 'demon'], max_population_percent: 20 });
+  expect(capBody({ ...d, unit: 'percent' }).max_population_races).toBeNull();
+  expect([capError(d), capError({ ...d, races: [] }), capError({ unit: 'percent', value: 5, races: [] })]).toEqual([null, 'capacité : cochez au moins une race', null]);
+  expect(capLabel(s)).toBe('20 % des Anges et Démons (1 occupée sur 3)');
 });
