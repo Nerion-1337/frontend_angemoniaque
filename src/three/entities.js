@@ -1,4 +1,4 @@
-import * as THREE from 'three'; import { buildCreature } from './creatures.js'; import { designFor } from '../lib/creatureCatalog.js'; import { hash } from '../lib/relief'; import { STRUCT, structureFor } from '../lib/structureCatalog.js'; import { buildStructure } from './structures.js'; import { lookFor } from '../lib/heroLooks.js'; import { spectreHero } from './spectre.js'; import { addGear } from './gear.js'; import { withHD, animated } from './hd.js';
+import * as THREE from 'three'; import { buildCreature } from './creatures.js'; import { designFor } from '../lib/creatureCatalog.js'; import { hash } from '../lib/relief'; import { STRUCT, structureFor } from '../lib/structureCatalog.js'; import { buildStructure } from './structures.js'; import { lookFor } from '../lib/heroLooks.js'; import { spectreHero } from './spectre.js'; import { addGear } from './gear.js'; import { addKit } from './gear3.js'; import { withHD, animated } from './hd.js';
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0, ...o });
 const stone = () => M(0x8a867f, { roughness: 0.95 }), mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
 function label(text, color = '#fff') { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.font = '600 30px "Alegreya Sans", system-ui, sans-serif'; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = 'rgba(8,8,16,.85)'; g.strokeText(text, 128, 40); g.fillStyle = color; g.fillText(text, 128, 40);
@@ -58,10 +58,11 @@ function lightPerson(L, me, rk) {
   const belt = mesh(new THREE.TorusGeometry(0.185, 0.022, 8, 24), metal ?? cloth2, 0, 0.47, 0); belt.rotation.x = Math.PI / 2; body.add(belt);
   const arms = [-1, 1].map(s => { const arm = new THREE.Group(); arm.position.set(s * 0.21, 0.8, 0);
     arm.add(mesh(new THREE.CapsuleGeometry(0.045, 0.28, 4, 10), cloth, 0, -0.17, 0), mesh(new THREE.SphereGeometry(0.045, 10, 8), skin, 0, -0.36, 0)); arm.rotation.z = s * 0.12; body.add(arm); return arm; });
-  const gearTick = L.gear ? addGear(L.gear, arms, body, L.cloth2) : null;   // équipement de l'apparence (three/gear.js)
+  let gearTick = L.gear && !L.kit ? addGear(L.gear, arms, body, L.cloth2) : null;   // équipement de l'apparence (three/gear.js)
   const head = new THREE.Group(); head.position.y = 1.0; body.add(head);
   head.add(mesh(new THREE.SphereGeometry(0.13, 22, 18), skin));
   const hair = mesh(new THREE.SphereGeometry(0.137, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), M(L.hair, { roughness: 0.8 }), 0, 0.012, -0.012); head.add(hair);
+  if (L.kit) { gearTick = addKit(L, arms, body, head); hair.visible = !['heaume', 'citrouille', 'cagoule'].includes(L.kit.t); }   // pièces de tenue (three/gear3.js)
   const glowEye = c => M(c, { emissive: c, emissiveIntensity: 4 });
   for (const s of [-1, 1]) head.add(mesh(new THREE.SphereGeometry(0.018, 8, 8), race === 'demon' ? glowEye(0xff3b1a) : neph ? glowEye(s < 0 ? 0xffd36a : 0xff3b1a) : M(0x1a1410), s * 0.045, 0.01, 0.115));
   if (race === 'human') { const cape = mesh(new THREE.BoxGeometry(0.34, 0.6 + (rk - 1) * 0.06, 0.025), rk >= 4 ? M(0x7a1420, { roughness: 0.6 }) : cloth2, 0, 0.6 - (rk - 1) * 0.03, -0.19); cape.rotation.x = 0.12; body.add(cape); }

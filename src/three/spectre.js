@@ -3,7 +3,7 @@
 // death = la Mort (divine) : plus grande, couronne d'épines sur la capuche, faux à lame lumineuse, aura et âmes en orbite ;
 // lantern = lanterne à la main (lumière chaude) ; king = roi fantôme : équipement du soldat, épée dorée, couronne d'or. Le rang ajoute
 // ses ornements comme pour les autres races (métal des épaulières, aura dès 4).
-import * as THREE from 'three'; import { lantern } from './gear.js'; import { GEAR2 } from './gear2.js';
+import * as THREE from 'three'; import { lantern } from './gear.js'; import { GEAR2 } from './gear2.js'; import { addKit } from './gear3.js';
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0, ...o });
 const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
 const glow = (c, i = 3) => M(c, { emissive: c, emissiveIntensity: i });
@@ -21,7 +21,7 @@ export function spectreHero(L, me, rk, metalOf) {
   const robe = M(L.cloth, { roughness: 0.9, transparent: true, opacity: 0.94, emissive: L.cloth2, emissiveIntensity: 0.08 });
   const trim = M(L.cloth2, { roughness: 0.7 }), bone = M(L.skin, { roughness: 0.5 }), shadow = M(0x030305, { roughness: 1 });
   const [mc, mi] = metalOf ?? [], metal = mc ? M(mc, { roughness: 0.35, metalness: 0.5, emissive: mc, emissiveIntensity: mi }) : null;
-  const eyeC = death ? 0xc9a8ff : 0xbfe4ff;
+  const eyeC = death ? 0xc9a8ff : L.kit?.x ?? 0xbfe4ff;
   // robe : cône ouvert du cou au sol, ourlet en lambeaux (pointes alternées)
   body.add(mesh(new THREE.CylinderGeometry(0.16, 0.34, 0.95, 18, 1, true), robe, 0, 0.55, 0));
   for (let j = 0; j < 14; j++) { const a = (j / 14) * Math.PI * 2, len = 0.1 + (j % 3) * 0.05, r = 0.33;
@@ -51,7 +51,8 @@ export function spectreHero(L, me, rk, metalOf) {
       crown.add(mesh(new THREE.SphereGeometry(0.018, 8, 6), glow(0xe83a4a, 1.5), 0, 0, 0.12)); }
   } else if (gear === 'lantern') {
     const l = lantern(); l.position.set(0, -0.42, 0.03); arms[1].add(l); gearTick = l.userData.tick;
-  } else if (GEAR2[gear]) gearTick = GEAR2[gear](arms, body, L.cloth2) ?? null;   // lot 4 : gear2.js
+  } else if (L.kit) gearTick = addKit(L, arms, body, head, 1.14);   // pièces de tenue (gear3.js)
+  else if (GEAR2[gear]) gearTick = GEAR2[gear](arms, body, L.cloth2) ?? null;   // lot 4 : gear2.js
   else {
     weapon = scythe(k, death ? glow(0xd8c8ff, 1.8) : M(0xb8bec8, { roughness: 0.25, metalness: 0.8 })); weapon.position.set(0.26, 0.05, 0.05); weapon.rotation.z = -0.12; body.add(weapon);
   }

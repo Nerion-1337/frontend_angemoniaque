@@ -1,5 +1,6 @@
+import { CREATURES2 } from './creatureCatalog2.js';
 // Catalogue des designs 3D de créatures (données pures ; le rendu est dans three/creatures.js) : 30 aériens, 40 terrestres,
-// 15 aquatiques. Chaque design = plan de corps (`plan`) + paramètres (`p`) + couleurs [principale, secondaire, accent lumineux].
+// 15 aquatiques, puis le lot 2 (creatureCatalog2.js, 92 créatures). Chaque design = plan de corps (`plan`) + paramètres (`p`) + couleurs [principale, secondaire, accent lumineux].
 // L'admin associe un design (monsters.model) et une icône (monsters.icon) à chaque type de monstre ; sans choix : design
 // retrouvé par le nom, sinon tiré du nom parmi ceux de son milieu (air / eau / terre).
 const C = (key, name, hab, plan, c, p = {}, icon) => ({ key, name, hab, plan, c, p, icon });
@@ -92,7 +93,9 @@ export const CREATURES = [
   C('baudroie', 'Poisson-lanterne', 'water', 'fish', [0x2a2430, 0x5a4a5a, 0x80ffe0], { len: 1.0, angler: true }, 'fish'),
   C('dragon_mer', 'Dragon des mers', 'water', 'serpent', [0x1a4a6a, 0x60c0c0, 0x40ffe0], { len: 3.0, r: 0.16, horns: 'curved', fins: true, frill: true, whiskers: true, scale: 1.2 }, 'dragon'),
   C('narval', 'Narval', 'water', 'fish', [0x8a98a8, 0xe8ecf0, 0xe0f0ff], { len: 1.5, narwhal: true }, 'whale'),
+  ...CREATURES2,
 ];
+const NEW = new Set(CREATURES2), BASE = CREATURES.filter(c => !NEW.has(c));   // tirage au hasard : seulement le lot d'origine (un monstre existant garde son allure)
 export const CREATURE = Object.fromEntries(CREATURES.map(c => [c.key, c]));
 export const HABITATS = [['air', 'Aériens'], ['land', 'Terrestres'], ['water', 'Aquatiques']];
 const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -106,6 +109,6 @@ export function designFor({ model, name, loco, flying } = {}) {
   const n = norm(name);
   if (n) { const hit = CREATURES.find(c => norm(c.name) === n) ?? CREATURES.find(c => n.split(' ').some(w => w.length > 3 && !STOP.has(w) && norm(c.name).split(' ').includes(w)));
     if (hit) return hit; }
-  const hab = habitatOf(loco, flying), pool = CREATURES.filter(c => c.hab === hab);
+  const hab = habitatOf(loco, flying), pool = BASE.filter(c => c.hab === hab);
   return pool[hashName(name) % pool.length];
 }

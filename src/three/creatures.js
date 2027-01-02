@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from 'three'; import { PLANS2, head2, weapon2 } from './creatures2.js'; import { addDeco } from './creatureDeco.js';
 /**
  * Générateur de créatures 3D (designs de lib/creatureCatalog.js). Chaque plan de corps assemble des pièces paramétrées :
  * corps à contre-ombrage (dos foncé, ventre clair, en couleurs de sommets), membres en chaînes articulées effilées, ailes
@@ -6,9 +6,9 @@ import * as THREE from 'three';
  * (respiration, battements, ondulations). Repère : la créature regarde +z, pieds à y = 0 ; `userData.height` = hauteur
  * (étiquette) ; `userData.saddle` = point d'assise d'un cavalier.
  */
-const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.62, metalness: 0, ...o });
+export const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.62, metalness: 0, ...o });
 const shadeMat = (top, bot, o = {}) => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0, ...o }); m.userData = { top, bot }; return m; };
-const mk = (geo, m, x = 0, y = 0, z = 0) => { if (m.vertexColors && !geo.attributes.color) countershade(geo, m.userData.top ?? 0x888888, m.userData.bot ?? 0xcccccc); const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; return o; };
+export const mk = (geo, m, x = 0, y = 0, z = 0) => { if (m.vertexColors && !geo.attributes.color) countershade(geo, m.userData.top ?? 0x888888, m.userData.bot ?? 0xcccccc); const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; return o; };
 /** Contre-ombrage : couleurs de sommets du dos (`top`) au ventre (`bot`) selon la normale (et un léger bruit). */
 function countershade(geo, top, bot) {
   const n = geo.attributes.normal, p = geo.attributes.position, col = new Float32Array(p.count * 3), a = new THREE.Color(top), b = new THREE.Color(bot), c = new THREE.Color();
@@ -17,26 +17,26 @@ function countershade(geo, top, bot) {
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); return geo;
 }
 /** Ellipsoïde contre-ombré. */
-const blob = (rx, ry, rz, top, bot, m, seg = 22) => { const g = countershade(new THREE.SphereGeometry(1, seg, Math.round(seg * 0.7)).scale(rx, ry, rz), top, bot); return mk(g, m); };
+export const blob = (rx, ry, rz, top, bot, m, seg = 22) => { const g = countershade(new THREE.SphereGeometry(1, seg, Math.round(seg * 0.7)).scale(rx, ry, rz), top, bot); return mk(g, m); };
 /** Tube effilé le long d'une courbe (rayon r0 → r1). */
-function taper(curve, r0, r1, m, tub = 14, rad = 8) {
+export function taper(curve, r0, r1, m, tub = 14, rad = 8) {
   const g = new THREE.TubeGeometry(curve, tub, 1, rad, false), p = g.attributes.position, fr = curve.computeFrenetFrames(tub, false), v = new THREE.Vector3(), q = new THREE.Vector3();
   for (let i = 0; i <= tub; i++) { const r = THREE.MathUtils.lerp(r0, r1, i / tub); curve.getPointAt(i / tub, q);
     for (let j = 0; j <= rad; j++) { const k = i * (rad + 1) + j; v.fromBufferAttribute(p, k).sub(q).multiplyScalar(r).add(q); p.setXYZ(k, v.x, v.y, v.z); } }
   g.computeVertexNormals(); return mk(g, m);
 }
-const curve = pts => new THREE.CatmullRomCurve3(pts.map(a => new THREE.Vector3(...a)));
+export const curve = pts => new THREE.CatmullRomCurve3(pts.map(a => new THREE.Vector3(...a)));
 /** Chaîne articulée (queue, cou, tentacule, membre) : segments effilés emboîtés ; renvoie { root, joints }. */
-function chain(n, segLen, r0, r1, m, dir = [0, 0, 1]) {
+export function chain(n, segLen, r0, r1, m, dir = [0, 0, 1]) {
   const root = new THREE.Group(), joints = []; let parent = root; const d = new THREE.Vector3(...dir).normalize();
   for (let i = 0; i < n; i++) { const j = new THREE.Group(), ra = THREE.MathUtils.lerp(r0, r1, i / n), rb = THREE.MathUtils.lerp(r0, r1, (i + 1) / n);
     const seg = mk(new THREE.CylinderGeometry(rb, ra, segLen * 1.08, 9).translate(0, segLen / 2, 0), m); seg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d);
     j.add(seg, mk(new THREE.SphereGeometry(ra, 9, 7), m)); parent.add(j); if (i) j.position.copy(d).multiplyScalar(segLen); joints.push(j); parent = j; }
   const tip = new THREE.Group(); tip.position.copy(d).multiplyScalar(segLen); parent.add(tip); return { root, joints, tip };
 }
-const cone = (r, h, m, x, y, z, rx = 0, rz = 0) => { const o = mk(new THREE.ConeGeometry(r, h, 10), m, x, y, z); o.rotation.set(rx, 0, rz); return o; };
+export const cone = (r, h, m, x, y, z, rx = 0, rz = 0) => { const o = mk(new THREE.ConeGeometry(r, h, 10), m, x, y, z); o.rotation.set(rx, 0, rz); return o; };
 /** Corne courbe (tube effilé). */
-function horn(kind, s, size, m) {
+export function horn(kind, s, size, m) {
   const k = size, pts = { curved: [[0, 0, 0], [s * 0.05 * k, 0.1 * k, -0.05 * k], [s * 0.08 * k, 0.2 * k, -0.16 * k], [s * 0.06 * k, 0.24 * k, -0.28 * k]],
     straight: [[0, 0, 0], [s * 0.03 * k, 0.14 * k, -0.08 * k], [s * 0.05 * k, 0.28 * k, -0.18 * k]],
     ram: [[0, 0, 0], [s * 0.12 * k, 0.08 * k, -0.06 * k], [s * 0.16 * k, -0.04 * k, 0.04 * k], [s * 0.1 * k, -0.1 * k, 0.08 * k]],
@@ -74,12 +74,12 @@ function wingPair(kind, span, mats, sm, pos, { pitch = 0.35, amp = 0.3, base = 0
     w.rotation.x = Math.PI / 2 - pitch; const piv = new THREE.Group(); piv.position.copy(pos(s)); piv.add(w); return piv; });
   return { pivots, tick: t => pivots.forEach((w, i) => { const s = i ? 1 : -1; w.rotation.z = s * (base + Math.sin(t * speed) * amp); w.rotation.y = s * sweep; }) };
 }
-const eyes = (head, r, x, y, z, glow, n = 2) => { const em = mat(glow, { emissive: glow, emissiveIntensity: 2.2, roughness: 0.2 });
+export const eyes = (head, r, x, y, z, glow, n = 2) => { const em = mat(glow, { emissive: glow, emissiveIntensity: 2.2, roughness: 0.2 });
   if (n === 1) { const e = mk(new THREE.SphereGeometry(r * 1.6, 14, 10), mat(0xf4f0e8, { roughness: 0.2 }), 0, y, z); e.add(mk(new THREE.SphereGeometry(r * 0.8, 10, 8), em, 0, 0, r * 1.1)); head.add(e); return; }
   for (const s of [-1, 1]) head.add(mk(new THREE.SphereGeometry(r, 10, 8), em, s * x, y, z)); };
 /** Animation : liste de fonctions t → void. */
-const anim = (g, fns) => { g.userData.tick = t => fns.forEach(f => f(t)); };
-const wave = (joints, axis, amp, speed, ph = 0, lag = 0.7) => t => joints.forEach((j, i) => { j.rotation[axis] = Math.sin(t * speed + ph - i * lag) * amp; });
+export const anim = (g, fns) => { g.userData.tick = t => fns.forEach(f => f(t)); };
+export const wave = (joints, axis, amp, speed, ph = 0, lag = 0.7) => t => joints.forEach((j, i) => { j.rotation[axis] = Math.sin(t * speed + ph - i * lag) * amp; });
 
 // ---------------------------------------------------------------- têtes
 function beastHead(D, mats, { size = 1, snout = 0.22 } = {}) {
@@ -206,8 +206,9 @@ function biped(D, mats) {
   anim(g, [t => { torso.position.y = hip + Math.sin(t * 1.5) * 0.008; }, ...ticks]);
   g.userData.saddle = new THREE.Vector3(0, H * 0.9, -0.05); return g;
 }
-function weapon(kind, armL, mats, c) {
+export function weapon(kind, armL, mats, c) {
   const w = new THREE.Group(); w.position.set(0, -armL - 0.03, 0.09);
+  if (['trident', 'scythe', 'bow'].includes(kind)) { w.add(weapon2(kind, mats, c)); return w; }
   if (kind === 'club') { w.add(taper(curve([[0, 0.05, 0], [0, -0.15, 0.12], [0, -0.35, 0.3]]), 0.03, 0.08, mats.wood, 8, 8)); for (let i = 0; i < 4; i++) w.add(cone(0.015, 0.05, mats.horn, Math.sin(i) * 0.07, -0.3, 0.27 + Math.cos(i) * 0.06)); }
   else if (kind === 'axe') { w.add(taper(curve([[0, 0.1, 0], [0, -0.45, 0.06]]), 0.015, 0.015, mats.wood, 4, 6)); const b = mk(new THREE.CylinderGeometry(0.14, 0.14, 0.02, 16, 1, false, 0, Math.PI), mats.metal, 0.02, 0.05, 0.02); b.rotation.set(0, 0, Math.PI / 2); w.add(b); }
   else if (kind === 'sword' || kind === 'dagger') { const l = kind === 'sword' ? 0.42 : 0.16; w.add(mk(new THREE.BoxGeometry(0.03, l, 0.008).translate(0, l / 2, 0), mats.metal)); w.rotation.x = 1.3; w.add(mk(new THREE.BoxGeometry(0.1, 0.02, 0.02), mats.gold)); }
@@ -215,8 +216,8 @@ function weapon(kind, armL, mats, c) {
   else if (kind === 'whip') { w.add(mk(new THREE.BoxGeometry(0.04, 0.5, 0.012).translate(0, 0.28, 0), mats.glow)); w.rotation.x = 1.1; w.add(taper(curve([[0, 0, 0], [0.15, -0.2, 0.2], [0.05, -0.4, 0.5], [0.3, -0.45, 0.7]]), 0.015, 0.004, mats.glow, 16, 5)); }
   return w;
 }
-function headKind(h, kind, D, mats, k) {
-  const { c } = D, sm = mats.shade, glow = c[2];
+export function headKind(h, kind, D, mats, k) {
+  const { c } = D, sm = mats.shade, glow = c[2]; if (head2(h, kind, D, mats, k)) return;
   if (kind === 'skull') { h.add(mk(new THREE.SphereGeometry(0.1 * k, 14, 10).scale(1, 1.05, 1.1), mats.bone)); h.add(mk(new THREE.BoxGeometry(0.1 * k, 0.05 * k, 0.08 * k), mats.bone, 0, -0.08 * k, 0.03 * k)); eyes(h, 0.018 * k, 0.04 * k, 0.0, 0.085 * k, glow); return; }
   if (kind === 'rock') { h.add(mk(new THREE.DodecahedronGeometry(0.1 * k), mats.rock)); eyes(h, 0.018 * k, 0.04 * k, 0.01 * k, 0.085 * k, glow); return; }
   if (kind === 'cyclops') { h.add(blob(0.13 * k, 0.14 * k, 0.12 * k, c[0], c[1], sm)); eyes(h, 0.03 * k, 0, 0.03 * k, 0.09 * k, glow, 1); h.add(blob(0.09 * k, 0.04 * k, 0.06 * k, c[1], c[1], sm)); h.children.at(-1).position.set(0, -0.08 * k, 0.07 * k); return; }
@@ -288,9 +289,9 @@ function bug(D, mats) {
     const cl = new THREE.Group(); cl.position.set(s * 0.16 * S, y + 0.05 * S, 0.46 * S); cl.add(blob(0.07 * S, 0.045 * S, 0.08 * S, c[0], c[1], shellM), cone(0.025 * S, 0.12 * S, shellM, s * 0.03 * S, 0, 0.1 * S, Math.PI / 2)); cl.children[1].rotation.z = s * 0.4; g.add(cl); }
   if (p.stinger && !p.fly) { const tl = chain(6, 0.1 * S, 0.04 * S, 0.02 * S, shellM, [0, 0.5, -0.7]); tl.root.position.set(0, y, abd.position.z - 0.18 * S); tl.joints.forEach(j => { j.rotation.x = 0.5; }); tl.tip.add(cone(0.03 * S, 0.12 * S, mat(c[2], { emissive: c[2], emissiveIntensity: 0.6 }), 0, 0, 0.03 * S, Math.PI * 0.75)); g.add(tl.root); ticks.push(wave(tl.joints, 'x', 0.08, 1.2)); }
   if (p.stinger && p.fly) g.add(cone(0.02 * S, 0.1 * S, mats.horn, 0, y, abd.position.z - 0.26 * S, -Math.PI / 2));
-  if (p.wings) { const wm = new THREE.MeshPhysicalMaterial({ color: 0xdff4ff, transparent: true, opacity: 0.35, roughness: 0.1, side: THREE.DoubleSide, iridescence: 1 }), wings = [];
-    for (let i = 0; i < p.wings / 2; i++) for (const s of [-1, 1]) { const w = mk(new THREE.SphereGeometry(1, 14, 6).scale(0.4 * S, 0.01, 0.09 * S).translate(s * 0.4 * S, 0, 0), wm, s * 0.04 * S, y + 0.08 * S, (0.02 - i * 0.1) * S); w.castShadow = false; g.add(w); wings.push(w); }
-    ticks.push(t => wings.forEach((w, i) => { w.rotation.z = (i % 2 ? 1 : -1) * Math.sin(t * 22 + i) * 0.35; })); }
+  if (p.wings) { const wm = p.papillon ? mat(c[1], { side: THREE.DoubleSide, emissive: c[2], emissiveIntensity: 0.35 }) : new THREE.MeshPhysicalMaterial({ color: 0xdff4ff, transparent: true, opacity: 0.35, roughness: 0.1, side: THREE.DoubleSide, iridescence: 1 }), wings = [];
+    for (let i = 0; i < p.wings / 2; i++) for (const s of [-1, 1]) { const w = mk(new THREE.SphereGeometry(1, 14, 6).scale(0.4 * S, 0.01, (p.papillon ? 0.24 : 0.09) * S).translate(s * 0.4 * S, 0, 0), wm, s * 0.04 * S, y + 0.08 * S, (0.02 - i * 0.1) * S); w.castShadow = false; g.add(w); wings.push(w); }
+    ticks.push(t => wings.forEach((w, i) => { w.rotation.z = (i % 2 ? 1 : -1) * Math.sin(t * (p.papillon ? 5 : 22) + (p.papillon ? 0 : i)) * (p.papillon ? 0.6 : 0.35); })); }
   anim(g, [t => { abd.scale.y = 1 + Math.sin(t * 2) * 0.02; if (p.fly) g.position.y = Math.sin(t * 2.2) * 0.04; }, ...ticks]);
   g.userData.saddle = new THREE.Vector3(0, y + 0.1 * S, 0); return g;
 }
@@ -424,7 +425,9 @@ function materials(D) {
 }
 /** Modèle 3D d'un design du catalogue (créé à la demande). */
 export function buildCreature(D) {
-  const g = (PLANS[D.plan] ?? quad)(D, materials(D)), s = D.p.scale ?? 1; g.scale.setScalar(s);
+  const M = materials(D), g = (PLANS[D.plan] ?? PLANS2[D.plan] ?? quad)(D, M), s = D.p.scale ?? 1;
+  if (D.p.deco) { const b = new THREE.Box3().setFromObject(g), c = D.plan === 'turtle' ? g.userData.saddle : new THREE.Vector3(0, b.max.y + 0.06, D.plan === 'quad' ? (D.p.len ?? 1) * 0.55 : 0); addDeco(g, D, M, c); }
+  g.scale.setScalar(s);
   if (g.userData.saddle) g.userData.saddle.multiplyScalar(s);
   const box = new THREE.Box3().setFromObject(g); g.userData.height = Math.max(0.6, box.max.y); g.userData.design = D.key; return g;
 }

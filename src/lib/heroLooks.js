@@ -1,3 +1,4 @@
+import { HERO_LOOKS2 } from './heroLooks2.js';
 // Catalogue des apparences 3D des personnages (migration 71). Données pures : `body` = silhouette de race (ailes, cornes, halo,
 // robe…), puis couleurs de la tenue. La clé égale à une race est l'apparence d'origine de cette race.
 // Utilisé par : three/entities.js (rendu), admin Races & rangs (apparence par défaut), admin Boutique (apparences vendues), choix du joueur.
@@ -55,6 +56,7 @@ export const HERO_LOOKS = [
   L('spectre_plague', 'Médecin de la Peste', 'spectre', 0x1e1a14, 0x7a8a2a, 0xd0c4a4, 0x000000, 0x000000, 'peste'),
   L('spectre_banshee', 'Dame blanche', 'spectre', 0xc8d8e4, 0x5ab8d8, 0xe4eef4, 0xf0f8ff, 0x000000, 'feux'),
   L('spectre_drowned', 'Capitaine noyé', 'spectre', 0x123c44, 0x2aa08a, 0x9ac0b0, 0x000000, 0x000000, 'ancre'),
+  ...HERO_LOOKS2,
 ];
 export const LOOK_BY_KEY = Object.fromEntries(HERO_LOOKS.map(l => [l.key, l]));
 /** Apparence effective : clé connue, sinon l'apparence d'origine de la race. */

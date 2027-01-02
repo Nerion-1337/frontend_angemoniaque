@@ -1,7 +1,7 @@
 // Section admin « Joueurs » : onglet Personnages (liste paginée par race : pseudo, rang, position, XP, or) et onglet Comptes
 // (tous les comptes, même sans personnage, état email / blocage ; un compte cliqué → AccountCard (valider l'email, liens, bloquer) et ses personnages),
 // et fiche éditable : caractéristiques, XP, rang ; objets (équipés / sac / coffre-fort), ressources, parchemins et or (sur soi / coffre, PlayerWealth), sorts,
-// bâtiments, objets divins et invocations (caractéristiques, sorts individuels, équipement du type) possédés.
+// achats de la boutique (Purchases : liste générale, compte, personnage), bâtiments, objets divins et invocations (caractéristiques, sorts individuels, équipement du type) possédés.
 import { useEffect, useRef, useState } from 'react'; import { WORLDS } from '../lib/worlds.js';
 import { useDispatch } from 'react-redux';
 import { Ad } from '../store/admin.js';
@@ -9,7 +9,7 @@ import { api } from '../lib/api.js';
 import { Plus, Trash2, ArrowLeft, Mail } from 'lucide-react'; import Pager from '../components/Pager.jsx';
 import Pick from './Pick.jsx'; import PlayerWealth from './PlayerWealth.jsx';
 import { Search, Empty, confirmDel, SubTabs } from './ui.jsx';
-import AccountCard from './AccountCard.jsx'; import { useSave, leave } from './saveHook.js'; import { mailState } from './accounts.js';
+import AccountCard from './AccountCard.jsx'; import AccountPurchases, { AllPurchases } from './Purchases.jsx'; import { useSave, leave } from './saveHook.js'; import { mailState } from './accounts.js';
 import { RACE_LABEL, PLACE_LABEL, STAT_GROUPS, statDiff, posLabel, SUMMON_FIELDS, summonDiff } from './players.js';
 
 const PER = 20;
@@ -20,12 +20,15 @@ export default function PlayersTab() {
   const openAccount = email => api(`/admin/accounts?q=${encodeURIComponent(email)}`).then(r => { const x = r.rows.find(y => y.email === email); if (x) setAccount(x); }).catch(() => {});
   return <section>
     <div className="tabs big"><button className={mode === 'chars' ? 'on' : ''} onClick={() => { if (!leave()) return; setMode('chars'); setAccount(null); }}>Personnages</button>
-      <button className={mode === 'accounts' ? 'on' : ''} onClick={() => leave() && setMode('accounts')}>Comptes</button></div>
+      <button className={mode === 'accounts' ? 'on' : ''} onClick={() => leave() && setMode('accounts')}>Comptes</button>
+      <button className={mode === 'buys' ? 'on' : ''} onClick={() => { if (!leave()) return; setMode('buys'); setAccount(null); }}>Achats</button></div>
+    {mode === 'buys' && <AllPurchases openAccount={email => { openAccount(email); setMode('accounts'); }} />}
     {mode === 'chars' && <Characters />}
     {mode === 'accounts' && (account
       ? <><div className="headrow"><button className="sm" onClick={() => leave() && setAccount(null)}><ArrowLeft size={14} /> Comptes</button>
           <b>{account.email}</b><small>{ROLE_LABEL[account.role] ?? account.role} · {account.chars} personnage(s)</small></div>
         <AccountCard a={account} changed={() => openAccount(account.email)} openAccount={openAccount} />
+        <AccountPurchases id={account.id} />
         <Characters account={account} /></>
       : <Accounts open={setAccount} />)}
   </section>;
@@ -101,7 +104,7 @@ function SummonEditor({ owner, s, spells, run, reload }) {
     {s.equips.length > 0 && <small className="hint">Équipement du type (modifiable dans Monstres) : commun à toutes ses invocations.</small>}
   </div>;
 }
-const TABS = [['stats', 'Caractéristiques'], ['items', 'Objets'], ['wealth', 'Ressources & or'], ['spells', 'Sorts'], ['buildings', 'Structures'], ['divine', 'Objets divins'], ['summons', 'Invocations']];
+const TABS = [['stats', 'Caractéristiques'], ['items', 'Objets'], ['wealth', 'Ressources & or'], ['spells', 'Sorts'], ['buildings', 'Structures'], ['divine', 'Objets divins'], ['summons', 'Invocations'], ['buys', 'Achats']];
 /** Fiche d'un joueur : onglets d'édition. */
 function PlayerSheet({ id, close, onSaved }) {
   const d = useDispatch(), [p, setP] = useState(null), [tab, setTab] = useState('stats'), [form, setForm] = useState({}), [cat, setCat] = useState(null), [free, setFree] = useState([]);
@@ -173,6 +176,7 @@ function PlayerSheet({ id, close, onSaved }) {
         <td><button className="sm danger" title="Détruire" onClick={delWith(`la structure « ${b.name} »`, `/admin/players/${id}/buildings/${b.id}`, 'Structure supprimée')}><Trash2 size={13} /></button></td></tr>)}
     </tbody></table></div> : <Empty>Aucune structure.</Empty>)}
 
+    {tab === 'buys' && <><p className="note">Achats du compte {ch.email}, communs à tous ses personnages.</p><AccountPurchases id={ch.account_id} /></>}
     {tab === 'summons' && (p.summons.length ? p.summons.map(s => <SummonEditor key={s.id} owner={id} s={s} spells={cat?.spells ?? []} run={run} reload={reload} />) : <Empty>Aucune invocation.</Empty>)}
 
     {tab === 'divine' && <>

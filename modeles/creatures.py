@@ -9,6 +9,7 @@ import random
 import sys
 
 sys.path.insert(0, "/in")
+import creatures2 as lot2
 import forge as F
 import numpy as np
 from mathutils import Euler, Matrix, Vector
@@ -302,9 +303,9 @@ def quad(e, D):
     L, G, legH = p.get("len", 1.1), p.get("girth", 1), p.get("leg", .45)
     K = .75 + .25 * L
     rb, y = .215 * G * K, legH + .2 * G * K
-    drag, cheval, wy, rampe, fur = key.startswith("dragon") or key == "wyverne", p.get("horse") or key == "hippogriffe", p.get("wyvern"), p.get("sprawl"), p.get("fur")
-    genre = "dragon" if drag else "equin" if p.get("horse") else GENRE.get(key, "canin")
-    motif = "ecailles" if drag or rampe or key == "hydre" else "crapaud" if p.get("toad") else "fourrure" if fur else "roche" if key in ("behemoth", "rhino_cuirasse") else "poil"
+    drag, cheval, wy, rampe, fur = key.startswith("dragon") or key == "wyverne" or p.get("drag"), p.get("horse") or key == "hippogriffe", p.get("wyvern"), p.get("sprawl"), p.get("fur")
+    genre = "dragon" if drag else p.get("genre") or ("equin" if p.get("horse") else GENRE.get(key, "canin"))
+    motif = "ecailles" if drag or rampe or key == "hydre" or genre in ("dragon", "lezard") else "crapaud" if p.get("toad") else "fourrure" if fur else "roche" if key in ("behemoth", "rhino_cuirasse") else "poil"
     tache = (0x1A120C, "rayures", 1.2) if p.get("stripes") else (c[2] if p.get("fire") else lum(c[1], .55), "taches", 1.0) if p.get("spots") else None
     ch = e.chair("peau", chair_mat(motif, 1.0 if drag else .8 if motif == "roche" else 1.1, tache), c[0], c[1] if not p.get("humanHead") else mixc(c[0], 0xFFF0D0, .5), 7000 if p.get("heads", 1) > 1 else 5500)
     corne, ivoire = e.mat("corne", 0x3A302A, 0x1E1816), e.mat("ivoire", 0xEDE2C8, 0xC8B890)
@@ -378,7 +379,7 @@ def quad(e, D):
             e.bouge(n, "x", 0, .015, 1.4, ph)
     # cous et têtes
     heads, nk = p.get("heads", 1), p.get("neck", .3)
-    hk = (1.3 if p.get("toad") else .98 if heads > 3 else .92 if heads > 1 else 1.0) * (1.12 if key in ("behemoth", "mammouth", "ours", "rhino_cuirasse") else 1) * (.92 if cheval else 1)
+    hk = p.get("headSize", 1) * (1.3 if p.get("toad") else .98 if heads > 3 else .92 if heads > 1 else 1.0) * (1.12 if key in ("behemoth", "mammouth", "ours", "rhino_cuirasse") or G >= 1.4 else 1) * (.92 if cheval else 1)
     B, Rt = V((0, y + (.3 + pente) * rb, .36 * L)), None
     for i in range(heads):
         off = 0 if heads == 1 else (i / (heads - 1) - .5) * (1.15 if heads > 3 else .95)
@@ -708,7 +709,11 @@ def biped(e, D):
     e.bouge("tete", "x", 0, .03, 1.1)
     hk = (.82 + B * .22)
     O, kind = T(0, 1.15, .02) + V((0, .085 * hk, .02 + hu * .06)), p.get("head")
-    if kind == "skull":
+    R = lot2.tete_speciale(e, D, ch, kind, O, hk)
+    if R:
+        if p.get("horns"):
+            cornes(e, "tete", R, p["horns"], corne, .85)
+    elif kind == "skull":
         R = crane(e, D, ch, O, hk)
     elif kind == "rock":
         R = Repere(O, .1, hk)
@@ -816,6 +821,7 @@ def biped(e, D):
     if A:
         d, G = e.dur("bras_d3"), mains[1]
         k = B * .95
+        lot2.arme_speciale(e, A if A in ("trident", "scythe", "bow") else None, G, k * 1.1 * H ** .4)
         if A == "club":
             d.tube([G + V((0, .1, -.08)) * k, G, G + V((0, -.12, .22)) * k, G + V((0, -.2, .46)) * k, G + V((0, -.22, .56)) * k], [.02 * k, .022 * k, .04 * k, .075 * k, .05 * k], bois, 9, 12)
             for i in range(8):
@@ -1225,9 +1231,10 @@ def bug(e, D):
             nom = f"elytre_{i}{'g' if s < 0 else 'd'}"
             o = P(s * .045, .085, .04 - i * .09)
             e.os(nom, o, "corps")
-            e.bouge(nom, "z", s * .12, s * .38, 24, i * 1.5)
-            LL, w = (.62 if p["wings"] == 4 else .5) * S, .085 * S
-            m = e.mat("aile_insecte", mixc(0xDFF0FA, c[2], .25), mixc(0xB8D0E0, c[0], .2), "cracks", 16, bump=.2, dark=lum(c[0], .5), dist=.004)
+            e.bouge(nom, "z", s * (.12 if not p.get("papillon") else .45), s * (.38 if not p.get("papillon") else .55), 24 if not p.get("papillon") else 5, i * (1.5 if not p.get("papillon") else .3))
+            pap = p.get("papillon")
+            LL, w = (.62 if p["wings"] == 4 else .5) * S * (1.05 if pap and i == 0 else .8 if pap else 1), .085 * S * (2.5 if pap else 1)
+            m = e.mat("aile_insecte", mixc(0xDFF0FA, c[2], .25), mixc(0xB8D0E0, c[0], .2), "cracks", 16, bump=.2, dark=lum(c[0], .5), dist=.004) if not pap else e.mat("aile_papillon", c[1], mixc(c[1], c[2], .6), "cells", 7, bump=.2, dark=lum(c[0], .8))
             sw = -.25 - .3 * i if p["wings"] == 4 else -.45
             g = []
             for t in [j / 8 for j in range(9)]:
@@ -1235,6 +1242,11 @@ def bug(e, D):
                 q = o + V((s * LL * t, 0, sw * LL * t))
                 g.append([q + V((0, 0, l * .8)), q + V((0, .004, 0)), q + V((0, 0, -l * 1.1))])
             e.dur(nom).nappe(g, m, .004)
+            if pap:
+                e.dur(nom).tube([a[0] for a in g] + [a[2] for a in g[::-1]], .009 * S, e.mat("bord_aile", lum(c[0], .6), lum(c[0], .35)), 5, 40)
+                for j, k in ((4, .5), (6, .35)):
+                    for q in (-1, 1):
+                        e.lueur(nom).boule(lerp(g[j][1], g[j][0 if q > 0 else 2], .55) + V((0, .004, 0)), (k * .07 * S, .006 * S, k * .07 * S), e.glow(c[2], 1.2), 10)
             e.dur(nom).tube([a[0] for a in g], [.007 * S] * 8 + [.002], corne, 4, 8)
     e.selle = P(0, .1 if not sp else .12, 0 if not sp else -.1)
 
@@ -1693,7 +1705,7 @@ def elemental(e, D):
     e.selle = (0, 1.1 * S, 0)
 
 
-PLAN = {"quad": quad, "biped": biped, "bird": bird, "serpent": serpent, "bug": bug, "fish": fish, "cephalo": cephalo, "jelly": jelly, "ray": ray, "turtle": turtle, "seahorse": seahorse, "tree": tree, "elemental": elemental}
+PLAN = {"quad": quad, "biped": biped, "bird": bird, "serpent": serpent, "bug": bug, "fish": fish, "cephalo": cephalo, "jelly": jelly, "ray": ray, "turtle": turtle, "seahorse": seahorse, "tree": tree, "elemental": elemental, **lot2.PLANS2}
 if __name__ == "__main__":
     cat = json.load(open("/in/catalogue.json"))["creatures"]
     pats = [a for a in F.ARGS if not a.startswith("--")] or ["*"]
@@ -1703,6 +1715,8 @@ if __name__ == "__main__":
             continue
         e = Etre()
         PLAN[D["plan"]](e, D)
+        if D["p"].get("deco"):
+            lot2.parures(e, D)
         g = D["p"].get("scale", 1) * max(D["p"].get("h", 1), D["p"].get("len", 1) if D["plan"] in ("quad", "fish") else 1, D["p"].get("size", 1))
         rl = {"fur": (.022, .05), "rock": (.05, .12), "lava": (.05, .12), "ice": (.03, .1)}.get(D["p"].get("style")) or ((.01, .04) if D["p"].get("fur") else None)
         e.finish(D["key"], 768 if D["plan"] in ("quad", "cephalo") or g > 1.4 else 512, voxel=.0085 if g < 1.2 else .011, relief=rl, extra={"fantome": 1} if D["p"].get("ghost") else None)

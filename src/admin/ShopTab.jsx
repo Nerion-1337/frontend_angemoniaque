@@ -2,11 +2,15 @@
 // places de personnage par palier et plafond absolu, places payantes du sac et des coffres (migration 97), derniers paiements. Les clés Stripe ne sont jamais renvoyées par le serveur.
 import { useEffect, useState } from 'react'; import { useDispatch } from 'react-redux'; import { Plus, Trash2, CheckCircle2, AlertTriangle, Copy } from 'lucide-react';
 import { Ad } from '../store/admin.js'; import { api } from '../lib/api.js'; import { Empty, confirmDel } from './ui.jsx';
-import { money, toCents, PAY_STATUS, KIND_LABEL } from '../lib/shop.js'; import { lookFor } from '../lib/heroLooks.js'; import HeroLookPick, { Swatch } from './HeroLook.jsx'; import { useDraft, useSave, leave } from './saveHook.js'; import { usePicks } from './picks.jsx'; import { BulkBox, BulkAll } from './bulk.jsx'; import ShopPrices from './ShopPrices.jsx';
+import { money, toCents, PAY_STATUS, KIND_LABEL } from '../lib/shop.js'; import { lookFor } from '../lib/heroLooks.js'; import HeroLookPick, { Swatch } from './HeroLook.jsx'; import { useDraft, useSave, leave } from './saveHook.js'; import { usePicks } from './picks.jsx'; import { BulkBox, BulkAll } from './bulk.jsx'; import ShopPrices from './ShopPrices.jsx'; import { byPrice, animatedImage } from '../lib/shop.js';
 const TABS = [['avatar', 'Avatars'], ['crest', 'Blasons'], ['look', 'Apparences 3D'], ['slots', 'Places de personnage'], ['storage', 'Sac et coffres'], ['payments', 'Paiements']];
 const EVENTS = ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed', 'checkout.session.expired'];
-/** Image importée → carré 256 px WebP (data URL). */
-export const squareImage = file => new Promise((ok, ko) => { const img = new Image(); img.onerror = () => ko(new Error('Image illisible'));
+/** Image importée → carré 256 px WebP (data URL) ; GIF ou WebP animé gardé tel quel (le redessiner perdrait l'animation). */
+const asIs = file => new Promise((ok, ko) => { const r = new FileReader(); r.onerror = () => ko(new Error('Image illisible')); r.onload = () => ok(r.result); r.readAsDataURL(file); });
+export const squareImage = async file => {
+  if (animatedImage(new Uint8Array(await file.slice(0, 64).arrayBuffer()))) { if (file.size > 300_000) throw new Error('Image animée trop lourde (300 Ko au plus)'); return asIs(file); }
+  return still(file); };
+const still = file => new Promise((ok, ko) => { const img = new Image(); img.onerror = () => ko(new Error('Image illisible'));
   img.onload = () => { const c = document.createElement('canvas'), n = 256, k = Math.max(n / img.width, n / img.height), w = img.width * k, h = img.height * k; c.width = c.height = n;
     c.getContext('2d').drawImage(img, (n - w) / 2, (n - h) / 2, w, h); ok(c.toDataURL('image/webp', 0.9)); }; img.src = URL.createObjectURL(file); });
 const draftOf = (kind, c) => ({ id: c?.id ?? null, kind, race: c?.race ?? '', name: c?.name ?? '', image: c?.image ?? null, model: c?.model ?? null, price: c ? String(c.price_cents / 100).replace('.', ',') : '1,99', active: c?.active ?? true, sort_order: c?.sort_order ?? 0, spec: c?.specialization_id ?? '' });
@@ -22,12 +26,12 @@ function Status({ s }) {
 function Cosmetics({ kind, data, races, reload }) {
   const d = useDispatch(), dr = useDraft(null), f = dr.v, setF = dr.set, [race, setRace] = useState('all');
   const raceName = k => (k ? races.find(r => r.key === k)?.name ?? k : 'Toutes les races');
-  const mine = data.cosmetics.filter(c => c.kind === kind), list = mine.filter(c => race === 'all' || (c.race ?? '') === race), p = usePicks(mine, list);
+  const mine = data.cosmetics.filter(c => c.kind === kind), list = mine.filter(c => race === 'all' || (c.race ?? '') === race).sort(byPrice), p = usePicks(mine, list);
   const u = (k, v) => setF({ ...f, [k]: v }), ranksOf = k => races.find(r => r.key === k)?.ranks ?? [];
   const open = x => { if (leave('shop')) { dr.load(x); p.clear(); } };
   const pickOne = f => () => { if (!dr.v?.id) f(); else if (leave('shop/item')) { dr.load(null); f(); } };   // fiche ouverte OU sélection : jamais deux prix en cours pour un article
   const b = { ...p, toggle: id => pickOne(() => p.toggle(id))(), toggleAll: pickOne(p.toggleAll) };
-  const bodyOf = () => ({ race: f.race || null, name: f.name.trim(), price_cents: toCents(f.price), active: f.active, sort_order: Number(f.sort_order) || 0, specialization_id: Number(f.spec) || null, ...(kind === 'look' ? { model: f.model } : { image: f.image }) });
+  const bodyOf = () => ({ race: f.race || null, name: f.name.trim(), price_cents: toCents(f.price), active: f.active, sort_order: Number(f.sort_order) || 0, specialization_id: Number(f.spec) || null, ...(kind === 'look' ? { model: f.model } : f.image?.startsWith('data:') ? { image: f.image } : {}) });   // image non changée = son adresse : pas renvoyée
   const wrong = () => (toCents(f.price) == null ? 'prix invalide' : !f.name.trim() ? 'donnez un nom' : (kind === 'look' ? !f.model : !f.image) ? 'choisissez l’image ou l’apparence' : null);
   const create = async () => { if (wrong()) return d(Ad.msg(wrong())); try { await api('/admin/shop/cosmetics', { kind, ...bodyOf() }, 'POST'); d(Ad.ok('Article créé')); dr.load(null); reload(); } catch (e) { d(Ad.msg(e.message)); } };
   useSave(`article « ${f?.name} »`, { on: !!f?.id, dirty: dr.dirty, reset: dr.reset, scope: 'shop/item', check: wrong, after: () => { dr.load(null); return reload(); }, send: async () => { await api(`/admin/shop/cosmetics/${f.id}`, bodyOf(), 'PUT'); dr.keep(); } });
@@ -43,7 +47,7 @@ function Cosmetics({ kind, data, races, reload }) {
     {list.length > 0 && <label className="bulkall"><BulkAll b={b} /> Tout sélectionner ({list.length} affiché{list.length > 1 ? 's' : ''}) pour changer le prix</label>}
     <ShopPrices p={p} currency={data.settings.currency} reload={reload} />
     <div className="shop-grid">{list.map(c => <div key={c.id} className={`shop-pick${p.has(c.id) ? ' on' : ''}`}><BulkBox b={b} id={c.id} label={c.name} /><button type="button" className={`shop-card${c.active ? '' : ' off'}${f?.id === c.id ? ' on' : ''}`} onClick={() => open(draftOf(kind, c))}>
-      {c.image ? <img alt="" src={c.image} /> : <Swatch look={lookFor(c.model, c.race)} />}<b>{c.name}</b>
+      {c.animated && <em className="shop-anim">Animé</em>}{c.image ? <img alt="" loading="lazy" decoding="async" src={c.image} /> : <Swatch look={lookFor(c.model, c.race)} />}<b>{c.name}</b>
       <small>{money(c.price_cents, data.settings.currency)} · {raceName(c.race)}{c.specialization_id ? ` · ${ranksOf(c.race).find(s => s.id === c.specialization_id)?.name ?? 'rang'}` : ''}</small><small>{c.active ? `${c.sold} acquis` : 'Inactif'}</small></button></div>)}</div>
     {f && <div className="editor apanel"><h3>{f.id ? `Modifier « ${f.name} »` : `Nouvel article — ${KIND_LABEL[kind]}`}</h3>
       <div className="form">
@@ -56,8 +60,8 @@ function Cosmetics({ kind, data, races, reload }) {
       </div>
       {kind === 'look' ? <HeroLookPick value={f.model} set={v => u('model', v)} race={f.race || 'human'} autoLabel="Aucune (choisir)" />
         : <div className="row shop-img">{f.image ? <img alt="" src={f.image} width="128" height="128" /> : <span className="shop-def">Aucune image</span>}
-          <label className="sm btnlike">{f.image ? 'Remplacer l’image' : 'Importer une image'}<input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={pick} /></label>
-          <small className="note">Recadrée en carré 256 px (WebP).</small></div>}
+          <label className="sm btnlike">{f.image ? 'Remplacer l’image' : 'Importer une image'}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={pick} /></label>
+          <small className="note">Recadrée en carré 256 px. GIF et WebP animés gardés tels quels (carrés, 300 Ko au plus).</small></div>}
       <div className="actions">{f.id && <button type="button" className="danger" onClick={del}><Trash2 size={13} /> Supprimer</button>}<span className="grow" />
         <button type="button" className="ghost" onClick={() => leave('shop') && dr.load(null)}>{f.id ? 'Fermer' : 'Annuler'}</button>
         {!f.id && <button type="button" className="primary" disabled={!f.name.trim() || (kind === 'look' ? !f.model : !f.image)} onClick={create}>Créer</button>}</div>

@@ -1,6 +1,7 @@
+import { CREATURES } from './creatureCatalog.js';
 // Icônes de créatures (médaillon + initiales, voir components/CreatureIcon.jsx) : glyphes au trait 24×24 dessinés ici
 // (`d` = tracés SVG) ou repris de lucide (`lucide`). L'admin en attribue une à chaque type de monstre (monsters.icon) ;
-// sans choix : celle du design 3D, sinon selon le milieu.
+// sans choix : celle du design 3D, sinon selon le milieu. Portraits en couleurs (`img`, clé p_<design>) : un par design, rendus depuis le modèle HD.
 const I = (key, label, d, lucide) => ({ key, label, d, lucide });
 export const ICONS = [
   I('dragon', 'Dragon', ['M3 19c3-1 5-3 6-6', 'M9 13 5 5l6 4 2-5 2 6 5-3-2 7', 'M9 13c2 2 5 2 8 1', 'M14 14l2 5', 'M17 14l3 3']),
@@ -65,6 +66,7 @@ export const ICONS = [
   I('flame', 'Feu', [], 'Flame'),
   I('snowflake', 'Glace', [], 'Snowflake'),
   I('paw', 'Bête', [], 'PawPrint'),
+  ...CREATURES.map(c => ({ key: `p_${c.key}`, label: c.name, img: `/icones/${c.key}.webp` })),
 ];
 export const ICON = Object.fromEntries(ICONS.map(i => [i.key, i]));
 /** Initiales d'un nom : « Griffon royal » → « GR », « Balrog » → « BA », sans articles (« Le Kraken des abysses » → « KA »). */

@@ -1,4 +1,4 @@
-"""Héros : les 48 apparences de front/src/lib/heroLooks.js (copiées dans catalogue.json), fichiers heros_<apparence>.glb.
+"""Héros : les apparences de src/lib/heroLooks.js et heroLooks2.js (copiées dans catalogue.json), fichiers heros_<apparence>.glb.
 
     ./aictl blender workspace/ia_agent/front/modeles/heros.py --out data/blender/heros -- [motif…] [--part=i/n] [--manquants]
 Objets montrés selon le rang par three/entities.js : `rang_<min>_<max>` (teinté du métal du rang), `vol_<min>_<max>` (ailes, non teinté)."""
@@ -11,6 +11,7 @@ import sys
 sys.path.insert(0, "/in")
 import forge as F
 import heros_lot4 as lot4
+import heros_lot5 as lot5
 from creatures import Repere, ailes, visage
 from mathutils import Euler, Matrix
 from vivant import PI, TAU, V, Etre, chair_mat, lerp, lum, mixc, smooth, spline
@@ -340,7 +341,8 @@ def heros(e, L):
     key, body, gear = L["key"], L["body"], L.get("gear")
     if body == "spectre":
         return spectre(e, L)
-    f, robe, arm, dem, neph, ang = key in FEMMES, key in ROBE, key in ARMURE, body == "demon", body == "nephilim", body == "angel"
+    kit = L.get("kit") or {}
+    f, robe, arm, dem, neph, ang = key in FEMMES or kit.get("f"), key in ROBE or kit.get("r"), key in ARMURE or kit.get("a"), body == "demon", body == "nephilim", body == "angel"
     os_corps(e)
     c1, c2, cs = L["cloth"], L["cloth2"], L["skin"]
     if not dem:                                                      # carnation soutenue : le soleil du jeu éclaircit beaucoup
@@ -350,10 +352,10 @@ def heros(e, L):
     cuir, or_, acier = e.mat("cuir", 0x6A4426, 0x3E2614), e.mat("or", 0xE6BC52, 0xB88A2C), e.mat("acier", 0xC4CAD4, 0x868E9A, bump=.25)
     e2 = e.mat("etoffe2", c2, lum(c2, .6), "noise", 12, bump=.35)
     e1 = e.mat("etoffe1", c1, lum(c1, .65), "noise", 12, bump=.35)
-    trim = or_ if ang or key in ("human_corsair", "human_ronin", "human_noble", "human_mage", "human_paladin", "nephilim_eclipse", "nephilim_ivory") else e2
+    trim = or_ if ang or key in ("human_corsair", "human_ronin", "human_noble", "human_mage", "human_paladin", "nephilim_eclipse", "nephilim_ivory") or kit.get("au") else e2
     # tête
     peau.tube("tete", [(0, .84, -.01), (0, .92, .0)], [(.05 if not f else .042, .046), (.046 if not f else .038, .042)], seg=12)
-    oeil = YEUX.get(key, IRIS[body])
+    oeil = kit.get("o") or YEUX.get(key, IRIS[body])
     R = visage(e, {"p": {}, "c": [cs, cs, oeil]}, peau, "tete", (0, .99, .008), 0, 1.02 if not f else .97, cs, "human" if not dem else "elfe", oeil=oeil)
     if neph:
         for s, c in ((-1, 0xFFD36A), (1, 0xFF3B1A)):
@@ -366,13 +368,15 @@ def heros(e, L):
         if key == "nephilim_oracle":                                 # voile sur les yeux
             e.dur("tete").nappe([[R.p(math.sin(a) * .103, y, -.008 + math.cos(a) * .108) for a in [-1.5 + 3 * j / 10 for j in range(11)]] for y in (.045, .02, -.006)], e2, .006)
     else:
-        style = "long" if key == "demon_nocturne" else "crete" if dem else {"human": "court", "human_noble": "mi", "human_mercenary": "court", "human_paladin": "mi", "angel_valkyrie": "queue", "angel_justice": "queue", "angel_phoenix": "mi", "human_ronin": "court", "human_corsair": "mi", "nephilim_inquisitor": "mi", "angel_storm": "mi", "angel_ember": "mi", "angel": "mi", "nephilim_eclipse": "mi", "nephilim_verdigris": "court"}.get(key, "long" if f or neph else "court")
-        if key not in ("demon_magma", "demon_bone"):                                     # crinière de feu, crâne de bête
-            coiffure(e, R, L["hair"], style, key in lot4.COIFFES)
-    if key in ("human_mercenary", "human_paladin", "human_corsair", "nephilim_inquisitor"):                  # barbe courte
+        style = kit["h"] if kit.get("h") else "long" if key == "demon_nocturne" else "crete" if dem else {"human": "court", "human_noble": "mi", "human_mercenary": "court", "human_paladin": "mi", "angel_valkyrie": "queue", "angel_justice": "queue", "angel_phoenix": "mi", "human_ronin": "court", "human_corsair": "mi", "nephilim_inquisitor": "mi", "angel_storm": "mi", "angel_ember": "mi", "angel": "mi", "nephilim_eclipse": "mi", "nephilim_verdigris": "court"}.get(key, "long" if f or neph else "court")
+        if key not in ("demon_magma", "demon_bone") and kit.get("t") not in lot5.SANS_CHEVEUX:                                     # crinière de feu, crâne de bête
+            coiffure(e, R, L["hair"], style, key in lot4.COIFFES or kit.get("t") in lot5.CHAPEAUX)
+    if key in ("human_mercenary", "human_paladin", "human_corsair", "nephilim_inquisitor") or kit.get("b") == 1:                  # barbe courte
         for q in range(15):
             a = (q % 5 - 2) / 2
             e.dur("tete").cone(R.p(a * .062, -.055 - .014 * (q // 5), .085 - .035 * abs(a)), R.d(a * .01, -.045, .008), .016, e.mat("cheveux", L["hair"], lum(L["hair"], .55), "wave", 34, bump=.7), 4, plat=(1, .6))
+    if kit.get("b") == 2:
+        lot5.barbe_longue(e, R, L["hair"])
     # torse
     T = tissu if not dem or arm else peau
     lt = .118 if not f else .098
@@ -471,7 +475,7 @@ def heros(e, L):
             for t in (.15, .5, .85):
                 e.dur(n).tore(lerp(V((s * .218, .615, -.004)), W, t), .0445 - .0065 * t, .004, trim if not dem else cuir, (.38, 0, s * .15), 12, 4)
     if arm:
-        m = {"human_mercenary": e.mat("plate", 0x4A4E56, 0x2A2C32), "demon_warlord": e.mat("plate", 0x5A3A34, 0x301C18), "human_ronin": e.mat("plate", 0x9A1C26, 0x4A0C12), "demon_nocturne": e.mat("plate", 0x4A2A6A, 0x20102E), "angel_justice": e.mat("plate", 0xF4F0E6, 0xC8BFA8)}.get(key, acier)
+        m = {"human_mercenary": e.mat("plate", 0x4A4E56, 0x2A2C32), "demon_warlord": e.mat("plate", 0x5A3A34, 0x301C18), "human_ronin": e.mat("plate", 0x9A1C26, 0x4A0C12), "demon_nocturne": e.mat("plate", 0x4A2A6A, 0x20102E), "angel_justice": e.mat("plate", 0xF4F0E6, 0xC8BFA8)}.get(key, acier if not kit else e.mat("plate", *((0xE0B850, 0x9A7428) if kit.get("au") and body != "human" else (0x3A3A44, 0x1E1E26) if dem or kit.get("noir") else (0xB8C0CC, 0x7A828E)), bump=.3))
         d = e.dur("buste")
         for s, k in ((1, 0), (1, -.006)):
             d.tour([(.112 + k, .54), (.142 + k, .66), (.156 + k, .75), (.14 + k, .825), (.085 + k, .858)], m if k == 0 else ombre, 24, (0, 0, .004), (1, .82))
@@ -493,12 +497,12 @@ def heros(e, L):
         cape(e, c2 if key not in ("human_noble", "human_paladin", "human_mage", "human_corsair") else {"human_noble": 0x3A1028, "human_paladin": 0x8A1A24, "human_mage": 0x14285E}.get(key, 0x7A1C22), .62 if key not in CAPUCHE else .5, trim if trim is or_ else None)
     if ang:
         D = {"p": {}, "c": [mixc(0xF4F4F8, c2, .08) if key != "angel_star" else 0xC8D4FF, 0xFFFFFF, mixc(c2, 0xFFFFFF, .25)]}
-        D = lot4.plumes(key) or D
+        D = lot4.plumes(key) or ({"p": {}, "c": [0x24202A, 0x3A3442, 0x7A1424]} if kit.get("noir") else None) or D
         ailes(e, D, "feather", .52, lambda s: (s * .045, .78, -.09), "buste", base=.42, amp=.1, v=1.3, sweep=.55, pitch=.95)
         ailes(e, D, "feather", .34, lambda s: (s * .04, .62, -.09), "buste", base=-.15, amp=.1, v=1.3, sweep=.55, pitch=.95, nom="aile2", noeud="vol_5_5")
         h = e.os("halo", (0, 1.19, -.03), "tete")
         e.bouge(h, "py", 0, .008, 1.5)
-        e.lueur(h).tore((0, 1.19, -.03), .098, .0085, e.glow(0xFFD98A, 1.8), (-.2, 0, 0), 32, 6)
+        e.lueur(h).tore((0, 1.19, -.03), .098, .0085, e.glow(0xFFD98A if not kit.get("noir") else 0xFF3040, 1.8), (-.2, 0, 0), 32, 6)
     if dem or neph:
         corne = lot4.corne(e, key) or (e.mat("corne", 0x3A2A28, 0x1A1010) if key != "demon_frost" else e.mat("corne", 0xBFE4F4, 0x6AA8C8))
         h = e.os("cornes", R.p(0, .08, 0), "tete")
@@ -543,6 +547,7 @@ def heros(e, L):
     if gear:
         equipement(e, gear, L, G)
     lot4.parure(e, L, R, G)
+    lot5.parure(e, L, R, G)
     e.selle = None
 
 
@@ -620,7 +625,7 @@ def spectre(e, L):
     for s in (-1, 1):
         main.boule("tete", R.p(s * .055, -.015, .045), (.018, .013, .03))
         e.dur("tete").boule(R.p(s * .033, .01, .074), (.0225, .0215, .02), ombre, 10)
-        e.lueur("tete").boule(R.p(s * .033, .01, .089), .0105, e.glow(0xC9A8FF if mort else lot4.REGARD[gear] if gear in lot4.REGARD else 0xFFD070 if gear in ("king", "lantern") else 0x9FDCFF, 2.6), 8)
+        e.lueur("tete").boule(R.p(s * .033, .01, .089), .0105, e.glow(0xC9A8FF if mort else lot4.REGARD[gear] if gear in lot4.REGARD else L["kit"]["x"] if L.get("kit") else 0xFFD070 if gear in ("king", "lantern") else 0x9FDCFF, 2.6), 8)
         for i in range(3):
             e.dur("tete").boite(R.p(s * (.0065 + .0125 * i), -.06, .083 - .005 * i), (.01, .022, .008), e.mat("dents", 0xE8DFC8, 0xB8A888))
     e.dur("tete").cone(R.p(0, -.025, .083), R.d(0, .034, -.004), .012, ombre, 3)
@@ -663,6 +668,7 @@ def spectre(e, L):
     ornements(e, R, True)
     equipement(e, gear, L, G)
     lot4.parure(e, L, R, G)
+    lot5.parure(e, L, R, G)
 
 
 if __name__ == "__main__":

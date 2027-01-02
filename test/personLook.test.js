@@ -28,7 +28,7 @@ test('Hôtel de ville : architecture propre à chaque race, animée', () => {
 import { HERO_LOOKS } from '../src/lib/heroLooks.js'; import { GEAR } from '../src/three/gear.js'; import { GEAR2 } from '../src/three/gear2.js';
 test('équipement des apparences (champ gear) : connu, ajoute des pièces, animé', () => {
   const spectreGear = ['soldier', 'reaper', 'death', 'lantern', 'king', ...Object.keys(GEAR2)];
-  for (const l of HERO_LOOKS.filter(x => x.gear)) {
+  for (const l of HERO_LOOKS.filter(x => x.gear && !x.kit)) {
     expect(l.body === 'spectre' ? spectreGear : [...Object.keys(GEAR), ...Object.keys(GEAR2)], l.key).toContain(l.gear);
     const p = person(l.body, false, 1, l.key); expect(() => p.userData.tick(1.3), l.key).not.toThrow();
     if (l.body !== 'spectre') expect(count(p), l.key).toBeGreaterThan(count(person(l.body, false, 1, l.body)));
@@ -44,4 +44,13 @@ test('orbe : l’animation garde la position dans la main', () => {
   const p = person('angel', false, 1, 'angel_star'), orb = [];
   p.traverse(o => { if (o.isPointLight && o.parent?.userData.tick) orb.push(o.parent); });
   expect(orb).toHaveLength(1); const y = orb[0].position.y; p.userData.tick(0); expect(orb[0].position.y).toBeCloseTo(y, 5); expect(y).toBeLessThan(0);
+});
+
+import { KIT } from '../src/three/gear3.js';
+test('lot 5 : quinze tenues par race, pièces connues (toutes utilisées), couples coiffe + armes différents dans une race, montage sans erreur', () => {
+  const kits = HERO_LOOKS.filter(l => l.kit), used = { t: new Set(), m: new Set(), g: new Set(), d: new Set() }, errors = []; expect(kits).toHaveLength(75);
+  const old = console.error; console.error = (...a) => errors.push(a.join(' ')); let bad;
+  try { for (const l of kits) { for (const k of 'tmgd') if (l.kit[k]) { expect(KIT[k], `${l.key} ${k}`).toHaveProperty(l.kit[k]); used[k].add(l.kit[k]); } const n = errors.length, p = person(l.body, false, 1, l.key); p.userData.tick(1.3); if (errors.length > n) bad ??= `${l.key} : ${errors.at(-1)}`; } } finally { console.error = old; }
+  expect(bad).toBeUndefined(); for (const k of 'tmgd') expect([...used[k]].sort()).toEqual(Object.keys(KIT[k]).sort());
+  for (const b of ['human', 'angel', 'demon', 'nephilim', 'spectre']) { const L = kits.filter(l => l.body === b).map(l => `${l.kit.t}/${l.kit.m}/${l.kit.g}`); expect(L).toHaveLength(15); expect(new Set(L).size).toBe(15); }
 });
