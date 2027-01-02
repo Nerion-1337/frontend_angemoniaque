@@ -267,6 +267,6 @@ export function createScene(el, { onClick = () => {}, onHover = () => {}, orbit 
       if (moved) { cur.x = me.pos.x; cur.y = me.pos.y; if (!last) focus.set(cur.x, SY(cur.x, cur.y), cur.y); last = { s }; buildTerrain(); buildGrid(); placeCardinals(); }
       syncEntities(me, entities); drawZones(entities); buildVegetation(new Set(entities.map(e => e.x + ',' + e.y))); },
     setSelected: c => put2(selc, c),
-    dispose() { gone = true; cancelAnimationFrame(raf); clearInterval(clock); removeEventListener('resize', resize); removeEventListener('pointerup', stopDrag); removeEventListener('ange:yaw-reset', resetYaw); removeEventListener('ange:project', project); comp.dispose(); r.dispose(); env?.dispose(); d.remove(); },
+    dispose() { gone = true; cancelAnimationFrame(raf); clearInterval(clock); removeEventListener('resize', resize); removeEventListener('pointerup', stopDrag); removeEventListener('ange:yaw-reset', resetYaw); removeEventListener('ange:project', project); comp.dispose(); env?.dispose(); r.dispose(); r.forceContextLoss(); d.remove(); },
   };
 }

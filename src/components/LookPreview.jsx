@@ -16,7 +16,7 @@ export function Preview({ design, size = 220, make = creatureHD }) {
       g.position.set(-c.x, 0, -c.z); disc.scale.setScalar(R); cam.position.set(0, c.y + R * 0.6, R * 2.15); cam.lookAt(0, c.y, 0); };
     frame(); g.userData.onSwap = frame;   // le modèle HD arrivé n'a pas la taille du modèle léger : recadré
     let raf, t0 = performance.now(); const loop = () => { const t = (performance.now() - t0) / 1000; piv.rotation.y = t * 0.5; g.userData.tick?.(t); r.render(sc, cam); raf = requestAnimationFrame(loop); }; loop();
-    return () => { g.userData.dead = true; cancelAnimationFrame(raf); r.dispose(); r.domElement.remove(); };
+    return () => { g.userData.dead = true; cancelAnimationFrame(raf); r.dispose(); r.forceContextLoss(); r.domElement.remove(); };   // forceContextLoss : dispose() seul garde le contexte WebGL ; le navigateur en limite le nombre et coupe le plus ancien (le fond du jeu)
   }, [design?.key, size]);
   return <div className="lookpreview" ref={el} style={{ width: size, height: size }} />;
 }
