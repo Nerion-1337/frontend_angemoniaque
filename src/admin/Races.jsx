@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from 'react'; import { api } from '../l
 import XpRank from './XpRank.jsx'; import CombatXp from './CombatXp.jsx'; import { COMBAT_KEYS, rankCombatValue } from './combatXp.js';
 import { useDispatch } from 'react-redux'; import { Ad } from '../store/admin.js';
 import { FIELDS, jsonOr, jsonText } from './entityFields.js';
-import { confirmDel } from './ui.jsx'; import { ActivationEditor } from './BuildingExtras.jsx'; import { groupDraft, activationBody, groupSummary } from './building.js'; import { RaceRules, rulesDraft, rulesBody, rulesLabel } from './raceRules.jsx'; import StartKit from './StartKit.jsx'; import HeroLookPick from './HeroLook.jsx'; import { capDraft, capBody, capLabel } from './rankCap.js'; import RankReq from './RankReq.jsx'; import { useDraft, useSave, leave } from './saveHook.js'; import { reqSummary } from './rankReq.js'; import { kitSummary, kitDraft } from './startKit.js';
+import { confirmDel } from './ui.jsx'; import { ActivationEditor } from './BuildingExtras.jsx'; import { groupDraft, activationBody, groupSummary } from './building.js'; import { RaceRules, rulesDraft, rulesBody, rulesLabel } from './raceRules.jsx'; import StartKit from './StartKit.jsx'; import HeroLookPick from './HeroLook.jsx'; import { capDraft, capBody, capLabel } from './rankCap.js'; import RankReq from './RankReq.jsx'; import GuideEdit from './GuideEdit.jsx'; import { useDraft, useSave, leave } from './saveHook.js'; import { reqSummary } from './rankReq.js'; import { kitSummary, kitDraft } from './startKit.js';
 /** Couleur de la race (appliquée partout en jeu) : sélecteur + code #rrggbb. */
 /** Avatar par défaut de la race (personnages sans image) : aperçu, envoi d'une image (128 px), retour à l'avatar dessiné du jeu. */
 function RaceAvatar({ race, done }) {
@@ -18,7 +18,7 @@ const ColorCell = ({ label, value, set }) => <div className="cell racecolor"><sm
     <input value={value ?? ''} placeholder="#rrggbb" maxLength={7} onChange={e => set(e.target.value)} /></span></div>;
 /** Races (stats de base) + arbre des rangs : paliers d'évolution, prérequis, multiplicateurs de caractéristiques. */
 export default function Races() {
-  const d = useDispatch(), [cat, setCat] = useState(null), [kitFor, setKitFor] = useState(null), [reqFor, setReqFor] = useState(null), maps = cat?.maps ?? [], [races, setRaces] = useState(null), [sel, setSel] = useState(null), rd = useDraft(null), raceDraft = rd.v, setRaceDraft = rd.set, rk = useDraft(null), rank = rk.v, setRank = rk.set;
+  const d = useDispatch(), [cat, setCat] = useState(null), [kitFor, setKitFor] = useState(null), [reqFor, setReqFor] = useState(null), [guideFor, setGuideFor] = useState(null), maps = cat?.maps ?? [], [races, setRaces] = useState(null), [sel, setSel] = useState(null), rd = useDraft(null), raceDraft = rd.v, setRaceDraft = rd.set, rk = useDraft(null), rank = rk.v, setRank = rk.set;
   const [gen, setGen] = useState(null), [tab, setTab] = useState(null);   // onglet = clé de la race affichée   // valeurs générales (XP de combat / entraînement) : indication sur les rangs
   useEffect(() => { api("/admin/content/combat-xp").then(setGen).catch(() => {}); }, []);
   const load = () => api('/admin/content/races').then(setRaces).catch(e => d(Ad.msg(e.message)));
@@ -60,13 +60,15 @@ export default function Races() {
     <XpRank />
     <CombatXp onSaved={setGen} />
     {races && <div className="racetabs" role="tablist" aria-label="Races">{races.map(r => <button key={r.id} role="tab" aria-selected={cur?.id === r.id} className={cur?.id === r.id ? 'on' : ''}
-      style={{ '--c': (/^#[0-9a-f]{6}$/i.test(r.color ?? '') ? r.color : RACE_COLOR[r.key]) ?? '#8a8aa0' }} onClick={() => { if (r.key === cur?.key || !leave('race')) return; rd.load(null); rk.load(null); setTab(r.key); setKitFor(null); setReqFor(null); }}><i aria-hidden="true" />{r.name}{r.active ? '' : ' (inactive)'}</button>)}
+      style={{ '--c': (/^#[0-9a-f]{6}$/i.test(r.color ?? '') ? r.color : RACE_COLOR[r.key]) ?? '#8a8aa0' }} onClick={() => { if (r.key === cur?.key || !leave('race')) return; rd.load(null); rk.load(null); setTab(r.key); setKitFor(null); setReqFor(null); setGuideFor(null); }}><i aria-hidden="true" />{r.name}{r.active ? '' : ' (inactive)'}</button>)}
       <button className="sm" onClick={newRace}>+ Race</button></div>}
     {cur && [cur].map(r => <div key={r.id} className="race apanel racepane">
       <div className="headrow"><b>{r.name}</b><small>({r.key}){r.active ? '' : ' · inactive'}{r.selectable === false ? ' · par transformation seulement' : ''}{r.access?.groups?.length ? ` · transformation : ${r.access.groups.map(groupSummary).join(' ou ')}` : ''} · {rulesLabel(r)}</small>
         <button className={`sm${kitFor === r.id ? ' on' : ''}`} title={kitSummary(kitDraft(r.start_kit))} onClick={() => leave('race/kit') && setKitFor(kitFor === r.id ? null : r.id)}>Départ</button>
+        <button className={`sm${guideFor === r.id ? ' on' : ''}`} title="Page publique « Races & rangs » : texte et éléments masqués" onClick={() => leave('race/guide') && setGuideFor(guideFor === r.id ? null : r.id)}>Présentation</button>
         <button className="sm" onClick={() => openRace(r)}>✎</button>
         <button className="sm danger" onClick={() => delRace(r)}>×</button></div>
+      {guideFor === r.id && <GuideEdit key={r.ranks.map(s => s.id).join()} race={r} onSaved={load} />}
       {kitFor === r.id && <StartKit race={r} catalog={cat} onSaved={load} />}
       {raceDraft?.id === r.id && <div className="form">
         {FIELDS.race.map(([k, label, t]) => t === 'check'

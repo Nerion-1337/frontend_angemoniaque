@@ -1,0 +1,30 @@
+.rg{display:flex;flex-direction:column;gap:18px;max-width:920px;width:100%;margin:0 auto}
+.rg-tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.rg-tabs button{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:4px 16px 4px 5px;border-radius:99px;color:var(--mute);background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.rg-tabs img{border-radius:50%;border:1px solid var(--rc);object-fit:cover}
+.rg-tabs button.on{color:var(--ink);border-color:var(--rc);background:color-mix(in srgb,var(--rc) 18%,transparent)}
+.rg-hero{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;padding:20px;border-radius:18px;border:1px solid var(--line);background:radial-gradient(ellipse at 12% 40%,color-mix(in srgb,var(--rc) 20%,transparent),transparent 62%)}
+.rg-hero figure{margin:0;text-align:center}.rg-hero figcaption{margin-top:6px;font-size:.9em;color:var(--mute)}
+.rg .lookpreview{border-color:color-mix(in srgb,var(--rc) 40%,transparent);background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--rc) 24%,transparent),rgba(0,0,0,.28) 72%)}
+.rg-intro h2{margin:0 0 8px;font:600 clamp(26px,4vw,34px)/1.15 var(--serif);color:var(--rc)}
+.rg-text{margin:0 0 14px;line-height:1.65;max-width:62ch;color:#d8d3e6;white-space:pre-line}
+.rg-access>p{display:flex;gap:8px;align-items:flex-start;margin:0 0 10px}.rg-access svg,.rg-traits svg{color:var(--rc);flex:none;margin-top:3px}
+.rg-traits{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--mute);font-size:.93em}.rg-traits li{display:flex;gap:6px}.rg-traits b{color:var(--ink);font-weight:600}
+.rg-h{margin:6px 0 0;font:600 22px/1.2 var(--serif)}
+.rg-ranks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.rg-rank{display:grid;grid-template-columns:46px minmax(0,1fr);gap:14px;position:relative}
+.rg-rank:not(:last-child)::before{content:'';position:absolute;left:22px;top:46px;bottom:-14px;width:2px;background:color-mix(in srgb,var(--rc) 45%,transparent)}
+.rg-step{width:46px;height:46px;min-height:0;padding:0;border-radius:50%;font:600 20px/1 var(--serif);color:var(--rc);border:1px solid var(--rc);background:#171426;position:relative}
+.rg-rank.on .rg-step{background:var(--rc);color:#14101f}
+.rg-card{padding:14px 18px 16px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03)}.rg-rank.on .rg-card{border-color:color-mix(in srgb,var(--rc) 55%,transparent)}
+.rg-card header{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:space-between;margin-bottom:10px}.rg-card h4{margin:0;font:600 20px/1.25 var(--serif);color:var(--ink)}
+.rg-cap{display:inline-flex;gap:6px;align-items:center;color:var(--mute);font-size:.88em}
+.rg-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:9px 22px;margin:0 0 14px}
+.rg-stats>div{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:baseline}.rg-stats dt{color:var(--mute);font-size:.88em}.rg-stats dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.rg-stats i{grid-column:1/-1;height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}.rg-stats i b{display:block;height:100%;border-radius:4px;background:var(--rc)}
+.rg-paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px}
+.rg-path{padding:11px 14px;border-radius:12px;background:rgba(0,0,0,.25);font-size:.93em}.rg-path h5{margin:0 0 6px;font-size:1em;font-weight:600;color:var(--rc)}.rg-path p{margin:0;line-height:1.5}
+.rg-cond+.rg-cond{margin-top:8px}.rg-cond small{color:var(--mute)}.rg-cond ul{margin:2px 0 0;padding-left:17px;line-height:1.5}.rg-cond li::marker{color:var(--rc)}
+.rg-secret svg,.rg-start svg{flex:none}
+.rg-start,.rg-secret,.rg-note{display:flex;gap:8px;align-items:center;margin:0;color:var(--mute)}.rg-secret{padding:10px 14px;margin-bottom:10px;border-radius:12px;border:1px dashed var(--line);font-size:.93em}.rg-card>.rg-secret:last-child{margin-bottom:0}.rg-note{font-size:.9em}
+@media (max-width:700px){.rg-hero{grid-template-columns:1fr;justify-items:center;padding:16px}.rg-intro{width:100%}.rg-rank{grid-template-columns:34px minmax(0,1fr);gap:10px}.rg-step{width:34px;height:34px;font-size:16px}.rg-rank:not(:last-child)::before{left:16px;top:34px}.rg-card{padding:12px 14px}}

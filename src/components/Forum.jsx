@@ -1,10 +1,10 @@
 // Annonces, forum public et pages légales, accessibles depuis l'écran d'accueil (#forum, #legal/<clé>) avec ou sans compte.
 // Écrire exige un compte et les CGU en vigueur acceptées ; l'équipe (mod / admin) modère sur place (ForumMod.jsx pour les réglages).
 import { useEffect, useState } from 'react';
-import { Megaphone, MessagesSquare, Pin, Lock, EyeOff, Eye, ArrowLeft, Flag, Pencil, Trash2, Send, Shield, ScrollText, VolumeX, Gamepad2, LogIn, BookOpen, Trophy } from 'lucide-react';
+import { Megaphone, MessagesSquare, Pin, Lock, EyeOff, Eye, ArrowLeft, Flag, Pencil, Trash2, Send, Shield, ScrollText, VolumeX, Gamepad2, LogIn, BookOpen, Trophy, Dna } from 'lucide-react';
 import { api, hasToken } from '../lib/api'; import { forumRoute, accessBadges, ago, ROLE_LABEL } from '../lib/forum.js'; import Pager from './Pager';
 import { RankBadge } from './Identity.jsx'; import { RACE_COLOR } from '../lib/raceColors';
-import Backdrop from './Backdrop'; import ForumMod from './ForumMod'; import Story from './Story'; import { RankingTable, RankingTitle } from './Ranking';
+import Backdrop from './Backdrop'; import ForumMod from './ForumMod'; import Story from './Story'; import RaceGuide from './RaceGuide'; import { RankingTable, RankingTitle } from './Ranking';
 const go = h => { location.hash = h; };
 function useLoad(path, deps) {
   const [st, set] = useState({ data: null, err: '' }), reload = () => api(path).then(data => set({ data, err: '' })).catch(e => set({ data: null, err: e.message }));
@@ -119,13 +119,14 @@ export default function Forum({ hash }) {
   return <><Backdrop /><main className="stage fo-stage"><div className="glass fo">
     <header className="fo-top"><h1 className="wordmark fo-mark">Augurion</h1><nav className="fo-nav"><div className="fo-tabbar" role="tablist" aria-label="Rubriques">
       <button className={r.view === 'story' ? 'on' : ''} onClick={() => go('#histoire')}aria-label="L’histoire" title="L’histoire"><BookOpen size={18} /><span>L’histoire</span></button>
-      <button className={!['legal', 'mod', 'story', 'ranking'].includes(r.view) ? 'on' : ''} onClick={() => go('#forum')}aria-label="Annonces & forum" title="Annonces & forum"><MessagesSquare size={18} /><span>Annonces & forum</span></button>
+      <button className={!['legal', 'mod', 'story', 'ranking', 'races'].includes(r.view) ? 'on' : ''} onClick={() => go('#forum')}aria-label="Annonces & forum" title="Annonces & forum"><MessagesSquare size={18} /><span>Annonces & forum</span></button>
       <button className={r.view === 'ranking' ? 'on' : ''} onClick={() => go('#classement')}aria-label="Classement" title="Classement"><Trophy size={18} /><span>Classement</span></button>
+      <button className={r.view === 'races' ? 'on' : ''} onClick={() => go('#races')} aria-label="Races & rangs" title="Races & rangs"><Dna size={18} /><span>Races & rangs</span></button>
       <button className={r.view === 'legal' ? 'on' : ''} onClick={() => go('#legal/cgu')}aria-label="Informations légales" title="Informations légales"><ScrollText size={18} /><span>Informations légales</span></button>
       {me?.staff && <button className={r.view === 'mod' ? 'on' : ''} onClick={() => go('#forum/mod')}aria-label="Modération" title="Modération"><Shield size={18} /><span>Modération</span></button>}</div>
       <span className="grow" /><AsPicker me={me} onChange={() => setMe({ ...me })} /><div className="fo-tabbar">{(([l, I]) => <button aria-label={l} title={l} onClick={() => go('')}><I size={18} /><span>{l}</span></button>)(hasToken() ? ['Retour au jeu', Gamepad2] : ['Connexion', LogIn])}</div></nav></header>
     <div className="fo-scroll">{r.view === 'home' && <Home_ />}{r.view === 'category' && <Category id={r.id} page={r.page} />}{r.view === 'topic' && <Topic id={r.id} page={r.page} />}
-      {r.view === 'legal' && <Legal k={r.key} />}{r.view === 'story' && <Story />}{r.view === 'ranking' && <><RankingTitle /><RankingTable /></>}{r.view === 'mod' && (me?.staff ? <ForumMod me={me} /> : <p className="fo-muted">Réservé à l'équipe de modération.</p>)}</div>
+      {r.view === 'legal' && <Legal k={r.key} />}{r.view === 'story' && <Story />}{r.view === 'races' && <RaceGuide />}{r.view === 'ranking' && <><RankingTitle /><RankingTable /></>}{r.view === 'mod' && (me?.staff ? <ForumMod me={me} /> : <p className="fo-muted">Réservé à l'équipe de modération.</p>)}</div>
     <footer className="fo-foot"><a href="#legal/cgu">CGU</a><a href="#legal/privacy">Confidentialité</a><a href="#legal/legal">Mentions légales</a><a href="#legal/rules">Règlement</a><a href="#legal/cookies">Cookies</a></footer>
   </div></main></>;
 }
